@@ -13,8 +13,31 @@
     window.__chatBack = () => openTalk(true, true);   /* (03/12/2026) a refresh with the chat open and no brew under way: the chat again, as it was */
     let coShown = null;   /* (04/12/2026) "No need to mention the coffee again in the first message below the widget": its card is just above */
     window.__brewChat = (r, text, line) => { try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
-      let wait = 350; try { if (r && r.name && r.roaster) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 300); wait = againGet(r) ? 700 : 2000; coShown = r; } } catch (e) {}
+      let wait = 350; try { if (r && r.name && r.roaster) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
       setTimeout(() => gbStart(r, text || null, line || undefined), wait); };   /* (01/12/2026) a brew always starts a new chat */   /* (01/12/2026) Brew on the list brews here, with Goccio, step by step */
+    /* (03/12/2026) "Do it love it": Brew, on the home page, over Ask Goccio and Scan a bag: one tap to the card for the coffee you're on.
+       From your bags when you have any: the bag itself when one is open, your bags to choose from when several are (a guess would be
+       wrong half the time for someone who rotates two). With no bags, the coffee you brewed last, while it is still on the list. Never
+       shown to someone who hasn't brewed here: the home page is then as it was. With it up, Ask Goccio takes Scan a bag's grey, so there
+       is one orange button. /?brew does the same from the home-screen icon's own menu (Android; an iPhone has no such menu) */
+    const hbWhat = () => { try { const o = hbBags(); if (o.length === 1) return { k: "bag", b: o[0], name: shownName(o[0]) || o[0].name || o[0].text };
+      if (o.length > 1) return { k: "bags" }; const l = mem.last; if (!l || !l.url || !l.name) return null;
+      const r = shelf.find((x) => x.url === l.url); return r ? { k: "last", r, name: l.name } : shelf.length ? null : { k: "last", r: null, name: l.name }; } catch (e) { return null; } };
+    const hbGo = () => { const w = hbWhat();
+      if (w && w.k === "bag") { const b = w.b; return window.__brewChat((b.url && shelf.find((x) => x.url === b.url)) || b); }
+      if (w && w.k === "last") { const r = w.r || shelf.find((x) => x.url === mem.last.url); if (r) return window.__brewChat(r); }
+      return window.__brewChat(); };   // several bags, or nothing to go back to: which coffee, your bags first
+    const hbPaint = () => { const box = document.querySelector(".wm-more .wm-ctas"), ask = $("wmFind"); if (!box || !ask) return; const w = hbWhat(); let b = $("wmBrew");
+      if (!w) { if (b) b.remove(); box.classList.remove("has-brew"); ask.classList.add("wm-go"); ask.classList.remove("wm-bag"); return; }
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "wmBrew"; b.className = "btn wm-go"; b.onclick = hbGo; box.insertBefore(b, box.firstChild); }
+      const tx = w.name ? T(`Brew ${w.name}`, `Prepara ${w.name}`) : T("Brew", "Prepara"); if (b.textContent !== tx) b.textContent = tx;
+      if (!box.classList.contains("has-brew")) { box.classList.add("has-brew"); ask.classList.remove("wm-go"); ask.classList.add("wm-bag"); try { window.__pull && window.__pull(); } catch (e) {} } };
+    { let q = 0; const soon = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { hbPaint(); } catch (e) {} }); };
+      [0, 400, 1500, 4000].forEach((t) => setTimeout(soon, t));   // now, and again once the list has arrived (a coffee gone from it is not offered)
+      new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "lang"] });   // the chat closed, a brew done, a bag finished
+      addEventListener("storage", soon); addEventListener("pageshow", soon);
+      if (/[?&]brew(?:[&=]|$)/.test(location.search) && !location.hash) { let n = 0; const go = () => { if (!shelf.length && n++ < 60) return setTimeout(go, 150);
+        try { history.replaceState(history.state, "", location.pathname); } catch (e) {} hbGo(); }; setTimeout(go, 300); } }
     const gbStart = (r, text, line) => { if (line) line = gbNoVerb(line);
       /* (02/12/2026) "I wanted to brew and a brew timer and widget started in the chat up above": a new brew puts the last one's card and clock away first */
       try { if (gbRun) gbStop(); sayEl.querySelectorAll(".gd-brew:not(.gd-bag)").forEach((c) => c.remove()); } catch (e) {}
@@ -24,7 +47,7 @@
       { const a = r && !text && !line ? againGet(r) : null;
         if (a) { const { t, ...k } = a; Object.assign(gbs, k, { setupAsked: true, again: true });
           return gbGo(gbs, gv("aAgain", [T("Same as last time.", "Come l'ultima volta."), T("Just like last time.", "Come l'altra volta."), T("Same again.", "Uguale all'ultima volta.")])); } }
-      gbGo(gbs, r ? (carded ? gv("aCoffeeC", [T("Lovely.", "Buonissimo."), T("Good pick.", "Bella scelta."), T("Ooh, nice.", "Ooh, bello."), T("Nice one.", "Ottimo."), T("I like it.", "Mi piace.")]) : gv("aCoffee", [T(`${shownName(r)} from ${roasteryName(r.roaster)}, lovely.`, `${shownName(r)} di ${roasteryName(r.roaster)}, buonissimo.`), T(`${shownName(r)} from ${roasteryName(r.roaster)}. Good pick.`, `${shownName(r)} di ${roasteryName(r.roaster)}. Bella scelta.`), T(`Ooh, ${shownName(r)} from ${roasteryName(r.roaster)}.`, `Ooh, ${shownName(r)} di ${roasteryName(r.roaster)}.`), T(`${roasteryName(r.roaster)}'s ${shownName(r)}: nice one.`, `${shownName(r)} di ${roasteryName(r.roaster)}: ottimo.`), T(`${shownName(r)}, ${roasteryName(r.roaster)}. I like it.`, `${shownName(r)}, ${roasteryName(r.roaster)}. Mi piace.`)])) + " " + gv("aLets", [T("Let's set it up.", "Prepariamolo."), T("Let's do this.", "Facciamolo."), T("Let's get it right.", "Facciamolo bene."), T("Let's dial it in.", "Mettiamolo a punto.")]) : gv("aOpen", [T("Let's brew together.", "Prepariamolo insieme."), T("Right, let's make a coffee.", "Bene, facciamo un caffè."), T("Kettle on. Let's brew.", "Bollitore acceso. Si parte."), T("Good idea. Let's brew.", "Buona idea. Prepariamo.")])); };
+      gbGo(gbs, r ? gv("aCoffee", [T(`${shownName(r)} from ${roasteryName(r.roaster)}, lovely.`, `${shownName(r)} di ${roasteryName(r.roaster)}, buonissimo.`), T(`${shownName(r)} from ${roasteryName(r.roaster)}. Good pick.`, `${shownName(r)} di ${roasteryName(r.roaster)}. Bella scelta.`), T(`Ooh, ${shownName(r)} from ${roasteryName(r.roaster)}.`, `Ooh, ${shownName(r)} di ${roasteryName(r.roaster)}.`), T(`${roasteryName(r.roaster)}'s ${shownName(r)}: nice one.`, `${shownName(r)} di ${roasteryName(r.roaster)}: ottimo.`), T(`${shownName(r)}, ${roasteryName(r.roaster)}. I like it.`, `${shownName(r)}, ${roasteryName(r.roaster)}. Mi piace.`)]) + " " + gv("aLets", [T("Let's set it up.", "Prepariamolo."), T("Let's do this.", "Facciamolo."), T("Let's get it right.", "Facciamolo bene."), T("Let's dial it in.", "Mettiamolo a punto.")]) : gv("aOpen", [T("Let's brew together.", "Prepariamolo insieme."), T("Right, let's make a coffee.", "Bene, facciamo un caffè."), T("Kettle on. Let's brew.", "Bollitore acceso. Si parte."), T("Good idea. Let's brew.", "Buona idea. Prepariamo.")]), true); };
     // what a line names (brewer, grinder, grams), and the usual for the rest when Goccio knows it
     /* only: just what the line itself says (an answer part-way through), none of the usual filled in */
     // (01/12/2026) the water: filtered, soft bottled, tap or hard tap. Asked once and remembered; it shapes the advice, not the numbers
@@ -253,7 +276,7 @@
         const next = () => setTimeout(() => { nextPills = pl; say(why, null, happy); }, 1200); if (typing) typing.after = next; else next(); return true; }
       if (g.step === "their") { const mine = /__mine|\b(?:my|mine|usual|no|nope|il mio|solito)\b/i.test(q), their = /__their|their|yes|sure|ok|loro|s[iì]\b/i.test(q);
         if (!mine && !their) return miss(); const tip = (g.r && g.r.brew_tip) || {}, cups = gbCups(g);
-        g.theirWay = their && !mine; if (g.theirWay) { const want = tip.cup === "tea" ? "light" : tip.cup; g.cup = want && cups.includes(want) ? want : want === "syrupy" && cups.includes("balanced") ? "balanced" : null; } else g.cup = null;
+        g.theirWay = their && !mine; g.cup = g.theirWay ? gbTheirCup(g) : undefined;   /* (04/12/2026, with the usual) yours is your usual cup with this brewer */
         g.tries = 0; gbGo(g, ""); return true; }
       if (g.step === "cup") { const k = /rich|syrup|strong|body|full|heavy|intens|corpo|ricc|scirop|forte/i.test(ql) ? "syrupy" : /balanc|equilib|middle|normal|medium|mezzo|via di mezzo/i.test(ql) ? "balanced" : /light|sweet|delicat|bright|clean|legger|dolce/i.test(ql) ? "light" : unsure || yes ? "light" : null;
         if (!k || !gbCups(g).includes(k)) return miss(); g.cup = k; g.tries = 0; gbGo(g, ""); return true; }
