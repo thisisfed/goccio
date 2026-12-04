@@ -1,0 +1,33 @@
+name: Save private data
+description: Saves the run's working files (what the scanner learned, its lists and watch files) to thisisfed/goccio-private, never to this public repo
+inputs:
+  token:
+    description: The PRIVATE_REPO_TOKEN secret (read and write on goccio-private)
+    required: true
+  files:
+    description: File names under data/, separated by spaces (missing ones are skipped)
+    required: true
+  message:
+    description: The commit message
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+        FILES: ${{ inputs.files }}
+        MSG: ${{ inputs.message }}
+      run: |
+        # the run's own copy wins: fetched fresh each try, its files put on top, pushed
+        rm -rf .psave && git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/thisisfed/goccio-private.git" .psave
+        cd .psave && git config user.name "v60-scan-bot" && git config user.email "v60-scan-bot@users.noreply.github.com" && mkdir -p data
+        for i in 1 2 3 4 5 6; do
+          for f in $FILES; do [ -f "../data/$f" ] && cp "../data/$f" "data/$f"; done
+          git add data
+          if git diff --cached --quiet; then echo "Private data: nothing new"; break; fi
+          git commit -qm "$MSG"
+          if git push -q; then echo "Private data saved: $FILES"; break; fi
+          git fetch -q origin main && git reset -q --hard origin/main; sleep $((i * 5))
+        done
+        cd .. && rm -rf .psave

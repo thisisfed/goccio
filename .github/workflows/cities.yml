@@ -1,0 +1,69 @@
+name: Cities
+
+# By hand: every roaster on the list with no city gets its town from its own shop (store details, address on its pages, or Claude
+# reading the shop's own address lines; a town no line states stays empty). The list is committed with the towns added.
+on:
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "Only this many roasters (empty: all without a city)."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  cities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Find the towns
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CITY_MAX: ${{ github.event.inputs.max }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          cp data/roasters.json /tmp/roasters.before.json
+          python3 scripts/cities.py data/roasters.json | tee /tmp/cities.txt
+          python3 -c "import json,re;json.loads(re.sub(r',\s*([\]}])', r'\1', open('data/roasters.json').read()))"
+      - name: Save
+        run: |
+          git config user.name "v60-scan-bot"
+          git config user.email "v60-scan-bot@users.noreply.github.com"
+          cp data/roasters.json /tmp/roasters.after.json
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 - <<'PY'
+          import json, re
+          after = {json.loads(m.group(1))["name"]: m.group(0) for m in re.finditer(r'(\{"name": .*\})', open("/tmp/roasters.after.json").read())}
+          before = open("/tmp/roasters.before.json").read()
+          changed = {n for n, ln in after.items() if ln not in before}
+          out = []
+          for ln in open("data/roasters.json").read().split("\n"):
+              m = re.match(r'(\s*)(\{"name": .*\})(,?)\s*$', ln)
+              if m:
+                  n = json.loads(m.group(2))["name"]
+                  if n in changed and '"city"' in after[n]:
+                      d = json.loads(m.group(2)); a = json.loads(after[n])
+                      if not (d.get("city") or "").strip():
+                          d = {**{k: v for k, v in d.items() if k in ("name", "shop")}, "city": a["city"], **{k: v for k, v in d.items() if k not in ("name", "shop", "city")}}
+                          if a.get("country") and not d.get("country"): d["country"] = a["country"]
+                          ln = m.group(1) + json.dumps(d, ensure_ascii=False) + m.group(3)
+              out.append(ln)
+          open("data/roasters.json", "w").write("\n".join(out))
+          PY
+            git add data/roasters.json
+            git diff --cached --quiet && exit 0
+            git commit -qm "Cities: $(tail -1 /tmp/cities.txt)"
+            git push -q && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

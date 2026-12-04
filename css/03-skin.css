@@ -1,0 +1,304 @@
+/* ================= MODULE SKIN =================
+   After module-roast.com: white page, black type, one grotesk at small sizes in a medium weight, a wordmark
+   as wide as the screen, grey square-ish buttons, hairline rules instead of cards, colour only in small dots.
+   Everything above stays for layout; this block sets the look. */
+:root {
+  --bg: #ffffff; --card: #ffffff; --ink: #000; --muted: #5c5c5c; --rule: #e6e6e6; --line: #a6a6a6; --wash: #f2f2f2; --pill: #ececec;   /* (01/12/2026) light is white and neutral greys: modern, not vintage */
+  --blue: #000; --accent: #000; --coffee: #000; --lift: none; --lift-hi: none; --grain: none;
+  --sans: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --big: clamp(26px, 3.4vw, 40px); --r: 22px;   /* (01/12/2026) half a pill: one-line buttons and fields are capsules, taller boxes just get round corners */
+  --opt-dim: #8f8f8f; --tab-dim: #6a6a6a;   /* the options not picked: as pale as they can go and still pass 3:1 on the page; #5c5c5c in the dark, 3.1:1 (29/11/2026) */
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #000; --card: #000; --ink: #fff; --muted: #9e9e9e; --rule: #262626; --line: #595959; --wash: #1a1a1a; --pill: #222;
+  --blue: #fff; --accent: #fff; --coffee: #fff; --lift: none; --lift-hi: none; --grain: none; --opt-dim: #5c5c5c; --tab-dim: #8a8a8a; } }
+:root[data-theme="dark"] {
+  --bg: #000; --card: #000; --ink: #fff; --muted: #9e9e9e; --rule: #262626; --line: #595959; --wash: #1a1a1a; --pill: #222;
+  --blue: #fff; --accent: #fff; --coffee: #fff; --lift: none; --lift-hi: none; --grain: none; --opt-dim: #5c5c5c; --tab-dim: #8a8a8a; }
+body { background: var(--bg); font: 500 15px/1.35 var(--sans); letter-spacing: -.012em; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); text-underline-offset: 2px; }
+a:hover { text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+h1, h2, h3, b, strong { font-weight: 500; }
+.cap { font-size: var(--fs-s); font-weight: 500; }
+
+/* header: the name small on the left, grey buttons on the right, the theme button black like Module's basket */
+.top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--line); }
+.top-in, .page { max-width: 1440px; padding-left: 12px; padding-right: 12px; }
+.top-in { min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+.mark, .mark .serif { font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); }
+.nav { gap: 5px; }
+.nav button, .nav .theme-btn { background: var(--pill); color: var(--ink); opacity: 1; border-radius: var(--r); padding: 7px 10px; font-size: var(--fs-s); font-weight: 500; line-height: 1; }
+.nav button:hover { opacity:.88; }
+.nav .theme-btn { background: var(--ink); color: var(--bg); }
+@media (max-width: 560px) { .mark, .mark .serif { font-size: var(--fs-s); } }
+@media (max-width: 420px) { .nav { gap: 4px; } .nav button, .nav .theme-btn { font-size: var(--fs-s); padding: 7px 8px; } }
+@media (max-width: 340px) { .mark { font-size: var(--fs-s); } .nav button, .nav .theme-btn { padding: 6px 6px; font-size: var(--fs-s); } }
+
+.page { gap: 72px; padding-bottom: 140px; }
+section.sec { gap: 14px; scroll-margin-top: 56px; }
+/* section titles: a black rule, a small label, the way Module labels "Specs" */
+.sec-head { border-top: 1px solid var(--line); padding-top: 8px; }
+.sec-head .cap:first-child { font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+.sec-head .cap { font-size: var(--fs-s); }
+
+/* hero: the wordmark fills the width; the line loop and the intro sit underneath, left aligned */
+.hero { justify-items: stretch; text-align: left; gap: 18px; padding: 10px 0 0; overflow: visible; grid-template-columns: minmax(0, 1fr); }
+.wordmark { margin: 0; font-weight: 500; line-height: .86; letter-spacing: -.055em; white-space: nowrap; padding-bottom: .2em; min-width: 0; overflow: hidden; font-size: 18vw; color: var(--ink); }
+.wordmark span { display: inline-block; }
+.hero-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 24px; align-items: start; }
+.hero-side { display: grid; gap: 12px; justify-items: start; align-content: start; }
+@media (max-width: 760px) { .hero-row { grid-template-columns: minmax(0, 1fr); } }
+.hero-kick { font-size: var(--fs-s); font-weight: 500; color: var(--muted); }
+.lede { color: var(--ink); max-width: none; font-size: 15px; line-height: 1.35; letter-spacing: -.012em; text-wrap: wrap; }   /* runs the full width of its column; plain wrapping, so Safari doesn't shorten lines to even them out */
+.stage { --hs: clamp(30px, 4.4vw, 60px); height: calc(var(--hs) * 3.2); }
+.scene { justify-content: flex-start; align-content: flex-start; text-align: left; font-weight: 500; letter-spacing: -.045em; line-height: 1; filter: none; transform: translateY(.15em); }
+.scene.on { transform: none; }
+.scene.final { place-content: start; }
+.hero h1 { font-weight: 500; letter-spacing: -.045em; line-height: 1; }
+.hero h1 .serif, .stat-s{ color: var(--muted); }
+.stat { align-items: flex-start; text-align: left; }
+.shimmer{ -webkit-background-clip: border-box; background-clip: border-box; background: none; color: inherit; }
+
+.island { border-radius: var(--r); font: 500 var(--fs-s)/1 var(--sans); padding: 10px 14px; }
+.isl-dot { box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene.words.on .w { animation: wordin .5s calc(var(--i) * .12s) cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes wordin { from { opacity: 0; transform: translateY(.25em); } to { opacity: 1; transform: none; } }
+  @keyframes island { 0%, 25% { max-width: 34px; } 100% { max-width: 600px; } }
+}
+.hero-pill, .btn { border-radius: var(--r); background: var(--ink); color: var(--bg); font: 500 var(--fs-s)/1 var(--sans); letter-spacing: -.01em; padding: 0 14px; min-height: 38px; }
+.hero-pill { padding: 12px 14px; }
+.btn:hover, .hero-pill:hover { filter: none; opacity: .85; }
+.btn.ghost { background: var(--pill); color: var(--ink); }
+.btn.ghost:hover { opacity:.88; }
+
+/* the example recipe as a spec table */
+.glimpse { width: 100%; max-width: 520px; background: none; border-radius: 0; box-shadow: none; padding: 10px 0 0; border-top: 1px solid var(--line); gap: 10px; }
+.g-name { font: 500 15px/1.2 var(--sans); }
+
+.g-specs b { font-size: 22px; font-weight: 500; }
+.g-pours::before { height: 2px; background: var(--rule) !important; }
+.g-pours li::before { width: 8px; height: 8px; top: -3px; background: var(--ink); box-shadow: 0 0 0 3px var(--bg); }
+.g-pours li b { font-weight: 500; }
+
+/* panels become rows: no fills, no shadows, a hairline on top */
+.tile, .ask, .need, .log, .journal, .spec, details.clk, details.water, .zero-row, .tech, table.pours, .col, .item, .adjusted{
+  background: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--line); }
+.ask, .need, .log, .tech, .adjusted { padding: 12px 0 0; }
+details.clk, details.water { padding: 0; }
+.zero-row { padding: 12px 0 0; }
+.journal { padding: 0; border-top: 0; }
+.col { padding: 12px 0 0; }
+.adjusted { box-shadow: none; }
+.ask label { font-size: 15px; font-weight: 500; }
+.field, .shelf-tools input[type=search], .dd input, .log textarea, .w-custom input, .clk-sum, .w-sca{ background: var(--wash); border-radius: var(--r); }
+.field { padding: 4px; }
+.field textarea { font-size: 17px; font-weight: 500; }
+.detected, .need p, .tech, .col p, .zr-math, .w-adv, .w-body, .clk-body, details.clk, .suggest { font-size: var(--fs-s); }
+
+/* buttons and chips: Module's grey rectangles; the chosen one goes black */
+.chips { background: none; padding: 0; gap: 4px; border-radius: 0; flex-wrap: wrap; }
+.chip, .need .chip, .w-body .chip, .taste .chip { background: var(--pill); color: var(--ink); border-radius: var(--r); padding: 8px 10px; font-size: var(--fs-s); font-weight: 500; box-shadow: none; line-height: 1; }
+.chip:hover, .need .chip:hover { opacity:.88; color: var(--ink); }
+.chip[aria-pressed="true"], .w-body .chip[aria-pressed="true"], .taste .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 500; box-shadow: none; }
+.opt > span { font-size: var(--fs-s); font-weight: 500; color: var(--muted); }
+.opt { grid-template-columns: 80px minmax(0, 1fr); }
+details.more summary { color: var(--ink); font-size: var(--fs-s); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.step { background: var(--pill); border-radius: var(--r); }
+
+/* recipe: name small and left like a product page; the numbers large, left, on hairlines */
+.r-title { justify-items: start; text-align: left; gap: 4px; }
+.r-title h2 { font-size: var(--big); font-weight: 500; letter-spacing: -.035em; }
+.r-kick { justify-content: flex-start; }
+.r-kick .method, .r-kick .cap { font-size: var(--fs-s); font-weight: 500; letter-spacing: -.01em; }
+.r-kick .method { color: var(--ink); }
+.r-read { font-size: var(--fs-s); }
+.need h3, .log h3 { font-size: 15px; font-weight: 500; }
+.specs { gap: 0 16px; }
+.ro-rec{margin:14px 0 4px;padding:12px 14px;border-radius:var(--r,4px);background:var(--wash)} .ro-rec p{margin:0} .ro-rec-h{font-size:15px;line-height:1.4;font-weight:500;color:var(--muted);margin-bottom:2px!important} .ro-rec-t{font-size:15px;line-height:1.4}   /* the roaster's own recipe, beside Goccio's numbers */
+.spec { justify-items: start; text-align: left; padding: 10px 0 18px; gap: 4px; }
+.spec b { font-size: min(52px, 22cqi); font-weight: 500; letter-spacing: -.045em; order: 2; }
+.spec .sub2 { order: 1; font-size: var(--fs-s); }
+.spec .sub2 ~ .sub2, .spec .ret, .spec .badge{ order: 3; }
+.spec.key b { color: var(--ink); }
+.spec.tuned { box-shadow: none; }
+.spec .badge, .lrn-tag, .zero-pill{ background: var(--ink); color: var(--bg); border-radius: var(--r); font-weight: 500; text-transform: none; letter-spacing: 0; }
+
+@media (max-width: 760px) { .spec b, .spec.key b { font-size: min(44px, 11vw); } .specs { gap: 0 12px; } }
+details.clk > summary, .zr-lbl{ font-weight: 500; font-size: var(--fs-s); }
+details.clk > summary { padding: 12px 0; }
+details.water > summary { padding: 12px 0; }
+.w-fix { font-size: 17px; font-weight: 500; }
+.w-adv.hard { background: var(--wash); border-radius: var(--r); }
+.go-big { min-height: 52px; font-size: 15px; font-weight: 500; padding: 0 16px; }
+table.pours { padding: 0; }
+.pours th { font-size: var(--fs-s); font-weight: 500; text-transform: none; letter-spacing: 0; padding-top: 10px; }
+.pours td { padding: 11px 10px 11px 0; }
+.pours td.to { font-size: 22px; font-weight: 500; letter-spacing: -.035em; }
+.pours tr.act td.to { font-size: 17px; color: var(--ink); }
+.pours td.m, .pours td.how { font-size: var(--fs-s); }
+.pour-note { padding: 0; }
+.col h3 { font-size: var(--fs-s); font-weight: 500; }
+.col .big { font-size: 28px; font-weight: 500; }
+.notes-list span { background: var(--pill); color: var(--ink); border-radius: var(--r); font-size: var(--fs-s); padding: 6px 9px; }
+#why li.warn { border-radius: var(--r); font-weight: 500; }
+#why li.cons { border-radius: var(--r); background: var(--wash); }
+.suggest { background: var(--wash); border-radius: var(--r); }
+.share { justify-content: flex-start; }
+
+/* coffees: one row each on a hairline; colour only in the origin dot */
+.shelf { gap: 0; }
+.item { padding: 12px 0; gap: 4px 14px; }
+.item .name { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
+.item .who, .item .tn { font-size: var(--fs-s); }
+.item .price { font-weight: 500; }
+.grp { font-size: var(--fs-s); font-weight: 500; padding: 22px 0 6px; border-bottom: 1px solid var(--line); }
+.pill, .pill.p-nat, .pill.p-wash, .pill.p-honey, .pill.p-exp { background: var(--pill); color: var(--ink) !important; border-radius: var(--r); font-weight: 500; }
+.pill.p-nat::before, .pill.p-wash::before, .pill.p-honey::before, .pill.p-exp::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.pill.p-nat::before { background: #af52de; } .pill.p-wash::before { background: #30b0c7; } .pill.p-honey::before { background: #ff9f0a; } .pill.p-exp::before { background: #ff2d55; }
+.pill.miss { background: none; color: var(--muted) !important; box-shadow: inset 0 0 0 1px var(--rule); }
+.oc, :root[data-theme="dark"] .oc { color: var(--ink); font-weight: 500; }
+.oc::before { background: var(--oc); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oc { color: var(--ink); } }
+.mail-me { color: var(--ink); font-weight: 500; }
+
+/* journal rows, with a quiet delete that asks once */
+.entry { padding: 12px 0; }
+.entry .what .serif { font-size: 15px; font-weight: 500; }
+.entry .e-act { display: inline-flex; gap: 4px; }
+.entry button { background: var(--pill); color: var(--ink); border-radius: var(--r); padding: 7px 10px; font-size: var(--fs-s); font-weight: 500; line-height: 1; }
+.entry button.del { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--rule); }
+.entry button.del.armed { background: var(--hl); color: var(--on-hl); box-shadow: none; }
+
+/* the end: same small type, left aligned */
+.outro { justify-items: start; text-align: left; border-top: 1px solid var(--line); padding-top: 10px; }
+.litext { font-weight: 500; letter-spacing: -.045em; max-width: 26ch; }
+.outro-end { font-weight: 500; letter-spacing: -.045em; }
+footer { border-top: 1px solid var(--line); padding-top: 10px; font-size: var(--fs-s); grid-template-columns: minmax(0, 1fr); }
+
+
+.dock { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 1px solid var(--line); }
+.dock .btn { min-height: 48px; font-size: 15px; font-weight: 500; padding: 0 14px; }
+.bv-x, .bv-go, .bv-reset, .bv-drain{ border-radius: var(--r) !important; }
+.spec .sub2, .col h3, .cap, .pours th{ text-transform: none; letter-spacing: 0; }
+
+/* ================= MODULE SKIN, PART 2 =================
+   Four type sizes only: 13 (labels), 15 (text), 24 (headings, pour targets), 48 (recipe numbers).
+   Plus the scene size and the wordmark. Never capitals for whole words. */
+:root { --fs-s: 15px; --fs: 15px; --fs-m: 24px; --fs-l: 48px; }
+*, *::before, *::after { text-transform: none !important; }
+body, .lede, .ask label, .need h3, .log h3, .sec-head .cap:first-child, .mark, .mark .serif, .w-fix, .item .name, .entry .what .serif, .go-big, .dock .btn, .r-read,
+.detected, .need p, .tech, .col p, .zr-math, .w-adv, .w-body, .clk-body, details.clk, .suggest, details.clk > summary, .zr-lbl, .g-name, .field textarea, .pours td.m, .pours td.how, .pours tr.act td.to, .island{ font-size: var(--fs); }
+.cap, .sec-head .cap, .hero-kick, .nav button, .nav .theme-btn, .chip, .need .chip, .w-body .chip, .taste .chip, .opt > span, .r-kick .method, .r-kick .cap, .spec .sub2, .item .who, .item .tn,
+.grp, .pill, .oc, .pours th, .col h3, .notes-list span, .entry button, footer, .pour-note, .spec .ret, .spec .badge, .lrn-tag, .btn, .hero-pill{ font-size: var(--fs-s); }
+.r-title h2, .pours td.to, .col .big, .g-specs b, .litext, .outro-end { font-size: var(--fs-m); }
+.spec b, .spec.key b { font-size: var(--fs-l); }
+.spec.time b { font-size: min(var(--fs-l), 15cqi); white-space: nowrap; }
+@media (max-width: 760px) { .spec b, .spec.key b { font-size: min(var(--fs-l), 11vw); } .spec.time b { font-size: min(var(--fs-l), 13cqi); } }
+.mark, .mark .serif { font-size: var(--fs); }
+@media (max-width: 560px) { .mark, .mark .serif { font-size: var(--fs); } }
+
+/* header: only the buttons until the big name has scrolled away */
+.mark { opacity: 0; transform: translateY(4px); transition: opacity .25s ease, transform .25s ease; }
+.mark-on .mark { opacity: 1; transform: none; }
+/* the wordmark animation */
+.mark.abc { gap: 0 !important; }
+.mark.abc .k { white-space: pre; }   /* the header reads A B to a C until tapped */
+.mark.abc .r { display: inline-block; overflow: hidden; white-space: pre; vertical-align: bottom; padding-bottom: .26em; margin-bottom: -.26em; }   /* opened by abcOpen(), the same as the big wordmark */
+
+/* hero: words and intro on top, the big name sitting on the bottom of the first screen */
+/* the first screen is empty white with the big name resting on its bottom edge; the rest follows below */
+.hero { min-height: 0; display: grid; gap: 24px; }
+.wm-screen { min-height: calc(100svh - 60px); display: flex; align-items: flex-end; min-width: 0; }
+.wm-screen .wordmark { width: 100%; }
+.wordmark { overflow: visible; line-height: .9; padding-bottom: .24em; margin-bottom: 0; }
+.wordmark span { padding-right: .02em; }
+
+
+
+.stat-n, .stat-s { font-size: 1em; }
+/* just in: the three stacked, all on the left edge */
+
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene.on .island:not(.k0) { animation: wordin .5s calc(.6s + var(--k) * .12s) cubic-bezier(.2,.7,.2,1) both; }
+}
+
+/* your kit: brewer, grinder and water as one block */
+.kit { display: grid; gap: 12px; padding-bottom: 16px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.kit-mill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+.kit-mill select, .kit-mill .mill-btn { flex: 1 1 220px; min-width: 0; font: 500 var(--fs)/1.2 var(--sans); color: var(--ink); background: var(--pill); border: 0; border-radius: var(--r); padding: 9px 10px; -webkit-appearance: none; appearance: none; }
+.zr-ctl { display: flex; align-items: center; gap: 10px; }
+.zr-lbl { color: var(--muted); font-size: var(--fs-s); }
+.step button, #zVal { font-size: var(--fs); }
+.kit details.water { border-top: 0; }
+.kit details.water > summary { padding: 0; gap: 2px; }
+
+
+.kit .w-body { padding: 10px 0 0; }
+.zero-row { border-top: 0; padding: 0; }
+.zero-row:empty, .zero-row:has(.zr-math:empty) { display: none; }
+@media (max-width: 640px) { .opt { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+
+/* recipe numbers: grind, coffee, water on the first row; temperature and time on the second */
+.specs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 16px; }
+.spec { grid-column: span 2; }
+.spec:nth-child(4), .spec:nth-child(5) { grid-column: span 3; }
+@media (max-width: 760px) { .spec.key { grid-column: 1 / -1; } .spec:nth-child(n+2) { grid-column: span 3; } }
+.spec b small { font-size: .42em; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+/* "How these clicks were set" and "Sources" on one line */
+details.clk > summary { flex-wrap: nowrap; white-space: nowrap; }
+details.clk > summary .muted { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+
+/* country in a pill, with its colour as a dot */
+.oc, :root[data-theme="dark"] .oc { display: inline-flex; align-items: center; background: var(--pill); color: var(--ink); border-radius: var(--r); padding: 4px 7px; line-height: 1; font-weight: 500; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oc { color: var(--ink); } }
+.oc::before { width: 6px; height: 6px; margin-right: 5px; vertical-align: 0; }
+
+/* buy me a coffee: plain, like everything else */
+
+
+/* ---------- brew mode, in the same black and white ---------- */
+.bv { background: var(--bg); color: var(--ink); font-family: var(--sans); }
+.bv-coffee { color: var(--muted); font-size: var(--fs-s); }
+.bv-x, .bv-reset, .bv-opts button { background: var(--pill); color: var(--ink); font: 500 var(--fs-s)/1 var(--sans); }
+.bv-x { padding: 9px 12px; }
+.bv-now { background: var(--wash); border-radius: var(--r); box-shadow: none; }
+.bv-now.pour { background: var(--ink); color: var(--bg); box-shadow: none; }
+.bv-now.drain { background: var(--wash); }
+.bv-now.over { background: var(--wash); box-shadow: inset 0 0 0 2px var(--hl-t); }
+.bv-pill { background: var(--bg); color: var(--ink); border-radius: var(--r); font-size: var(--fs-s); font-weight: 500; letter-spacing: 0; padding: 6px 9px; }
+.pour .bv-pill { background: var(--bg); color: var(--ink); }
+.drain .bv-pill { background: #30d158; color: #000; }
+.over .bv-pill { background: var(--hl); color: var(--on-hl); }
+.bv-clock { color: var(--muted); font-size: var(--fs-m); }
+.pour .bv-clock, .pour .bv-lbl, .pour .bv-sub, .pour .bv-big small { color: color-mix(in srgb, var(--bg) 60%, var(--ink)); }
+.bv-lbl { color: var(--muted); font-size: var(--fs); font-weight: 500; }
+.bv-big { font-weight: 500; }
+.bv-big small { color: var(--muted); font-weight: 500; }
+.pour .bv-big, .pour .bv-how { color: var(--bg); }
+.idle .bv-big { color: var(--muted); }
+.bv-how { font-size: var(--fs-m); font-weight: 500; }
+.bv-sub { color: var(--muted); font-size: var(--fs); }
+.bv-sub b { color: inherit; font-size: var(--fs); font-weight: 500; }
+.pour .bv-sub b { color: var(--bg); }
+.bv-bar { background: color-mix(in srgb, var(--ink) 10%, transparent); height: 6px; border-radius: 2px; }
+.bv-bar .seg { background: color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 2px; }
+.bv-bar .seg.on { background: #ff9f0a; } .bv-bar .seg.done { background: var(--ink); }
+.pour .bv-bar { background: color-mix(in srgb, var(--bg) 18%, transparent); }
+.pour .bv-bar .seg { background: color-mix(in srgb, var(--bg) 35%, transparent); } .pour .bv-bar .seg.done { background: var(--bg); }
+.bv-bar .win { background: rgba(48, 209, 88, .45); border-radius: 2px; }
+.bv-bar .head { background: var(--ink); box-shadow: none; } .pour .bv-bar .head { background: var(--bg); }
+.bv-now.pour::after { display: none; }
+.bv-next { background: var(--wash); border-radius: var(--r); }
+.bv-nextlbl { color: var(--muted); font-size: var(--fs-s); font-weight: 500; letter-spacing: 0; }
+.bv-next strong, .bv-next .cd { font-size: var(--fs); font-weight: 500; }
+.bv-ctrls button { height: 64px; border-radius: var(--r); font: 500 var(--fs)/1 var(--sans); }
+.bv-go, .bv-drain { background: var(--ink); color: var(--bg); }
+.bv-go.running { background: var(--pill); color: var(--ink); }
+.bv-opts button[aria-pressed="true"] { color: var(--ink); }
+.bv-opts button::before { color: var(--muted); }
+.spec.key { padding-left: 0; padding-right: 0; background: none; box-shadow: none; border-radius: 0; }
+

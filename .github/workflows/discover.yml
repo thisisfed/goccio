@@ -1,0 +1,111 @@
+name: Find new roasters
+
+# By hand only: reads the public UK roaster directory, leaves out roasters already on the list, and checks whether the
+# scanner can read each new shop. With add=yes, every shop that passes goes straight on the list; otherwise the result
+# (candidates.json) is attached to the run for review.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Only check these shops (comma-separated links). Leave empty for the whole directory."
+        required: false
+        default: ""
+      contacts:
+        description: "Instead: list the public contact emails of these shops (comma-separated links)."
+        required: false
+        default: ""
+      guide:
+        description: "Instead: the roasters in the Light Roast Coffee Guide (lightroastcoffeeguide.com) not on the list yet. Type yes."
+        required: false
+        default: ""
+      rrank:
+        description: "RoasterRank country pages, comma-separated (south-korea,taiwan,japan)."
+        required: false
+        default: ""
+      coffi:
+        description: "Instead: the roasters on coffi.com/roasters not on the list yet. Type yes."
+        required: false
+        default: ""
+      handles:
+        description: "Instead: Instagram names (comma-separated): their websites are guessed, checked and read."
+        required: false
+        default: ""
+      coe:
+        description: "Instead: the roasters that bought Cup of Excellence lots (yes = this year and last, or years: 2024,2025)."
+        required: false
+        default: ""
+      add:
+        description: "Add every shop that passes (the scanner reads it, 3+ coffees, specialty) straight to the list. Type yes."
+        required: false
+        default: ""
+      diag:
+        description: "Instead: read the pages of coffees with no process and report why (nothing saved). Type yes."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private   # the scanner and Goccio's knowledge live in the private repo
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Find and check
+        env:
+          URLS: ${{ github.event.inputs.urls }}
+          DIAG: ${{ github.event.inputs.diag }}
+          CONTACTS: ${{ github.event.inputs.contacts }}
+          COFFI: ${{ github.event.inputs.coffi }}
+          GUIDE: ${{ github.event.inputs.guide }}
+          ADD: ${{ github.event.inputs.add }}
+          HANDLES: ${{ github.event.inputs.handles }}
+          RRANK: ${{ github.event.inputs.rrank }}
+          COE: ${{ github.event.inputs.coe }}
+          PYTHONUNBUFFERED: "1"   # each line in the log as it happens, so a long run can be followed
+        run: |
+          A=""; [ "$ADD" = "yes" ] && A="--add"
+          if [ -n "$RRANK" ]; then python scripts/discover.py --rrank "$RRANK" $A; exit 0; fi
+          if [ -n "$COE" ]; then python scripts/discover.py --coe "$COE" $A; exit 0; fi
+          if [ -n "$HANDLES" ]; then python scripts/discover.py --handles "$HANDLES" $A; exit 0; fi
+          if [ "$GUIDE" = "yes" ]; then python scripts/discover.py --lrg $A; exit 0; fi
+          if [ "$COFFI" = "yes" ]; then python scripts/discover.py --coffi $A; exit 0; fi
+          if [ -n "$CONTACTS" ]; then python scripts/discover.py --contacts "$CONTACTS"; exit 0; fi
+          if [ "$DIAG" = "yes" ]; then python scripts/diag_process.py; exit 0; fi
+          if [ -n "$URLS" ]; then python scripts/discover.py --urls "$URLS" $A; else python scripts/discover.py $A; fi
+      - name: Save the roasters added
+        if: github.event.inputs.add == 'yes'
+        run: |
+          git config user.name "goccio-bot"; git config user.email "bot@goccio.co.uk"
+          git diff --quiet -- data/roasters.json && { echo "No roaster added"; exit 0; }
+          # (02/12/2026) several runs at once used to collide on this file: the new lines are kept aside and put onto the newest copy each try
+          git diff -U0 -- data/roasters.json | grep '^+  {' | sed 's/^+  //; s/,$//' > /tmp/new_roasters.txt; wc -l /tmp/new_roasters.txt
+          for i in 1 2 3 4 5 6 7 8; do
+            git checkout -q -- data/roasters.json; git fetch -q origin main; git reset -q --hard origin/main
+            python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("data/roasters.json"); cur = json.loads(p.read_text()); have = {r["shop"].rstrip("/").lower() for r in cur} | {r["name"].lower() for r in cur}
+          for l in open("/tmp/new_roasters.txt"):
+              l = l.strip()
+              if not l: continue
+              r = json.loads(l)
+              if r["shop"].rstrip("/").lower() in have or r["name"].lower() in have: continue
+              cur.append(r); have.add(r["shop"].rstrip("/").lower())
+          p.write_text("[\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in cur) + "\n]\n")
+          PY
+            git add data/roasters.json; git diff --cached --quiet && { echo "Nothing new to add"; exit 0; }
+            git commit -q -m "New roasters from Find new roasters"; git push -q origin HEAD:main && exit 0; sleep $((RANDOM % 20 + 5))
+          done; exit 1
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: candidates
+          path: data/candidates.json
+          if-no-files-found: ignore

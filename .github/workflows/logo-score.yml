@@ -1,0 +1,52 @@
+name: Logo model score
+
+# By hand, after a Logo model run (02/12/2026): scores its logo_model.pt on the real bag photos kept in the private repo
+# (data/bagphotos, the crops labelled with their roaster; the logos are there too, in data/logos). Counts only: the logs of a public repo are public.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "Logo model run id. Empty: the latest run that finished."
+        required: false
+        default: ""
+  pull_request:
+    paths: [".github/workflows/logo-score.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5   # the photos and the scorer: kept beside the site, never copied into it
+        with:
+          repository: thisisfed/goccio-private
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: .private
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q open_clip_torch pillow numpy
+      - name: The model, and TinyCLIP as it started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.inputs.run }}
+        run: |
+          R="$RUN"; [ -n "$R" ] || R=$(gh run list --workflow logo-model.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          echo "Logo model run $R"; gh run download "$R" -n logo-model -D model; ls -l model
+          curl -sL --fail -o tiny8.pt https://github.com/wkcn/TinyCLIP-model-zoo/releases/download/checkpoints/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M.pt
+      - name: Score
+        run: |
+          {
+            echo "### Logo model on the real bag photos"; echo '```'
+            echo "As trained:"; python .private/scripts/logo_score.py --model model/logo_model.pt --photos .private/data/bagphotos --site .private
+            echo; echo "TinyCLIP untouched, for comparison:"; python .private/scripts/logo_score.py --model tiny8.pt --raw --photos .private/data/bagphotos --site .private
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

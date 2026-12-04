@@ -1,0 +1,28 @@
+name: Private code
+description: Brings in Goccio's private code (the scanner, Goccio's knowledge, the server code and the recipe code) from thisisfed/goccio-private, so it never sits in this public repo
+inputs:
+  token:
+    description: A read-only token for thisisfed/goccio-private (the PRIVATE_REPO_TOKEN secret)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v5
+      with:
+        repository: thisisfed/goccio-private
+        token: ${{ inputs.token }}
+        path: .private
+    - shell: bash
+      run: |
+        # scripts/ (the scanner and its tools), functions/ (Goccio's knowledge and the site's server code), workers/ (the scan clock)
+        for d in scripts functions workers; do
+          if [ -d ".private/$d" ]; then rm -rf "$d"; cp -r ".private/$d" "$d"; fi
+        done
+        # (01/12/2026) data/ there: the scanner's working files (what it learned, its lists, its watch files), kept out of this public repo
+        if [ -d ".private/data" ]; then mkdir -p data && cp .private/data/* data/ 2>/dev/null || true; fi
+        # (04/12/2026) the recipe code (site-js/ there): into js/, where index.html lists it, so the page is put together as before
+        if [ -d ".private/site-js" ]; then mkdir -p js && cp -r .private/site-js/. js/ && rm -f js/README.md; fi
+        # (04/12/2026) the Italian dictionary (site-lib/ there, the recipe's wording among it): into lib/, which the site serves as it is
+        if [ -d ".private/site-lib" ]; then mkdir -p lib && cp -r .private/site-lib/. lib/ && rm -f lib/README.md; fi
+        rm -rf .private
+        echo "Private code in place: $(ls scripts | wc -l) scripts, $(ls functions/api | wc -l) server files"

@@ -1,0 +1,54 @@
+name: "Odd coffees: answer"
+
+# A box ticked in an Odd coffees issue: "Show it" puts that held coffee on the site, "Ban it" takes it off for good
+# (scripts/odd_answer.py), then the site is published again. Free.
+on:
+  issues:
+    types: [edited]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: odd-answer
+  cancel-in-progress: false
+
+jobs:
+  answer:
+    if: contains(github.event.issue.labels.*.name, 'odd-coffees')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private   # the scanner and Goccio's knowledge live in the private repo
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Read the ticks
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          printf '%s' "$BODY" > /tmp/body.md
+          python3 scripts/odd_answer.py /tmp/body.md | tee /tmp/answer.txt
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          git config user.name "v60-scan-bot"
+          git config user.email "v60-scan-bot@users.noreply.github.com"
+          # (01/12/2026) the lists live in the private repo: saved there, then the site is published again
+          rm -rf .psave && git clone -q --depth 1 "https://x-access-token:${PRIVATE_TOKEN}@github.com/thisisfed/goccio-private.git" .psave
+          cd .psave && mkdir -p data && cp ../data/held.json ../data/approved.json ../data/banned_coffees.json data/ 2>/dev/null; git add data
+          if git diff --cached --quiet; then echo "Nothing new ticked"; exit 0; fi
+          git -c user.name=v60-scan-bot -c user.email=v60-scan-bot@users.noreply.github.com commit -qm "Odd coffees: $(cat /tmp/answer.txt)"
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase -X theirs; sleep $((i * 5)); done
+          cd .. && rm -rf .psave
+          gh workflow run deploy.yml --ref main   # a push by the bot doesn't publish by itself
+          gh issue comment ${{ github.event.issue.number }} --body "Done: $(cat /tmp/answer.txt). The site updates in a couple of minutes."

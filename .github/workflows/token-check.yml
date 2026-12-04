@@ -1,0 +1,17 @@
+name: Private token check
+# (01/12/2026) one-off: can the bots write to goccio-private? Pushes a throwaway branch and deletes it. Prints only yes or no
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: thisisfed/goccio-private
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: p
+      - run: |
+          cd p && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git checkout -q -b token-check-tmp && git commit -q --allow-empty -m "token check"
+          if git push -q origin token-check-tmp 2>/dev/null; then echo "WRITE: yes"; git push -q origin --delete token-check-tmp 2>/dev/null || echo "(branch left: token-check-tmp)"; else echo "WRITE: no"; fi

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>/* (03/12/2026) ?engine: a coffee's own page works its recipe out with the app in a hidden frame. That frame saves nothing (the visitor's choices stay theirs) and loads no list */if(/[?&]engine(&|$)/.test(location.search)){window.__engineOnly=true;try{var n0=function(){};Storage.prototype.setItem=n0;Storage.prototype.removeItem=n0;Storage.prototype.clear=n0}catch(e){}}</script>
+<script>
+/* the page shows once the coffee list has loaded (roasters and coffees counted), never later than 6 s */
+document.documentElement.classList.add("wait");
+/* the drop film plays on the first visit of the day; later visits that day get its still in a shorter header, so the coffees come up sooner */
+if (/[?&]crown\b/.test(location.search)) document.documentElement.classList.add("hero-still");   /* (29/11/2026) the crown of the drop behind the name once the film is over: off while Goccio hovers there instead; ?crown shows it */
+try { var fd = new Date(), fday = fd.getFullYear() + "-" + (fd.getMonth() + 1) + "-" + fd.getDate(); if (!/[?&]film\b/.test(location.search)) document.documentElement.classList.add("film-off"); else localStorage.setItem("v60.filmDay", fday); } catch (e) {}   /* (01/12/2026) "Remove video completely at first visit": no film on any visit; ?film still plays it */   /* noted as the page opens, not when the film starts: an iPhone in Low Power Mode refuses to play it and the page draws it frame by frame instead, so "playing" never came and every visit played it again */
+/* the Italian words, only for the Italian page: goccio.co.uk/it, or Italian picked on this device */
+try { if (/^\/it(\/|$)/.test(location.pathname) || localStorage.getItem("v60.lang") === "it") document.write('<script src="/lib/it.js?v=11"><\/script>'); } catch (e) {}
+setTimeout(() => document.documentElement.classList.remove("wait"), 6000);
+/* nothing slides into place as the page appears: no transitions until it has been on screen for two frames (26/11/2026) */
+document.documentElement.classList.add("boot");
+new MutationObserver(function (m, o) { var h = document.documentElement; if (h.classList.contains("wait")) return; o.disconnect(); window.__shownAt = performance.now(); requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.remove("boot"); }); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+</script>
+<style>
+/*= css/00-boot.css */
+</style>
+<script>
+/* The site used to live at two older addresses (below) and now lives at www.goccio.co.uk. Browser storage belongs to one
+   address, so an old address packs this device's journal, preferences and recipe into the link and the new one unpacks them. */
+(() => {
+  try {
+    const OLD = ["v60.thisisfed.xyz", "bagtocup.thisisfed.xyz", "goccio.co.uk"], NEW = "www.goccio.co.uk";
+    if (OLD.includes(location.hostname)) {
+      const carry = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("v60.")) carry[k] = localStorage.getItem(k); }
+      // the link's own part after # (a recipe: #brew=…) rides along and is put back after the carry (28/11/2026: it was dropped)
+      const tail = Object.keys(carry).length ? "#carry=" + encodeURIComponent(JSON.stringify(carry)) + (location.hash.length > 1 ? "&then=" + encodeURIComponent(location.hash) : "") : location.hash;
+      location.replace("https://" + NEW + location.pathname + location.search + tail);
+    } else if (location.hash.startsWith("#carry=")) {
+      const raw = location.hash.slice(7), at = raw.indexOf("&then="), carry = JSON.parse(decodeURIComponent(at < 0 ? raw : raw.slice(0, at)));
+      for (const [k, v] of Object.entries(carry)) if (k.startsWith("v60.") && localStorage.getItem(k) == null) localStorage.setItem(k, v);
+      history.replaceState(null, "", location.pathname + location.search + (at < 0 ? "" : decodeURIComponent(raw.slice(at + 6))));
+    }
+  } catch (e) {}
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone and iPad zoom in on any field with text under 16 px. maximum-scale stops that auto-zoom; iOS still lets you pinch to zoom. Only on iOS: elsewhere it would block pinch zoom. */
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover");</script>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Goccio: every new coffee, with its recipe before you buy</title>
+<meta name="description" content="Every new coffee, with its recipe before you buy. Specialty coffees from over 800 roasters, checked every day, each with the recipe for your brewer and grinder: grind, ratio, temperature and every step.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.goccio.co.uk/"><link rel="canonical" href="https://www.goccio.co.uk/"><link rel="alternate" hreflang="en" href="https://www.goccio.co.uk/"><link rel="alternate" hreflang="it" href="https://www.goccio.co.uk/it/"><link rel="alternate" hreflang="x-default" href="https://www.goccio.co.uk/">
+<meta property="og:site_name" content="Goccio">
+<meta property="og:title" content="Goccio: every new coffee, with its recipe before you buy">
+<meta property="og:description" content="Every new coffee, with its recipe before you buy. Specialty coffees from over 800 roasters, checked every day, each with the recipe for your brewer and grinder: grind, ratio, temperature and every step.">
+<meta property="og:image" content="https://www.goccio.co.uk/og/card-8.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Goccio: every new coffee, with its recipe before you buy, over a drop of coffee">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Goccio: every new coffee, with its recipe before you buy">
+<meta name="twitter:description" content="Every new coffee, with its recipe before you buy. Specialty coffees from over 800 roasters, checked every day, each with the recipe for your brewer and grinder: grind, ratio, temperature and every step.">
+<meta name="twitter:image" content="https://www.goccio.co.uk/og/card-8.png">
+<!-- home screen icon: Goccio, the glossy drop, on black (iPhone rounds the corners itself); the profile picture is og/goccio-profile.png -->
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=18">
+<meta name="apple-mobile-web-app-title" content="Goccio"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="/icons/site.webmanifest?v=18"><link rel="alternate" type="application/rss+xml" title="Goccio: new coffees" href="https://www.goccio.co.uk/new/feed.xml">
+<link rel="preload" href="/data/latest.json" as="fetch" crossorigin><link rel="preload" href="/fonts/alt-medium.woff2?v=3" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/alt-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=12"><link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png?v=12">
+<link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96.png?v=12"><link rel="icon" href="/favicon.ico?v=12" sizes="any">
+<script>
+/* Auto appearance follows daylight where you are (light from sunrise to sunset), not the browser's own dark setting.
+   Latitude comes from the time zone's city, longitude from its standard UTC offset; close enough for a colour scheme. */
+window.__autoDark=function(now){now=now||new Date();var z="",lat=48;try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}
+var L={Oslo:60,Stockholm:59.3,Helsinki:60.2,Copenhagen:55.7,Reykjavik:64.1,Tallinn:59.4,Riga:56.9,Vilnius:54.7,Dublin:53.3,London:51.5,Amsterdam:52.4,Berlin:52.5,Warsaw:52.2,Brussels:50.8,Prague:50.1,Paris:48.9,Vienna:48.2,Zurich:47.4,Budapest:47.5,Milan:45.5,Rome:41.9,Madrid:40.4,Lisbon:38.7,Athens:38,Istanbul:41,New_York:40.7,Chicago:41.9,Denver:39.7,Los_Angeles:34,Toronto:43.7,Vancouver:49.3,Sydney:-33.9,Melbourne:-37.8,Tokyo:35.7,Seoul:37.6,Singapore:1.3};
+var c=z.split("/").pop();if(L[c]!=null)lat=L[c];var y=now.getFullYear(),lon=-new Date(y,0,1).getTimezoneOffset()/4,
+n=Math.floor((now-new Date(y,0,0))/864e5),r=Math.PI/180,d=-23.44*Math.cos(2*Math.PI/365*(n+10))*r,
+B=2*Math.PI*(n-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),
+h=Math.acos(Math.max(-1,Math.min(1,(Math.sin(-.833*r)-Math.sin(lat*r)*Math.sin(d))/(Math.cos(lat*r)*Math.cos(d)))))/r,noon=12-lon/15-eot/60,u=now.getUTCHours()+now.getUTCMinutes()/60;
+return u<noon-h/15||u>noon+h/15;};
+try{window.__sun=function(la,lo,d){d=d||new Date();var r=Math.PI/180,y=Date.UTC(d.getUTCFullYear(),0,0),n=Math.floor((d-y)/864e5),g=2*Math.PI/365*(n-1+(d.getUTCHours()-12)/24),eq=229.18*(7.5e-5+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),c=Math.cos(90.833*r)/(Math.cos(la*r)*Math.cos(de))-Math.tan(la*r)*Math.tan(de),m=d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60,M=function(x){return((x%1440)+1440)%1440};if(c>1)return{dark:true,next:null};if(c<-1)return{dark:false,next:null};var h=Math.acos(c)/r*4,nn=720-4*lo-eq,ri=nn-h,se=nn+h,day=M(m-ri)<se-ri;return{dark:!day,next:day?M(se-m):M(ri-m)}};var t=document.documentElement.classList.contains("film-off")?"auto":"dark";/* (30/11/2026) dark while the film plays, then Auto, always */if(t==="auto"){var sp=JSON.parse(localStorage.getItem("v60.sun")||"null");t=sp&&sp.la!=null?(window.__sun(sp.la,sp.lo).dark?"dark":"light"):(window.__autoDark()?"dark":"light");}document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}
+</script>
+<style>
+/*= css/01-base.css */
+/*= css/02-warm.css */
+/*= css/03-skin.css */
+/*= css/04-skin-3.css */
+/*= css/05-hero-bags.css */
+/*= css/06-brew-roaster.css */
+/*= css/07-topbar-search.css */
+/*= css/08-type-list.css */
+/*= css/09-footer-views.css */
+/*= css/10-goccio.css */
+/*= css/11-recipe-scan.css */
+/*= css/12-late-november.css */
+/*= css/13-december.css */
+</style>
+<script>setTimeout(function(){document.documentElement.classList.add("hero-set")},2500)</script>
+</head>
+<body>
+<!-- the hero film lies over the page top, the top bar included: its black is see-through, so the drop falls across the bar into the coffee -->
+<video class="wm-video" id="wmVideo" muted playsinline webkit-playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/img/goccio-drop2.mp4?v=7" type="video/mp4"></video><video class="wm-video" id="wmLoop" muted playsinline webkit-playsinline loop preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture style="visibility:hidden" data-src="/img/goccio-ripples.mp4?v=4"></video><canvas class="wm-video" id="wmFilm" width="640" height="360" aria-hidden="true" hidden></canvas><script>try{var H=document.documentElement;if(H.classList.contains("hero-still")&&H.classList.contains("film-off"))document.getElementById("wmVideo").poster="/img/goccio-crown.jpg?v=1";}catch(e){}</script>
+<header class="top">
+  <div class="top-in">
+    <div class="mark" translate="no">Goccio</div>
+    <nav class="nav" aria-label="Sections">
+      <div class="sec-inline"><button type="button" class="sec-p" data-jump="shelves" data-sec="shelves">Coffees</button><button type="button" class="sec-p" data-jump="bags" data-sec="bags"><span class="sl">My bags</span><span class="ss">Bags</span></button><button type="button" class="sec-p" data-jump="coffee" data-sec="coffee"><span class="sl">What’s brewing?</span><span class="ss">Brewing</span></button><button type="button" class="sec-p" data-jump="recipe" data-sec="recipe">Recipe</button><button type="button" class="sec-p" data-jump="journal" data-sec="journal">Journal</button></div>
+      <button type="button" class="sec-dd" id="secDd" aria-expanded="false" aria-controls="secList"><span id="secCur">Coffees</span></button>
+      <button type="button" class="lang-btn" id="langBtn" translate="no" lang="it" aria-label="Italiano">IT</button>
+      <button type="button" class="lang-btn bags-top" id="bagsTop" aria-label="My bags"><span class="bt-n" id="bagsTopN"></span></button><script>/* (30/11/2026) the count from the first paint, never a bookmark first */try{var n=(JSON.parse(localStorage.getItem("v60.bags")||"[]")||[]).length;if(n){document.getElementById("bagsTopN").textContent=n>99?"99+":String(n);document.getElementById("bagsTop").classList.add("on")}}catch(e){}</script><button type="button" class="lang-btn bags-top" id="journalTop" aria-label="Journal"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2h9v12h-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 5.5h4M6 8h4M6 10.5h2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      <button type="button" class="theme-btn theme-ic" id="themeBtn" aria-label="Appearance"></button>
+      <svg class="drop-br" id="dropBr" aria-hidden="true" focusable="false"><path id="dropB1"/><path id="dropB2"/><path id="dropB3"/></svg><button type="button" class="tools-btn" id="toolsBtn" aria-expanded="false" aria-label="Language and appearance"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tb-v" d="M6 2v8"/><path d="M2 6h8"/></svg></button>
+    </nav>
+  </div>
+  <form class="ask-line" id="askForm" role="search" autocomplete="off">
+    <label for="askIn" class="ask-q">How do you want your coffee today?</label>
+    <div class="ask-box"><div class="ask-sug" id="askSug" hidden></div><input type="search" id="askIn" placeholder="Fruity, under £15" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="ask-segs" id="askSegs" aria-label="Find a coffee by taste, brewer and price"><label class="seg"><span class="seg-k" data-en="Taste" data-it="Gusto">Taste</span><span class="seg-v"></span><select data-seg="t" aria-label="Taste"><option value="">Any taste</option><option>Fruity</option><option>Chocolatey</option><option>Floral</option><option>Nutty</option><option>Caramel</option><option>Citrus</option><option>Berry</option><option>Decaf</option><option value="__own">Type your own…</option></select></label><label class="seg"><span class="seg-k" data-en="Brewer" data-it="Metodo">Brewer</span><span class="seg-v"></span><select data-seg="b" aria-label="Brewer"><option value="">Any brewer</option><option>V60</option><option>Chemex</option><option>AeroPress</option><option>Espresso</option><option>French press</option><option>Moka pot</option><option value="__own">Type your own…</option></select></label><label class="seg"><span class="seg-k" data-en="Price" data-it="Prezzo">Price</span><span class="seg-v"></span><select data-seg="p" aria-label="Price"><option value="">Any price</option><option value="under £10">Under £10</option><option value="£10 to £15">£10 to £15</option><option value="£15 to £20">£15 to £20</option><option value="£20 to £30">£20 to £30</option><option value="£30 to £50">£30 to £50</option><option value="£50 to £100">£50 to £100</option><option value="over £100">Over £100</option></select></label><span class="seg-type" data-en="or type anything" data-it="o scrivi quello che vuoi">or type anything</span></div><button type="submit" class="ask-go" aria-label="Find my coffee"><svg class="ask-lens" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4l3.6 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="ask-xi" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <a class="lv-mark" href="/" translate="no">Goccio</a><a class="lv-home" id="lvHome" href="/" aria-label="Back to the homepage"><svg class="x45" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a>
+    <button type="button" class="ask-goccio" id="askGoccio" aria-label="Ask Goccio"><svg viewBox="-20 -20 40 40" aria-hidden="true"><defs><radialGradient id="agFill" gradientUnits="userSpaceOnUse" cx="1.74" cy="6" r="21.6" fx="2.42" fy="8.42"><stop offset="0" stop-color="#7d4524"/><stop offset=".45" stop-color="#4c2311"/><stop offset=".85" stop-color="#261107"/><stop offset="1" stop-color="#120702"/></radialGradient><radialGradient id="agShine"><stop offset="0" stop-color="#f4dfcd" stop-opacity=".56"/><stop offset=".22" stop-color="#e9c8ae" stop-opacity=".42"/><stop offset=".5" stop-color="#cc9c7b" stop-opacity=".19"/><stop offset=".78" stop-color="#a06a48" stop-opacity=".06"/><stop offset="1" stop-color="#7d4524" stop-opacity="0"/></radialGradient><clipPath id="agClip"><path d="M -15 0 C -15 -11.61 -2.13 -15.98 0 -17.52 C 2.13 -15.98 15 -11.61 15 0 C 15 8.28 8.28 15 0 15 C -8.28 15 -15 8.28 -15 0 Z"/></clipPath></defs><g class="ag-b"><path d="M -15 0 C -15 -11.61 -2.13 -15.98 0 -17.52 C 2.13 -15.98 15 -11.61 15 0 C 15 8.28 8.28 15 0 15 C -8.28 15 -15 8.28 -15 0 Z" fill="url(#agFill)"/><g class="ag-e"><ellipse cx="-5.81" cy="-0.97" rx="2.32" ry="3.29"/><ellipse cx="5.81" cy="-0.97" rx="2.32" ry="3.29"/></g></g><g class="ag-shw"><g class="ag-shy" clip-path="url(#agClip)"><ellipse class="ag-shine" cx="0" cy="-10.2" rx="8.23" ry="5.42" fill="url(#agShine)"/></g></g></svg></button>
+  </form>
+  <div class="sec-list" id="secList" inert aria-hidden="true"><div class="sec-list-in"><button type="button" class="sec-p" data-jump="shelves" data-sec="shelves">Coffees</button><button type="button" class="sec-p" data-jump="bags" data-sec="bags">My bags</button><button type="button" class="sec-p" data-jump="coffee" data-sec="coffee">What’s brewing?</button><button type="button" class="sec-p" data-jump="recipe" data-sec="recipe">Recipe</button><button type="button" class="sec-p" data-jump="journal" data-sec="journal">Journal</button></div></div>
+</header>
+
+<main class="page">
+  <section class="sec hero-sec" aria-labelledby="h1">
+    <div class="hero">
+      <div class="wm-screen">
+        <p class="wordmark" aria-hidden="true" translate="no"><span id="wm">Goccio</span></p><script>try{var q=JSON.parse(localStorage.getItem("v60.wmY")||"null");if(q&&q.w===innerWidth&&q.h===innerHeight&&typeof q.y==="number"&&Math.abs(q.y)<120)document.currentScript.previousElementSibling.style.translate="0 "+q.y+"px";}catch(e){}</script>
+        <div class="wm-more">
+          <h1 class="wm-tagline">Every new coffee, with a recipe for your brewer</h1>
+          <p class="wm-live wm-tot" id="wmTot" hidden></p>
+          <p class="wm-ctas"><button type="button" class="btn wm-go" id="wmFind">Ask Goccio</button><button type="button" class="btn wm-bag" id="wmBag"><svg class="wb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Scan a bag <span class="beta">Beta</span></button></p><div class="bag-tiles" id="bagTiles" hidden></div>
+          <p class="wm-lead">New coffees from 2,000+ roasters, daily and free</p>
+          <p class="wm-live" id="wmLive" hidden><i class="live-dot" aria-hidden="true"></i><span id="wmLiveT"></span></p>
+        </div>
+        <button type="button" id="heroDrop" class="hero-drop" tabindex="-1" aria-hidden="true"></button><!-- (02/12/2026) Goccio's place, kept from the first paint: his drawing is put in by script, and nothing moves when it is -->
+      </div>
+      <div class="hero-row">
+      <div class="stage" id="stage">
+        <div class="scene final on"><h1 id="h1">New coffees. <span class="serif">The recipe for each bag.</span></h1></div>
+      </div>
+      <div class="hero-side">
+      <p class="hero-kick">Updated every day<span class="hero-live" id="heroLive" hidden><i class="live-dot" aria-hidden="true"></i><span id="heroLiveT"></span></span></p>
+      <p class="lede">Daily new coffees from UK, EU and global roasters. Pick one, choose your brewer, and get the right grind, temperature and steps. <span class="yours">Brewed your way.</span></p>
+      <p class="lede-need">You’ll need a scale, and ideally a grinder.</p>
+      <div class="g-ex fold">
+      <figure class="glimpse" aria-label="Example recipe: washed Ethiopia, light roast. 15 g coffee to 255 g water, 99°C, about 3:15. Pours at 0:00 to 51 g, 0:45 to 102 g, 1:10 to 153 g, 1:30 to 204 g, 1:50 to 255 g.">
+        <figcaption><span class="g-name">Washed Ethiopia, light roast</span><button type="button" class="g-tag" id="exTog" aria-expanded="false" aria-label="Show the example">Example</button></figcaption>
+        <div class="g-specs num" aria-hidden="true"><span><b>15</b><span class="arr">→</span><b>255</b> g</span><span><b>99</b>°C</span></div>
+        <ol class="g-pours num" aria-hidden="true">
+          <li style="--t:0"><span>0:00</span><b>51</b></li><li style="--t:45"><span>0:45</span><b>102</b></li><li style="--t:70"><span>1:10</span><b>153</b></li><li style="--t:90"><span>1:30</span><b>204</b></li><li style="--t:110"><span>1:50</span><b>255</b></li><li class="end"><span>3:15</span><i>Done</i></li>
+        </ol>
+      </figure>
+      </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="shelves" aria-labelledby="sh">
+    <div class="sec-head"><span class="cap" id="sh" role="heading" aria-level="2"><span class="sh-t">Coffees</span><span class="ro-title" id="roName" translate="no"></span></span><span class="ro-tools"><a class="chip ro-shop-top" id="roShopTop" target="_blank" rel="noopener" hidden>Visit shop</a><button type="button" class="chip ro-follow" id="roFollow" aria-pressed="false">Follow</button></span></div>
+    <nav class="co-tabs" id="coTabs" aria-label="Kinds of coffee"><div class="co-in"><button type="button" data-q="" data-en="New today" data-it="Nuovi oggi" aria-pressed="true">New today</button><button type="button" class="fy-tab" id="fyPill" data-en="For you" data-it="Per te" aria-pressed="false">For you</button><button type="button" data-q="reserve" data-en="Daily rare" data-it="Raro del giorno" aria-pressed="false">Daily rare</button><button type="button" id="mapTab" data-en="Map" data-it="Mappa" aria-pressed="false">Map</button><button type="button" data-q="light roast" data-en="Light roast" data-it="Tostatura chiara" aria-pressed="false">Light roast</button><button type="button" data-q="decaf" data-en="Decaf" data-it="Deca" aria-pressed="false">Decaf</button><button type="button" data-q="under £15" data-en="Under £15" data-it="Sotto 15 £" aria-pressed="false">Under £15</button></div></nav>
+    <p class="fy-note fy-top" id="followNote" hidden></p>
+    <p class="fy-note fy-top" id="fyNote" role="status" hidden></p>
+    <p class="shelf-meta" id="shelfMeta" hidden></p>
+    <div class="shelf-tools">
+      <div class="chips quick" id="quick" role="group" aria-label="Quick filters"></div>
+      <div class="opt q-row" hidden><label for="shelfQ">Search</label><div class="q-wrap"><input type="search" id="shelfQ" placeholder="Roaster, origin, flavour…"><button type="button" class="q-x" id="shelfQx" aria-label="Clear the search" hidden></button></div></div>
+      <div class="opt f-row" hidden><span id="labR">Region</span><div class="chips" id="shelfR" role="group" aria-labelledby="labR"></div><select class="shelf-sel" id="shelfRSel" aria-label="Region"></select></div>
+      <div class="opt f-row" hidden><span id="labF">Process</span><div class="chips" id="shelfF" role="group" aria-labelledby="labF"></div><select class="shelf-sel" id="shelfFSel" aria-label="Process"></select></div>
+      <div class="opt f-row" hidden><span id="labX">Extras</span><div class="chips" id="shelfX" role="group" aria-labelledby="labX"></div><select class="shelf-sel" id="shelfXSel" aria-label="Extras"></select></div>
+      <p class="fy-note" id="askNote" role="status" hidden></p>
+      <div class="curfew" id="curfew" role="status" hidden>
+        <p class="cf-h" id="cfNow">Decaf only after 14:00.</p>
+        <p class="cf-t">A cup of coffee is best finished about 9 hours before bed (Gardiner et al. 2023).</p>
+        <p class="ro-acts"><button type="button" class="ro-pill" id="cfAll">Show all coffees</button><button type="button" class="ro-pill" id="cfOff">Never do this</button></p>
+      </div>
+    </div>
+    <div class="ro-head" id="roHead" hidden>
+      <div class="ro-line"><p class="ro-v" id="roWhere" translate="no"></p></div>
+      <p class="ro-v" id="roCount"></p>
+      <p class="ro-acts"><a class="ro-pill" id="roShop" target="_blank" rel="noopener">Visit shop</a><button type="button" class="ro-pill" id="roBack">Back to all coffees</button></p>
+    </div>
+    <div class="map-view" id="mapView" hidden></div>
+    <div class="shelf loading" id="shelf" aria-busy="true"></div>
+    <button class="btn ghost more-btn" id="shelfMore" type="button" hidden aria-hidden="true">Show all</button>
+  </section>
+
+  <!-- For roasters (27/11/2026): Get your roastery listed and Ask to be removed, a page in the page at /#list and /#remove -->
+  <section class="sec lv" id="listView" aria-labelledby="lvH" hidden>
+    <h2 class="lv-title" id="lvH">Get listed or removed</h2>
+    <p class="lv-lead">Listing is free. Every new coffee you add to your shop appears in Goccio’s daily list. Each gets a recipe for the drinker’s own brewer and grinder, and a Buy link straight to your shop. Ask to be removed at any time and your coffees come off within a day.</p>
+    <p class="lv-p lv-box">Want your coffees first? A paid promotion pins your newest coffees to the top of the list for the weeks you choose, under a Paid promotion heading so drinkers know. Email us for dates and prices.</p>
+    <p class="lv-acts"><a class="lv-pill mail" href="#" data-m="ku.oc.oiccog@nu" data-s="Paid promotion">Email us</a></p>
+    <h3 class="lv-h">What you get</h3>
+    <ol class="lv-steps">
+      <li>Your new coffees in the daily list within a day of going on sale, in front of people who brew at home.</li>
+      <li>A recipe for every coffee: grind for their grinder, temperature, ratio and every pour, for V60, Chemex, AeroPress, French press and more.</li>
+      <li>A page per coffee and one for your roastery, so search engines send people looking for your coffee to you.</li>
+    </ol>
+    <h3 class="lv-h">How it works</h3>
+    <p class="lv-p">Once a day we read your shop’s public product list, as a search engine would, under our own name. We never log in or buy, and never keep or show your photos and descriptions: a product photo may be read once to teach the bag scanner what your bags look like, and what we keep is only each coffee’s name, origin, process, variety, roast, tasting notes, price and a link to your page. Ask and we stop reading it.</p>
+    <h3 class="lv-h">Ask to be listed</h3>
+    <form class="lv-form" id="lvList" novalidate>
+      <label>Website<input type="url" name="shop" required placeholder="https://" inputmode="url"></label>
+      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      <label class="lv-hp" aria-hidden="true">Leave this empty<input type="text" name="website2" tabindex="-1" autocomplete="off"></label>
+      <p class="lv-p">Sending this lets us read your shop’s public product list once a day to list your coffees.</p>
+      <button type="submit" class="lv-go">Send</button>
+      <p class="lv-msg" role="status"></p>
+    </form>
+    <h3 class="lv-h" id="lvRemove">Ask to be removed</h3>
+    <p class="lv-p">Roasters can ask to be removed at any time. Your coffees come off the site within a day, and we don’t add them back unless you ask.</p>
+    <form class="lv-form" id="lvRm" novalidate>
+      <input type="hidden" name="want" value="remove">
+      <label>Website<input type="url" name="shop" required placeholder="https://" inputmode="url"></label>
+      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      <label class="lv-hp" aria-hidden="true">Leave this empty<input type="text" name="website2" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="lv-go">Send</button>
+      <p class="lv-msg" role="status"></p>
+    </form>
+    <p class="lv-p">The email shows the request comes from the roastery, and we use it only to reply. Nothing else on this site collects or keeps personal data. <a href="/#privacy">Privacy</a>.</p>
+  </section>
+  <!-- Privacy, a page in the page at /#privacy (27/11/2026); /privacy/ stays for search engines -->
+  <section class="sec lv" id="pvView" aria-labelledby="pvH" hidden>
+    <h2 class="lv-title" id="pvH">Privacy</h2>
+    <p class="lv-lead">No accounts, no cookies, no tracking and no ads. What you save stays on your device. Only two things are counted, anonymously: how a brew tasted, and which brewer a recipe is opened for.</p>
+    <h3 class="lv-h">On your device</h3>
+    <ul class="lv-steps">
+      <li>Your equipment, water, bags, journal and settings are kept in your browser’s own storage on this device. They are never sent to us.</li>
+      <li>One exception, to make the recipes better: when you say how a brew tasted (too sour, just right or too bitter) for a coffee from Goccio’s list, that answer is counted. What is sent: the coffee (its shop link, roaster and name, already public on Goccio), your brewer, the recipe’s numbers (grind, temperature, ratio, dose), the drain time and the answer. Nothing about you: no name, no address, no device, no cookie, no id. A coffee that isn’t on Goccio’s list (one you typed, or scanned off a bag) is never sent, and neither is your note.</li>
+      <li>And one count, to know which brewers people use: each time a recipe is opened or Start brewing is pressed, one is added to that day’s number for that brewer (V60, AeroPress…). Only the brewer and the day: not the coffee, and nothing about you.</li>
+      <li>Short links we send to people (goccio.co.uk/go/…) count how many times they’re opened, by day. Nothing about who opened them.</li>
+      <li>When Goccio can’t answer a question, or you give one of its answers a 👎, the question’s words are sent so it can be taught the answer: cut to 200 characters, with anything that looks like an email, a phone number or a link taken out, plus its language. Nothing about you: no name, no address, no device. They’re kept in a private list, read once a week.</li>
+      <li>For you is worked out on this device from the coffees you save.</li>
+      <li>When you ask Goccio about the weather, your town, or your location rounded to about 1 km, is kept on this device so it doesn’t ask again. It is sent only to Open-Meteo to get the forecast. Ask about the weather “here” or “where I am” to update it.</li>
+      <li>Near you asks your browser for your location once, works out how far each roaster is on this device, and keeps it there.</li>
+      <li>When you scan a bag, the photo is read on the phone and never uploaded. Each scan adds one to a count of how scans go (a match, a coffee offered, only read, not read): no coffee and no words. Only when you correct a scan (you say yes or no to a coffee Goccio offers, type the right one after a no, or take a match off your bags straight away) is the correction sent, so the scanner learns: the coffee offered, the coffee that was right, and the words read off the label that are already on Goccio’s list (a coffee, a roaster, a place, a variety, a tasting note). Never the photo, never a word that isn’t on the list, never what you typed, and nothing about you.</li>
+      <li>Clearing this site’s data in your browser deletes all of it.</li>
+    </ul>
+    <h3 class="lv-h">What other services see</h3>
+    <ul class="lv-steps">
+      <li>The site is hosted on Cloudflare Pages. Like any host, Cloudflare sees each visit’s network address in order to send the page. We use Cloudflare Web Analytics to count visits: it sets no cookies, doesn’t fingerprint or follow you across sites, and gives us only totals (pages viewed, countries, which site sent you, device type), never who you are.</li>
+      <li>The first time you scan a bag, the label reader is downloaded from this site, like the page itself. Only if your browser can’t run it is an older reader (Tesseract) fetched from jsDelivr instead, which then sees that download.</li>
+      <li>Links to a roaster’s shop take you to their site, under their own privacy policy.</li>
+    </ul>
+    <h3 class="lv-h">Roasters</h3>
+    <ul class="lv-steps">
+      <li>Once a day we read each roaster’s public product list, under our own name and following their robots.txt. We keep each coffee’s name, origin, process, variety, roast, tasting notes, price and link, and a small copy of the roaster’s logo, kept only to teach the bag scanner to recognise a bag and never shown on the site. We never keep or show product photos or descriptions: a product photo may be read, to pick out a coffee’s tasting notes, to check that the bag scanner can read that roaster’s bags or to teach it what they look like, and only what was read or learned is kept, never the photo.</li>
+      <li>If you ask to be listed or removed, the details you send go into a private record and are used only to reply about your request. Ask and we delete them.</li>
+      <li>Roasters can <a href="/#remove">ask to be removed</a> at any time. Your coffees come off the site within a day.</li>
+    </ul>
+    <h3 class="lv-h">Questions</h3>
+    <form class="lv-form" id="pvAsk" novalidate>
+      <input type="hidden" name="want" value="ask">
+      <label>Your question<textarea name="note" required></textarea></label>
+      <label>Email, if you’d like a reply (optional)<input type="email" name="email" autocomplete="email"></label>
+      <label class="lv-hp" aria-hidden="true">Leave this empty<input type="text" name="website2" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="lv-go">Send</button>
+      <p class="lv-msg" role="status"></p>
+    </form>
+    <p class="lv-p">Updated 27/11/2026.</p>
+  </section>
+  <!-- Roasters A–Z: a page in the page at /#roasters (27/11/2026); /coffee/ stays for search engines -->
+  <section class="sec lv" id="roView" aria-labelledby="roH" hidden>
+    <h2 class="lv-title" id="roH">A / Z, roasters</h2>
+        <ul class="ro-az" id="roAz"></ul>
+  </section>
+  <section class="sec lv" id="bags" aria-labelledby="bh" hidden>
+    <div class="sec-head"><span class="cap" id="bh" role="heading" aria-level="2">My bags</span></div>
+    <div class="bag-empty" id="bagEmpty" hidden><p>Tap Save on a coffee to see how fresh it is and how much is left. <a href="/" id="bagEmptyGo">Find a coffee</a>.</p></div>
+    <div class="shelf" id="bagList"></div>
+  </section>
+
+  <section class="sec" id="gear" aria-labelledby="gh" hidden>
+    <div class="sec-head"><span class="cap" id="gh" role="heading" aria-level="2">My equipment</span></div>
+    <button type="button" class="gear-dd gear-intro" id="gearIntro">Add your brewer and grinder for exact recipes</button>
+    <div class="setup" id="setup" hidden><p class="su-q" id="suQ"></p><div class="chips" id="suC" role="group" aria-labelledby="suQ"></div></div>
+    <div class="gear-tools">
+      <div class="opt"><span id="labGB">Brewers</span><div class="chips" id="gearB" role="group" aria-labelledby="labGB"></div></div>
+      <div class="opt"><span id="labGG">Grinders</span><div class="g-cell"><div class="chips" id="gearG" role="group" aria-labelledby="labGG"></div></div></div>
+
+    </div>
+  </section>
+
+  <section class="sec" id="coffee" aria-labelledby="askLbl">
+    <div class="ask">
+      <label for="coffeeIn" id="askLbl">What’s brewing?</label>
+      <div class="field">
+        <textarea id="coffeeIn" rows="2" enterkeyhint="go" placeholder="What the bag says: XYZ Roastery, Ethiopia, washed, light roast"></textarea>
+        <button class="btn" id="go" type="button" aria-label="Build recipe"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="detected" id="detected" aria-live="polite"></div>
+      <div class="need" id="need" hidden></div>
+      <div class="kit" id="kit">
+  <div class="opt scan-opt"><span>Coffee</span><div class="scan-row"><button type="button" class="chip" id="scanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Scan the bag<span class="beta">Beta</span></button><span class="scan-msg" id="scanMsg" aria-live="polite"></span>
+        <input type="file" accept="image/*" capture="environment" id="scanIn" hidden></div></div>
+        <div class="scan-review" id="scanReview" hidden></div>
+        <details class="adj" id="moreOpts"><summary><span class="adj-l">Bag details</span><span class="adj-s" id="bagSum"></span></summary>
+          <div class="opts" id="opts-more"></div>
+        </details>
+        <div class="opts" id="opts-kit"></div>
+        <div class="opts" id="opts-dose"></div>
+        <div class="opt" id="millOpt"><span>Grinder</span><div class="mill-cell"><div class="kit-mill">
+          <select id="millSel" aria-label="Your grinder"></select><button type="button" id="millBtn" class="mill-btn" aria-expanded="false" aria-controls="millChips"></button><div class="chips" id="millOwn" role="group" aria-label="Your grinder" hidden></div>
+        </div><div class="chips" id="millChips" role="group" aria-label="Your grinder" hidden></div><div class="zr-ctl zr-opt" id="zrCtl"><span class="zr-lbl" id="zrLbl">Adjust clicks</span><div class="step" role="group" aria-labelledby="zrLbl"><button type="button" id="zMinus" aria-label="Zero offset one click lower"><svg viewBox="0 0 12 12" aria-hidden="true" width="10" height="10"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="zVal">0</span><button type="button" id="zPlus" aria-label="Zero offset one click higher"><svg viewBox="0 0 12 12" aria-hidden="true" width="10" height="10"><path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div></div>
+        <div class="opt" id="waterOpt"><span>Water</span><div class="w-row" id="waterNow"><div class="w-body" id="wBody"></div><p class="w-adv" id="wAdv"></p><button type="button" id="wNow" hidden></button></div></div>
+      </div>
+      <details class="adj" id="adjOpts" open><summary><span class="adj-l">Adjust</span><span class="adj-s" id="adjSum"></span></summary>
+      <div class="opts" id="opts-main"></div>
+      </details>
+      <input type="file" accept="image/*" capture="environment" id="roastPhotoIn" hidden>
+      <input type="file" accept="image/*" id="gdPhotoIn" hidden>
+    </div>
+    <p class="wb-sign"><span class="gdrop" id="gdrop" role="button" tabindex="0" aria-label="Ask Goccio about coffee" aria-expanded="false"><svg viewBox="-32 -56 64 60" aria-hidden="true"><defs><radialGradient id="gdFill" gradientUnits="userSpaceOnUse" cx="1.8" cy="-9.3" r="22.3" fx="2.5" fy="-6.8"><stop offset="0" stop-color="#7d4524"/><stop offset=".38" stop-color="#4c2311"/><stop offset=".78" stop-color="#261107"/><stop offset="1" stop-color="#120702"/></radialGradient><linearGradient id="gdStripes" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0000" stop-color="#8ebd3c"/><stop offset="0.1667" stop-color="#8ebd3c"/><stop offset="0.1667" stop-color="#eec43e"/><stop offset="0.3333" stop-color="#eec43e"/><stop offset="0.3333" stop-color="#df6527"/><stop offset="0.5000" stop-color="#df6527"/><stop offset="0.5000" stop-color="#b1132f"/><stop offset="0.6667" stop-color="#b1132f"/><stop offset="0.6667" stop-color="#9421a7"/><stop offset="0.8333" stop-color="#9421a7"/><stop offset="0.8333" stop-color="#5a9fd9"/><stop offset="1.0000" stop-color="#5a9fd9"/></linearGradient><radialGradient id="gdShine"><stop offset="0" stop-color="#f4dfcd" stop-opacity=".56"/><stop offset=".22" stop-color="#e9c8ae" stop-opacity=".42"/><stop offset=".5" stop-color="#cc9c7b" stop-opacity=".19"/><stop offset=".78" stop-color="#a06a48" stop-opacity=".06"/><stop offset="1" stop-color="#7d4524" stop-opacity="0"/></radialGradient><radialGradient id="gdGlow"><stop offset="0" stop-color="#bfe3ff" stop-opacity=".55"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/></radialGradient></defs><g class="gd-all"><path class="gd-arm" d=""/><path class="gd-arm" d=""/><path class="gd-b" d=""/><path class="gd-butt" d=""/><g class="gd-e"><ellipse class="gd-l" cx="-6" cy="-12" rx="2.4" ry="3.4"/><ellipse class="gd-r" cx="6" cy="-12" rx="2.4" ry="3.4"/></g><ellipse class="gd-h" cx="0" cy="0" rx="8.5" ry="5.6"/><ellipse class="gd-glow" cx="0" cy="-9" rx="12" ry="9" fill="url(#gdGlow)"/><g class="gd-fone"><rect class="gd-fone-b" x="-4" y="-6" width="8" height="12.5" rx="1.6"/><path class="gd-fone-logo" d="M -2.025 0.419 C -2.025 -1.148 -0.288 -1.736 0.000 -1.945 C 0.288 -1.736 2.025 -1.148 2.025 0.419 C 2.025 1.537 1.117 2.445 0.000 2.445 C -1.117 2.445 -2.025 1.537 -2.025 0.419 Z" fill="url(#gdStripes)"/><rect class="gd-fone-b gd-fone-2" x="4.3" y="-6" width="8" height="12.5" rx="1.6" opacity="0"/></g></g><g class="gd-n"></g></svg></span><span class="gd-beta" aria-hidden="true" translate="no">Beta</span><span class="gd-hint" id="gdHint" hidden>Hi, I’m Goccio and I answer your coffee questions.</span><span class="gd-talk" id="gdTalk" role="dialog" aria-label="Goccio" hidden><button type="button" class="gd-x" id="gdX" aria-label="Close"><svg class="x45" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="gd-say" id="gdSay" aria-live="polite"></span><span class="gd-chips" id="gdChips"></span><span class="gd-ask"><input id="gdIn" type="text" enterkeyhint="send" autocomplete="off" placeholder="Ask Goccio about coffee" aria-label="Ask Goccio"><button type="button" id="gdMic" aria-label="Ask out loud" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5v3M5 4v8M8 2v12M11 4.5v7M14 6.5v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button type="button" id="gdCam" aria-label="Send a photo of a bag or of beans"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5a1 1 0 0 1 1-1h2l1.2-1.6h3.6L11 4.5h2a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8.6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button type="button" id="gdGo" aria-label="Ask"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span>Brew something good.<span class="gd-hint" id="gdHint" role="button" tabindex="0" hidden>Hi, I’m Goccio. Shall we brew one together?</span></p>
+  </section>
+
+  <section class="sec" id="recipe" aria-labelledby="rtitle">
+    <div class="sec-head"><span class="cap" id="recHead" role="heading" aria-level="2"><span id="recTitle">Recipe</span></span><span class="cap" id="rsource"></span></div>
+    <p class="crowd" id="crowd" hidden></p>
+    <div class="r-title">
+      <div class="r-kick"><span class="method" id="rmethod"></span><span class="cap" id="rgoal"></span><span class="zero-pill" id="rzero" hidden></span></div>
+      <h2 id="rtitle"></h2>
+      <p class="r-read" id="rread"></p>
+    </div>
+    <div class="rbody" id="rbody">
+    <div class="adjusted" id="adjusted" hidden></div>
+    <div class="specs" id="specs"></div>
+    <div class="ro-rec" id="roRec" hidden></div>
+    <div class="cf-nudge" id="cfNudge" role="status" hidden>
+      <p class="cf-h">It’s after 2 pm. Fine for some, but it may keep you up. Got a decaf?</p>
+      <p class="ro-acts cf-row"><button type="button" class="ro-pill" id="cfDecafs">Show decafs</button><button type="button" class="ro-pill" id="cfFine">Brew anyway</button><button type="button" class="ro-pill" id="cfNever">Don’t ask again</button></p>
+    </div>
+    <div class="mine-bar" id="mineBar"></div>
+    <div class="mine-ed" id="mineEd" hidden></div>
+    <div class="zero-row" id="zeroRow"><div class="zr-math num" id="zrMath" aria-label="How the clicks add up"></div></div>
+    <p class="tech-lbl" id="techLbl">How to pour</p><div class="tech" id="tech"></div>
+    <button class="btn go-big" id="startBrew" type="button"><span>Start brewing</span><span class="num" id="startSum"></span></button>
+    <table class="pours" aria-label="Pour schedule">
+      <thead><tr><th>At</th><th>Target</th><th>Pour</th><th>How</th></tr></thead>
+      <tbody id="pourRows"></tbody>
+    </table>
+    <p class="pour-note" id="pourNote">Targets shown to 0.1 g. Pour to the nearest gram on your scale.</p>
+    <div class="cols two">
+      <div class="col" id="tdsCol"><h3>Expected strength</h3><div class="big" id="tds"></div><p id="tdsNote"></p></div>
+      <div class="col" id="cupCol"><h3 id="cupH">Likely in the cup</h3><div class="notes-list" id="cupNotes"></div><p id="cupNote"></p></div>
+    </div>
+    <details class="clk xp" id="whyBox"><summary>Why this recipe <span class="muted" id="whyHint"></span></summary><ul id="why"></ul></details>
+    <details class="clk xp" id="expBox"><summary>What to expect</summary><ul id="expect"></ul></details>
+    <details class="clk xp" id="dialBox"><summary>Dial it in: change one thing per brew</summary><ul id="dial"></ul></details>
+    <details class="clk xp" id="clkHow"><summary>How the C40 clicks were set <span class="muted" id="clkSumm" hidden></span></summary><div class="clk-body" id="clkBody"></div></details>
+    <div class="share">
+      <button type="button" class="row-more share-more" aria-expanded="false" aria-label="Copy, share or save"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tb-v" d="M6 2v8"/><path d="M2 6h8"/></svg></button>
+      <button class="btn ico-btn" id="copyBtn" type="button" aria-label="Copy recipe"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.2V3A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="btn ico-btn" id="linkBtn" type="button" aria-label="Share link"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V1.8M5 4.5l3-3 3 3M4.5 7.5H4A1.5 1.5 0 0 0 2.5 9v4A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V9A1.5 1.5 0 0 0 12 7.5h-.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="btn" id="bagBtn" type="button" aria-pressed="false"></button>
+      <a class="btn" id="buyBtn" target="_blank" rel="noopener" hidden>Buy this bag</a>
+      <button class="btn" id="calBtn" type="button" hidden>Remind me to strain</button>
+    </div>
+    <div class="hs-nudge" id="hsNudge" role="note" hidden><p class="hs-t" id="hsT"></p><button type="button" class="btn hs-go" id="hsGo" hidden>Add</button><button type="button" class="hs-x" id="hsX" aria-label="Not now"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+    </div>
+  </section>
+
+  <section class="sec lv" id="journal" aria-labelledby="jh" hidden>
+    <div class="sec-head"><span class="cap" id="jh" role="heading" aria-level="2">Journal</span></div>
+    <div class="log quick" id="logBox">
+      <p class="dd-lead" id="ddLead" hidden></p>
+      <div class="opt dd" id="ddRow"><label for="ddIn">Drained at</label>
+        <div class="dd-in"><input id="ddIn" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="3:20" aria-describedby="ddHint"></div><p class="muted" id="ddHint"></p></div>
+      <div class="quick-taste" id="quickTaste"><p class="qt-q">How was it?</p><p class="qt-btns"><button type="button" class="chip" data-qt="sour">Too sour</button><button type="button" class="chip" data-qt="balanced">Just right</button><button type="button" class="chip" data-qt="bitter">Too bitter</button></p><p class="qt-more"><a href="#" id="qtMore">More detail</a></p></div>
+      <p class="muted log-first" id="logFirst" hidden>Log your first brew: the next recipe adjusts to how it tasted.</p>
+      <div class="opt"><span id="logTitle">Anything else? Tap all that apply.</span><div class="taste" id="tasteChips" role="group" aria-labelledby="logTitle"></div></div>
+      <textarea id="logNote" placeholder="Note (optional)"></textarea>
+      <div class="suggest" id="suggest" hidden></div>
+      <div class="share"><button class="btn" id="saveLog" type="button">Save to journal</button></div>
+    </div>
+    <div class="journal" id="journalList"></div>
+  </section>
+
+
+
+
+  <section class="sec outro" id="outroSec" aria-label="How it learns">
+    <p class="litext" id="litext"><span class="outro-end on">Brew something good.</span></p>
+    <div class="outro-acts"><button type="button" class="hero-pill" data-jump="recipe">Back to recipe</button></div>
+  </section>
+
+  <footer>
+    <div class="fcol">
+    <details class="foot-x foot-ex" id="footEx"><summary class="foot-note refs-h">Example</summary></details>
+    <details class="foot-x disc" open><summary class="foot-note refs-h">Disclaimer</summary>
+    <p class="foot-note">Coffees come from roasters’ own shop listings, checked every day. Not affiliated with any roaster. Roasters can ask to be removed at any time. Your journal, bags, equipment, scan photos and settings stay on this device. Only how a brew of a listed coffee tasted is counted, anonymously, to make the recipes better.</p>
+    </details>
+    </div>
+    <div class="fcol f-meth">
+    <details class="foot-x"><summary class="foot-note refs-h">Methods</summary>
+    <ul class="refs meth">
+      <li><span class="rt">V60</span>James Hoffmann’s Better 1-Cup and Ultimate V60, Tetsu Kasuya’s 4:6 and 10-Pour, Scott Rao’s bloom &amp; spin, Onyx Coffee Lab’s V60, CAFEC’s Osmotic Flow (ratio, temperature and technique; the pour weights and times are ours), Matt Winton’s Five-Pour, Lance Hedrick’s double bloom.</li>
+      <li><span class="rt">V60 NEO</span>Every V60 method, 2 clicks finer and about 15 s shorter, because the same recipe drained 34 s faster in the NEO in Gizmodo Japan’s side-by-side. Pours centre-out, bed kept covered, as Barista Magazine’s test drive advises. Hario publishes no NEO recipe, so this is our estimate. Tetsu Kasuya’s 10-Pour is written for the NEO and keeps its own grind.</li>
+      <li><span class="rt">Kalita Wave</span>George Howell’s 155 guide.</li>
+      <li><span class="rt">April Brewer</span>April Coffee’s base recipe.</li>
+      <li><span class="rt">Orea</span>Martin Wölfl’s 2024 World Brewers Cup recipe, as Orea gives it (The Champ).</li>
+      <li><span class="rt">Melitta</span>The technique is from Revelator Coffee’s Melitta guide (bloom, circles off the paper, pause and carry on); the weights, ratio and temperature are ours.</li>
+      <li><span class="rt">Origami</span>Carlos Medina’s 2023 World Brewers Cup recipe.</li>
+      <li><span class="rt">Chemex</span>Blue Bottle’s brew guide, its five pours scaled to the dose.</li>
+      <li><span class="rt">Hario Switch</span>Tetsu Kasuya’s Hybrid Method.</li>
+      <li><span class="rt">Clever Dripper</span>James Hoffmann’s Ultimate Clever technique.</li>
+      <li><span class="rt">AeroPress</span>James Hoffmann’s Ultimate AeroPress technique, standard way up. Inverted, picked in the chat, is our adaptation of it: the same times, upside down, with at most 220 g in the chamber. Tim Wendelboe’s café recipe.</li>
+      <li><span class="rt">French Press</span>James Hoffmann’s Ultimate French Press technique.</li>
+      <li><span class="rt">Espresso</span>The modern 1:2 in about 25–30 s, after James Hoffmann’s Understanding Espresso series; longer for lighter roasts, shorter for a ristretto.</li>
+      <li><span class="rt">Bialetti Moka Express</span>James Hoffmann’s Ultimate Moka Pot technique.</li>
+      <li><span class="rt">Cupping</span>The SCA cupping protocol (8.25 g to 150 ml, 93°C, break at 3 to 5 minutes; we use 4).</li>
+      <li><span class="rt">Moccamaster</span>Moccamaster’s own guide gives 55 g a litre: that is Light &amp; sweet here. Balanced is 60 g, the strong end of the SCA’s 55 g a litre, give or take 10%.</li>
+      <li><span class="rt">Cold brew</span>The ratio and dilution are from Ceremony Coffee’s guide; the 12 to 18 hour fridge steep is ours, in line with Liang et al. 2024.</li>
+      <li><span class="rt">Grind</span>Comandante C40 clicks, counted from zero. Other grinders converted from those clicks with Honest Coffee Guide’s grind charts.</li>
+    </ul>
+    </details>
+    </div>
+    <div class="fcol3">
+    <div class="fcol f-src">
+    <details class="foot-x"><summary class="foot-note refs-h">Sources</summary>
+    <ol class="refs">
+      <li>Batali, M. E., Ristenpart, W. D., &amp; Guinard, J.-X. (2020). <span class="rt">Brew temperature, at fixed brew strength and extraction, has little impact on the sensory profile of drip brew coffee</span>. <i>Scientific Reports</i>, 10, 16450. <a href="https://doi.org/10.1038/s41598-020-73341-4" target="_blank" rel="noopener">doi.org/10.1038/s41598-020-73341-4</a></li>
+      <li>Batali, M. E., Lim, L. X., Liang, J., Yeager, S. E., Thompson, A. N., Han, J., Ristenpart, W. D., &amp; Guinard, J.-X. (2022). <span class="rt">Sensory analysis of full immersion coffee: cold brew is more floral, and less bitter, sour, and rubbery than hot brew</span>. <i>Foods</i>, 11, 2440. <a href="https://doi.org/10.3390/foods11162440" target="_blank" rel="noopener">doi.org/10.3390/foods11162440</a></li>
+      <li>Cameron, M. I., Morisco, D., Hofstetter, D., Uman, E., Wilkinson, J., Kennedy, Z. C., Fontenot, S. A., Lee, W. T., Hendon, C. H., &amp; Foster, J. M. (2020). <span class="rt">Systematically improving espresso: insights from mathematical modeling and experiment</span>. <i>Matter</i>, 2(3), 631–648. <a href="https://doi.org/10.1016/j.matt.2019.12.019" target="_blank" rel="noopener">doi.org/10.1016/j.matt.2019.12.019</a></li>
+      <li>Cordoba, N., Pataquiva, L., Osorio, C., Moreno Moreno, F. L., &amp; Ruiz, R. Y. (2019). <span class="rt">Effect of grinding, extraction time and type of coffee on the physicochemical and flavour characteristics of cold brew coffee</span>. <i>Scientific Reports</i>, 9, 8440. <a href="https://doi.org/10.1038/s41598-019-44886-w" target="_blank" rel="noopener">doi.org/10.1038/s41598-019-44886-w</a></li>
+      <li>Cotter, A. R., &amp; Hopfer, H. (2018). <span class="rt">The effects of storage temperature on the aroma of whole bean arabica coffee evaluated by coffee consumers and HS-SPME-GC-MS</span>. <i>Beverages</i>, 4(3), 68. <a href="https://doi.org/10.3390/beverages4030068" target="_blank" rel="noopener">doi.org/10.3390/beverages4030068</a></li>
+      <li>Cotter, A. R., Batali, M. E., Ristenpart, W. D., &amp; Guinard, J.-X. (2021). <span class="rt">Consumer preferences for black coffee are spread over a wide range of brew strengths and extraction yields</span>. <i>Journal of Food Science</i>, 86(1), 194–205. <a href="https://doi.org/10.1111/1750-3841.15561" target="_blank" rel="noopener">doi.org/10.1111/1750-3841.15561</a></li>
+      <li>Crozier, T. W. M., Stalmach, A., Lean, M. E. J., &amp; Crozier, A. (2012). <span class="rt">Espresso coffees, caffeine and chlorogenic acid intake: potential health implications</span>. <i>Food &amp; Function</i>, 3(1), 30–33. <a href="https://doi.org/10.1039/C1FO10240K" target="_blank" rel="noopener">doi.org/10.1039/C1FO10240K</a></li>
+      <li>EFSA Panel on Dietetic Products, Nutrition and Allergies (2015). <span class="rt">Scientific opinion on the safety of caffeine</span>. <i>EFSA Journal</i>, 13(5), 4102. <a href="https://doi.org/10.2903/j.efsa.2015.4102" target="_blank" rel="noopener">doi.org/10.2903/j.efsa.2015.4102</a></li>
+      <li>Frost, S. C., Ristenpart, W. D., &amp; Guinard, J.-X. (2019). <span class="rt">Effect of basket geometry on the sensory quality and consumer acceptance of drip brewed coffee</span>. <i>Journal of Food Science</i>. <a href="https://doi.org/10.1111/1750-3841.14696" target="_blank" rel="noopener">doi.org/10.1111/1750-3841.14696</a></li>
+      <li>Frost, S. C., Ristenpart, W. D., &amp; Guinard, J.-X. (2020). <span class="rt">Effects of brew strength, brew yield, and roast on the sensory quality of drip brewed coffee</span>. <i>Journal of Food Science</i>, 85(8), 2530–2543. <a href="https://doi.org/10.1111/1750-3841.15326" target="_blank" rel="noopener">doi.org/10.1111/1750-3841.15326</a></li>
+      <li>Fuller, M., &amp; Rao, N. Z. (2017). <span class="rt">The effect of time, roasting temperature, and grind size on caffeine and chlorogenic acid concentrations in cold brew coffee</span>. <i>Scientific Reports</i>, 7, 17979. <a href="https://doi.org/10.1038/s41598-017-18247-4" target="_blank" rel="noopener">doi.org/10.1038/s41598-017-18247-4</a></li>
+      <li>Gardiner, C., Weakley, J., Burke, L. M., Roach, G. D., Sargent, C., Maniar, N., Townshend, A., &amp; Halson, S. L. (2023). <span class="rt">The effect of caffeine on subsequent sleep: a systematic review and meta-analysis</span>. <i>Sleep Medicine Reviews</i>, 69, 101764. <a href="https://doi.org/10.1016/j.smrv.2023.101764" target="_blank" rel="noopener">doi.org/10.1016/j.smrv.2023.101764</a></li>
+      <li>Gardiner, C. L., Weakley, J., Burke, L. M., Fernandez, F., Johnston, R. D., Leota, J., Russell, S., Munteanu, G., Townshend, A., &amp; Halson, S. L. (2025). <span class="rt">Dose and timing effects of caffeine on subsequent sleep: a randomized clinical crossover trial</span>. <i>Sleep</i>, 48(4), zsae230. <a href="https://doi.org/10.1093/sleep/zsae230" target="_blank" rel="noopener">doi.org/10.1093/sleep/zsae230</a></li>
+      <li>Gloess, A. N., Schönbächler, B., Klopprogge, B., D’Ambrosio, L., Chatelain, K., Bongartz, A., Strittmatter, A., Rast, M., &amp; Yeretzian, C. (2013). <span class="rt">Comparison of nine common coffee extraction methods: instrumental and sensory analysis</span>. <i>European Food Research and Technology</i>, 236(4), 607–627. <a href="https://doi.org/10.1007/s00217-013-1917-x" target="_blank" rel="noopener">doi.org/10.1007/s00217-013-1917-x</a></li>
+      <li>Guinard, J.-X., Frost, S., Batali, M., Cotter, A., Lim, L. X., &amp; Ristenpart, W. D. (2023). <span class="rt">A new Coffee Brewing Control Chart relating sensory properties and consumer liking to brew strength, extraction yield, and brew ratio</span>. <i>Journal of Food Science</i>, 88(5), 2168–2177. <a href="https://doi.org/10.1111/1750-3841.16531" target="_blank" rel="noopener">doi.org/10.1111/1750-3841.16531</a></li>
+      <li>Hendon, C. H., Colonna-Dashwood, L., &amp; Colonna-Dashwood, M. (2014). <span class="rt">The role of dissolved cations in coffee extraction</span>. <i>Journal of Agricultural and Food Chemistry</i>, 62(21), 4947–4950. <a href="https://doi.org/10.1021/jf501687c" target="_blank" rel="noopener">doi.org/10.1021/jf501687c</a></li>
+      <li>Lee, W. T., Smith, A., &amp; Arshad, A. (2023). <span class="rt">Uneven extraction in coffee brewing</span>. <i>Physics of Fluids</i>, 35(5), 054110. <a href="https://doi.org/10.1063/5.0138998" target="_blank" rel="noopener">doi.org/10.1063/5.0138998</a></li>
+      <li>Liang, J., Chan, K. C., &amp; Ristenpart, W. D. (2021). <span class="rt">An equilibrium desorption model for the strength and extraction yield of full immersion brewed coffee</span>. <i>Scientific Reports</i>, 11, 6904. <a href="https://doi.org/10.1038/s41598-021-85787-1" target="_blank" rel="noopener">doi.org/10.1038/s41598-021-85787-1</a></li>
+      <li>Liang, J., Batali, M. E., Routt, C., Ristenpart, W. D., &amp; Guinard, J.-X. (2024). <span class="rt">Sensory analysis of the flavor profile of full immersion hot, room temperature, and cold brewed coffee over time</span>. <i>Scientific Reports</i>, 14, 19298. <a href="https://doi.org/10.1038/s41598-024-69867-6" target="_blank" rel="noopener">doi.org/10.1038/s41598-024-69867-6</a></li>
+      <li>Lindsey, Z. R., Williams, J. R., Burgess, J. S., Moore, N. T., &amp; Splichal, P. M. (2024). <span class="rt">Caffeine content in filter coffee brews as a function of degree of roast and extraction yield</span>. <i>Scientific Reports</i>, 14, 29126. <a href="https://doi.org/10.1038/s41598-024-80385-3" target="_blank" rel="noopener">doi.org/10.1038/s41598-024-80385-3</a></li>
+      <li>Ludwig, I. A., Mena, P., Calani, L., Cid, C., Del Rio, D., Lean, M. E. J., &amp; Crozier, A. (2014). <span class="rt">Variations in caffeine and chlorogenic acid contents of coffees: what are we drinking?</span> <i>Food &amp; Function</i>, 5(8), 1718–1726. <a href="https://doi.org/10.1039/C4FO00290C" target="_blank" rel="noopener">doi.org/10.1039/C4FO00290C</a></li>
+      <li>Moroney, K. M., Lee, W. T., O’Brien, S. B. G., Suijver, F., &amp; Marra, J. (2015). <span class="rt">Modelling of coffee extraction during brewing using multiscale methods: an experimentally validated model</span>. <i>Chemical Engineering Science</i>, 137, 216–234. <a href="https://doi.org/10.1016/j.ces.2015.06.003" target="_blank" rel="noopener">doi.org/10.1016/j.ces.2015.06.003</a></li>
+      <li>Park, E., Young, M., &amp; Mathijssen, A. J. T. M. (2025). <span class="rt">Pour-over coffee: mixing by a water jet impinging on a granular bed with avalanche dynamics</span>. <i>Physics of Fluids</i>, 37(4), 043332. <a href="https://doi.org/10.1063/5.0257924" target="_blank" rel="noopener">doi.org/10.1063/5.0257924</a></li>
+      <li>Ristenpart, W. D., Cotter, A. R., &amp; Guinard, J.-X. (2022). <span class="rt">Impact of beverage temperature on consumer preferences for black coffee</span>. <i>Scientific Reports</i>, 12, 20621. <a href="https://doi.org/10.1038/s41598-022-23904-4" target="_blank" rel="noopener">doi.org/10.1038/s41598-022-23904-4</a></li>
+      <li>Rune, C. J. B., Steen, I., Kjærgaard, E. R., Maroun, Z., Bredie, W. L. P., &amp; Kjaergaard, H. G. (2026). <span class="rt">Impact of water composition on coffee sensory properties: a comprehensive analysis</span>. <i>Journal of Food Science</i>, 91(9), e71434. <a href="https://doi.org/10.1111/1750-3841.71434" target="_blank" rel="noopener">doi.org/10.1111/1750-3841.71434</a></li>
+      <li>Santanatoglia, A., Cespi, M., Perinelli, D. R., Fioretti, L., Sagratini, G., Vittori, S., &amp; Caprioli, G. (2023). <span class="rt">Impact of the human factor on the reproducibility of different coffee brewing methods</span>. <i>Journal of Food Composition and Analysis</i>, 124, 105698. <a href="https://doi.org/10.1016/j.jfca.2023.105698" target="_blank" rel="noopener">doi.org/10.1016/j.jfca.2023.105698</a></li>
+      <li>Schmieder, B. K. L., Pannusch, V. B., Vannieuwenhuyse, L., Briesen, H., &amp; Minceva, M. (2023). <span class="rt">Influence of flow rate, particle size, and temperature on espresso extraction kinetics</span>. <i>Foods</i>, 12(15), 2871. <a href="https://doi.org/10.3390/foods12152871" target="_blank" rel="noopener">doi.org/10.3390/foods12152871</a></li>
+      <li>Smrke, S., Adam, J., Mühlemann, S., Lantz, I., &amp; Yeretzian, C. (2022). <span class="rt">Effects of different coffee storage methods on coffee freshness after opening of packages</span>. <i>Food Packaging and Shelf Life</i>, 33, 100893. <a href="https://doi.org/10.1016/j.fpsl.2022.100893" target="_blank" rel="noopener">doi.org/10.1016/j.fpsl.2022.100893</a></li>
+      <li>Smrke, S., Eiermann, A., &amp; Yeretzian, C. (2024). <span class="rt">The role of fines in espresso extraction dynamics</span>. <i>Scientific Reports</i>, 14, 5612. <a href="https://doi.org/10.1038/s41598-024-55831-x" target="_blank" rel="noopener">doi.org/10.1038/s41598-024-55831-x</a></li>
+      <li>Uman, E., et al. (2016). <span class="rt">The effect of bean origin and temperature on grinding roasted coffee</span>. <i>Scientific Reports</i>, 6, 24483. <a href="https://doi.org/10.1038/srep24483" target="_blank" rel="noopener">doi.org/10.1038/srep24483</a></li>
+      <li>Specialty Coffee Association (2018). <span class="rt">Water Quality Handbook and water chart</span>: <span class="i18n">total hardness 50–175 ppm, alkalinity 40–75 ppm (as CaCO₃)</span>. <a href="https://sca.coffee" target="_blank" rel="noopener">sca.coffee</a></li>
+      <li>April Coffee. <span class="rt">Coffee recipes: base recipe with the April Brewer</span>. <a href="https://www.aprilcoffeeroasters.com/pages/coffee-inf-recipes" target="_blank" rel="noopener">aprilcoffeeroasters.com</a></li>
+      <li>Blue Bottle Coffee. <span class="rt">Chemex brew guide</span>. <a href="https://bluebottlecoffee.com/brew-guides/chemex" target="_blank" rel="noopener">bluebottlecoffee.com</a></li>
+      <li>Ceremony Coffee. <span class="rt">Cold brew guide</span>. <a href="https://ceremonycoffee.com/pages/cold-brew-guide" target="_blank" rel="noopener">ceremonycoffee.com</a></li>
+      <li>Hedrick, L. <span class="rt">The world’s best pourover (with my recipes)</span> [Video]. YouTube. <a href="https://www.youtube.com/watch?v=wZst-D3eUm0" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Hoffmann, J. <span class="rt">A better 1 cup V60 technique</span> [Video]. YouTube. <a href="https://www.youtube.com/watch?v=1oB1oDrDkHM" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Hoffmann, J. <span class="rt">Understanding espresso</span> <span class="i18n">[Video series]</span>. YouTube. <a href="https://www.youtube.com/results?search_query=James+Hoffmann+Understanding+Espresso" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Hoffmann, J. <span class="rt">The ultimate AeroPress technique</span> [Video]. YouTube. <a href="https://www.youtube.com/watch?v=j6VlT_jUVPc" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Hoffmann, J. <span class="rt">The ultimate Clever Dripper technique</span> [Video]. YouTube. <a href="https://www.youtube.com/watch?v=RpOdennxP24" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Hoffmann, J. <span class="rt">The ultimate French Press technique</span> [Video]. YouTube. <a href="https://www.youtube.com/results?search_query=James+Hoffmann+The+Ultimate+French+Press+Technique" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Hoffmann, J. <span class="rt">The ultimate moka pot technique</span> [Video]. YouTube. <a href="https://www.youtube.com/results?search_query=James+Hoffmann+The+Ultimate+Moka+Pot+Technique" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Hoffmann, J. <span class="rt">The ultimate V60 technique</span> [Video]. YouTube. <a href="https://www.youtube.com/watch?v=AI4ynXzkSQo" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Honest Coffee Guide. <span class="rt">Grinder settings charts</span>. <a href="https://honestcoffeeguide.com/" target="_blank" rel="noopener">honestcoffeeguide.com</a></li>
+      <li>Howell, G. <span class="rt">Kalita Wave 155 brew guide</span>. George Howell Coffee. <a href="https://georgehowellcoffee.com/pages/brew-guide-kalita-155" target="_blank" rel="noopener">georgehowellcoffee.com</a></li>
+      <li>Kasuya, T. <span class="rt">Hybrid Method for the Hario Switch</span>. Honest Coffee Guide. <a href="https://honestcoffeeguide.com/brew-recipes/tetsu-kasuya-hybrid-method/" target="_blank" rel="noopener">honestcoffeeguide.com</a></li>
+      <li>Kasuya, T. <span class="rt">The 4:6 method</span>. Philocoffea. <a href="https://en.philocoffea.com/blogs/blog/coffee-brewing-method" target="_blank" rel="noopener">philocoffea.com</a></li>
+      <li>Kasuya, T. (2026). <span class="rt">The NEO Brew: ten-pour recipe</span> [Video]. YouTube. <a href="https://www.youtube.com/watch?v=k0nsShguOsU" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Medina, C. (2023). <span class="rt">World Brewers Cup champion recipe, Origami</span>. Slow Pour Supply. <a href="https://slowpoursupply.co/pages/recipe-recap-carlos-medina-s-representing-chile-world-brewers-cup-champion-recipe" target="_blank" rel="noopener">slowpoursupply.co</a></li>
+      <li>Fellow Aiden. <span class="rt">Equator Coffees, Fellow Aiden guide</span>. <a href="https://www.equatorcoffees.com/blogs/guides/fellow-aiden" target="_blank" rel="noopener">equatorcoffees.com</a></li>
+      <li>Moccamaster. <span class="rt">Coffee to water ratio</span>. <a href="https://support.moccamaster.com/hc/en-us/articles/1500009389881" target="_blank" rel="noopener">support.moccamaster.com</a></li>
+      <li>Onyx Coffee Lab. <span class="rt">Help me brew: V60</span>. <a href="https://onyxcoffeelab.com/pages/help-me-brew" target="_blank" rel="noopener">onyxcoffeelab.com</a></li>
+      <li>Rao, S. (2022). <span class="rt">V60 recipe, interview with Hario</span>. <a href="https://www.hario.co.uk/blogs/hario-ambassadors/hario-v60-recipe-interview-with-hario-ambassador-scott-rao" target="_blank" rel="noopener">hario.co.uk</a></li>
+      <li>Revelator Coffee. <span class="rt">Melitta pour over</span>. <a href="https://revelatorcoffee.com/blogs/recipes/melitta-pour-over-adjust-to-taste-series" target="_blank" rel="noopener">revelatorcoffee.com</a></li>
+      <li>Sanyo Sangyo (CAFEC). <span class="rt">Osmotic Flow brewing</span>. <a href="https://docs.google.com/presentation/d/1oreatQ-WexYioGXuNebA00bAmGm5LqlW/htmlpresent" target="_blank" rel="noopener">CAFEC presentation</a></li>
+      <li>Wendelboe, T. <span class="rt">AeroPress recipe, as brewed at Tim Wendelboe, Oslo</span>. Aeroprecipe. <a href="https://aeroprecipe.com/recipes/tim-wendelboe" target="_blank" rel="noopener">aeroprecipe.com</a></li>
+      <li>Winton, M. <span class="rt">Interview on his five-pour method</span>. Barista Hustle. <a href="https://www.baristahustle.com/?p=373265" target="_blank" rel="noopener">baristahustle.com</a></li>
+      <li>Winton, M. (2022). <span class="rt">V60 five-pour recipe, World Brewers Cup champion</span> [Video]. HARIO. <a href="https://www.youtube.com/watch?v=YIC-2nFQ7vM" target="_blank" rel="noopener">youtube.com</a></li>
+      <li>Orea (2024). <span class="rt">The Champ: Martin Wölfl, World Brewers Cup, Orea V4</span>. <a href="https://www.orea.uk/guides-v4" target="_blank" rel="noopener">orea.uk/guides-v4</a></li>
+    </ol>
+    </details>
+    </div>
+    <div class="fcol f-cred">
+    <details class="foot-x" id="footCredits" open><summary class="foot-note refs-h foot-credits">Credits</summary>
+    <p class="foot-note" id="rights">Set in ALT Riviera, with thanks to <a href="https://alt-tf.com/" target="_blank" rel="noopener">Alt Type Foundry</a>.<br>Hosted on <a href="https://pages.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a>, domain by <a href="https://www.spaceship.com/" target="_blank" rel="noopener">Spaceship</a>.</p>
+    <p class="foot-note" id="tipP"><span id="tip">Free, no ads. <a href="https://buymeacoffee.com/thisisfed" target="_blank" rel="noopener">Buy me a coffee</a><span id="bagTip">, or send me a bag: an <a href="https://gustatory.co/products/gift-a-drink" target="_blank" rel="noopener" style="white-space:nowrap">e-gift card</a> for coffee from independent roasters, emailed to <a class="mail mail-txt" href="#" data-m="ku.oc.oiccog@nu">us</a></span>.</span><span class="made-l" id="credit">Made by <a href="https://thisisfed.xyz/" target="_blank" rel="noopener">Federico R. T. Ferrari</a>.</span><span class="copy-l">© <span id="cYear">2026</span> Federico R. T. Ferrari. All rights reserved.</span></p>
+    </details>
+    <p class="foot-note foot-all foot-links"><a href="/#roasters">Roasters A / Z</a><a href="/#list">For roasters</a><a class="mail" href="#" data-m="ku.oc.oiccog@nu">Email us</a><a href="/#privacy">Privacy</a><a href="/it/" id="langLink" lang="it" translate="no">Italiano</a></p>
+    <script>try { document.getElementById("cYear").textContent = new Date().getFullYear(); } catch (e) {}</script>
+    </div>
+    </div>
+  </footer>
+  <script>
+    // on a phone Sources opens folded, one tap away; the Disclaimer and Methods stay open
+    if (matchMedia("(max-width: 760px)").matches) document.querySelectorAll("footer details.foot-x").forEach((d) => { if (d.id !== "footCredits" && !d.classList.contains("disc") && d.querySelector("summary.refs-h")) d.removeAttribute("open"); });   // the Disclaimer stays open   // on a phone both lists start folded; the long Sources list starts folded everywhere
+    // (02/12/2026) "On big screens keep all footer sections open": every one open, and a click on its title doesn't fold it
+    else document.querySelectorAll("footer details.foot-x").forEach((d) => d.setAttribute("open", ""));   // (02/12/2026) "Leave toggability arrow": open to start, the arrow still folds them
+  </script>
+</main>
+
+<div class="qr-ov" id="qrView" hidden role="dialog" aria-modal="true" aria-label="Open this page on your phone"><div class="qr-box"><div class="qr-img" id="qrImg"></div><p>Open this page on your phone</p></div></div>
+<div class="cam" id="camView" hidden role="dialog" aria-modal="true" aria-label="Scan the bag">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div class="cam-guide" id="camGuide" aria-hidden="true"><p class="cam-howto">Spread a small handful on white paper, a little apart, even daylight.</p></div>
+  <div class="cam-top"><p class="cam-title" id="camTitle"></p><p class="cam-status" id="camStatus"></p><div class="cam-found" id="camFound"></div></div>
+  <div class="cam-ctrls"><button type="button" class="chip" id="camPhoto">Take a photo</button><button type="button" class="chip on" id="camDone">Use what it read</button><button type="button" class="chip" id="camClose">Cancel</button></div>
+</div>
+<nav class="botnav" aria-label="Shortcuts"><button type="button" class="chip" data-bn="cancel">Close</button><button type="button" class="chip" data-bn="shelves">Coffees</button><button type="button" class="chip" data-bn="bags" hidden>Bags</button><button type="button" class="chip" data-bn="coffee">Brew</button><button type="button" class="chip" data-bn="journal" hidden>Journal</button><button type="button" class="chip" data-bn="ro-shop">Visit shop</button><button type="button" class="chip" data-bn="ro-back">Back to all coffees</button></nav><script>document.documentElement.classList.add("nav-off");</script><script>document.documentElement.classList.add("hold-bags","hold-journal");</script>
+<div class="dock" id="dock"><button class="btn" id="dockGo" type="button"><span>Start brewing</span><span class="num" id="dockSum"></span></button></div>
+
+<!-- Brew mode -->
+<div class="bv" id="bv" hidden role="dialog" aria-modal="true" aria-label="Brew mode">
+  <div class="bv-coffee" id="bvCoffee" hidden></div>
+  <div class="bv-now" id="bvNow">
+    <div class="bv-nowhead"><span class="bv-pill" id="bvState">Ready</span><span class="bv-clock" id="bvClock">0:00</span></div>
+    <div class="bv-then" id="bvThen"></div>
+    <div class="bv-lbl" id="bvLbl">First pour to</div>
+    <div class="bv-big"><span id="bvBig">0</span><small id="bvUnit">g</small></div>
+    <div class="bv-how" id="bvHow" aria-live="polite"></div>
+    <div class="bv-sub" id="bvSub"></div>
+    <div class="bv-bar" id="bvBar" aria-hidden="true"></div>
+  </div>
+  <div class="bv-next" id="bvNext"><span class="bv-nextlbl" id="bvNextLbl">Next</span><strong id="bvNextT">—</strong><span class="cd" id="bvNextCd"></span></div>
+  <div class="bv-ctrls" id="bvCtrls">
+    <button class="bv-go" id="bvGo" type="button">Start</button>
+    <button class="bv-reset" id="bvReset" type="button">Reset</button>
+    <button class="bv-drain" id="bvDrain" type="button" hidden>Drained</button>
+  </div>
+  <div class="bv-opts" id="bvOpts">
+    <button type="button" id="optWake" aria-pressed="true">Keep screen on</button>
+    <button type="button" id="optSound" aria-pressed="true">Sound</button>
+    <button type="button" id="optBuzz" aria-pressed="true" hidden>Haptics</button>
+    <button class="bv-x" id="bvClose" type="button" aria-label="Close brew mode"><svg class="x45" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+/*= js/01-italian.js */
+/*= js/02-storage-bag-text.js */
+/*= js/03-grinders.js */
+/*= js/04-methods.js */
+/*= js/05-cup.js */
+/*= js/06-recipe-roast.js */
+/*= js/07-why.js */
+/*= js/08-water-render.js */
+/*= js/09-options.js */
+/*= js/10-journal.js */
+/*= js/11-brew-mode.js */
+/*= js/12-share-print.js */
+/*= js/13-list.js */
+/*= js/14-ask-list.js */
+/*= js/15-example.js */
+/*= js/16-bags.js */
+/*= js/17-equipment.js */
+/*= js/18-list-brew.js */
+/*= js/19-scan-image.js */
+/*= js/20-scan-parse.js */
+/*= js/21-scan-match.js */
+/*= js/22-scan-review-camera.js */
+/*= js/23-search-map.js */
+/*= js/24-roasters-page.js */
+/*= js/25-appearance.js */
+/*= js/26-wire-up.js */
+/*= js/27-menu.js */
+/*= js/28-hero-goccio.js */
+/*= js/29-chat.js */
+/*= js/30-hero-top.js */
+})();
+</script>
+<div id="printSheet" aria-hidden="true"></div>
+<script>/* the footer's sections open and close by sliding, not jumping: the section's height is animated between closed and open */
+(function(){var still=matchMedia("(prefers-reduced-motion: reduce)");document.querySelectorAll("details.foot-x > summary").forEach(function(sm){var d=sm.parentNode;
+sm.addEventListener("click",function(e){if(still.matches||!d.animate)return;e.preventDefault();if(d._a){d._a.cancel();}
+var from=d.offsetHeight,opening=!d.open;d.open=true;var full=d.offsetHeight;d.open=false;var shut=d.offsetHeight;d.open=true;
+var to=opening?full:shut;d.style.overflow="hidden";var a=d.animate({height:[from+"px",to+"px"]},{duration:Math.min(420,180+Math.abs(to-from)*0.6),easing:"cubic-bezier(.2,.7,.2,1)"});d._a=a;
+a.onfinish=function(){d._a=null;d.style.overflow="";if(!opening)d.open=false;};a.oncancel=function(){d.style.overflow="";};});});})();</script>
+<script>document.querySelectorAll("a.mail-txt").forEach(function(a){a.textContent=a.dataset.m.split("").reverse().join("");});   /* the gift card's address, readable, so it can be typed into the roaster's form */
+document.querySelectorAll("a.mail").forEach(function(a){var go=function(){a.href="mailto:"+a.dataset.m.split("").reverse().join("");};a.addEventListener("pointerdown",go);a.addEventListener("focus",go);a.addEventListener("click",function(){go();});});</script>
+<script>(function(){var own=location.hostname;function ext(root){(root.querySelectorAll?root:document).querySelectorAll('a[href^="http"]').forEach(function(a){try{if(new URL(a.href).hostname!==own){a.target="_blank";if(!/noopener/.test(a.rel))a.rel=(a.rel+" noopener").trim();}}catch(e){}});}
+ext(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('a[href^="http"]'))ext(n.parentNode||document);else ext(n);}});});}).observe(document.body,{childList:true,subtree:true});})();</script>
+<script>/* the chat lab, only with ?lab in the address (01/12/2026): lab/lab.js */ if (/[?&]lab(=|&|$)/.test(location.search)) { const s = document.createElement("script"); s.src = "/lab/lab.js?v=1"; document.body.appendChild(s); }</script>
+<script>/* (02/12/2026) "Pills at the top always keep the same distance and move in unison, no overlapping": the search box leads; each frame while the bar
+   changes, the pills to its right are set one after another from its edge, 4 px apart, so they move as one chain whatever started the move.
+   Pills on their way out keep their place in the chain and fade */
+(function(){var q=function(s){return document.querySelector(s)},run=0,until=0,GAP=4;
+function tr(e){var v=e.style.getPropertyValue("translate");var m=/(-?[\d.]+)px/.exec(v||"");return m?parseFloat(m[1]):0}
+function vis(e){if(!e)return false;var c=getComputedStyle(e);return c.display!=="none"&&e.offsetWidth>0}
+function frame(){var box=q(".top .ask-box"),g=q("#askGoccio"),sc=q("#langBtn"),bg=q("#bagsTop");if(!box){run=0;return}
+  if(!vis(box)){[g,sc,bg].forEach(function(e){if(e)e.style.removeProperty("translate")});run=0;return}   /* (02/12/2026) no search box (a page in the page): nothing to chain from; the pills were being lined up from the left edge, over the title */   /* every width: the desktop bar is laid out the same (02/12/2026: "Top bar move not fluid on desktop") */
+  var H=document.documentElement,gOn=g&&vis(g)&&!g.classList.contains("ag-gone")&&!g.classList.contains("ag-hero")&&!H.classList.contains("gd-big-on");
+  var order=[];if(bg&&bg.classList.contains("on")&&vis(bg))order.push([bg,1]);if(sc&&sc.classList.contains("as-scan")&&vis(sc))order.push([sc,sc.classList.contains("sc-in")?0:1]);if(g&&vis(g))order.push([g,gOn?1:0]);
+  var x=box.getBoundingClientRect().right+GAP,lead=0,led=false;
+  /* (02/12/2026) "Little Goccio disappears as it scrolls out. Keep it visible like Scan": he and Scan stay solid all the way and leave past the edge;
+     the last few pixels they are pushed a touch further so nothing is left peeking at the screen's edge when they go */
+  order.forEach(function(o){var e=o[0],r=e.getBoundingClientRect(),nat=r.left-tr(e);
+    if(!o[1]&&!led){led=true;var rem=(innerWidth-12)-(x-GAP);lead=Math.max(0,Math.min(1,1-rem/94))*16}x+=lead;lead=0;
+    if(e===g){if(performance.now()<until&&gOn){e.style.setProperty("opacity","1","important");e.style.setProperty("visibility","visible","important")}else if(!o[1]){e.style.removeProperty("opacity");e.style.removeProperty("visibility")}}e.style.setProperty("transition",H.classList.contains("landing")?"none":"opacity .4s ease, margin .6s cubic-bezier(.4,0,.2,1), width .6s cubic-bezier(.4,0,.2,1)","important");   /* only translate is the chain's; Goccio's room still opens and closes on the clock */e.style.setProperty("animation","none","important");
+    e.style.setProperty("translate",(x-nat).toFixed(2)+"px 0","important");if(e!==g)e.style.setProperty("opacity",o[1]||e===sc?"1":"0","important");   /* (02/12/2026) Scan slides out whole, no fade: off the edge, the bar clips it */x+=r.width+GAP});
+  if(performance.now()<until)run=requestAnimationFrame(frame);else if(!frame.last){frame.last=1;frame();frame.last=0;run=0}else run=0}
+function kick(){until=performance.now()+900;if(run)cancelAnimationFrame(run);run=0;frame()}   /* placed at once, before the browser paints a pill that just appeared in the wrong spot */
+window.__topChain=kick;addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
+var mo=new MutationObserver(kick);function watch(){var t=q(".top");if(!t)return setTimeout(watch,200);mo.observe(t,{subtree:true,attributes:true,attributeFilter:["class"]});kick()}watch()})();</script>
+<script>/* (02/12/2026) the day's count on one line: its type shrinks just enough to fit the width, never wraps */
+(() => { const fit = () => { document.querySelectorAll(".grp.day-g .day-t").forEach((t) => { const h = t.closest(".grp.day-g"); if (!h || !h.clientWidth) return;
+    t.style.fontSize = ""; const sh = document.getElementById("shelf"), box = (sh || h).getBoundingClientRect(), tl = t.getBoundingClientRect().left, room = Math.min(box.right, innerWidth - 12) - tl - 2, w = t.scrollWidth;
+    if (w > room && room > 0) { const fs = parseFloat(getComputedStyle(t).fontSize) || 15; t.style.fontSize = Math.max(11, Math.floor(fs * room / w * 10) / 10) + "px"; } }); };
+  let q = 0; const soon = () => { if (!q) q = requestAnimationFrame(() => { q = 0; fit(); }); };
+  new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  addEventListener("resize", soon, { passive: true }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon); soon(); })();</script>
+</body>
+</html>

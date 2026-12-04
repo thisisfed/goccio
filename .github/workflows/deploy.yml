@@ -1,0 +1,135 @@
+name: Publish to Cloudflare
+
+# Publishes the site straight to the Cloudflare Pages project "v60", so a stuck
+# Cloudflare <-> GitHub link can't hold updates back. Runs on every change to main,
+# after each roaster scan (scan commits don't trigger other workflows on their own),
+# and by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Daily roaster scan", "Promote a roaster", "New roasters worldwide", "Listing requests", "Find new roasters", "Scan learning"]   # every bot that pushes to main: a bot's push doesn't publish by itself (29/11/2026)
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false   # a publish takes 5 minutes: one that has started finishes, and only the newest waiting one runs next. Cancelling meant nothing went live while changes kept coming (29/11/2026)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20   # a publish takes about 5 minutes; one that hangs (01/12/2026: 54 minutes, holding everything behind it) is stopped and the next one goes out
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 1c3773d3175301c1a989184b445ac1f2
+      LISTING_TOKEN: ${{ secrets.LISTING_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # (01/12/2026) the chat asks Claude when its rules have no answer (functions/api/ask.js); the key goes only to Cloudflare, never into the page
+    steps:
+      - name: Skip until the token is added
+        id: gate
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "No CLOUDFLARE_API_TOKEN secret yet, nothing to do."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          ref: main
+      - uses: ./.github/actions/private   # the scanner and Goccio's knowledge live in the private repo
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+
+      - uses: actions/setup-node@v5
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          python-version: "3.12"
+
+      # the coffee pages' recipes are kept between publishes (scripts/pages.py): only new or changed coffees are worked out again,
+      # all of them when the app itself changes
+      - uses: actions/cache@v4
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          path: /tmp/goccio-pages-cache.json
+          key: pages-${{ github.run_id }}
+          restore-keys: pages-
+
+      - name: Publish
+        if: steps.gate.outputs.go == 'yes'
+        run: |
+          # only what the site serves: the page, its data, the share-image function and the home screen icons
+          mkdir -p /tmp/site
+          # (03/12/2026) the page's styles and code live in css/ and js/, one part each, listed in index.html in order. Here the page is put
+          # together again (scripts/assemble.py): the same page as before the split, so css/ and js/ themselves never go on the site.
+          # A part that is missing, listed twice or not listed stops the publish (the live site stays as it was)
+          python3 scripts/assemble.py . /tmp/site/index.html
+          cp CNAME /tmp/site/ 2>/dev/null || true
+          # safety net 1: every script in the page must parse, or nothing is published (the live site stays as it was)
+          node scripts/check_js.js /tmp/site/index.html
+          cp -r data /tmp/site/data
+          python scripts/hold.py /tmp/site || echo "Nothing held back this time"   # odd coffees waiting for a tick in the email stay off the site
+          # (02/12/2026) the roasters' logos teach the bag scanner and live in the private repo: should a copy ever arrive here, it stays off the site, as the privacy page says
+          rm -rf /tmp/site/data/logos /tmp/site/data/logos.json
+          # (01/12/2026) the scanner's working files never go on the site: they live in the private repo
+          (cd /tmp/site/data && rm -f approved.json banned.json banned_coffees.json held.json notes_learned.json notes_misses.json removed.json research.json roaster_slugs.json research.md seen.json weak.json world_map.json world_seen.json)
+          python scripts/latest.py /tmp/site || echo "No small first file this time"
+          python scripts/build.py /tmp/site || echo "Page not split this time: it goes out whole"   # code and styles into minified files kept for a year, a lighter coffee list, cache times (_headers)
+          # (04/12/2026) Cloudflare refuses files over 25 MiB: should build.py stop before it shrinks releases.json, it is written without its spaces here
+          python3 -c "import json,os;p='/tmp/site/data/releases.json';(os.path.getsize(p)>24*1048576) and open(p,'w',encoding='utf-8').write(json.dumps(json.load(open(p,encoding='utf-8')),ensure_ascii=False,separators=(',',':')))"; ls -la /tmp/site/data/releases.json
+          python scripts/italian.py /tmp/site || echo "No Italian page this time"   # goccio.co.uk/it: the same page in Italian at its own address   # the newest coffees, shown before the full list arrives
+          cp -r functions /tmp/site/functions
+          cp -r lib /tmp/site/lib   # the QR code maker, fetched only when a computer asks for it
+          cp -r ocr /tmp/site/ocr   # the label reader for Scan the bag (two small networks and the runtime that runs them), fetched only when someone scans
+          cp -r list /tmp/site/list   # Get your roastery listed (its form posts to functions/api/list.js)
+          cp -r privacy /tmp/site/privacy
+          cp -r lab /tmp/site/lab   # the chat lab, loaded only with ?lab
+          cp -r health /tmp/site/health   # the health page (not linked, not indexed): last scan, brew answers, new and unreadable roasters
+          cp -r img /tmp/site/img   # photos
+          cp -r og /tmp/site/og   # the picture a shared link shows (design/og-card.html)
+          cp -r fonts /tmp/site/fonts   # ALT Riviera: Medium for the whole site, Regular (four letters) for the big Goccio
+          cp -r icons /tmp/site/icons && cp icons/apple-touch-icon.png /tmp/site/apple-touch-icon.png && cp icons/favicon.ico /tmp/site/favicon.ico   # iPhones look at /apple-touch-icon.png, browsers at /favicon.ico
+          # a page per coffee and per roaster, plus sitemap.xml, for search engines; the recipes come from the app's own engine.
+          # Tried twice. If it still fails, nothing is published: the live site keeps yesterday's pages instead of losing them
+          # (on 25/11/2026 a quiet "skipped" left the site without them for 15 hours)
+          pip install -q playwright==1.63.0
+          python scripts/pages.py /tmp/site || { sleep 20; python scripts/pages.py /tmp/site; } || { echo "::error::Coffee pages failed twice: not publishing, the site stays as it was"; exit 1; }
+          # (01/12/2026) every coffee through every brewer, with the page about to go live: a recipe that is missing a number,
+          # crashes or is impossible stops the publish (the live site keeps yesterday's). New coffees are checked the day they arrive
+          COFFEE_AUDIT_OUT=/tmp/coffee_audit.json python scripts/coffee_audit.py /tmp/site || { echo "::error::A coffee's recipe is broken (see above): not publishing"; exit 1; }
+          # safety net 2: the folder about to go live must hold the whole site (page, Italian page, data, coffee pages, sitemap)
+          python scripts/check_build.py /tmp/site
+          node scripts/check_js.js /tmp/site/index.html /tmp/site/it/index.html
+          for f in /tmp/site/assets/*.js /tmp/site/lib/*.js; do [ -f "$f" ] && node --check "$f"; done   # the page's code, split out into files
+          # the listing form files requests as issues with this token (Settings > Secrets > Actions). It's checked first: it makes the
+          # "listing" label (201) or finds it there (422); 401/403 = an old or wrong token. Only a working one is handed to the site,
+          # so a stale GitHub secret never replaces a good token set straight in Cloudflare
+          if [ -n "$LISTING_TOKEN" ]; then code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $LISTING_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/thisisfed/goccio-requests/labels -d '{"name":"listing","color":"ff4f00"}'); echo "Listing token check: HTTP $code"
+            if [ "$code" = "201" ] || [ "$code" = "422" ]; then printf '%s' "$LISTING_TOKEN" | npx --yes wrangler@4 pages secret put LISTING_TOKEN --project-name=v60 >/dev/null 2>&1 && echo "Listing token set" || echo "Couldn't set the listing token"; else echo "Listing token not working: the site keeps the one it has"; fi
+          else echo "No LISTING_TOKEN secret yet"; fi
+          # (01/12/2026) the chat's Claude: the key, handed straight to Cloudflare and never printed. The weekly report's key is made from the listing token, so no new secret is needed
+          if [ -n "$ANTHROPIC_API_KEY" ]; then printf '%s' "$ANTHROPIC_API_KEY" | npx --yes wrangler@4 pages secret put ANTHROPIC_API_KEY --project-name=v60 >/dev/null 2>&1 && echo "Claude key set for the chat" || echo "Couldn't set the Claude key"; else echo "No ANTHROPIC_API_KEY secret: the chat keeps to its own rules"; fi
+          if [ -n "$LISTING_TOKEN" ]; then printf 'goccio-report:%s' "$LISTING_TOKEN" | sha256sum | cut -c1-40 | tr -d '\n' | npx --yes wrangler@4 pages secret put REPORT_KEY --project-name=v60 >/dev/null 2>&1 && echo "Report key set" || echo "Couldn't set the report key"; fi
+          # (03/12/2026) the key that opens the scan corrections to the weekly learning job (functions/api/scanfix.js, scripts/scan_learn.py): made from the listing token too
+          if [ -n "$LISTING_TOKEN" ]; then printf 'goccio-scanfix:%s' "$LISTING_TOKEN" | sha256sum | cut -c1-40 | tr -d '\n' | npx --yes wrangler@4 pages secret put SCANFIX_KEY --project-name=v60 >/dev/null 2>&1 && echo "Scan corrections key set" || echo "Couldn't set the scan corrections key"; fi
+          cd /tmp/site
+          npx --yes wrangler@4 pages deploy . --project-name=v60 --branch=main --commit-dirty=true
+      # (03/12/2026) each shop's roaster page addresses, kept so a renamed roaster's old address still leads to its page
+      # (scripts/pages.py writes data/roaster_slugs.json and pd/_moved.json; the history lives in the private repo, never on the site)
+      - uses: ./.github/actions/private-save
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          files: roaster_slugs.json
+          message: "Roaster page addresses after the publish"
