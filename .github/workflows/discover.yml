@@ -42,6 +42,10 @@ on:
         description: "Instead: read the pages of coffees with no process and report why (nothing saved). Type yes."
         required: false
         default: ""
+      shopdiag:
+        description: "Instead: why the scanner can't read these shops (comma-separated links): home page, platform, feeds, sitemaps. Nothing saved."
+        required: false
+        default: ""
       machines:
         description: "How many machines check the new shops at once (1 to 16)."
         required: false
@@ -63,10 +67,11 @@ jobs:
         env:
           M: ${{ github.event.inputs.machines }}
           DIAG: ${{ github.event.inputs.diag }}
+          SHOPDIAG: ${{ github.event.inputs.shopdiag }}
           CONTACTS: ${{ github.event.inputs.contacts }}
         run: |
           n=$(python3 -c "import os;m=os.environ.get('M') or '16';print(max(1,min(16,int(m) if m.isdigit() else 16)))")
-          if [ "$DIAG" = "yes" ] || [ -n "$CONTACTS" ]; then n=1; fi   # these don't check shops: one machine
+          if [ "$DIAG" = "yes" ] || [ -n "$CONTACTS" ] || [ -n "$SHOPDIAG" ]; then n=1; fi   # these don't check shops: one machine
           echo "n=$n" >> "$GITHUB_OUTPUT"; echo "ks=$(python3 -c "print(list(range($n)))")" >> "$GITHUB_OUTPUT"
 
   find:
@@ -96,8 +101,10 @@ jobs:
           HANDLES: ${{ github.event.inputs.handles }}
           RRANK: ${{ github.event.inputs.rrank }}
           COE: ${{ github.event.inputs.coe }}
+          SHOPDIAG: ${{ github.event.inputs.shopdiag }}
           PYTHONUNBUFFERED: "1"   # each line in the log as it happens, so a long run can be followed
         run: |
+          if [ -n "$SHOPDIAG" ]; then python scripts/shop_diag.py "$SHOPDIAG"; exit 0; fi
           A=""; [ "$ADD" = "yes" ] && A="--add"
           A="$A --shard ${{ matrix.k }}/${{ needs.plan.outputs.n }}"
           if [ -n "$RRANK" ]; then python scripts/discover.py --rrank "$RRANK" $A; exit 0; fi
