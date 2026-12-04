@@ -259,6 +259,8 @@
       /* (02/12/2026) "why 22 clicks?", "why this grind?": the working from the recipe, only when asked */
       if (window.__grindWhy && (gbRun || gbLast) && /\b(why|how come|how did you|where does|perch[eé]|come mai)(?![\wà-ÿ]).*\b(clicks?|grind|setting|scatti|macina\w*|µm|microns?)\b|\b(clicks?|grind)\b.*\b(why|from)\?/i.test(q)) {
         const W = window.__grindWhy; say(W[0], null, curious); W.slice(1).forEach((w, i) => setTimeout(() => say(w, null, curious), 1400 * (i + 1))); return; }
+      if (q === "__brewnew") { gbStart(null, null, null); return; }   /* (04/12/2026) the pills after the taste */
+      if (q === "__journal") { if (!journalAsk(T("show my journal", "mostrami il diario"))) location.hash = "#journal"; return; }
       if (q === "__gbwhy" || (window.__gbWhy && (gbRun || gbLast) && /^(why these numbers|why this recipe|why\??|perch[eé] questi numeri|perch[eé] questa ricetta|perch[eé]\??)\W*$/i.test(q))) { const W = window.__gbWhy || []; if (W.length) {
         /* (02/12/2026) "compact some of these messages into a single one, too many appearing too fast": the reasons in one message, the
            practical bits (kettle without a thermometer, what to expect) in a second, a reader's pause between them */
