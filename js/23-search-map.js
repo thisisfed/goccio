@@ -194,7 +194,7 @@
             requestAnimationFrame(frame); };
           frame(performance.now()); } catch (e) {} };
         const dd = new Date();
-        if (dd.getMonth() === 11 && dd.getDate() <= 25 && !tabs.querySelector('[data-q="christmas"]')) { const x = document.createElement("button"), dr = tabs.querySelector('button[data-q=""]');   /* (04/12/2026) first after New today, every year from 01/12 to 25/12 */
+        if (((dd.getMonth() === 10 && dd.getDate() >= 15) || (dd.getMonth() === 11 && dd.getDate() <= 25)) && !tabs.querySelector('[data-q="christmas"]')) { const x = document.createElement("button"), dr = tabs.querySelector('button[data-q=""]');   /* (04/12/2026) first after New today, every year from 15/11 to 25/12 */
           x.type = "button"; x.className = "xmas-tab"; x.dataset.q = "christmas"; x.dataset.en = "Christmas"; x.dataset.it = "Natale"; x.setAttribute("aria-pressed", "false"); x.textContent = "Christmas";
           x.addEventListener("click", () => snow());   /* (04/12/2026) "snow only if I click Christmas": a tap or a key, never a swipe along the row starting on it, nor a tap that leaves the tab */
           if (dr) dr.after(x); else tabs.querySelector(".co-in").appendChild(x); }
