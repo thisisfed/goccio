@@ -220,7 +220,7 @@
       return `<article class="item bag">
         <div class="l">
           ${tags ? `<p class="tags">${tags}</p>` : ""}
-          <p class="name sent bag-t">${b.roaster ? `<span class="s-f">${esc(String(b.roaster).replace(/[\s.!:]+$/, "")).replace(/ (\S{1,3})$/, "\u00a0$1").replace(/(\S+)$/, '<span class="s-fe">$1:</span>')}</span> ` : ""}<span class="s-n">${ttl}.</span>${nl ? `<span class="s-t s-line">${nl}</span>` : ""}</p>
+          <p class="name sent bag-t ss">${sentenceHTML(Object.assign({}, lst || {}, { roaster: b.roaster || "" }), { name: ttl, tastes: lst ? sentenceNotes(noteList(lst)) : [] })}</p>
           ${bagF(b, i)}
         </div>
         <div class="r">
