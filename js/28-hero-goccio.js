@@ -95,13 +95,6 @@
   // and it stays only as long as its own coffees: when its line meets the bottom of the last one's buttons, they go up together
   // (rather than holding on until the end of the whole list and then jumping away)
   { let q0 = 0; const mark = () => { q0 = 0; const hs = document.querySelectorAll(".shelf .grp.day-g");
-        /* (04/12/2026) "In the roaster page keep how many added in the horizontal bar always there, so there is space between the roaster name
-           and the pills": the roaster's own count, between its rules, over its name */
-        { const rh = document.getElementById("roHead"), ro = document.documentElement.classList.contains("ro-page"), d0 = hs[0] && hs[0].dataset.day, w = d0 && (window.__dayT || {})[d0];
-          let b = document.getElementById("roDay");
-          const at = document.querySelector("#shelves > .sec-head") || rh;
-          if (ro && at && w) { if (!b) { b = document.createElement("p"); b.id = "roDay"; b.className = "ro-day"; } if (b.nextElementSibling !== at) at.parentNode.insertBefore(b, at); if (b.dataset.w !== w) { b.innerHTML = w; b.dataset.w = w; } b.hidden = false; }
-          else if (b) b.hidden = true; }
         if (!hs.length) return; const t0 = parseFloat(getComputedStyle(hs[0]).top) || 61;
       hs.forEach((h) => { const was = parseFloat(h.dataset.dy || "0"), t = h.getBoundingClientRect().top - was;   // where it would be without the push
         // it goes away with the day's last coffee: the list runs on into older ones with no heading of their own, so it stops where the day changes
