@@ -284,6 +284,11 @@
        one that is a real day in the last year and a half is the roast date */
     const today = new Date().toISOString().slice(0, 10), floor = new Date(Date.now() - 550 * 864e5).toISOString().slice(0, 10);
     const ok = (t) => { try { const d = window.__parseDay(String(t).trim()); return d && /^\d{4}-\d\d-\d\d$/.test(d) && d <= today && d >= floor ? d : null; } catch (e) { return null; } };
+    /* (04/12/2026) a dot-matrix stamp "15 OCT 2026" read as "150CT 2026": a month's O read as a zero, glued to the day. The month gets
+       its O back and stands apart from the numbers either side */
+    raw = raw.replace(/0(?=(?:CT|TT|KT)\b)/gi, "O").replace(/\bN0V/gi, "NOV").replace(/\bAG0\b/gi, "AGO")
+      .replace(new RegExp(`(\\d)(?=(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|gen|mag|giu|lug|ago|set|ott|dic)[a-z]*(?![a-z]))`, "gi"), "$1 ")
+      .replace(new RegExp(`\\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?)(?=\\d)`, "gi"), "$1 ");
     const dig = raw.replace(/(?<=\d)[Oo](?=[\d\/.\- ]|$)|(?<=[\d\/.\-])[Oo](?=\d)/g, "0").replace(/(?<=[\d\/.\-])[lI|](?=[\d\/.\-])/g, "1").replace(/(?<![A-Za-z])[lI|](?=\d[\/.\-])/g, "1");
     const MON = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|gen|mag|giu|lug|ago|set|ott|dic|janv|f[eé]v|avr|mai|juin|juil|ao[uû]t|d[eé]c|m[aä]r|okt|dez|ene|abr|ago|dic";
     const pats = [/\b\d{4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}\b/g, /\b\d{1,2}\s?[\/.\-]\s?\d{1,2}\s?[\/.\-]\s?\d{2,4}\b/g, new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?[\\/.\\- ]*(?:${MON})[a-zé]*\\.?[\\/.\\-, ]*\\d{2,4}\\b`, "gi"), new RegExp(`\\b(?:${MON})[a-zé]*\\.?[\\/.\\- ]*\\d{1,2}(?:st|nd|rd|th)?[\\/.\\-, ]+\\d{2,4}\\b`, "gi"), /\b\d{1,2} \d{1,2} \d{2,4}\b/g, /\b\d{6}\b|\b\d{8}\b/g];
