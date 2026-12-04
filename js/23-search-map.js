@@ -164,7 +164,12 @@
         const q = [...segs.querySelectorAll("select")].map((x) => x.value).filter(Boolean).join(", "); if (!q) { box.classList.remove("segs-on"); return; } a.value = q; a.dispatchEvent(new Event("input", { bubbles: true })); }, true);   // as if typed: the count under it steps aside
       const reset = () => { if (!a.value.trim()) segs.querySelectorAll("select").forEach((x) => { x.value = ""; show(x); }); sync(); };
       // the kinds row: a tap shows that kind at once; "New today" is the whole list again. It lights the kind the list is on
-      const tabs = $("coTabs"); if (tabs) { tabs.querySelectorAll("[data-en]").forEach((b) => b.textContent = it ? b.dataset.it : b.dataset.en);
+      const tabs = $("coTabs"); if (tabs) {
+        /* (04/12/2026) Christmas, in December only: the season's coffees (Christmas, holiday, festive… in the name), after Daily rare; gone on 1 January */
+        if (new Date().getMonth() === 11 && !tabs.querySelector('[data-q="christmas"]')) { const x = document.createElement("button"), dr = tabs.querySelector('[data-q="reserve"]');
+          x.type = "button"; x.dataset.q = "christmas"; x.dataset.en = "Christmas"; x.dataset.it = "Natale"; x.setAttribute("aria-pressed", "false"); x.textContent = "Christmas";
+          if (dr) dr.after(x); else tabs.querySelector(".co-in").appendChild(x); }
+        tabs.querySelectorAll("[data-en]").forEach((b) => b.textContent = it ? b.dataset.it : b.dataset.en);
         const light = () => { const sq = $("shelfQ").value.trim().toLowerCase(); const mapOn = document.documentElement.classList.contains("map-on"); tabs.querySelectorAll("button[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(!mapOn && !shelfY && (b.dataset.q2 || b.dataset.q).toLowerCase() === sq))); };
         // Near you (27/11/2026): the browser asks for the location; from it, the closest ring of roasters that has a dozen coffees.
         // Said no, or no fix: the country the clock is set to. Nothing leaves the page
