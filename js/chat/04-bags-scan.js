@@ -107,7 +107,7 @@
       setTimeout(() => { bagCard(b); setTimeout(() => b.roasted ? bagTell(b) : bagAsk(b), 2400); }, 3400); };
     /* "When it's a match show it's a match in the middle of the screen, then show chat": a still moment with the coffee's name before the chat opens */
     const matchSplash = (r, then) => { let el = null; try { el = document.createElement("div"); el.className = "gd-match"; el.setAttribute("role", "status");
-        el.innerHTML = `<span class="gm-k">${esc(T("It's a match", "Trovato"))}</span><b>${esc(shownName(r) || r.name || "")}</b><span class="gm-r">${esc(roasteryName(r.roaster) || "")}</span>`;
+        el.innerHTML = `<b>${esc(T("It's a Match!", "Trovato!"))}</b>`;   /* (04/12/2026) "bigger font and It's a Match only, no other text; accent background" */
         document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("on")); try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (e) {} } catch (e) {}
       setTimeout(() => { try { then(); } catch (e) {} if (el) { el.classList.remove("on"); setTimeout(() => el.remove(), 450); } }, el ? 1900 : 0); };
     window.__scanToChat = (line, mt, sure, ff) => { const go = () => { try { document.documentElement.classList.remove("mine", "bag-review", "bag-read"); } catch (e) {} openTalk(true, true);
