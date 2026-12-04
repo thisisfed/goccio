@@ -70,7 +70,7 @@
     const nm = esc(capName(String(r.name || "")).replace(/^\s*(?:espresso|filter|filtro|omni)\s*[-–—:|]\s*/i, "")).replace(/[.!?…]+$/, "");
     const nt = (Array.isArray(r.notes) ? r.notes : []).filter((n) => typeof n === "string" && n.trim()).slice(0, 6).map((n) => n.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ")).map((n) => window.__itNote ? window.__itNote(n) : n), and = LANG === "it" ? " e " : " and ";
     const notes = nt.length ? `<span class="s-t s-line">${esc(nt.length > 1 ? nt.slice(0, -1).join(", ") + and + nt[nt.length - 1] : nt[0]).replace(/^./, (x) => x.toUpperCase())}.</span>` : "";
-    bc.innerHTML = `<div class="l"><div class="c-top"><p class="tags">${tags}</p></div><p class="name sent">${r.roaster ? `<span class="s-f">${esc(roasteryName ? roasteryName(r.roaster) : r.roaster).replace(/[\s.!:]+$/, "").replace(/ (\S{1,3})$/, "\u00a0$1").replace(/(\S+)$/, '<span class="s-fe">$1:</span>')}</span> ` : ""}<span class="s-n s-line">${nm || (LANG === "it" ? "Il tuo caffè" : "Your coffee")}.</span>${notes}</p></div>`;
+    bc.innerHTML = `<div class="l"><div class="c-top"><p class="tags">${tags}</p></div><p class="name sent ss">${window.__sentence(r, { name: nm, roLink: false, tastes: window.__sentenceNotes ? window.__sentenceNotes(Array.isArray(r.notes) ? r.notes : []) : [] })}</p></div>`;   /* (04/12/2026) the 27/11 sentence */
     document.documentElement.classList.add("bag-read"); document.documentElement.classList.remove("bag-review");
     [0, 150, 500, 1000].forEach((ms) => setTimeout(() => { try { window.recGrid && recGrid(); } catch (e) {} }, ms));
     if (land) setTimeout(() => { try { jumpTo(bc); } catch (e) {} }, 60); };

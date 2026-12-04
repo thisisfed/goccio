@@ -11,9 +11,8 @@
         const bits = [L.origin ? originTag(L.origin, L.region) : "", L.process ? tg(esc(tr(L.process)), procTone(L.process)) : "", L.variety && !/^\s*\d+\s?(?:g|gr|kg|oz|lb)\b/i.test(L.variety) ? varietyTag(L.variety) : "", roastTag({ roast: rk })].filter(Boolean);
         if (!bits.length) return null; const p0 = document.createElement("span"); p0.className = "item gd-tags"; p0.innerHTML = `<span class="tags">${bits.join("")}</span>`; return p0; } catch (e) { return null; } };
     /* (03/12/2026) "roaster and coffee name big": the list's own line, "Roaster: Name.", the roaster in the accent */
-    const cardTitle = (el, roaster, name) => { const ro = String(roaster || "").replace(/[\s.!:]+$/, ""), nm = String(name || "").replace(/[.!?…]+$/, ""); el.textContent = "";
-      if (ro) { const f = document.createElement("span"); f.className = "s-f"; f.textContent = ro.replace(/ (\S{1,3})$/, "\u00a0$1") + ":"; el.append(f, " "); }
-      const n = document.createElement("span"); n.className = "s-n"; n.textContent = nm + (/\)$/.test(nm) ? "" : "."); el.append(n); };
+    /* (04/12/2026) the chat's coffee card names it as the list does: the 27/11 sentence (window.__sentence) */
+    const cardTitle = (el, roaster, name, r) => { el.classList.add("ss"); el.innerHTML = window.__sentence(Object.assign({}, r || {}, { roaster: roaster || "" }), { name: esc(String(name || "")), roLink: false, tastes: r && window.__sentenceNotes ? window.__sentenceNotes(Array.isArray(r.notes) ? r.notes : []) : [] }); };
     const bagCardEl = (b) => { const it = LANG === "it", st = window.__bagState(b), c = document.createElement("div"); c.className = "gd-m gd-it gd-brew gd-bag bt-" + st.k;
       const lab = st.k === "none" ? T("No roast date yet", "Senza data di tostatura") : st.k === "rest" ? T(`Resting: day ${st.day} of ${st.from}`, `A riposo: giorno ${st.day} di ${st.from}`)
         : st.k === "ready" ? T("Ready to brew", "Pronto") : st.k === "frozen" ? T("Frozen", "In freezer") : T(`Past its best: day ${st.day}`, `Oltre il meglio: giorno ${st.day}`);
@@ -21,7 +20,7 @@
       /* (02/12/2026) "small Resting day or Ready, small At its best, big Name, small Roaster and roast level": the date line sits under the state.
          The bar: the dot is today; the line is the day it's ready; from the line on, its best window in colour */
       c.dataset.bag = b.id; c.innerHTML = `<span class="gb-step"></span><span class="gb-when"></span><span class="gb-what"></span><span class="gb-note"></span><span class="gb-tn" hidden></span>${st.k === "none" ? "" : `<span class="gb-bar bag-bar" style="--w0:${(w0 * 100).toFixed(1)}%;--d:${(f * 100).toFixed(1)}%"><b class="bb-win"></b><b class="bb-now"></b></span>`}`;
-      c.querySelector(".gb-step").textContent = lab; cardTitle(c.querySelector(".gb-what"), b.roaster, shownName(b) || b.text || T("Coffee", "Caffè"));
+      c.querySelector(".gb-step").textContent = lab; cardTitle(c.querySelector(".gb-what"), b.roaster, shownName(b) || b.text || T("Coffee", "Caffè"), b);
       { const rest = st.k === "none" ? "" :   /* (02/12/2026) "remove Add the roast date…": the chat asks for it right under the card */ String(restLine(b) || "").replace(/^(Resting|Ready)\.\s*/, "").replace(/^Past its best since/, "Since").replace(/\.$/, "");
         c.querySelector(".gb-when").textContent = rest; }
       { const tg0 = cardTags(b); if (tg0) c.insertBefore(tg0, c.firstChild); }
