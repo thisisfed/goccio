@@ -21,8 +21,10 @@ runs:
         # (01/12/2026) data/ there: the scanner's working files (what it learned, its lists, its watch files), kept out of this public repo
         if [ -d ".private/data" ]; then mkdir -p data && cp .private/data/* data/ 2>/dev/null || true; fi
         # (04/12/2026) the recipe code (site-js/ there): into js/, where index.html lists it, so the page is put together as before
-        if [ -d ".private/site-js" ]; then mkdir -p js && cp -r .private/site-js/. js/ && rm -f js/README.md; fi
+        # (04/12/2026) without its README: deleting this repo's own js/README.md after the copy left a change behind, and the day's
+        # scan could not catch up with main to save (git pull --rebase refuses with unstaged changes): 04/12/26's scan was lost that way
+        if [ -d ".private/site-js" ]; then mkdir -p js && (cd .private/site-js && find . -type f ! -name README.md -exec cp --parents {} ../../js/ \;); fi
         # (04/12/2026) the Italian dictionary (site-lib/ there, the recipe's wording among it): into lib/, which the site serves as it is
-        if [ -d ".private/site-lib" ]; then mkdir -p lib && cp -r .private/site-lib/. lib/ && rm -f lib/README.md; fi
+        if [ -d ".private/site-lib" ]; then mkdir -p lib && (cd .private/site-lib && find . -type f ! -name README.md -exec cp --parents {} ../../lib/ \;); fi
         rm -rf .private
         echo "Private code in place: $(ls scripts | wc -l) scripts, $(ls functions/api | wc -l) server files"
