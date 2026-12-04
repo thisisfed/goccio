@@ -81,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false   # one part failing never stops the others: its roasters keep yesterday's coffees
       matrix:
-        k: [0, 1, 2, 3]
+        k: [0, 1, 2, 3, 4, 5, 6, 7]   # (04/12/2026) eight machines, not four: each asks at most 3 pages a second (scan.py ALL_GAP), so a quarter took 2 hours
     steps:
       - uses: actions/checkout@v5
         with:
@@ -94,12 +94,12 @@ jobs:
           python-version: "3.12"
       - name: Photo reader (notes printed only on a coffee's label, read from the shop's photos)
         run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-ita tesseract-ocr-spa tesseract-ocr-swe tesseract-ocr-nld tesseract-ocr-dan tesseract-ocr-nor > /dev/null 2>&1 || echo "No photo reader this time"
-      - name: Scan a quarter of the roasters
+      - name: Scan an eighth of the roasters
         env:
           ONLY: ${{ github.event.inputs.only }}
         run: |
-          if [ -n "$ONLY" ]; then python3 scripts/scan.py --only "$ONLY" --shard ${{ matrix.k }}/4 --part parts/part-${{ matrix.k }}.json
-          else python3 scripts/scan.py --shard ${{ matrix.k }}/4 --part parts/part-${{ matrix.k }}.json; fi
+          if [ -n "$ONLY" ]; then python3 scripts/scan.py --only "$ONLY" --shard ${{ matrix.k }}/8 --part parts/part-${{ matrix.k }}.json
+          else python3 scripts/scan.py --shard ${{ matrix.k }}/8 --part parts/part-${{ matrix.k }}.json; fi
       - uses: actions/upload-artifact@v6
         with:
           name: part-${{ matrix.k }}
