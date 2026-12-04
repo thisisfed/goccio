@@ -172,23 +172,25 @@
            list on show, the flakes falling down the screen under the count's rule (under the kinds row once the rule has scrolled away),
            each one back at the top when it reaches the bottom; another kind, a search or the map, and it stops */
         const snowOn = () => { const sq = ($("shelfQ") && $("shelfQ").value || "").trim().toLowerCase(); return /^(christmas|natale)$/.test(sq) && !document.documentElement.classList.contains("map-on"); };
+        /* (04/12/2026) "If I scroll they freeze on the screen, and scrolling back up looks jittery: find a solution. And even bigger." The snow was
+           painted on a sheet fixed to the screen, cut again at every scroll: the flakes stayed put while the page moved, and jumped as the sheet
+           was resized. Now each flake is its own little picture laid in the page itself, over the list: the page carries them as it scrolls (as it
+           carries the words), and only their fall is moved here. They live in a band a screen tall round what you see; one that falls out of it
+           comes back in at the top as a new crystal, one you scroll past is found again further down. Nothing is repainted on a scroll */
         const snow = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.getElementById("xmasSnow")) return; try {
-          const cv = document.createElement("canvas"); cv.id = "xmasSnow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
-          const g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1); let W = innerWidth, last = performance.now(), off = 0, born = last;
-          const rule = () => { const h = [$("askNote"), document.querySelector("#shelf .grp.day-g")].find((e) => e && e.offsetHeight && e.getBoundingClientRect().bottom > 0); const r = h && h.getBoundingClientRect();
-            const bar = $("coTabs"); const rb = bar ? bar.getBoundingClientRect().bottom : 0; return Math.max(0, r && r.bottom > rb ? r.bottom : rb); };
-          /* (04/12/2026) "Proper snowflakes under the microscope, fewer and more detailed": a few six-armed crystals, each drawn once to its own
-             little picture (a hexagon plate at the heart, ribbed arms, side branches at 60 degrees, a plate at each tip), then turned slowly as it falls */
-          /* (04/12/2026) "Make them look all different": every flake is its own crystal, drawn when it starts to fall: a star of plain or
-             branched arms, a fern, a plate with ribs, or a sectored plate; arm length, branch count and angle, tip plates and the heart all vary */
-          const crystal = (night) => { const rnd = Math.random, S = 128, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), R = S / 2 - 4;
+          const box = document.createElement("div"); box.id = "xmasSnow"; box.setAttribute("aria-hidden", "true"); document.body.appendChild(box);
+          const S = 192, M = 110; let last = performance.now(), off = 0, born = last, night = null, boxT = -1, boxH = -1, shown = -1;
+          const rng = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+          /* every flake its own crystal ("make them look all different"), drawn from its own number so a change of theme redraws the same one:
+             a star of plain or branched arms, a fern, a plate with ribs, or a sectored plate; arm length, branches, angles, tips and the heart all vary */
+          const crystal = (c, seed, dark) => { const rnd = rng(seed), R = 60; c.width = c.height = S; const x = c.getContext("2d"); x.setTransform(S / 128, 0, 0, S / 128, S / 2, S / 2);
             const kind = ["stellar", "fern", "plate", "sector", "stellar", "fern"][Math.floor(rnd() * 6)];
             const w = 1.3 + rnd() * 1.8, core = kind === "plate" ? .42 + rnd() * .18 : .1 + rnd() * .18, len = kind === "plate" ? 1 : .7 + rnd() * .3;
             const nb = kind === "fern" ? 5 + Math.floor(rnd() * 4) : 1 + Math.floor(rnd() * 4), ang = (kind === "fern" ? 45 : 50 + rnd() * 15) * Math.PI / 180;
             const br = []; for (let i = 0; i < nb; i++) br.push({ at: core + .08 + (i + rnd() * .5) / (nb + .5) * (len - core - .1), l: (kind === "fern" ? .2 : .1 + rnd() * .25) * (1 - i / (nb + 1) * (kind === "fern" ? .9 : .5)), sub: rnd() < .4 });
             const tip = rnd() < .55 ? (rnd() < .5 ? "hex" : "fork") : "", hole = rnd() < .5;
-            const ink = night ? "#ffffff" : "#d7e4f0", edge = night ? "rgba(185,215,245,.85)" : "rgba(110,145,185,.9)";
-            x.translate(S / 2, S / 2); x.lineCap = "round"; x.lineJoin = "round";
+            const ink = dark ? "#ffffff" : "#d7e4f0", edge = dark ? "rgba(185,215,245,.85)" : "rgba(110,145,185,.9)";   /* white on the night, a pale ice blue edged in a deeper blue on the crema */
+            x.lineCap = "round"; x.lineJoin = "round";
             const hex = (r) => { x.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; x[k ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); };
             const paint = (lw, col) => { x.strokeStyle = col; for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3);
                 x.lineWidth = lw; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R * len); x.stroke();
@@ -200,24 +202,38 @@
                 if (tip === "fork") { x.lineWidth = lw * .7; const y = -R * len; for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(0, y + R * .04); x.lineTo(sd * R * .07, y - R * .03); x.stroke(); } }
                 x.restore(); } };
             paint(w + 2.2, edge); paint(w, ink);
-            hex(R * core); x.fillStyle = night ? "rgba(255,255,255,.5)" : "rgba(215,228,240,.85)"; x.fill(); x.lineWidth = 1.6; x.strokeStyle = edge; x.stroke();
+            hex(R * core); x.fillStyle = dark ? "rgba(255,255,255,.5)" : "rgba(215,228,240,.85)"; x.fill(); x.lineWidth = 1.6; x.strokeStyle = edge; x.stroke();
             if (hole) { hex(R * core * .55); x.lineWidth = 1.1; x.stroke(); }
             if (kind === "plate") { x.lineWidth = .9; for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3); x.beginPath(); x.moveTo(0, -R * core * .2); x.lineTo(0, -R * core * .95); x.stroke(); x.restore(); } }
-            x.globalCompositeOperation = "lighter"; const gl = x.createRadialGradient(0, 0, 0, 0, 0, R * .5); gl.addColorStop(0, night ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.25)"); gl.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gl; x.beginPath(); x.arc(0, 0, R * .5, 0, 6.283); x.fill();
-            return c; };
-          const N = Math.round(Math.min(26, Math.max(10, W / 16))), mk = (y) => ({ x: Math.random() * W, y, r: 7 + Math.random() * 11, v: 28 + Math.random() * 38, w: Math.random() * 6.28, s: .4 + Math.random() * .8, a: Math.random() * 6.28, spin: (Math.random() - .5) * .9, img: { true: crystal(true), false: crystal(false) } });
-          const fl = Array.from({ length: N }, () => mk(-Math.random() * 160));
+            x.globalCompositeOperation = "lighter"; const gl = x.createRadialGradient(0, 0, 0, 0, 0, R * .5); gl.addColorStop(0, dark ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.25)"); gl.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gl; x.beginPath(); x.arc(0, 0, R * .5, 0, 6.283); x.fill(); };
+          const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
+          const vw = () => document.documentElement.clientWidth || innerWidth;
+          /* under the bars that stay at the top of the screen (the search, the tabs, the count's rule) */
+          const head = () => Math.max(0, ...[document.querySelector(".top"), $("coTabs"), $("askNote")].map((e) => { if (!e || !e.offsetHeight) return 0; const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight / 2 ? r.bottom : 0; }));
+          /* bigger than before (24 to 64 px across, most about 40); the big ones, nearer, fall a little faster and sway a little wider */
+          const mk = (f, y) => { f.r = 12 + Math.pow(Math.random(), 1.4) * 20; f.x = Math.random() * vw(); f.y = y; f.v = 24 + f.r * .9 + Math.random() * 14; f.w = Math.random() * 6.28; f.s = .35 + Math.random() * .6; f.sw = 8 + f.r * .5;
+            f.a = Math.random() * 6.28; f.spin = (Math.random() - .5) * .7; f.seed = (Math.random() * 2147483647) | 0; f.el.style.width = f.el.style.height = (f.r * 2).toFixed(1) + "px"; crystal(f.el, f.seed, night); return f; };
+          night = isDark();
+          /* fewer, as they are bigger: about 15 on a phone, 26 at most */
+          const N = Math.round(Math.min(26, Math.max(10, vw() / 26))), fl = [];
+          { const sh0 = $("shelf"), t0 = sh0 ? sh0.getBoundingClientRect().top + scrollY : 0, edge = Math.max(t0, scrollY + head());   /* they start under the count's rule */
+            for (let i = 0; i < N; i++) { const el = document.createElement("canvas"); box.appendChild(el); fl.push(mk({ el }, edge - 60 + (i / N) * (scrollY + innerHeight - edge) + Math.random() * 40)); } }   /* spread down the screen from the start, a little apart, so they never fall as one clump */
           const frame = (now) => { const dt = Math.min(.05, (now - last) / 1000), k = (now - born) / 1000; last = now;
             if (!snowOn() && now - born > 600) off = off || now;   // a moment's grace while the list switches to Christmas
             const fade = off ? Math.max(0, 1 - (now - off) / 700) : Math.min(1, (now - born) / 250);
-            if (off && fade <= 0) { cv.remove(); return; }
-            const top = rule(), H = Math.max(0, innerHeight - top); if (innerWidth !== W) W = innerWidth;
-            if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-            cv.style.top = top + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-            const night = document.documentElement.getAttribute("data-theme") === "dark";
-            for (const f of fl) { f.y += f.v * dt; if (f.y > H + f.r) Object.assign(f, mk(-20 - Math.random() * 60));
-              const x = f.x + Math.sin(f.w + k * f.s) * 18; f.a += f.spin * dt;
-              g.globalAlpha = .96 * fade; g.save(); g.translate(x, f.y); g.rotate(f.a); g.drawImage(f.img[night], -f.r, -f.r, f.r * 2, f.r * 2); g.restore(); }   /* white crystals on the night, pale ice blue edged in a deeper blue on the crema */
+            if (off && fade <= 0) { box.remove(); return; }
+            if (fade !== shown) { shown = fade; box.style.opacity = fade.toFixed(2); }
+            /* the snow's own room in the page: from the top of the list to the end of it, wherever those are now */
+            const sh = $("shelf"), ss = $("shelves") || sh, sy = scrollY;
+            if (sh && ss) { const t = Math.round(sh.getBoundingClientRect().top + sy), h = Math.max(0, Math.round(ss.getBoundingClientRect().bottom + sy) - t);
+              if (t !== boxT) { boxT = t; box.style.top = t + "px"; } if (h !== boxH) { boxH = h; box.style.height = h + "px"; } }
+            const d2 = isDark(); if (d2 !== night) { night = d2; for (const f of fl) crystal(f.el, f.seed, night); }
+            const lo = sy - M, P = innerHeight + 2 * M, w = vw();
+            for (const f of fl) { f.y += f.v * dt;
+              if (f.y > lo + P) mk(f, lo + (f.y - lo) % P);   /* fell out at the bottom: a new crystal, in over the top */
+              else if (f.y < lo) { f.y = lo + (((f.y - lo) % P) + P) % P; f.x = Math.random() * w; }   /* scrolled past: it is further down the page now */
+              f.a += f.spin * dt;
+              f.el.style.transform = "translate3d(" + (f.x + Math.sin(f.w + k * f.s) * f.sw - f.r).toFixed(1) + "px," + (f.y - boxT - f.r).toFixed(1) + "px,0) rotate(" + f.a.toFixed(3) + "rad)"; }
             requestAnimationFrame(frame); };
           frame(performance.now()); } catch (e) {} };
         const dd = new Date();
