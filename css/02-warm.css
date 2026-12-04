@@ -1,0 +1,118 @@
+/* ===== Warm craft layer: paper, roasted browns, softer tiles ===== */
+
+/* rhythm */
+.page { gap: 76px; }
+section.sec { gap: 24px; }
+@media (max-width: 760px) { .page { gap: 60px; } }
+
+/* tiles: more room, a touch rounder, a soft warm lift instead of flat white on grey */
+.tile, .ask, .need, .log, .journal{ border-radius: 28px; }
+.spec, details.clk, details.water, .zero-row, .tech, table.pours, .col, .item, .adjusted { border-radius: 24px; }
+.ask, .need, .log, .spec, details.clk, details.water, .zero-row, .tech, table.pours, .col, .item, .journal, .shelf-tools input[type=search] { box-shadow: var(--lift); }
+.spec.tuned { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent), var(--lift); }
+.adjusted { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent), var(--lift); }
+.ask, .need, .log { padding: 30px; }
+.spec { padding: 28px 16px 22px; gap: 10px; }
+.item { padding: 20px 22px; }
+.col { padding: 24px; }
+details.clk, details.water { padding: 0 24px; }
+.tech { padding: 22px 24px; }
+.zero-row { padding: 14px 16px 14px 24px; }
+table.pours { padding: 10px 24px; }
+.journal { padding: 6px 24px; }
+@media (max-width: 560px) { .ask, .need, .log { padding: 22px; } .item { padding: 18px; } }
+.chip[aria-pressed="true"] { box-shadow: 0 3px 8px rgba(60, 35, 15, .12), 0 1px 1px rgba(60, 35, 15, .05); }
+
+/* the recipe reads like a card from a roaster: tracked small labels, bigger pour targets, calmer instructions */
+.r-kick .method { font-size: var(--fs-s); font-weight: 700; text-transform: uppercase; letter-spacing: .09em; }
+.spec .sub2 { font-size: var(--fs-s); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
+.spec .sub2 + .sub2, .spec .ret { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.pours th { font-size: var(--fs-s); text-transform: uppercase; letter-spacing: .08em; }
+.pours td.to { letter-spacing: -.035em; }
+@media (min-width: 561px) { .pours td.to { font-size: 30px; } }
+.pours td.how { font-size: 16px; line-height: 1.4; }
+.pours td.m { font-weight: 600; }
+.col h3 { font-size: var(--fs-s); text-transform: uppercase; letter-spacing: .08em; }
+.notes-list span { background: color-mix(in srgb, var(--coffee) 10%, transparent); }
+
+/* hero: one recipe at a glance, so it's clear what you get before you scroll */
+.glimpse { margin: 4px 0 0; width: min(100%, 520px); background: var(--card); border-radius: 28px; box-shadow: var(--lift); padding: 20px 22px 18px; display: grid; gap: 14px; text-align: left; }
+.glimpse figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.g-name { font: 600 19px/1.2 var(--sans); letter-spacing: -.02em; color: var(--ink); }
+
+.g-specs { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-s); color: var(--muted); }
+.g-specs b { font-size: 22px; font-weight: 600; letter-spacing: -.03em; color: var(--ink); }
+/* the pours on a 0 to 3:15 line: an orange tick at each pour, the drawdown in the faded tail */
+.g-pours { list-style: none; margin: 0; padding: 16px 0 0; position: relative; height: 54px; }
+.g-pours::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 980px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, transparent) 0 56.4%, color-mix(in srgb, var(--ink) 9%, transparent) 56.4%); }
+.g-pours li { position: absolute; top: 0; left: calc(var(--t) / 195 * 100%); display: grid; gap: 2px; justify-items: start; font-size: var(--fs-s); color: var(--muted); padding-top: 12px; }
+.g-pours li::before { content: ""; position: absolute; top: -3px; left: -1px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--card); }
+.g-pours li b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.g-pours li.end { left: auto; right: 0; justify-items: end; }
+.g-pours li.end::before { left: auto; right: -1px; background: var(--muted); }
+.g-pours li i { font-style: normal; font-size: 15px; font-weight: 600; color: var(--muted); }
+.g-pours li b::after { content: " g"; font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
+@media (max-width: 420px) { .g-pours li:nth-child(3), .g-pours li:nth-child(4) { visibility: hidden; } .g-pours li:nth-child(3)::before, .g-pours li:nth-child(4)::before { visibility: visible; } }
+
+/* loading: three quiet placeholder cards breathing while the list arrives */
+.shelf.loading:empty::before, .shelf.loading:empty::after { content: ""; display: block; height: 92px; border-radius: 24px; background: var(--card); box-shadow: var(--lift); }
+.shelf.loading:empty::after { height: 184px; background: linear-gradient(var(--card) 0 92px, transparent 92px 102px, var(--card) 102px); box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .shelf.loading:empty::before, .shelf.loading:empty::after { animation: breathe 1.6s ease-in-out infinite alternate; }
+  @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
+}
+
+/* touch: everything pressable gives a little, the click steppers most */
+.step button { border-radius: 10px; transition: background-color .2s ease, transform .18s cubic-bezier(.2,.7,.2,1); }
+.step button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .hero-pill, .chip, .nav .theme-btn, .bv-ctrls button, .bv-x, .bv-opts button { transition: transform .18s cubic-bezier(.2,.7,.2,1), background-color .2s ease, color .2s ease, filter .2s ease, box-shadow .2s ease, opacity .2s ease; }
+  .btn:active, .hero-pill:active, .chip:active, .nav .theme-btn:active, .bv-ctrls button:active, .bv-x:active { transform: none; }
+  .step button:active { transform: none; }
+  .item { transition: box-shadow .3s ease, transform .3s cubic-bezier(.2,.7,.2,1); }
+  /* (coffees no longer light up under the mouse) */
+  details.clk > summary::after, details.more summary::after{ transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+}
+
+/* brew view: a thin stream of water down the edge of the panel while you pour */
+.bv-now.pour::after { content: ""; position: absolute; right: 9px; top: 16%; bottom: 16%; width: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 190, 110, 0), rgba(255, 190, 110, .55) 50%, rgba(255, 190, 110, 0)); background-size: 100% 200%; opacity: .7; }
+@media (prefers-reduced-motion: no-preference) {
+  .bv-now.pour::after { animation: stream 1.8s linear infinite; }
+  @keyframes stream { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
+}
+
+/* just in: coffees this morning's scan found get a small tag on their card */
+
+
+/* roast by photo: bean-colour dots, the camera chip, and the palette with your beans next to it */
+.bean-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: -1px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+.bean-dot.big { width: 22px; height: 22px; margin-right: 8px; vertical-align: -6px; }
+.rp-go { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); }
+.rp-go svg { width: 18px; height: 18px; }
+.rp-go.off { display: none !important; }
+/* paid promotion: a heading that says so, in the accent, over the pinned coffees; the coffees look like every other */
+.shelf .item.sponsored { background: none !important; box-shadow: none !important; border-radius: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+.shelf .grp.promo { color: var(--hl-t) !important; }
+.shelf .item.sponsored { border-bottom-color: var(--line) !important; }
+.shelf .item.sponsored + .item, .shelf .item.sponsored + .grp { border-top-color: var(--line) !important; }
+/* the last fold (Dial it in) closes with a rule of its own, like the folds above it open with one */
+
+
+/* Start brewing sits as far from the text above it as from the rule below: the text's line box ends at its baseline */
+#tech{margin-bottom:calc(-.35em + 9px)}   /* How to pour ends 18 px over its rule, as every other block does (28/11/2026) */
+/* the For you note: as far from the rule under it as from the pills above it */
+.shelf-tools .fy-note{text-box:trim-both cap alphabetic}
+#fyNote{margin-bottom:-2px!important}
+#fyNote:not([hidden]){margin-bottom:-17px!important}
+.rp-msg { margin: 0; font-size: var(--fs-s); color: var(--muted); display: grid; gap: 10px; }
+.rp-msg p { margin: 0; }
+
+
+
+
+
+
+
+

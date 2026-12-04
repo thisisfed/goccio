@@ -1,0 +1,37 @@
+name: Recipe sweep
+
+# Run by hand: looks through every roaster's shop data and coffee pages for its own brewing recipes (scripts/recipe_sweep.py).
+# Nothing on the site changes; the findings go into the log, to teach the scanner the ones it misses.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/recipe_sweep.py --shard ${{ matrix.k }}/8 --out sweep-${{ matrix.k }}.json
+      - name: Findings (only roasters with something that looks like a recipe; artifacts can't be read from Claude's sessions)
+        run: |
+          python3 - <<'PY'
+          import json
+          d = json.load(open("sweep-${{ matrix.k }}.json"))
+          for k, v in d.items():
+              rows = [x for x in v.get("feed", []) + v.get("pages", []) if x.get("read") or x.get("cands")]
+              if rows:
+                  print("SWEEP " + json.dumps({"r": k, "have": v.get("have"), "rows": [{"u": x.get("url"), "read": x.get("read"), "c": [c["text"][:400] for c in x.get("cands", [])][:2]} for x in rows[:6]]}, ensure_ascii=False))
+          PY

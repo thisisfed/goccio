@@ -1,0 +1,62 @@
+name: Bag model
+
+# By hand (03/12/2026): teaches the bag model on the roasters' own shop photos, read once in memory and never kept, then scores it on the
+# labelled real bag photos. The result is kept as an artifact (bag_model.pt, bag_report.json), not committed, and ships only past the gate.
+on:
+  workflow_dispatch:
+    inputs:
+      gather:
+        description: "Minutes to read shop photos for."
+        required: false
+        default: "100"
+      train:
+        description: "Minutes to train for."
+        required: false
+        default: "165"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bag-model
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/checkout@v5   # the labelled bag photos, for the score: beside the site, never committed here
+        with:
+          repository: thisisfed/goccio-private
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: .bp
+          sparse-checkout: data/bagphotos
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tools and the starting weights
+        run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q open_clip_torch pillow numpy
+          curl -sL --fail -o tiny8.pt https://github.com/wkcn/TinyCLIP-model-zoo/releases/download/checkpoints/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M.pt
+          ls -l tiny8.pt; nproc
+      - name: Read the shop photos, train, score
+        env:
+          G: ${{ github.event.inputs.gather }}
+          TR: ${{ github.event.inputs.train }}
+        run: |
+          python - <<PY
+          g, t = float("${G:-100}"), float("${TR:-165}"); assert 0 < g <= 150 and 0 < t <= 220 and g + t <= 300, "gather + train must fit in 300 minutes"
+          PY
+          mkdir -p out && python scripts/bag_train.py --gather-min "${G:-100}" --train-min "${TR:-165}" --weights tiny8.pt --photos .bp/data/bagphotos --site . --out out/bag_model.pt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bag-model
+          path: out/
+          retention-days: 30

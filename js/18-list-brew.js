@@ -1,0 +1,142 @@
+  // ---- brewing inside the list: Brew on a coffee opens its choices and its recipe right there, under it ----
+  // The page has one set of choices and one recipe. For a coffee from the list they move into its row; a scanned or typed coffee
+  // (no row to open) keeps them in their own sections, as before
+  var brewIn = false, BREW_MOVE = ["detected", "kit", "adjOpts", "recipe"], BREW_AT = {};
+  // the recipe's figures flip like a split-flap board when the coffee amount changes: each character that changed drops away and the new one falls in
+  const flapText = (b) => [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
+  
+  
+  // Back to top only when there is a top to go back to: a list that fits on one screen (a short search) has none
+  function fitsCheck() { requestAnimationFrame(() => { const m = $("shelfMore"); if (!m) return;
+    const end = m.dataset.top === "1" && !m.dataset.clear && !m.dataset.unfilter;
+    let fits = false;
+    if (end) { const sec = $("shelf").closest("section") || $("shelf"), top = sec.getBoundingClientRect().top, bot = $("shelf").getBoundingClientRect().bottom;
+      const bar = (document.querySelector(".top") || {}).offsetHeight || 49, bn = document.querySelector(".botnav"), bh = bn && !document.documentElement.classList.contains("nav-off") ? bn.offsetHeight : 0;
+      fits = bot - top <= innerHeight - bar - bh; }
+    m.classList.toggle("fits", fits); }); }
+  addEventListener("resize", () => fitsCheck());
+  function brewRow() { if (!brewIn || !state.bag) return null;
+    const b = [...$("shelf").querySelectorAll("button[data-i]")].find((x) => { const r = shelf[+x.dataset.i]; return r && (state.bag.url ? r.url === state.bag.url : r.roaster === state.bag.roaster && r.name === state.bag.name); });
+    return b ? b.closest(".item") : null; }
+  function brewHome() { const html = document.documentElement; if (!html.classList.contains("brew-in")) return;
+    try { brewKeep = { y: scrollY, m: $("shelves").style.getPropertyValue("margin-top") }; } catch (e) {}
+    [...BREW_MOVE].reverse().forEach((id) => { const el = $(id), at = BREW_AT[id]; if (!el || !at) return; at.p.insertBefore(el, at.n && at.n.parentNode === at.p ? at.n : null); });
+    html.classList.remove("brew-in"); try { $("shelves").style.removeProperty("margin-top"); } catch (e) {} document.querySelectorAll(".brew-above").forEach((x) => x.classList.remove("brew-above")); document.querySelectorAll(".item.brewing").forEach((x) => { x.classList.remove("brewing"); const h = x.querySelector(".brew-host"); if (h) h.remove();
+      const bb = x.querySelector("button[data-i]"); if (bb) { bb.removeAttribute("aria-pressed"); bb.textContent = "Brew"; if (bb.dataset.al) { bb.setAttribute("aria-label", bb.dataset.al); delete bb.dataset.al; } } }); }
+  // closing the open coffee puts it away for good: no "What's brewing?" with its name left further down the page. That section is for a scanned or typed bag
+  // (01/12/2026) Close puts the page back where it was when Brew was tapped: the same coffee at the same height on the screen
+  /* (01/12/2026) "Do not show this page ever again": a recipe opened under the chat for a chat brew is put away when the chat closes,
+     and the list is where it was. Soft while the brew or its taste is still to come: the coffee stays chosen so the taste still logs to it */
+  window.__chatShut = (soft) => { try { if (!document.documentElement.classList.contains("brew-in")) return; if (soft) { brewIn = false; brewHome(); brewKeep = null; } else brewShut(); brewBack(); } catch (e) {} };
+  function brewBack() { const f = window.__brewFrom; window.__brewFrom = null; if (!f) return;
+    const go = () => { const it = [...document.querySelectorAll("#shelf .item")].find((x) => { const b = x.querySelector("button[data-i]"); return b && shelf[+b.dataset.i] && rowKey(shelf[+b.dataset.i]) === f.key; });
+      if (it && f.top != null) window.scrollTo({ top: Math.max(0, scrollY + it.getBoundingClientRect().top - f.top), behavior: "instant" }); else window.scrollTo({ top: f.y, behavior: "instant" }); };
+    requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 250); }
+  function brewShut() { { const k = shelf.findIndex((x) => x._visit); if (k >= 0) { shelf.splice(k, 1); shelf._byRo = null; setTimeout(() => { try { renderShelf(); } catch (e) {} }, 0); } } try { if (/^#brew=/.test(location.hash)) history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {} brewIn = false; brewHome(); brewKeep = null; state.text = ""; state.bag = null; state.roastPhoto = null; try { $("coffeeIn").value = ""; wbOpen = false; } catch (e) {} saveState(); renderAllOpts(); render();
+    if (window.__shelfStale) { window.__shelfStale = false; try { renderShelfV(); renderShelf(); } catch (e) {} } }   // the brewer changed while it was open
+  let brewFresh = false, brewKeep = null;   // brewKeep: where the page stood when an open coffee was last put away, for when it is only being re-drawn
+  function placeBrew() { const row = $("recipe").hidden ? null : brewRow();
+    if (!row) return brewHome();
+    if (row.classList.contains("brewing") && row.contains($("recipe"))) return;
+    // the list was re-drawn under an open coffee (another brewer, another grinder): put it back as it was, without moving the page
+    brewHome(); const again = !brewFresh && brewKeep ? brewKeep : null; brewFresh = false;
+    BREW_MOVE.forEach((id) => { const el = $(id); if (el && !BREW_AT[id]) BREW_AT[id] = { p: el.parentNode, n: el.nextSibling }; });
+    const host = document.createElement("div"); host.className = "brew-host" + (again ? "" : " fresh"); row.appendChild(host);   /* the slide up is for opening a coffee, not for every re-draw of it */ BREW_MOVE.forEach((id) => { const el = $(id); if (el) host.appendChild(el); });
+    const shut = document.createElement("button"); shut.type = "button"; shut.className = "chip brew-shut"; shut.textContent = LANG === "it" ? "Chiudi" : "Close"; shut.onclick = () => { brewShut(); if (window.__brewFrom) brewBack(); else jumpTo(row); }; host.appendChild(shut);
+    row.classList.add("brewing"); const bb = row.querySelector("button[data-i]"); if (bb) { bb.setAttribute("aria-pressed", "true"); bb.textContent = LANG === "it" ? "Chiudi" : "Close"; bb.dataset.al = bb.getAttribute("aria-label") || ""; bb.setAttribute("aria-label", (LANG === "it" ? "Chiudi la ricetta di " : "Close the recipe for ") + bb.dataset.al.replace(/^(?:Brew|Prepara)\s+/, "")); }   // the open coffee's Brew is its Close
+    const y0 = row.getBoundingClientRect().top;
+    document.documentElement.classList.add("brew-in"); try { window.recGrid && recGrid(); } catch (e) {}
+    // the page's address says which coffee is open, so a refresh opens it again (28/11/2026)
+    // (29/11/2026) opening it is a step of its own in the browser's history, so the browser's back closes it (and Back can go)
+    try { sessionStorage.removeItem("v60.doneBrew"); } catch (e) {}
+    try { if (state.bag && state.bag.url) { const u = location.pathname + location.search + "#brew=" + encodeURIComponent(state.bag.url); if (/^#brew=/.test(location.hash)) history.replaceState(history.state, "", u); else history.pushState({ gbrew: 1 }, "", u); } } catch (e) {}   // Recipe for … on its line before the first frame, not after (28/11/2026: it sat on the notes, then dropped)
+    // nothing above the open coffee either: the page starts at it, so there is no scrolling up past it
+    for (let el = row; el && el !== document.body; el = el.parentElement) for (let p = el.previousElementSibling; p; p = p.previousElementSibling) {
+      if (/^(SCRIPT|STYLE|LINK)$/.test(p.tagName) || /fixed|sticky/.test(getComputedStyle(p).position)) continue; p.classList.add("brew-above"); }
+    if (again) { if (again.m) $("shelves").style.setProperty("margin-top", again.m, "important"); scrollTo(0, again.y); return; }
+    try { scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { scrollTo(0, 0); }
+    /* measured in the page's own coordinates, not the screen's: on an iPhone still gliding from a flick, scrollTo has not landed yet, and a
+       measure taken from the screen pushed the coffee a third of a screen down. Checked again once the page has settled */
+    const top0 = () => { try { scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { scrollTo(0, 0); } };
+    const fit = (first) => { try { if (!row.isConnected || !row.classList.contains("brewing")) return;
+      if (!first && row.getAnimations && row.getAnimations().some((a) => a.playState === "running")) return;   /* never measured mid-travel: the travel moves the coffee, and a measure taken then set the wrong margin three times over */ const sh = $("shelves"), cw = row.querySelector(".tags") || row.querySelector(".c-where") || row, tp = document.querySelector(".top"); if (first) sh.style.removeProperty("margin-top");
+      // the tags as far under the top bar's line as they sit under a coffee's line in the list (28/11/2026): the coffee's own top padding
+      const side = cw.getBoundingClientRect().top - row.getBoundingClientRect().top, gap = cw.getBoundingClientRect().top + scrollY - tp.getBoundingClientRect().bottom;
+      if (Math.abs(gap - side) > .5) sh.style.setProperty("margin-top", (parseFloat(getComputedStyle(sh).marginTop) + side - gap) + "px", "important"); if (first || scrollY < 0) top0(); } catch (e) {} };
+    fit(true); requestAnimationFrame(() => fit(false)); setTimeout(() => fit(false), 350); setTimeout(() => fit(false), 1000);
+    // measured again when the chat sets a coffee up out of sight and then shows it (the list may have drawn the coffee anew by then)
+    window.__brewFit = () => { try { const rw = document.querySelector(".item.brewing"), sh = $("shelves"), tp = document.querySelector(".top"); if (!rw || !sh || !tp) return; const cw = rw.querySelector(".tags") || rw.querySelector(".c-where") || rw;
+      top0(); const side = cw.getBoundingClientRect().top - rw.getBoundingClientRect().top, gap = cw.getBoundingClientRect().top + scrollY - tp.getBoundingClientRect().bottom;
+      if (Math.abs(gap - side) > .5) sh.style.setProperty("margin-top", (parseFloat(getComputedStyle(sh).marginTop) + side - gap) + "px", "important"); top0(); } catch (e) {} };
+    // the coffee travels from where it was tapped to the top of the page, unhurried: no jump cut
+    try { const dy = y0 - row.getBoundingClientRect().top; if (Math.abs(dy) > 2 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const dur = Math.min(900, 420 + Math.abs(dy) * .6), an = row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: dur, easing: "cubic-bezier(.3,.7,.2,1)" });
+        setTimeout(() => { try { if (an.playState !== "finished") an.finish(); } catch (e) {} }, dur + 150); an.finished.then(() => fit(false)).catch(() => {}); } } catch (e) {} }   /* a travel that stalls (a phone saving power) is ended: the coffee never rests part-way down */
+  // where a visit came from (02/12/2026): the other site's name only, once per visit, one number a day per site (functions/api/count.js)
+  try { const rh = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "";
+    if (rh && !/(^|\.)goccio\.co\.uk$|pages\.dev$|^localhost$/.test(rh) && !sessionStorage.getItem("v60.ref")) { sessionStorage.setItem("v60.ref", "1");
+      const body = JSON.stringify({ k: "ref", r: rh }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/count", body))) fetch("/api/count", { method: "POST", keepalive: true, body }).catch(() => {}); } } catch (e) {}
+  // how often a recipe is opened, by brewer (28/11/2026): one number a day per brewer, nothing about the coffee or the person (functions/api/count.js)
+  const countUse = (kind) => { try { if (/[?&]scantest\b/.test(location.search) || !/goccio\.co\.uk$/.test(location.hostname)) return; const b = brewerOf(state);
+      const body = JSON.stringify({ b, k: kind }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/count", body))) fetch("/api/count", { method: "POST", keepalive: true, body }).catch(() => {}); } catch (e) {} };
+  // how often Buy sends someone to a roaster's shop (29/11/2026): one number a day per roaster, nothing about the coffee or the
+  // person. Counted when the link really opens (a first tap that only arms the pill isn't one)
+  window.addEventListener("click", (e) => { try { if (e.defaultPrevented) return; const a = e.target.closest && e.target.closest("a.buy-pill, a#buyBtn, a[data-buy]"); if (!a || !/^https?:/.test(a.href || "")) return;
+      if (/[?&]scantest\b/.test(location.search) || !/goccio\.co\.uk$/.test(location.hostname)) return;
+      const row = a.closest(".item"), rn = row && row.querySelector("a[data-ro]"), ro = (rn && rn.dataset.ro) || (a.id === "buyBtn" && state.bag && state.bag.roaster) || new URL(a.href).hostname.replace(/^www\./, "");
+      const body = JSON.stringify({ k: "buy", r: String(ro).slice(0, 80) }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/count", body))) fetch("/api/count", { method: "POST", keepalive: true, body }).catch(() => {}); } catch (x) {} });
+  // a coffee found by a scan or a link: opened in its own row of the list, as Brew there does; one that isn't on today's list, as its own recipe
+  function openListed(r) { let i = shelf.indexOf(r);
+    // one that has left the list (sold out, still in the past coffees): set in the list for as long as it's open, the same card and recipe
+    if (i < 0 && r && r.name && r.roaster) { shelf.forEach((x, k) => { if (x._visit) shelf.splice(k, 1); }); r._visit = true; shelf.unshift(r); shelf._byRo = null; i = 0; window.__pinCo = { url: r.url, q: ($("shelfQ").value || "").trim() }; try { renderShelf(); } catch (e) {} }
+    if (i < 0) { brewThis(r, false); jumpTo($("coffee")); return; }
+    document.documentElement.classList.remove("mine", "bag-review", "bag-read");
+    let btn = $("shelf").querySelector(`button[data-i="${i}"]`);
+    if (!btn) { window.__pinCo = { url: r.url, q: ($("shelfQ").value || "").trim() }; try { renderShelf(); } catch (e) {} btn = $("shelf").querySelector(`button[data-i="${i}"]`); }
+    if (!btn) { try { $("shelfQ").value = ""; $("shelfQx").hidden = true; window.__pinCo = { url: r.url, q: "" }; renderShelf(); } catch (e) {} btn = $("shelf").querySelector(`button[data-i="${i}"]`); }
+    if (btn) brewThis(r, true, true); else { brewThis(r, false); jumpTo($("coffee")); } }
+  function brewThis(r, jump = true, inRow = false) {
+    brewIn = !!inRow; bagAskShow = false; brewFresh = !!inRow; roPickRecipe = false;
+    if (jump) surprisePick = null;
+    Object.assign(state, listState(r)); state.roastPhoto = null; state.goal = "light";   // every coffee opens on the cup the recipe is built for
+    // and on the same kit every time (Federico, 30/11/2026): Hario V60 and grinder Other, whatever was picked last
+    state.brewer = "v60"; prefs.mill = "words"; try { savePrefs(); $("millSel").value = "words"; syncMill(); } catch (e) {}
+    // a roast or process you said for this coffee is kept for it (28/11/2026): a refresh, or opening it again, doesn't ask twice
+    try { const pk = r && r.url && (JSON.parse(localStorage.getItem("v60.picks") || "{}") || {})[r.url]; if (pk) { if (pk.roast && !r.roast) state.roast = pk.roast; if (pk.process && !r.process) state.process = pk.process;   /* the roaster's own word wins, when there is one */ } } catch (e) {}
+    // (30/11/2026) the roast level picked for this coffee on My bags (or brought by the bag) is the recipe's too: never asked again
+    try { const bg = (bags || []).find((x) => x.id === bagId(r)), rk = (bg && bg.roast && ROAST[bg.roast] ? bg.roast : null) || (r && r.roast && ROAST[r.roast] ? r.roast : null);
+      state.roastBag = false; if (rk && (!state.roast || state.roast === "auto" || state.roast === "unsure")) { state.roast = rk; state.roastBag = true; } } catch (e) {}
+    try { const L = r && r.url ? shelf.find((x) => x.url === r.url) || r : r;   /* a bag keeps less than its listing: the notes come from the list */
+      state.card = r && r.roaster ? { t: state.text, roaster: r.roaster, name: listName(r), origin: r.origin || L.origin, region: r.region || L.region, process: r.process || L.process, variety: r.variety || L.variety, notes: noteList(r).length ? noteList(r) : noteList(L) } : null; } catch (e) { state.card = null; }
+    $("coffeeIn").value = state.text; saveState(); renderAllOpts(); render();
+    if (jump && r && r.url) store.set("v60.last", { url: r.url, roaster: r.roaster || "", name: r.name || "" });
+    if (jump && r && r.url) countUse("open");
+    placeBrew();
+    if (jump && brewIn && document.querySelector(".item.brewing")) return;   // placeBrew has put it at the top of the page already
+    if (jump) landBrewing();
+  }
+  // the coffee in the recipe: Surprise me's pick, a coffee from the list or your bags, or what's typed ("Intermission, Sundial, …")
+  const cityOf = (n) => (shelf.find((r) => r.roaster === n) || {}).roaster_city || "";
+  // the coffee's name as the list shows it (M26, not M26 Aquiares Estate): the same in the list, the recipe and My bags
+  const listName = (x) => { const s = x && x.roaster ? shelf.find((r) => r.roaster === x.roaster && r.name === x.name) : null;
+    try { return (s ? coffeeName(s) ?? shortName(s) : x.roaster ? coffeeName(x) ?? shortName(x) : x.name) || x.name; } catch (e) { return x.name; } };
+  function recipeCoffee() {
+    if (surprisePick) return { roaster: surprisePick.roaster, place: surprisePick.place || cityOf(surprisePick.roaster), name: listName(surprisePick) };
+    const b = state.bag; if (b && b.name) return { roaster: b.roaster || "", place: b.place || cityOf(b.roaster), name: listName(b) };
+    const t = String(state.text || "").replace(/\.\s*Notes:.*$/i, "").trim(); if (!t) return null;
+    const nt = norm(t), ro = (knownRoasters || []).filter((n) => { const k = norm(n); return k && (nt === k || nt.startsWith(k + " ")); }).sort((a, z) => z.length - a.length)[0];
+    if (ro) { const rest = t.split(/,\s*/).slice(1); return { roaster: ro, place: cityOf(ro), name: rest[0] || "" }; }
+    return { roaster: "", place: "", name: t.split(/,\s*/)[0] };
+  }
+  // land on What’s brewing?, with the coffee filled in and nothing selected: no text highlighted, no field or button holding focus
+  let bagLand = false;   // Brew from My bags: the page lands on What's brewing? (the coffee, its choices, then the recipe), not halfway down the choices
+  function landBrewing() {
+    try { const a = document.activeElement; if (a && a !== document.body) a.blur(); const sel = getSelection(); if (sel) sel.removeAllRanges(); } catch (e) {}
+    // no brewer saved yet: ask what you brew with first (once a visit), then on to the recipe
+    // on the choices, not past them: the roast question when there is one, then brewer, cup, grinder and water. The recipe is right under them
+    if ($("recipe").hidden) return goRecipe();
+    if (document.documentElement.classList.contains("bag-read") && $("bagCard") && $("bagCard").offsetParent) return jumpTo($("bagCard"));   // a scanned bag lands on its card, like a coffee from the list (29/11/2026)
+    if (bagLand && $("askLbl") && $("askLbl").offsetParent) return jumpTo($("coffee"));   // the section, so What’s brewing? keeps the usual room over it
+    const d = $("detected"), t = d && d.textContent.trim() && d.offsetParent ? d : $("moreOpts") && $("moreOpts").offsetParent ? $("moreOpts") : $("kit");
+    jumpTo(t && t.offsetParent ? t : $("recipe"));
+  }
+

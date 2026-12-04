@@ -1,0 +1,31 @@
+name: Tidy roasters
+
+# (02/12/2026) By hand: the roasters with a raw name or no country get the shop's own name and country (scripts/tidy_roasters.py),
+# and a second line for the same shop is dropped. The whole file is rewritten, so it is run again on the newest copy if main moved.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tidy and save
+        run: |
+          git config user.name "goccio-bot"; git config user.email "bot@goccio.co.uk"
+          for i in 1 2 3 4; do
+            git fetch -q origin main; git reset -q --hard origin/main
+            python scripts/tidy_roasters.py | tee /tmp/tidy.log
+            git add data/roasters.json; git diff --cached --quiet && { echo "Nothing to tidy"; exit 0; }
+            git commit -q -m "Tidy roasters: their own names and countries"; git push -q origin HEAD:main && exit 0; sleep 15
+          done; exit 1

@@ -1,0 +1,277 @@
+    /* (02/12/2026) "If I click brew on a coffee on the homepage, show widget instead of a simple message bubble": the coffee's card first
+       (your bag's own card, with its rest, when it's one of your bags), a breath, then Goccio's first question */
+    /* (03/12/2026) "I'd show the widget as the coffee in the coffees list. Roast level as a tag and roaster and coffee name big, no notes":
+       the list's tags (the roast with them), then "Roaster: Name." big. The notes stay in the list */
+    const coCard = (r) => { const c = document.createElement("div"); c.className = "gd-m gd-it gd-brew gd-bag bt-none gd-co";
+      const tags = [r.origin, r.process && String(r.process).charAt(0).toUpperCase() + String(r.process).slice(1), r.variety].filter(Boolean).join(", ");
+      c.innerHTML = `<span class="gb-step"></span><span class="gb-when"></span><span class="gb-what"></span><span class="gb-note"></span>`;
+      { const tg0 = cardTags(r); if (tg0) { c.insertBefore(tg0, c.firstChild); c.querySelector(".gb-step").hidden = true; } else c.querySelector(".gb-step").textContent = tags; }
+      cardTitle(c.querySelector(".gb-what"), r.roaster, shownName(r) || r.name || "");
+      return c; };
+    /* (02/12/2026) the chat open as the page goes (a refresh): noted for this tab, so the page comes back to the chat, not the recipe page */
+    addEventListener("pagehide", () => { try { const H = document.documentElement; if (H.classList.contains("gd-full")) { const g0 = gbRun || gbs, u = (g0 && g0.r && g0.r.url) || (state.bag && state.bag.url) || ""; sessionStorage.setItem("v60.chatOpen", JSON.stringify({ url: u, brew: !!g0 }));   /* (03/12/2026) the coffee being set up in the chat, so a refresh comes back to it, not to "Which coffee?" */ } else sessionStorage.removeItem("v60.chatOpen"); } catch (e) {} });
+    window.__chatBack = () => openTalk(true, true);   /* (03/12/2026) a refresh with the chat open and no brew under way: the chat again, as it was */
+    window.__brewChat = (r, text, line) => { try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
+      let wait = 350; try { if (r && r.name && r.roaster) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 300); wait = 2000; } } catch (e) {}
+      setTimeout(() => gbStart(r, text || null, line || undefined), wait); };   /* (01/12/2026) a brew always starts a new chat */   /* (01/12/2026) Brew on the list brews here, with Goccio, step by step */
+    const gbStart = (r, text, line) => { if (line) line = gbNoVerb(line);
+      /* (02/12/2026) "I wanted to brew and a brew timer and widget started in the chat up above": a new brew puts the last one's card and clock away first */
+      try { if (gbRun) gbStop(); sayEl.querySelectorAll(".gd-brew:not(.gd-bag)").forEach((c) => c.remove()); } catch (e) {}
+      gbs = { at: Date.now(), r: r || null, text: text || null, tries: 0 }; window.__gbSeen = gbs; ctx = null; gbFill(gbs, coExtra, true); gbFill(gbs, line || (coExtra && !gbs.brewer ? coExtra : line));
+      gbGo(gbs, r ? gv("aCoffee", [T(`${shownName(r)} from ${roasteryName(r.roaster)}, lovely.`, `${shownName(r)} di ${roasteryName(r.roaster)}, buonissimo.`), T(`${shownName(r)} from ${roasteryName(r.roaster)}. Good pick.`, `${shownName(r)} di ${roasteryName(r.roaster)}. Bella scelta.`), T(`Ooh, ${shownName(r)} from ${roasteryName(r.roaster)}.`, `Ooh, ${shownName(r)} di ${roasteryName(r.roaster)}.`), T(`${roasteryName(r.roaster)}'s ${shownName(r)}: nice one.`, `${shownName(r)} di ${roasteryName(r.roaster)}: ottimo.`), T(`${shownName(r)}, ${roasteryName(r.roaster)}. I like it.`, `${shownName(r)}, ${roasteryName(r.roaster)}. Mi piace.`)]) + " " + gv("aLets", [T("Let's set it up.", "Prepariamolo."), T("Let's do this.", "Facciamolo."), T("Let's get it right.", "Facciamolo bene."), T("Let's dial it in.", "Mettiamolo a punto.")]) : gv("aOpen", [T("Let's brew together.", "Prepariamolo insieme."), T("Right, let's make a coffee.", "Bene, facciamo un caffè."), T("Kettle on. Let's brew.", "Bollitore acceso. Si parte."), T("Good idea. Let's brew.", "Buona idea. Prepariamo.")])); };
+    // what a line names (brewer, grinder, grams), and the usual for the rest when Goccio knows it
+    /* only: just what the line itself says (an answer part-way through), none of the usual filled in */
+    // (01/12/2026) the water: filtered, soft bottled, tap or hard tap. Asked once and remembered; it shapes the advice, not the numbers
+    const gbWater = (l) => /\b(hard|calcare|dura)\b/i.test(l) && /\b(tap|rubinetto|water|acqua)\b/i.test(l) ? "hard" : /\b(filter(ed)?|brita|jug|osmosi|reverse osmosis|filtrata)\b/i.test(l) && !/\bpaper\b/i.test(l) ? "filtered"
+      : /\b(bottled?|mineral|volvic|waitrose|third wave water|bottiglia|minerale|soft water|acqua leggera)\b/i.test(l) ? "bottled" : /\b(tap|rubinetto|from the tap)\b/i.test(l) ? "tap" : null;
+    /* (02/12/2026) iced in the chat. Said in words it's taken in any month ("iced V60", "over ice", "sul ghiaccio"; never from "cold brew", which
+       is its own brewer); in summer it's also asked, Hot or Iced, for the brewers that have an iced recipe */
+    const GB_ICED = /\b(?:iced|(?:over|on|onto|with) ice|flash[- ]?brew(?:ed)?|con (?:il )?ghiaccio|sul ghiaccio|ghiacciat[oa])\b/i, GB_NOT_ICED = /\b(?:not|no|non|senza)\s+(?:iced|ice|ghiaccio)\b/i;
+    /* (03/12/2026) "Expose Rao, Onyx, CAFEC, Winton and Hedrick": a V60 method asked for by name. Hedrick, Rao and Winton are taken bare, and so
+       are the recipes' own names (double bloom, bloom and spin, five-pour, Osmotic Flow, 4:6, 10-pour). Onyx is also a roaster, CAFEC a paper,
+       and Hoffmann and Kasuya wrote more than one recipe: those need "method", "recipe", "way" or "style" beside them, or the method question
+       itself (bare). Returns the method and the words that named it, so "10-pour" is never read as 10 g */
+    function gbMethodOf(line, bare) { const l = String(line || "").replace(/[’‘]/g, "'");
+      const cue = "(?:method|recipe|way|style|technique|metodo|ricetta|tecnica|stile)";
+      const named = (n) => new RegExp(`\\b${n}(?:'s)?[- ]+(?:v60 )?${cue}\\b|\\b${cue} (?:(?:of|by|di|del|della|alla) )?${n}\\b|\\b(?:the|alla) ${n}(?:'s)? way\\b|\\b${n}[- ]style\\b`, "i");
+      const L = [["ten", /\b(?:kasuya(?:'s)? )?(?:10|ten)[- ]?pours?(?: method| recipe)?\b|\bdieci versate\b/i], ["fourSix", /\b(?:kasuya(?:'s)? )?(?:4 ?[:.\/-] ?6|four[- ](?:to[- ])?six|46 method)(?: method| recipe)?(?![\d:])/i],
+        ["hedrick", /\b(?:lance )?hedrick(?:'s)?(?: (?:double[- ]bloom|method|recipe|way|style))?\b|\bdouble[- ]bloom\b|\bdoppio bloom\b/i],
+        ["rao", /\b(?:scott )?rao(?:'s)?(?: (?:bloom (?:and|&) spin|method|recipe|way|style))?\b|\bbloom (?:and|&|e) spin\b/i],
+        ["winton", /\b(?:matt )?winton(?:'s)?(?: (?:five[- ]pour|method|recipe|way|style))?\b|\b(?:five|5)[- ]pours?(?: method| recipe)?\b|\bcinque versate\b/i],
+        ["cafec", /\b(?:cafec(?:'s)? )?osmotic(?:[- ]flow)?(?: method| recipe)?\b|\bflusso osmotico\b/i], ["cafec", named("cafec")],
+        ["onyx", named("onyx(?: coffee lab)?")], ["fourSix", named("(?:tetsu )?kasuya")], ["hoffmann", named("(?:james )?hoffmann?")], ["hoffmann", /\b(?:hoffmann?(?:'s)? )?(?:better 1[- ]cup|ultimate v60)\b/i],
+        ...(bare ? [["best", /\b(?:best|auto|automatic|usual|default|you (?:choose|pick|decide)|your (?:pick|choice)|migliore|pi[uù] adatt[ao]|scegli tu|decidi tu|solit[ao])\b/i], ["onyx", /\bonyx\b/i], ["cafec", /\bcafec\b/i], ["fourSix", /\bkasuya\b/i], ["hoffmann", /\bhoffmann?\b/i]] : [])];
+      for (const [k, re] of L) { const m = re.exec(l); if (m) return { k, s: m[0] }; } return null; }
+    const gbMethodName = (k, dose) => METHOD[k === "hoffmann" && Number(dose) >= 18 ? "hoffmannU" : k] || "";
+    /* each line says what the engine really does (pours, heat, time); the audit holds the recipes themselves to their sources */
+    const gbMWhat = (k) => ({
+      hoffmann: T("Hoffmann: five even pulses and very hot water (from 18 g, a bloom and two big pours).", "Hoffmann: cinque versate uguali e acqua molto calda (da 18 g, un bloom e due versate grandi)."),
+      fourSix: T("Kasuya 4:6: coarse, four or five big pours, nothing stirred. The first two set sweetness against acidity, the rest set strength.", "Kasuya 4:6: macinatura grossa, quattro o cinque versate grandi, niente mescolate. Le prime due regolano dolcezza e acidità, le altre la forza."),
+      ten: T("Kasuya 10-Pour: coarse, a 30 s bloom, then a small pour every 15 s. Heavy and syrupy. For less than 25 g of coffee.", "Kasuya 10-Pour: macinatura grossa, un bloom di 30 s, poi una piccola versata ogni 15 s. Corposo e sciropposo. Per meno di 25 g di caffè."),
+      rao: T("Rao: a bloom of 3× the coffee, spun firmly, then two pours, each followed by a very gentle spin.", "Rao: un bloom di 3× il caffè, fatto girare con decisione, poi due versate, ognuna seguita da una rotazione leggerissima."),
+      onyx: T("Onyx: finer and hot. A 2× bloom, a heavy centre pour at 0:30, then three spirals 20 s apart. Done by 2:30.", "Onyx: più fine e caldo. Un bloom di 2×, una versata decisa al centro a 0:30, poi tre a spirale ogni 20 s. Finito entro 2:30."),
+      cafec: T("CAFEC Osmotic Flow: a thin, low stream into the middle only, nothing stirred, cooler water (92 °C for a light roast) and a stronger cup.", "CAFEC Osmotic Flow: un filo d'acqua basso solo al centro, niente mescolate, acqua meno calda (92 °C per una tostatura chiara) e una tazza più forte."),
+      winton: T("Winton: five equal pours, each when the last has nearly drained, from a little height. About 93 °C for a light roast, no stirring.", "Winton: cinque versate uguali, ognuna quando la precedente è quasi scesa, da un po' più in alto. Circa 93 °C per una tostatura chiara, niente mescolate."),
+      hedrick: T("Hedrick: two blooms of 3× the coffee, 30 s apart, then one fast pour at 1:00. About 93 °C for a light roast, done in 2:00 to 2:30.", "Hedrick: due bloom di 3× il caffè, a 30 s l'uno dall'altro, poi una versata veloce a 1:00. Circa 93 °C per una tostatura chiara, finito in 2:00–2:30.") })[k] || "";
+    function gbFill(g, line, only) {
+      const had = !!g.brewer || !!g.dose;
+      /* the method's own words leave the line (so its numbers aren't grams); named with no brewer, it's a V60 recipe: the NEO if that's your usual, else the V60 */
+      if (line && !g.method) { const mm = gbMethodOf(line); if (mm) { g.method = mm.k; line = String(line).replace(/[’‘]/g, "'").replace(mm.s, " ");
+        if (!g.brewer && mm.k !== "hoffmann" && !GB_BREW.some(([re, k]) => re.test(line) && RECIPE_BREWERS[k])) { let mb = null; try { mb = gbMemBrewer(); } catch (e) {} g.brewer = mb === "neo" && RECIPE_BREWERS.neo ? "neo" : "v60"; } } }
+      if (line && g.serve === undefined && GB_ICED.test(String(line)) && !GB_NOT_ICED.test(String(line))) g.serve = "iced";
+      if (line) { const l0 = String(line).replace(/[’‘]/g, "'"); if (!g.brewer) for (const [re, k] of GB_BREW) if (re.test(l0) && RECIPE_BREWERS[k]) { g.brewer = k; break; }
+        try { const mk = !g.mill && gbMill(l0); if (mk) { g.mill = mk; mem.millOk = mk; } } catch (e) {}
+        if (!only && !g.brewer) { const mb = gbMemBrewer(); if (mb && RECIPE_BREWERS[mb]) g.brewer = mb; else if (state && state.brewer && RECIPE_BREWERS[brewerOf(state)] && localStorage.getItem("v60.state")) g.brewer = brewerOf(state); }
+        if (!only && !g.mill && prefs.mill && prefs.mill !== "words" && GRINDERS[prefs.mill] && mem.millOk === prefs.mill) g.mill = prefs.mill;
+        { const w = gbWater(l0); if (w && !g.water) { g.water = w; mem.water = w; saveMem(); } }
+        /* (01/12/2026) "V60 C40 15 filtered", "Kalita wave 15", "V60 30": a number on its own is the grams (the 60 in V60 or the 40 in C40 is part
+           of a name, never a dose); with "g" after it too. The nearest amount the brewer has, if it's within 3 g */
+        if (g.brewer && !g.dose) { const B = RECIPE_BREWERS[g.brewer], toks = l0.split(/[\s,;/+]+/), dm = toks.map((t) => /^(\d{1,2}(?:[.,]\d)?)(?:g|gr|grams?|grammi)?$/i.exec(t)).find(Boolean)
+            || /\b(\d{1,2}(?:[.,]\d)?) ?(g|gr|grams?|grammi)\b/i.exec(l0);
+          const mc = g.brewer === "moka" && /(?:^|[\s,])(1|3|6) ?(?:cups?|-cup|tazz[ae])?(?=[\s,]|$)/i.exec(l0); if (mc) { const dd = B.doses.find(([, lb]) => String(lb).startsWith(mc[1] + "-")); if (dd) g.dose = dd[0]; }   /* "Moka 3": three cups */
+          if (!g.dose && dm && B && !B.cup && B.doses.length) { const x = parseFloat(dm[1].replace(",", ".")), near = B.doses.map(([d]) => d).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0]; if (window.doseFits(B, x)) g.dose = x; else if (x >= 5) g.doseSaid = x; void near; } }   /* an amount the recipe isn't written for is never changed quietly: the question says which amounts there are */
+        /* (01/12/2026) one line gave the brewer and the grams: that's someone who wants the recipe now. Nothing more is asked: the grinder is
+           the one Goccio knows, or the grind comes in words (the recipe's Grinder row is there to change it), and the page asks for anything else */
+        if (!had && g.brewer && g.dose) { g.straight = true; if (!g.mill && prefs.mill && prefs.mill !== "words" && GRINDERS[prefs.mill] && mem.millOk === prefs.mill) g.mill = prefs.mill; }   /* (01/12/2026) "just ask the missing questions": a grinder not named and not known is asked, not guessed */
+        /* the amount is always asked unless the line says it: the page's own dose is a default, not yours (29/11/2026: "didn't ask me how much coffee I wanted to brew and assumes 30g") */ }
+    }
+    // a copy of the big Goccio as it is right now, to show anywhere: its look carried over from the page's styles, with its own gradients
+    // (the page's sit in a section that's hidden while a recipe is open, and a hidden gradient paints nothing)
+    const cloneBig = () => { const src = el.querySelector("svg"); if (!src) return null; const c = src.cloneNode(true);
+      { const o = [src, ...src.querySelectorAll("*")], k = [c, ...c.querySelectorAll("*")]; o.forEach((x, i) => { const cs = getComputedStyle(x), y = k[i]; if (!y || /^(defs|stop|radialgradient|lineargradient|clippath)$/i.test(x.tagName)) return; ["fill", "stroke", "opacity", "display", "visibility"].forEach((pr) => y.style.setProperty(pr, cs.getPropertyValue(pr))); }); }
+      c.removeAttribute("id"); const ren = {}, sfx = "C" + Math.random().toString(36).slice(2, 6); c.querySelectorAll("[id]").forEach((x) => { if (/gradient|filter|clippath/i.test(x.tagName) || x.classList.contains("gd-b")) { ren[x.id] = x.id + sfx; x.id += sfx; } else x.removeAttribute("id"); });
+      c.querySelectorAll("[clip-path]").forEach((y) => { const m3 = /url\(#([^)]+)\)/.exec(y.getAttribute("clip-path") || ""); if (m3 && ren[m3[1]]) y.setAttribute("clip-path", `url(#${ren[m3[1]]})`); });
+      { const cb = c.querySelector(".gd-b"); if (cb && ren.gdFill) cb.style.setProperty("fill", `url(#${ren.gdFill})`); }
+      c.querySelectorAll(".gd-arm").forEach((y) => { if (ren.gdFill) y.style.setProperty("fill", `url(#${ren.gdFill})`); });
+      c.querySelectorAll("use").forEach((y) => { const h3 = (y.getAttribute("href") || "").slice(1); if (ren[h3]) y.setAttribute("href", "#" + ren[h3]); });
+      c.querySelectorAll("[fill^='url(#']").forEach((y) => { const m4 = /url\(#([^)]+)\)/.exec(y.getAttribute("fill")); if (m4 && ren[m4[1]]) y.setAttribute("fill", `url(#${ren[m4[1]]})`); });
+      c.querySelectorAll("*").forEach((y) => { const f = y.style.getPropertyValue("fill"); const m = /url\("?#([^")]+)"?\)/.exec(f || ""); if (m && ren[m[1]]) y.style.setProperty("fill", `url(#${ren[m[1]]})`); const fa = y.getAttribute("filter"); const m2 = /url\(#([^)]+)\)/.exec(fa || ""); if (m2 && ren[m2[1]]) y.setAttribute("filter", `url(#${ren[m2[1]]})`); }); return c; };
+    // picked a coffee: Goccio offers, in the page itself, just above the recipe, to brew it with you. It never covers the recipe and never dims the page.
+    // Counts as the visit's one interruption; a tap starts brewing together
+    { let shown = false, pk = null;
+      const coffeeOpen = () => { const b = state && state.bag; if (!b || !b.name) return null; return (typeof shelf !== "undefined" ? shelf : []).find((r) => r.name === b.name && r.roaster === b.roaster) || null; };
+      const hide = () => { if (!pk) return; const p0 = pk; pk = null; p0.classList.remove("in"); setTimeout(() => p0.remove(), 450); };
+      const peek = () => { const H = document.documentElement; if (pk || talking || !H.classList.contains("brew-in") || H.classList.contains("gd-set") || H.classList.contains("brew-on")) return;
+        const r = coffeeOpen(), head = document.querySelector(".item.brewing #recipe .sec-head"); if (!r || !head) return; shown = true;   // every Brew tapped: the offer each time (asked 25/11/2026), not once a visit
+        // the little Goccio up in the top bar says it, in a small bubble just under him (over the coffee's name, never the recipe);
+        // it goes by itself after a few seconds, or at a scroll. With him not in the bar, the offer sits in the page as before
+        const tb = $("askGoccio"), tr = tb && !tb.classList.contains("ag-gone") ? tb.getBoundingClientRect() : null;
+        if (tr && tr.width > 20 && tr.bottom > 0 && tr.bottom < 120) {
+          pk = document.createElement("button"); pk.type = "button"; pk.className = "gd-tip";
+          { const bar = document.querySelector(".top"), bb = bar ? bar.getBoundingClientRect().bottom : tr.bottom + 9; pk.style.top = Math.round(bb + Math.max(6, bb - 1 - tr.bottom)) + "px"; }   /* under the bar's line by as much as the pills sit above it */ pk.style.right = Math.max(8, Math.round(innerWidth - tr.right)) + "px";
+          { const sb = document.querySelector("#askForm .ask-box") || $("askForm"), sr = sb && sb.getBoundingClientRect(); if (sr && sr.width) { pk.style.left = Math.max(8, Math.round(sr.left)) + "px"; pk.style.maxWidth = "none"; } }   /* (28/11/2026) from the start of the search pill to the end of his own */   /* its right edge on the pill's */ pk.style.setProperty("--tail", Math.round(tr.width / 2 + 6) + "px");
+          { let nm0 = ""; try { nm0 = (localStorage.getItem("v60.dropName") || "").trim(); } catch (e) {}   // your name at the end, when Goccio knows it (28/11/2026)
+            pk.textContent = nm0 ? T(`Need a hand, ${nm0}? Let’s brew this together: I’ll time every pour and tell you when to swirl, step by step.`, `Ti serve una mano, ${nm0}? Prepariamolo insieme: ti cronometro ogni versata e ti dico quando ruotare, passo dopo passo.`)
+              : T("Need a hand? Let’s brew this together: I’ll time every pour and tell you when to swirl, step by step.", "Ti serve una mano? Prepariamolo insieme: ti cronometro ogni versata e ti dico quando ruotare, passo dopo passo."); }
+          pk.setAttribute("aria-label", T("Brew this with Goccio", "Preparalo con Goccio"));
+          pk.onclick = () => { hide(); openTalk(true, true); setTimeout(() => gbStart(r), 350); };
+          document.body.appendChild(pk); if (tb.hop) tb.hop(); requestAnimationFrame(() => requestAnimationFrame(() => pk && pk.classList.add("in")));
+          const p1 = pk, y0 = scrollY, off = () => { if (Math.abs(scrollY - y0) > 40) { removeEventListener("scroll", off); if (pk === p1) hide(); } };
+          addEventListener("scroll", off, { passive: true }); setTimeout(() => { removeEventListener("scroll", off); if (pk === p1) hide(); }, 7000); return; }
+        pk = document.createElement("button"); pk.type = "button"; pk.className = "gd-offer";
+        const sv = tb && tb.querySelector("svg"); if (sv) { const c = sv.cloneNode(true); c.style.opacity = ""; pk.appendChild(c); }
+        { let nm0 = ""; try { nm0 = (localStorage.getItem("v60.dropName") || "").trim(); } catch (e) {}
+          pk.insertAdjacentHTML("beforeend", `<span class="go-t">${esc(nm0 ? T(`Need a hand? I can brew this with you, ${nm0}.`, `Ti serve una mano? Lo prepariamo insieme, ${nm0}.`) : T("Need a hand? I can brew this with you.", "Ti serve una mano? Lo prepariamo insieme."))}</span><span class="go-a" aria-hidden="true">→</span>`); }
+        pk.setAttribute("aria-label", T("Brew this with Goccio", "Preparalo con Goccio"));
+        pk.onclick = () => { hide(); openTalk(true, true); setTimeout(() => gbStart(r), 350); };
+        head.before(pk); requestAnimationFrame(() => requestAnimationFrame(() => pk && pk.classList.add("in"))); };
+      // a coffee's Brew tapped by you (not by the chat): a moment to take in the recipe, then the offer
+      document.addEventListener("click", (e) => { if (!e.isTrusted) return; if (e.target.closest && e.target.closest("#shelf .item .btn[data-i], #bags .btn")) setTimeout(peek, 1500); }, true);
+      new MutationObserver(() => { const H = document.documentElement; if (pk && (!H.classList.contains("brew-in") || H.classList.contains("brew-on") || H.classList.contains("gd-full"))) hide(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); }
+    // an answer to the question asked; false hands the message back to the rest of the chat
+    // a camera opened from the chat and closed without a reading: back to the chat, same question
+    { const cc = document.getElementById("camClose"); if (cc) cc.addEventListener("click", () => { if (!window.__beanHook && !window.__bagHook) return; window.__beanHook = window.__bagHook = null;
+        setTimeout(() => { openTalk(true); if (gbs) gbGo(gbs, T("No problem.", "Nessun problema.")); }, 350); }); }
+    /* a saved bag's roast from a photo of its beans (02/12/2026: "Also give me option to scan the beans!") */
+    window.__bagPhotoBeans = (id) => { const b = bags.find((x) => x.id === id); if (!b) return; bagRWait = null;
+      window.__beanHook = Object.assign((got) => { setTimeout(() => { openTalk(true); const k = got && got.roast && got.roast.key;
+        if (k && k !== "unsure" && ROAST[k]) { b.roast = k; b.roastNear = got.roast.near ? { of: k, to: got.roast.near } : null; b.roastAsked = true; saveBags(); renderBags(); say(window.__beansRead(k, got.roast.near), null, happy); setTimeout(() => { bagCard(b); setTimeout(() => bagTell(b), 2200); }, 2800)   /* (02/12/2026) "they all came out too quick": a reader's pause before the card and after it */; }
+        else { say(got && got.roast && got.roast.why ? got.roast.why : T("I couldn't read them. Pick the closest:", "Non riesco a leggerli. Scegli il più vicino:"), null, hmm); setTimeout(() => bagRoastAsk(b), 700); } }, 350); }, { until: Date.now() + 5 * 60000 });
+      const fi = $("roastPhotoIn"); if (!fi) return; const cap = fi.getAttribute("capture"); fi.removeAttribute("capture"); fi.value = "";
+      let over = false; fi.addEventListener("cancel", () => { if (over) return; over = true; setTimeout(() => { openTalk(true); bagRoastAsk(b); }, 200); }, { once: true });
+      fi.addEventListener("change", () => { over = true; if (fi.files && fi.files.length) { openTalk(true); sayNow(T("Reading the beans…", "Leggo i chicchi…"), null, null); } }, { once: true });
+      fi.click(); setTimeout(() => { if (cap) fi.setAttribute("capture", cap); }, 1500); };
+    window.__gbPhotoBeans = () => { const g = gbs; if (!g) return; g.tries = 0; g.at = Date.now();
+      window.__beanHook = Object.assign((got) => { setTimeout(() => { if (gbs !== g || g.step !== "roast") return; openTalk(true); g.at = Date.now(); const k = got && got.roast && got.roast.key;
+        if (k && k !== "unsure" && ROAST[k]) { g.roast = k; g.roastNear = got.roast.near ? { of: k, to: got.roast.near } : null; gbGo(g, window.__beansRead(k, got.roast.near)); }
+        else gbGo(g, (got && got.roast && got.roast.why ? got.roast.why : T("I couldn't read them.", "Non riesco a leggerli."))); }, 350); }, { until: Date.now() + 5 * 60000 });
+      const fi = $("roastPhotoIn"); if (!fi) return; const cap = fi.getAttribute("capture"); fi.removeAttribute("capture"); fi.value = "";
+      // closed with no photo: the question comes back, nothing hangs (01/12/2026)
+      // closed with no photo ("cancel"): the question again. The photo hook stays a few minutes, so a photo that arrives late (a phone turning a
+      // library photo into a JPEG takes a while) is still read (01/12/2026: "if I pick a photo from my phone it doesn't load")
+      let over = false; const back = () => { if (over) return; over = true; setTimeout(() => { openTalk(true); if (gbs && gbs.step === "roast") gbGo(gbs, T("No photo, no problem.", "Niente foto, nessun problema.")); }, 200); };
+      fi.addEventListener("cancel", back, { once: true }); fi.addEventListener("change", () => { over = true; if (fi.files && fi.files.length) { openTalk(true); sayNow(T("Reading the beans…", "Leggo i chicchi…"), null, null); } }, { once: true });
+      fi.click(); setTimeout(() => { if (cap) fi.setAttribute("capture", cap); }, 1500); };
+    const gbAnswer = (q) => { const g = gbs; let ql = q.toLowerCase().trim();
+      { const n = ql.match(/^(?:number |n\.? ?|#|option )?(\d{1,2})[.)]?$/); if (n && g.opts && g.opts[+n[1] - 1]) { q = g.opts[+n[1] - 1][1]; ql = q; } }
+      if (/^(stop|cancel|never ?mind|forget it|no thanks|not now|later|basta|lascia stare|annulla|niente)\b/i.test(ql)) { gbs = null; say(T("No problem. Say 'let's brew' when you're ready.", "Nessun problema. Di' 'prepariamo' quando sei pronto."), null, smile); return true; }
+      const yes = /^(yes|yeah|yep|yup|sure|ok|okay|same|usual|the usual|still|correct|right|s[iì]|certo|esatto|sempre|il solito)(?![\wà-ÿ])/i.test(ql);
+      const unsure = /\b(not sure|no idea|don'?t know|dunno|unsure|no clue|non (lo )?so|boh)\b/i.test(ql);
+      const isQ = /\?\s*$/.test(ql) || /^(what|why|how|who|when|where|which|is|are|does|do|can|should|cosa|perch|come|chi|quando|dove|quale)\b/i.test(ql) || /\b(ratios?|temperature|bloom|caffeine|difference|meaning)\b/i.test(ql);   // "coffee to water ratio" is a question, not a brewer (28/11/2026)
+      const miss = () => { /* (02/12/2026) a moka's make or model given where its size was asked ("alessi 9090"): it brews like a Bialetti, and only the cups are still needed */
+        if (g.brewer === "moka" && /alessi|9090|pulcina|ossidiana|la conica|la cupola|moka alessi|brikka|venus|musa|kitty|rainbow|fiammetta|dama|giannina|giannini|pezzetti|ilsa|cilio|stella|bialetti|moka|stovetop|caffettiera/i.test(q)) { const al = /alessi|9090|pulcina|ossidiana|conica|cupola/i.test(q);
+          say((al ? T("An Alessi brews just like a Bialetti, so the same recipe works. ", "Un'Alessi funziona come una Bialetti, quindi vale la stessa ricetta. ") : T("That brews like any moka, same recipe. ", "Funziona come ogni moka, stessa ricetta. ")) + T("I only need its size. ", "Mi serve solo la misura. ") + gbAsk(g), null, smile); return true; }
+        g.tries++; if (isQ || g.tries > 2) { gbs = null; return false; } say(pick([T("Sorry, I didn't catch that. ", "Scusa, non ho capito. "), T("Hmm, not sure I follow. ", "Mmm, non ti seguo. ")]) + gbAsk(g), null, hmm); return true; };
+      g.at = Date.now();
+      /* (03/12/2026) a method named on its own part-way through ("oh, use Rao's method"): taken, and the same question asked again */
+      if (g.step && !["method", "coffee", "brewer"].includes(g.step) && !/^__/.test(q)) { const mm = gbMethodOf(q);
+        if (mm && !/\?\s*$/.test(ql) && !q.replace(/[’‘]/g, "'").replace(mm.s, " ").replace(/\b(?:oh|and|also|actually|please|can|could|you|we|i|i'd|want|like|to|let'?s|use|using|do|try|make|brew|it|with|the|a|by|in|following|e|anche|usa|usiamo|fai|facciamo|voglio|vorrei|con|il|la|secondo|per favore)\b/gi, " ").replace(/[^a-zà-ÿ0-9]+/gi, "")) {
+          g.method = mm.k; g.methodAsk = false; g.tries = 0; gbGo(g, V60ISH(g.brewer) && !(mm.k === "ten" && Number(g.dose) >= 25) ? T(`${gbMethodName(mm.k, g.dose)}, noted.`, `${gbMethodName(mm.k, g.dose)}, segnato.`) : ""); return true; } }
+      if (q === "__scanbag" && g.step === "coffee") { g.tries = 0;   /* the camera opens over the chat: the page never shows */
+        window.__bagHook = Object.assign((line, mt) => { setTimeout(() => { openTalk(true); g.at = Date.now();
+          if (!line && !mt) { gbGo(g, T("I couldn't read that bag. Try again in better light, or type its name.", "Non riesco a leggere il sacchetto. Riprova con più luce, o scrivi il nome.")); return; }
+          if (mt) { g.r = mt; gbGo(g, T(`Got it: ${shownName(mt)} from ${roasteryName(mt.roaster)}.`, `Trovato: ${shownName(mt)} di ${roasteryName(mt.roaster)}.`)); }
+          else { g.text = line; gbGo(g, T(`Got it: ${line}.`, `Letto: ${line}.`)); } }, 350); }, { until: Date.now() + 5 * 60000 });
+        setTimeout(() => window.__scanBag(), 300); return true; }
+      if ((q === "__scanbeans" || q === "__photobeans") && g.step === "roast") { g.tries = 0;   /* (30/11/2026) or a photo taken or picked from the library */
+        window.__beanHook = Object.assign((got) => { setTimeout(() => { openTalk(true); g.at = Date.now(); const k = got && got.roast && got.roast.key;
+          if (k && k !== "unsure" && ROAST[k]) { g.roast = k; g.roastNear = got.roast.near ? { of: k, to: got.roast.near } : null; gbGo(g, window.__beansRead(k, got.roast.near)); }
+          else gbGo(g, (got && got.roast && got.roast.why ? got.roast.why : T("I couldn't read them.", "Non riesco a leggerli."))); }, 350); }, { until: Date.now() + 5 * 60000 });
+        if (q === "__photobeans") { const fi = $("roastPhotoIn"); if (fi) { const cap = fi.getAttribute("capture"); fi.removeAttribute("capture"); fi.value = ""; fi.click(); setTimeout(() => { if (cap) fi.setAttribute("capture", cap); }, 1500); } return true; }   /* no capture: the phone offers camera or library */
+        setTimeout(() => window.__scanBeans(), 300); return true; }
+      if (g.step === "coffee") {
+        if (/^(pick( one)?|you (pick|choose)|surprise me|any|anything|whatever|scegli(ne uno)?|sorprendimi|fai tu)\b/i.test(ql)) { g.tries = 0; pickNew(false, mem.brewer, (r) => { g.r = r; return gbAsk(g) || ""; }); if (!gbAsk(g)) gbFinish(g); return true; }
+        const qn = norm(q), ro = findRoaster(qn), cs = findCoffees(qn, ro), mine = ro ? cs.filter((r) => r.roaster === ro.name) : cs;
+        if (mine.length) { g.tries = 0; const go = (r) => { g.r = r; g.at = Date.now(); gbFill(g, coExtra, true); if (!g.brewer && !g.mill) gbFill(g, q); gbGo(g, gv("aCoffee", [T(`${shownName(r)} from ${roasteryName(r.roaster)}, lovely.`, `${shownName(r)} di ${roasteryName(r.roaster)}, buonissimo.`), T(`${shownName(r)} from ${roasteryName(r.roaster)}. Good pick.`, `${shownName(r)} di ${roasteryName(r.roaster)}. Bella scelta.`), T(`Ooh, ${shownName(r)} from ${roasteryName(r.roaster)}.`, `Ooh, ${shownName(r)} di ${roasteryName(r.roaster)}.`), T(`${roasteryName(r.roaster)}'s ${shownName(r)}: nice one.`, `${shownName(r)} di ${roasteryName(r.roaster)}: ottimo.`), T(`${shownName(r)}, ${roasteryName(r.roaster)}. I like it.`, `${shownName(r)}, ${roasteryName(r.roaster)}. Mi piace.`)])); };
+          if (!ro && coByRoaster(mine).length > 1) askWhichCo(mine, go, (ans, named) => { g.r = null; g.text = gbBagText(q, named ? ans : ""); g.at = Date.now(); g.tries = 0; gbGo(g, gbBagSay(g.text)); }); else go(mine[0]); return true; }
+        if (ro) { const rest = qn.split(" ").filter((x) => x && !ro.keys.includes(x) && !/^(from|by|the|a|an|some|one|coffee|coffees|beans|bag|roastery|roasters?|roasting|and|sons|co|di|della|il|un|caff[eè])$/.test(x));
+          if (!rest.length && ro.list && ro.list.length) { askRoasterCo(ro, (r) => { g.r = r; g.at = Date.now(); gbGo(g, gv("aCoffee", [T(`${shownName(r)} from ${roasteryName(r.roaster)}, lovely.`, `${shownName(r)} di ${roasteryName(r.roaster)}, buonissimo.`), T(`${shownName(r)} from ${roasteryName(r.roaster)}. Good pick.`, `${shownName(r)} di ${roasteryName(r.roaster)}. Bella scelta.`), T(`Ooh, ${shownName(r)} from ${roasteryName(r.roaster)}.`, `Ooh, ${shownName(r)} di ${roasteryName(r.roaster)}.`), T(`${roasteryName(r.roaster)}'s ${shownName(r)}: nice one.`, `${shownName(r)} di ${roasteryName(r.roaster)}: ottimo.`), T(`${shownName(r)}, ${roasteryName(r.roaster)}. I like it.`, `${shownName(r)}, ${roasteryName(r.roaster)}. Mi piace.`)])); },
+            (bag) => { g.text = `${ro.name}, ${bag}`; g.at = Date.now(); gbGo(g, gv("aGot", [T("Got it.", "Capito."), T("Okay, got that.", "Ok, segnato."), T("Right.", "Bene."), T("Noted.", "Segnato.")])); }); return true; } }
+        /* a brewer said where the coffee was asked ("alessi 9090"): kept as the brewer, and the coffee asked again */
+        if (q.trim().split(/\s+/).length <= 3 && !ro && (GB_BREW.some(([re]) => re.test(q)) || /alessi|9090|pulcina|brikka|bialetti/i.test(q))) { gbFill(g, q); if (g.brewer) { const al = /alessi|9090|pulcina/i.test(q);
+          say((al ? T("An Alessi brews just like a Bialetti, so the same recipe works. ", "Un'Alessi funziona come una Bialetti, quindi vale la stessa ricetta. ") : T(`${RECIPE_BREWERS[g.brewer].name}, noted. `, `${RECIPE_BREWERS[g.brewer].name}, segnato. `)) + T("And which coffee is going in? Its name, what the bag says, or say 'pick one'.", "E che caffè ci metti? Il nome, cosa dice il sacchetto, o di' 'scegli tu'."), null, smile); return true; } }
+        const p = parseCoffee(q);
+        if (p.origin || p.process || p.roast || p.roaster || ro || (g.tries >= 1 && !isQ && q.split(/\s+/).length >= 2)) { g.text = q; g.tries = 0; gbGo(g, gv("aGot", [T("Got it.", "Capito."), T("Okay, got that.", "Ok, segnato."), T("Right.", "Bene."), T("Noted.", "Segnato.")])); return true; }
+        if (isQ) { gbs = null; return false; } g.tries++; say(T("I can't find that one on Goccio. Tell me what the bag says, like 'XYZ Roastery, Ethiopia, washed, light roast'.", "Non lo trovo su Goccio. Dimmi cosa dice il sacchetto, tipo 'XYZ Roastery, Etiopia, lavato, tostatura chiara'."), null, hmm); return true; }
+      if ((g.step === "brewer" || g.step === "mill") && g.opts && !g.yn && /^(no|nope|nah|none of (these|them))[ .!]*$/i.test(ql)) return miss();
+      if ((g.step === "brewer" || g.step === "mill") && (!g.opts || g.yn) && /^(no|nope|nah|not this time|different|another|other|something else|a different one|altro|un altro)\b/i.test(ql)) { if (g.step === "brewer") g.noMem = true; else g.noMill = true; g.tries = 0; gbGo(g, T("Okay.", "Ok.")); return true; }
+      if (g.step === "brewer") { const k = gbBrewer(q) || (yes && gbMemBrewer());
+        if (!k) { g.tries++; if (isQ || g.tries > 2) { gbs = null; return false; } say(gbNoBrewer(), null, hmm); return true; } g.brewer = k; g.tries = 0; gbFill(g, q, true);   /* "V60, 15 grams, Comandante": the rest of the answer is taken too */
+          /* (02/12/2026) "If I input any Alessi mokapot model detect and give me Bialetti recipe. Like Alessi 9090" */
+          if (k === "moka" && /alessi|\b9090\b|pulcina|la conica|la cupola|ossidiana|\b9095\b|\bmdl ?0?2\b|brikka|\bmukka\b|\bvenus\b|fiammetta|\bkitty\b|\bmusa\b|break moka|grancaff[eè]/i.test(q) && !/bialetti/i.test(q)) { gbGo(g, gv("aAlessi", [T("That's a moka pot, so it gets the Bialetti recipe: same steam, same rules.", "È una moka, quindi vale la ricetta della Bialetti: stesso vapore, stesse regole."), T("A moka by another name: I'll use the Bialetti recipe.", "Una moka con un altro nome: uso la ricetta della Bialetti."), T("Lovely pot. It brews like a Bialetti, so that's the recipe.", "Bella caffettiera. Funziona come una Bialetti, quindi quella è la ricetta.")])); return true; }
+          gbGo(g, gv("aBrew", [T("Nice.", "Bello."), T("Good one.", "Ottimo."), T("Lovely.", "Perfetto."), T("Good choice.", "Bella scelta."), T("On it.", "Ci sono."), "", ({ v60: T("The V60: clean and bright.", "Il V60: pulito e brillante."), neo: T("The NEO, nice and forgiving.", "Il NEO, bello tollerante."), aero: T("AeroPress: quick and forgiving.", "AeroPress: veloce e tollerante."), press: T("French press: big and round.", "French press: piena e rotonda."), moka: T("Moka. A proper Italian morning.", "Moka. Una vera mattina italiana."), chemex: T("Chemex: as clean as it gets.", "Chemex: più pulito di così non si può."), espresso: T("Espresso, the tricky one. I like it.", "Espresso, quello difficile. Mi piace."), kalita: T("The Wave: steady and sweet.", "La Wave: regolare e dolce."), switch: T("The Switch: best of both.", "Lo Switch: il meglio dei due."), clever: T("The Clever: easy and full.", "Il Clever: facile e pieno."), origami: T("The Origami, pretty and fast.", "L'Origami, bello e veloce.") })[k] || null])); return true; }
+      /* a moka's size said where the grinder was asked ("6 cups"): kept, and the grinder asked again */
+      if (g.step === "mill" && g.brewer === "moka" && !g.dose) { const cm = /^(\d+)\s*(?:cups?|tazz[ae])?$/i.exec(ql), hit = cm && RECIPE_BREWERS.moka.doses.find(([d, lb]) => (+String(lb).replace(/\D.*/, "") || 1) === +cm[1]);
+        if (hit) { g.dose = hit[0]; gbGo(g, T(`A ${cm[1]}-cup moka, noted.`, `Una moka da ${cm[1]}, segnato.`)); return true; } }
+      if (g.step === "mill") { let k = gbMill(q);
+        if (!k && yes && prefs.mill && GRINDERS[prefs.mill]) k = prefs.mill;
+        if (!k && unsure && !/\b(have|own)\b/i.test(ql)) { g.mill = "words"; g.millNote = T("grind in words", "macinatura a parole"); g.tries = 0; gbGo(g, T("No problem: I'll give the grind in words, from fine to coarse.", "Nessun problema: ti do la macinatura a parole, da fine a grossa.")); return true; }
+        if (!k && /\b(none|no grinder|don'?t have|pre.?ground|ground|nessuno|non ce l'?ho|gi[aà] macinato|macinato)\b/i.test(ql)) { g.mill = "words"; g.millNote = T("pre-ground", "già macinato"); g.tries = 0; gbGo(g, T(`No grinder, no problem: ask the roaster to grind it for ${RECIPE_BREWERS[g.brewer].name}.`, `Senza macinino va bene: chiedi alla torrefazione di macinarlo per ${RECIPE_BREWERS[g.brewer].name}.`)); return true; }
+        if (!k) { if (isQ) return miss(); g.mill = "words"; g.millNote = T("grind in words", "macinatura a parole"); g.tries = 0; gbGo(g, T("I don't have a chart for that one, so I'll give the grind in Comandante clicks and in words.", "Non ho la tabella per quello, quindi ti do la macinatura in scatti Comandante e a parole.")); return true; }
+        g.mill = k; g.tries = 0; mem.millOk = k; saveMem(); gbFill(g, q, true); gbGo(g, gv("aMill", [T(`The ${gbMillName(k)}, great.`, `Il ${gbMillName(k)}, ottimo.`), T("Good grinder.", "Bel macinino."), T(`Got it, the ${gbMillName(k)}.`, `Capito, il ${gbMillName(k)}.`), T("Nice, I know its settings.", "Bene, conosco le sue regolazioni."), T("That'll do nicely.", "Andrà benissimo."), ""])); return true; }
+      if (g.step === "dose") { const B = RECIPE_BREWERS[g.brewer], gm = ql.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|grams?|grammi)\b/) || ql.match(/^\s*(\d{2,3}(?:[.,]\d+)?)\s*$/), cm = ql.match(/\b(\d|one|a|single|two|double|three|four|six|una|un|due|tre|quattro|sei|singolo|doppio)\b/);
+        const near = (x) => B.doses.map(([d]) => d).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+        let d = null;
+        if (gm) { const x = parseFloat(gm[1].replace(",", ".")), ds = B.doses.map(([v]) => v);
+          if (!ds.includes(x) && window.doseFits(B, Math.round(x * 2) / 2)) { d = Math.round(x * 2) / 2; g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [g.brewer]: d }); saveMem(); gbGo(g, ""); return true; }
+          if (!ds.includes(x)) { const lo = Math.min(...ds), hi = Math.max(...ds), nr = near(x); g.tries = 0;
+            say(T(`The ${B.name} takes ${lo} to ${hi} g here, so ${x} g ${x > hi ? "would overflow it" : x < lo ? "is too little for it" : "isn't one of its doses"}. The closest is ${nr} g. Which one?`, `Il ${B.name} qui prende da ${lo} a ${hi} g, quindi ${x} g ${x > hi ? "lo farebbe traboccare" : x < lo ? "sono troppo pochi" : "non è una delle sue dosi"}. Il più vicino è ${nr} g. Quale?`) + gbList(g, gbDoses(B)), null, hmm); return true; }
+          d = x; }
+        else if (g.brewer === "moka" && /\b(1|one|una?)\b/.test(ql)) d = 7; else if (g.brewer === "moka" && /\b(6|six|sei)\b/.test(ql)) d = 30; else if (g.brewer === "moka" && /\b(3|three|tre)\b/.test(ql)) d = 16;
+        else if (cm) { const n = { one: 1, a: 1, single: 1, una: 1, un: 1, singolo: 1, two: 2, double: 2, due: 2, doppio: 2, three: 3, tre: 3, four: 4, quattro: 4, six: 6, sei: 6 }[cm[1]] || +cm[1] || 1;
+          d = B.shot ? (n >= 2 ? 18 : 14) : near(B.dose * n); }
+        else if (yes && mem.doses && window.doseFits(B, mem.doses[g.brewer])) d = mem.doses[g.brewer]; else if (yes || unsure) d = B.dose;
+        if (!d) return miss(); g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [g.brewer]: d }); saveMem(); gbGo(g, ""); return true; }
+      if (g.step === "aeroway") { const inv = /invert|upside|capovolt|testa in gi/i.test(ql), std = /standard|normal|regular|classic|right way|usual|way up|classico|normale/i.test(ql) || unsure || /^no\b/i.test(ql);
+        if (!inv && !std) return miss(); g.aeroWay = inv ? "inverted" : "standard"; g.tries = 0;
+        gbGo(g, inv ? T("Inverted it is: nothing drips before you flip.", "Capovolto: non gocciola niente finché non giri.") : ""); return true; }
+      if (g.step === "method") { const mm = gbMethodOf(ql, true);
+        if (!mm && (/\?\s*$/.test(ql) || /differen|which|what|explain|mean|recommend|suggest|should|quale|cosa|spiega|consigli|meglio/i.test(ql))) { g.tries = 0;
+          say(T("Best for this coffee is my pick from its roast, process, cup and amount: usually Hoffmann's, Kasuya's 4:6 for darker roasts, his 10-Pour for a syrupy cup, Rao's for delicate varieties.", "La più adatta a questo caffè la scelgo io da tostatura, processo, tazza e dose: di solito Hoffmann, il 4:6 di Kasuya per le tostature scure, il suo 10-Pour per una tazza sciropposa, Rao per le varietà delicate.") + "\n" + M_PICK.map(gbMWhat).join("\n") + "\n" + gbAsk(g), null, smile); return true; }
+        if (!mm && !unsure) return miss(); const k = !mm || mm.k === "best" ? null : mm.k; g.method = k; g.methodAsk = false; g.tries = 0;
+        gbGo(g, k ? T(`${gbMethodName(k, g.dose)} it is.`, `${gbMethodName(k, g.dose)}, allora.`) : T("The best one for this coffee, then.", "La più adatta a questo caffè, allora.")); return true; }
+      if (g.step === "serve" && !GB_ICED.test(ql) && !/\b(?:hot|caldo|calda)\b/i.test(ql) && (/\?\s*$/.test(ql) || /differen|which|what|explain|mean|recommend|suggest|best|should|quale|cosa|spiega|consigli|meglio/i.test(ql))) { g.tries = 0;
+        say(T("Iced is brewed hot, straight onto ice in the jug: 40% of the water is ice and there's a little more coffee, so it chills at once and keeps its aroma. Hot is the usual recipe.", "Sul ghiaccio si estrae caldo, direttamente sul ghiaccio nella caraffa: il 40% dell'acqua è ghiaccio e c'è un po' più caffè, così si raffredda subito e tiene l'aroma. Caldo è la ricetta di sempre.") + " " + gbAsk(g), null, smile); return true; }
+      if (g.step === "serve") { const no = GB_NOT_ICED.test(ql), ice = !no && (GB_ICED.test(ql) || /^(?:ice|cold|freddo|fredda|ghiaccio)\b/i.test(ql)), hot = no || /\b(?:hot|warm|caldo|calda|normal|usual|regular|normale|solito)\b/i.test(ql) || /^no\b/i.test(ql) || unsure;
+        if (!ice && !hot) return miss(); g.serve = ice ? "iced" : "hot"; g.tries = 0;
+        gbGo(g, ice ? T("Iced it is: brewed hot, straight onto ice.", "Sul ghiaccio, allora: estratto caldo, direttamente sul ghiaccio.") : ""); return true; }
+      if (g.step === "ro") { const th = /roaster|their|theirs|loro|torref|yes|sì|si\b/i.test(ql) && !/goccio|your|yours|tua|tuo/i.test(ql), mi = /goccio|your|yours|mine|tua|tuo|^no\b/i.test(ql) || unsure;
+        if (!th && !mi) return miss(); g.ro = th; g.tries = 0; gbGo(g, th ? T("Their recipe it is, to the gram.", "La loro ricetta, al grammo.") : ""); return true; }
+      if (g.step === "water") { const w = gbWater(ql) || (unsure ? "tap" : null); if (!w) return miss(); g.water = w; mem.water = w; saveMem(); g.tries = 0;
+        gbGo(g, w === "hard" ? T("Hard water mutes the fruit and the acidity: a filter jug, or a soft bottled water, helps more than any grind change. I'll keep that in mind.", "L'acqua dura spegne frutta e acidità: una caraffa filtrante, o un'acqua in bottiglia leggera, aiuta più di qualsiasi macinatura. Me lo ricordo.")
+          : w === "tap" ? T("Tap is fine to start. If the cup tastes flat or chalky, try filtered water before changing anything else.", "Il rubinetto va bene per iniziare. Se la tazza sa piatta o di gesso, prova l'acqua filtrata prima di cambiare altro.") : T("Good, that lets the coffee taste of itself.", "Bene, così il caffè sa di sé.")); return true; }
+      if (g.step === "roast") { const k = /very light|molto chiar|extra light|nordic/i.test(ql) ? "vlight" : /medium.?dark|medio.?scur|full city/i.test(ql) ? "mdark" : /\blight\b|chiar|pale/i.test(ql) ? "light" : /medium|media|medio|milk.?choc/i.test(ql) ? "medium" : /dark|scur|oily|italian|french roast/i.test(ql) ? "dark" : unsure ? "unsure" : null;
+        if (!k) return miss(); g.roast = k; g.roastNear = null; g.tries = 0; gbGo(g, k === "unsure" ? T("Then I'll play it safe: a touch cooler and a click coarser.", "Allora vado sul sicuro: un po' più fresca e uno scatto più grossa.") : ""); return true; }
+      // "what's the difference?" at the cup question (29/11/2026): each cup in a line, which suits this coffee, then the question again
+      if (g.step === "cup" && !/rich|syrup|balanc|equilib|light ?(&|and) ?sweet|legger|ricc/i.test(ql) && (/\?\s*$/.test(ql) || /differen|which|what|explain|mean|help|recommend|suggest|best|should|quale|cosa|spiega|consigli|meglio/i.test(ql))) {
+        const cups = gbCups(g), r0 = g.r || {}, light = g.roast === "vlight" || g.roast === "light", dark = g.roast === "mdark" || g.roast === "dark";
+        const L = { light: T("Light & sweet: more water per gram, so a lighter, clearer cup where fruit and florals show. It's what the recipe starts as.", "Leggera e dolce: più acqua per grammo, quindi una tazza più leggera e limpida dove si sentono frutta e fiori. È la ricetta di partenza."),
+          balanced: T("Balanced: a little stronger and rounder, with more body and sweetness. A safe pick for any coffee.", "Equilibrata: un po' più forte e rotonda, con più corpo e dolcezza. Va bene con qualsiasi caffè."),
+          syrupy: T("Rich & syrupy: the strongest, heavy and sweet, less delicate. Best with medium or darker roasts, or with milk.", "Ricca e sciropposa: la più forte, densa e dolce, meno delicata. Meglio con tostature medie o scure, o con il latte.") };
+        const pickK = dark && cups.includes("syrupy") ? "syrupy" : light || /gesha|geisha|natural|anaerob/i.test([r0.variety, r0.name, r0.process, g.text].filter(Boolean).join(" ")) ? "light" : "balanced";
+        const why = pickK === "light" ? T("For this one I'd go Light & sweet: it keeps the fruit and florals clear.", "Per questo sceglierei Leggera e dolce: tiene limpidi frutta e fiori.") : pickK === "syrupy" ? T("For this roast I'd go Rich & syrupy.", "Per questa tostatura sceglierei Ricca e sciropposa.") : T("For this one I'd go Balanced.", "Per questo sceglierei Equilibrata.");
+        const no = !cups.includes("syrupy") ? T(" Rich & syrupy isn't offered for this coffee: it would drown what makes it special.", " Ricca e sciropposa non c'è per questo caffè: coprirebbe quello che lo rende speciale.") : "";
+        g.tries = 0; gbList(g, cups.map((k) => [GB_CUP[k][LANG === "it" ? 1 : 0], k]));
+        /* (02/12/2026) "Split these two in two messages": what the three mean, then which one Goccio would pick, with the pills after it */
+        const pl = nextPills; nextPills = null; say(cups.map((k) => L[k]).join("\n\n") + no, null, happy);
+        const next = () => setTimeout(() => { nextPills = pl; say(why, null, happy); }, 1200); if (typing) typing.after = next; else next(); return true; }
+      if (g.step === "their") { const mine = /__mine|\b(?:my|mine|usual|no|nope|il mio|solito)\b/i.test(q), their = /__their|their|yes|sure|ok|loro|s[iì]\b/i.test(q);
+        if (!mine && !their) return miss(); const tip = (g.r && g.r.brew_tip) || {}, cups = gbCups(g);
+        g.theirWay = their && !mine; if (g.theirWay) { const want = tip.cup === "tea" ? "light" : tip.cup; g.cup = want && cups.includes(want) ? want : want === "syrupy" && cups.includes("balanced") ? "balanced" : null; } else g.cup = null;
+        g.tries = 0; gbGo(g, ""); return true; }
+      if (g.step === "cup") { const k = /rich|syrup|strong|body|full|heavy|intens|corpo|ricc|scirop|forte/i.test(ql) ? "syrupy" : /balanc|equilib|middle|normal|medium|mezzo|via di mezzo/i.test(ql) ? "balanced" : /light|sweet|delicat|bright|clean|legger|dolce/i.test(ql) ? "light" : unsure || yes ? "light" : null;
+        if (!k || !gbCups(g).includes(k)) return miss(); g.cup = k; g.tries = 0; gbGo(g, ""); return true; }
+      if (g.step === "origin") { const c = COUNTRIES.find((o) => ql.includes(o.toLowerCase())), w = q.trim().replace(/[.!]+$/, "");
+        if (c) { g.origin = c; g.text = [g.text, c].filter(Boolean).join(", "); } else if (unsure || /blend|miscela/i.test(ql)) g.origin = null; else if (w && w.split(/\s+/).length <= 3 && !/\?/.test(w)) { g.origin = w; g.text = [g.text, w].filter(Boolean).join(", "); } else return miss();
+        g.tries = 0; gbGo(g, ""); return true; }
+      if (g.step === "variety") { const m = ql.match(VARIETY_RE), w = q.trim().replace(/[.!]+$/, "");
+        if (unsure || /^(no|nope|doesn'?t say|it doesn'?t)\b/i.test(ql)) g.variety = null; else if (m || (w && w.split(/\s+/).length <= 4 && !/\?/.test(w))) { g.variety = m ? m[0] : w; g.text = [g.text, m ? w : w].filter(Boolean).join(", "); } else return miss();
+        g.tries = 0; gbGo(g, ""); return true; }
+      if (g.step === "process") { const k = /co.?ferment|infus|co.?fermentat/i.test(ql) ? "cofer" : /anaerob|carbonic/i.test(ql) ? "anaerobic" : /decaf|deca/i.test(ql) ? "decaf" : /honey|miele/i.test(ql) ? "honey" : /natur|dry/i.test(ql) ? "natural" : /wash|lavat|wet/i.test(ql) ? "washed" : unsure ? "unsure" : null;
+        if (!k) return miss(); if (k !== "unsure") g.process = k; else g.process = "auto"; g.tries = 0; gbGo(g, ""); return true; }
+      gbs = null; return false; };
+    /* a brew asked for by name that isn't on the list: the coffee's own words, without the kit ("Brew Climpson Uraga V60 15g filtered" → "Climpson & Sons, Uraga") */
+    /* "Brew …" is the asking, not a grinder: without this the word matched the OXO Brew grinder and it was taken as yours */
+    /* (03/12/2026) a bag that isn't on Goccio: what was said about it ("a Guatemalan washed coffee", plus a roaster named after) is the coffee,
+       and the brew goes on; origin, process and variety get asked only where those words don't say them */
+    const gbBagText = (line, ro) => { const t = gbNoVerb(line).replace(/^(?:i(?:'d| would)? (?:want|like|wanna)|can (?:we|you)|help me|i'?m going|voglio|vorrei)\b(?: to)?\s*/i, "").replace(/^(?:a|an|some|one|the|un|una|uno)\s+/i, "").replace(/\s*\b(?:coffee|beans|caff[eè])\s*$/i, "").trim();
+      const r0 = String(ro || "").replace(/^(?:it'?s |from |by |è di |di )+/i, "").replace(/[.!]+$/, "").trim(); return [r0, t].filter(Boolean).join(", ") || t; };
+    const gbBagSay = (tx) => T(`No problem, it doesn't need to be on Goccio. ${tx[0].toUpperCase() + tx.slice(1)}: I'll build the recipe from that.`, `Nessun problema, non serve che sia su Goccio. ${tx[0].toUpperCase() + tx.slice(1)}: preparo la ricetta da qui.`);
+    const gbOwnBag = (tx, line) => { try { if (gbRun) gbStop(); } catch (e) {} gbs = { at: Date.now(), r: null, text: tx, tries: 0 }; window.__gbSeen = gbs; ctx = null; gbFill(gbs, gbNoVerb(line)); gbGo(gbs, gbBagSay(tx)); };
+    const gbNoVerb = (l) => String(l).replace(/\b(let'?s|brew|brewing|make|making|prepare|start)\b/gi, " ").replace(/\s+/g, " ").trim();
+    const gbOffText = (q, ro) => { let t = " " + q + " ";
+      t = t.replace(/\b(let'?s|please|can you|can we|could you|i want to|i wanna|i would like to|i'd like to|i need to|i'm going to|gonna|voglio|vorrei|prepariamo|facciamo)\b/gi, " ").replace(/\b(brew|brewing|make|making|prepare|start|preparare|fare)\b/gi, " ").replace(/\b(me|a|an|the|my|some|this|with|in|on|using|and|un|una|il|la|con)\b/gi, " ")
+        .replace(/\b\d{1,3}(?:[.,]\d)? ?(?:g|gr|grams?|grammi|clicks?|cups?|tazze)?\b/gi, " ").replace(/\b(filtered|bottled|tap|hard|soft|water|filtrata|bottiglia|rubinetto|acqua)\b/gi, " ")
+        .replace(/\b(hario|v60|neo|aero ?press|chemex|kalita|wave|french ?press|cafeti[eè]re|plunger|bialetti|moka|espresso|origami|switch|clever|dripper|orea|april|melitta|cold ?brew|moccamaster|aiden|pour ?over|filter|cupping|comandante|c40|k-?ultra|k-?max|k6|kingrinder|ek ?43|niche|zero|timemore|c2|c3|ode|encore|zp6|baratza|1zpresso|fellow|wilfa|sage|df64|grinder)\b/gi, " ");
+      if (ro) { const rw = new Set(norm(ro.name).split(" ").filter((w) => w.length >= 3)); t = t.split(/\s+/).filter((w) => !rw.has(norm(w)) && !/^(&|coffee|roasters?|roastery)$/i.test(w)).join(" "); }
+      t = t.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim(); return [ro ? ro.name : "", t].filter(Boolean).join(", "); };

@@ -1,0 +1,28 @@
+name: Weekly report
+
+# (01/12/2026) Mondays: one issue in the private requests repo (GitHub emails it): new coffees and roasters, what Claude read and
+# what's left to look at, failed scans and publishes, and the chat's answers and API spend
+on:
+  schedule:
+    - cron: "13 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Write and post the report
+        env:
+          GH_TOKEN: ${{ secrets.LISTING_TOKEN }}   # reaches the private requests repo, reads the Actions runs, and makes the chat report's key
+        run: python3 scripts/weekly_report.py

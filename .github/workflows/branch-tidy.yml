@@ -1,0 +1,60 @@
+name: Delete merged branches
+
+# By hand only (03/12/2026): deletes every branch whose work is already on main, so nothing is lost. Kept: main, any branch with an
+# open pull request, and any branch that would still add something to main. Run it from the Actions tab: type yes and press Run.
+on:
+  workflow_dispatch:
+    inputs:
+      sure:
+        description: "Type yes to delete the merged branches (anything not yet on main is kept)."
+        required: true
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branch-tidy
+  cancel-in-progress: false
+
+jobs:
+  tidy:
+    if: github.event.inputs.sure == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Delete the branches main already holds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # (03/12/2026) a branch is done once a pull request from it was merged and nothing was pushed to it after that merge.
+          # (The first version compared files with main: a squash-merged branch that main changed again later looked unmerged.)
+          git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+          gh api --paginate "repos/$REPO/pulls?state=all&per_page=100" --jq '.[] | [.head.ref, (.merged_at // ""), .state] | @tsv' > prs.tsv
+          python3 - <<'PY'
+          import datetime, subprocess
+          last, openref = {}, set()
+          for l in open("prs.tsv"):
+              ref, m, st = l.rstrip("\n").split("\t")
+              if st == "open": openref.add(ref)
+              if m and m > last.get(ref, ""): last[ref] = m
+          refs = subprocess.run(["git", "for-each-ref", "--format=%(refname:strip=3) %(committerdate:iso-strict)", "refs/remotes/origin/"], capture_output=True, text=True).stdout.split("\n")
+          gone, kept = [], []
+          for line in filter(None, refs):
+              b, cd = line.rsplit(" ", 1)
+              if b in ("main", "HEAD") or b in openref or b not in last:
+                  kept.append(b); continue
+              c = datetime.datetime.fromisoformat(cd).astimezone(datetime.timezone.utc)
+              m = datetime.datetime.fromisoformat(last[b].replace("Z", "+00:00"))
+              (gone if c <= m else kept).append(b)
+          open("gone.txt", "w").write("\n".join(gone) + ("\n" if gone else ""))
+          print(f"to delete: {len(gone)}, kept: {len(kept)}: {', '.join(k for k in kept if k not in ('main', 'HEAD'))}")
+          PY
+          split -l 100 gone.txt part_ || true
+          for f in part_*; do [ -s "$f" ] && git push -q origin --delete $(cat "$f") || true; done
+          echo "done"
