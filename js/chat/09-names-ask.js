@@ -263,7 +263,7 @@
         /* (02/12/2026) "compact some of these messages into a single one, too many appearing too fast": the reasons in one message, the
            practical bits (kettle without a thermometer, what to expect) in a second, a reader's pause between them */
         const side = (w) => /^(No thermometer|Niente termometro|Temperature-controlled kettle|Bollitore a temperatura|What to expect|Cosa aspettarti)/.test(w), GAP = "\n\u200b\n", A = W.filter((w) => !side(w)).join(GAP), B = W.filter(side).join(GAP)   /* (02/12/2026) "break a line between different areas": an empty line between them (a plain blank line would split the message into several bubbles, so it holds an unseen mark) */, parts = [A, B].filter(Boolean);
-        parts.forEach((w, i) => setTimeout(() => say(w, null, curious), 5000 * i)); setTimeout(() => { if (gbRun && gbRun.waiting) showPills([[T("Change something", "Cambia qualcosa"), "__gbfixask"]]); }, 5000 * parts.length + 600); return; } }
+        parts.forEach((w, i) => setTimeout(() => say(w, null, curious), 5000 * i)); setTimeout(() => { if (gbRun && gbRun.waiting) showPills([[T("Change something", "Cambia qualcosa"), "__gbfixask"]]); else if (gbHeld && !gbRun && !gbs) showPills(gbHeldPills().filter((x) => x[1] !== "__gbwhy")); }, 5000 * parts.length + 600); return; } }   /* (04/12/2026) told before the card: I'm ready and Change something come back */
       if (scanCmd(q)) return;
       if (gbFix(q)) return;
       if (bagCmd(q)) return;
