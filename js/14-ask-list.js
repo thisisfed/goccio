@@ -273,7 +273,7 @@
     /* (02/12/2026) "Boring why: be as specific as possible to the coffee shown without sounding redundant": the card already says what it is
        (origin, process, variety, notes, price), so the line says what the card can't: how few like it there are on the whole list, counted now */
     let line = whyT;
-    { const N = shelf.length, nf = (v) => v.toLocaleString(it ? "it-IT" : "en-GB"), vk = (x) => lc(x).replace(/geisha/g, "gesha"), key = vk(vName), facts = [];
+    { const N = shelf.length, nf = (v) => v.toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" }), vk = (x) => lc(x).replace(/geisha/g, "gesha"), key = vk(vName), facts = [];
       const S = vOk && key ? shelf.filter((x) => vk(x.variety).includes(key)) : [], sameO = (x) => lc(x.origin) === lc(r.origin), adjOf = (x) => { const q = lc(x.process); return RARE_P.test(q) ? (P_ADJ.find(([rx]) => rx.test(q)) || [])[0] : null; };
       const paRx = pa ? pa[0] : null, adj = pa ? (it ? pa[2] : pa[1]) : "";
       if (S.length === 1) facts.push(it ? `l'unico ${vName}` : `the only ${vName}`);
@@ -532,7 +532,7 @@
       // tab hidden doesn't count, so a scroll never cuts it short), then For you switches itself off and the note goes
       fyStop(); }   /* (01/12/2026) it stays until another tab is tapped: it no longer switches itself off */
     { const secs = Math.max(0.01, (performance.now() - t0) / 1000), n0 = list.length;   // what it found, and how long the looking took
-      const found = LANG === "it" ? `${n0.toLocaleString("it-IT")} caffè§ in ${secs.toFixed(2).replace(".", ",")} secondi` : `${n0.toLocaleString("en-GB")} coffee${n0 === 1 ? "" : "s"}§ in ${secs.toFixed(2)} seconds`;
+      const found = LANG === "it" ? `${n0.toLocaleString("it-IT", { useGrouping: "always" })} caffè§ in ${secs.toFixed(2).replace(".", ",")} secondi` : `${n0.toLocaleString("en-GB")} coffee${n0 === 1 ? "" : "s"}§ in ${secs.toFixed(2)} seconds`;
       var askFound = (q || askWant) ? found : ""; }
     { const n = $("askNote"), t = !q ? "" : (() => { const qq = $("shelfQ").value.trim(), it = LANG === "it", f0 = typeof askFound === "string" && askFound ? askFound : "";   /* said as done: "200 coffees for “blueberry” in 0.12 seconds" */
           if (DROP_Q.test(qq)) { const d = goccioDrop(); if (d) window.__rvWhy = d.why; return d ? d.line : (it ? "Nessun raro oggi: niente di nuovo da scegliere, per ora." : "No rare one today: nothing new to pick from yet."); }
@@ -621,9 +621,9 @@
       const wkB = !shelfRo && window.__wkHint;   /* This week: the band under the kinds row counts the whole week, whichever day is going by (27/11/2026) */
       // "127 new coffees and 14 new roasters added yesterday" (28/11/2026): the number is the roasters whose first coffee came that day.
       // It read "…, from 14 roasters", as if the day's coffees came from only 14
-      const andR = (n) => !n ? "" : it1 ? ` e ${(+n).toLocaleString("it-IT")} ${n === 1 ? "nuova torrefazione" : "nuove torrefazioni"}` : ` and ${(+n).toLocaleString("en-GB")} new ${n === 1 ? "roaster" : "roasters"}`;   /* 1,464, not 1464 */
+      const andR = (n) => !n ? "" : it1 ? ` e ${(+n).toLocaleString("it-IT", { useGrouping: "always" })} ${n === 1 ? "nuova torrefazione" : "nuove torrefazioni"}` : ` and ${(+n).toLocaleString("en-GB")} new ${n === 1 ? "roaster" : "roasters"}`;   /* 1,464, not 1464 */
       const addW = (c, n) => it1 ? (n ? "aggiunti" : c === 1 ? "aggiunto" : "aggiunti") : "added";
-      const dayT = wkB ? (it1 ? `${wkB.n.toLocaleString("it-IT")}<span class="day-what"> caffè nuovi</span>${andR(wkB.ro)} questa settimana` : `${wkB.n.toLocaleString("en-GB")}<span class="day-what"> new coffees</span>${andR(wkB.ro)} this week`) : !dN ? day : it1 ? `${dN.toLocaleString("it-IT")}<span class="day-what"> ${dN === 1 ? "caffè nuovo" : "caffè nuovi"}</span>${andR(rN)} ${addW(dN, rN)} ${rest}` : `${dN.toLocaleString("en-GB")}<span class="day-what"> new ${dN === 1 ? "coffee" : "coffees"}</span>${andR(rN)} added ${/^\d/.test(rest) ? "on " : ""}${rest}`;
+      const dayT = wkB ? (it1 ? `${wkB.n.toLocaleString("it-IT", { useGrouping: "always" })}<span class="day-what"> caffè nuovi</span>${andR(wkB.ro)} questa settimana` : `${wkB.n.toLocaleString("en-GB")}<span class="day-what"> new coffees</span>${andR(wkB.ro)} this week`) : !dN ? day : it1 ? `${dN.toLocaleString("it-IT", { useGrouping: "always" })}<span class="day-what"> ${dN === 1 ? "caffè nuovo" : "caffè nuovi"}</span>${andR(rN)} ${addW(dN, rN)} ${rest}` : `${dN.toLocaleString("en-GB")}<span class="day-what"> new ${dN === 1 ? "coffee" : "coffees"}</span>${andR(rN)} added ${/^\d/.test(rest) ? "on " : ""}${rest}`;
       // each day's count where its coffees start ("25 added today", then "230 added yesterday"…), pinned under the bar while its coffees go by; the next day's pushes it away
       if (byDay && !isSp && day) (window.__dayT = window.__dayT || {})[String(shelfDate(r) || "").slice(0, 10)] = dayT;   // every day's words, for the one pinned line to switch to as its coffees go by
       const dayHead = byDay && !isSp && day && lastDay === null ? `<h3 class="grp day-g" data-day="${String(shelfDate(r) || "").slice(0, 10)}"><span class="day-t${dWait ? " day-wait" : ""}">${window.__swHintOn && window.__swHintOn() ? window.__swHintT : dayT}</span></h3>` : ""; if (byDay && !isSp && day) lastDay = day;   // one span: the heading lays out its children in a row
