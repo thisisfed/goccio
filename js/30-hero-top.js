@@ -204,8 +204,14 @@
           addEventListener("pointermove", at, { passive: true }); addEventListener("touchstart", at, { passive: true }); addEventListener("touchmove", at, { passive: true }); } }
       const upd = () => { let s = seen; if (window.__landY != null) { const r = d.getBoundingClientRect(); s = r.height > 0 && r.bottom - Math.max(0, window.__landY - scrollY) > 56; }   /* (02/12/2026) on a refresh: as it will be once the page is back where you were */
         tb.classList.toggle("ag-hero", s && H.matches(".film-off, .hero-done") && !H.classList.contains("gd-full")); };
-      if ("IntersectionObserver" in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; upd();   /* (02/12/2026) "If I refresh when scrolled down the small Goccio at the top doesn't appear": the newest entry, not the oldest (a refresh restores the scroll in jumps, and a stale "in view" kept him hidden) */
+      if ("IntersectionObserver" in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; upd(); if (d.__agChk) d.__agChk();   /* (02/12/2026) "If I refresh when scrolled down the small Goccio at the top doesn't appear": the newest entry, not the oldest (a refresh restores the scroll in jumps, and a stale "in view" kept him hidden) */
         if (seen && d.__eyes) d.__eyes(); }, { rootMargin: "-56px 0px 0px 0px" }).observe(d);
+      /* (04/12/2026) "make little Goccio appear as soon as big Goccio has scrolled behind the search bar": his drawn body, not the box
+         round him (14px of empty room under him), against the top bar's real bottom, read on every scroll */
+      { let qd = 0; const body = () => d.querySelector(".ag-b > path") || d.querySelector("svg"), bar = () => document.querySelector("header.top") || document.querySelector(".top");
+        const chk = () => { qd = 0; if (window.__landY != null) return; const b = body(), t = bar(); if (!b || !t) return; const r = b.getBoundingClientRect(); if (!r.height) return;
+          const s = r.bottom > t.getBoundingClientRect().bottom + 1; if (s !== seen) { seen = s; upd(); if (s && d.__eyes) d.__eyes(); } };
+        d.__agChk = chk; addEventListener("scroll", () => { if (!qd) qd = requestAnimationFrame(chk); }, { passive: true }); addEventListener("resize", () => { if (!qd) qd = requestAnimationFrame(chk); }, { passive: true }); }
       new MutationObserver(upd).observe(H, { attributes: true, attributeFilter: ["class"] }); upd(); } }
   { const v = $("wmVideo"); if (v) { v.muted = true; v.defaultMuted = true; v.playsInline = true;
       const saveData = !!(navigator.connection && navigator.connection.saveData) || matchMedia("(prefers-reduced-data: reduce)").matches;   // Low Data mode: the still, not the film (half a megabyte saved)
