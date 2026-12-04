@@ -42,11 +42,14 @@
       /* (02/12/2026) "I wanted to brew and a brew timer and widget started in the chat up above": a new brew puts the last one's card and clock away first */
       try { if (gbRun) gbStop(); sayEl.querySelectorAll(".gd-brew:not(.gd-bag)").forEach((c) => c.remove()); } catch (e) {}
       gbs = { at: Date.now(), r: r || null, text: text || null, tries: 0 }; window.__gbSeen = gbs; ctx = null; gbFill(gbs, coExtra, true); gbFill(gbs, line || (coExtra && !gbs.brewer ? coExtra : line));
+      try { window.__gbLine = [gbs.method || null, gbs.brewer || null, gbs.dose || null]; } catch (e) {}   /* (04/12/2026) what the line itself named, before your usual and the brewer's own fill the rest */
       const carded = r && coShown === r; coShown = null;
       /* (04/12/2026) brewed before: straight to the card, as last time (againGet, in 02-brew-setup) */
       { const a = r && !text && !line ? againGet(r) : null;
         if (a) { const { t, ...k } = a; Object.assign(gbs, k, { setupAsked: true, again: true });
           return gbGo(gbs, ""); } }   /* nothing said before the card: it says the set-up itself */
+      /* (04/12/2026) a coffee whose card is just above: nothing said, the brew card joins it */
+      if (carded) return gbGo(gbs, "");
       gbGo(gbs, r ? gv("aCoffee", [T(`${shownName(r)} from ${roasteryName(r.roaster)}, lovely.`, `${shownName(r)} di ${roasteryName(r.roaster)}, buonissimo.`), T(`${shownName(r)} from ${roasteryName(r.roaster)}. Good pick.`, `${shownName(r)} di ${roasteryName(r.roaster)}. Bella scelta.`), T(`Ooh, ${shownName(r)} from ${roasteryName(r.roaster)}.`, `Ooh, ${shownName(r)} di ${roasteryName(r.roaster)}.`), T(`${roasteryName(r.roaster)}'s ${shownName(r)}: nice one.`, `${shownName(r)} di ${roasteryName(r.roaster)}: ottimo.`), T(`${shownName(r)}, ${roasteryName(r.roaster)}. I like it.`, `${shownName(r)}, ${roasteryName(r.roaster)}. Mi piace.`)]) + " " + gv("aLets", [T("Let's set it up.", "Prepariamolo."), T("Let's do this.", "Facciamolo."), T("Let's get it right.", "Facciamolo bene."), T("Let's dial it in.", "Mettiamolo a punto.")]) : gv("aOpen", [T("Let's brew together.", "Prepariamolo insieme."), T("Right, let's make a coffee.", "Bene, facciamo un caffè."), T("Kettle on. Let's brew.", "Bollitore acceso. Si parte."), T("Good idea. Let's brew.", "Buona idea. Prepariamo.")]), true); };
     // what a line names (brewer, grinder, grams), and the usual for the rest when Goccio knows it
     /* only: just what the line itself says (an answer part-way through), none of the usual filled in */
