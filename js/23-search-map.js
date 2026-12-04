@@ -179,28 +179,33 @@
             const bar = $("coTabs"); const rb = bar ? bar.getBoundingClientRect().bottom : 0; return Math.max(0, r && r.bottom > rb ? r.bottom : rb); };
           /* (04/12/2026) "Proper snowflakes under the microscope, fewer and more detailed": a few six-armed crystals, each drawn once to its own
              little picture (a hexagon plate at the heart, ribbed arms, side branches at 60 degrees, a plate at each tip), then turned slowly as it falls */
-          const crystal = (seed, night) => { let q = seed * 9301 + 49297; const rnd = () => (q = (q * 9301 + 49297) % 233280) / 233280;
-            const S = 128, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), R = S / 2 - 4;
-            const arm = { b: 2 + Math.floor(rnd() * 3), len: .55 + rnd() * .3, tip: rnd() < .5, core: .16 + rnd() * .12, w: 1.6 + rnd() * 1.4, br: [] };
-            for (let i = 0; i < arm.b; i++) arm.br.push({ at: arm.core + .12 + (i / arm.b) * (.78 - arm.core) + rnd() * .05, l: (.12 + rnd() * .22) * (1 - i * .18), sub: rnd() < .45 });
-            const ink = night ? "#ffffff" : "#d7e4f0", edge = night ? "rgba(185,215,245,.85)" : "rgba(120,150,185,.9)";
+          /* (04/12/2026) "Make them look all different": every flake is its own crystal, drawn when it starts to fall: a star of plain or
+             branched arms, a fern, a plate with ribs, or a sectored plate; arm length, branch count and angle, tip plates and the heart all vary */
+          const crystal = (night) => { const rnd = Math.random, S = 128, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), R = S / 2 - 4;
+            const kind = ["stellar", "fern", "plate", "sector", "stellar", "fern"][Math.floor(rnd() * 6)];
+            const w = 1.3 + rnd() * 1.8, core = kind === "plate" ? .42 + rnd() * .18 : .1 + rnd() * .18, len = kind === "plate" ? 1 : .7 + rnd() * .3;
+            const nb = kind === "fern" ? 5 + Math.floor(rnd() * 4) : 1 + Math.floor(rnd() * 4), ang = (kind === "fern" ? 45 : 50 + rnd() * 15) * Math.PI / 180;
+            const br = []; for (let i = 0; i < nb; i++) br.push({ at: core + .08 + (i + rnd() * .5) / (nb + .5) * (len - core - .1), l: (kind === "fern" ? .2 : .1 + rnd() * .25) * (1 - i / (nb + 1) * (kind === "fern" ? .9 : .5)), sub: rnd() < .4 });
+            const tip = rnd() < .55 ? (rnd() < .5 ? "hex" : "fork") : "", hole = rnd() < .5;
+            const ink = night ? "#ffffff" : "#d7e4f0", edge = night ? "rgba(185,215,245,.85)" : "rgba(110,145,185,.9)";
             x.translate(S / 2, S / 2); x.lineCap = "round"; x.lineJoin = "round";
             const hex = (r) => { x.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; x[k ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); };
-            const paint = (w, col) => { x.strokeStyle = col; for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3);
-                x.lineWidth = w; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R); x.stroke();
-                for (const b of arm.br) { const y = -R * b.at, l = R * b.l; x.lineWidth = w * .8;
-                  for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(0, y); x.lineTo(sd * l * Math.sin(Math.PI / 3), y - l * Math.cos(Math.PI / 3)); x.stroke();
-                    if (b.sub) { const m = .55, sx = sd * l * m * Math.sin(Math.PI / 3), sy = y - l * m * Math.cos(Math.PI / 3), s2 = l * .35; x.lineWidth = w * .6; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx, sy - s2); x.stroke(); x.lineWidth = w * .8; } } }
-                if (arm.tip) { x.save(); x.translate(0, -R * .93); x.lineWidth = w * .7; hex(R * .07); x.stroke(); x.restore(); }
+            const paint = (lw, col) => { x.strokeStyle = col; for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3);
+                x.lineWidth = lw; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R * len); x.stroke();
+                if (kind === "sector") { x.lineWidth = lw * .5; for (let q = 1; q < 4; q++) { const y = -R * len * q / 4, h = R * .5 * (1 - q / 5); x.beginPath(); x.moveTo(-h * .55, y + h * .3); x.lineTo(0, y); x.lineTo(h * .55, y + h * .3); x.stroke(); } }
+                for (const b of br) { const y = -R * b.at, l = R * b.l; x.lineWidth = lw * .75;
+                  for (const sd of [-1, 1]) { const ex = sd * l * Math.sin(ang), ey = y - l * Math.cos(ang); x.beginPath(); x.moveTo(0, y); x.lineTo(ex, ey); x.stroke();
+                    if (b.sub) { const sx = ex * .55, sy = y + (ey - y) * .55, s2 = l * .32; x.lineWidth = lw * .55; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + sd * s2 * .3, sy - s2); x.stroke(); x.lineWidth = lw * .75; } } }
+                if (tip === "hex") { x.save(); x.translate(0, -R * len * .93); x.lineWidth = lw * .7; hex(R * .07); x.stroke(); x.restore(); }
+                if (tip === "fork") { x.lineWidth = lw * .7; const y = -R * len; for (const sd of [-1, 1]) { x.beginPath(); x.moveTo(0, y + R * .04); x.lineTo(sd * R * .07, y - R * .03); x.stroke(); } }
                 x.restore(); } };
-            paint(arm.w + 2.2, edge);   /* a thin icy edge under the white, so it reads on the crema as on the night */
-            paint(arm.w, ink);
-            hex(R * arm.core); x.fillStyle = night ? "rgba(255,255,255,.55)" : "rgba(215,228,240,.85)"; x.fill(); x.lineWidth = 1.6; x.strokeStyle = edge; x.stroke();
-            hex(R * arm.core * .55); x.lineWidth = 1.1; x.stroke();
+            paint(w + 2.2, edge); paint(w, ink);
+            hex(R * core); x.fillStyle = night ? "rgba(255,255,255,.5)" : "rgba(215,228,240,.85)"; x.fill(); x.lineWidth = 1.6; x.strokeStyle = edge; x.stroke();
+            if (hole) { hex(R * core * .55); x.lineWidth = 1.1; x.stroke(); }
+            if (kind === "plate") { x.lineWidth = .9; for (let k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3); x.beginPath(); x.moveTo(0, -R * core * .2); x.lineTo(0, -R * core * .95); x.stroke(); x.restore(); } }
             x.globalCompositeOperation = "lighter"; const gl = x.createRadialGradient(0, 0, 0, 0, 0, R * .5); gl.addColorStop(0, night ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.25)"); gl.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gl; x.beginPath(); x.arc(0, 0, R * .5, 0, 6.283); x.fill();
             return c; };
-          const sprites = { true: [], false: [] }; for (let i = 0; i < 7; i++) { sprites.true.push(crystal(i + 1, true)); sprites.false.push(crystal(i + 1, false)); }
-          const N = Math.round(Math.min(26, Math.max(10, W / 16))), mk = (y) => ({ x: Math.random() * W, y, r: 7 + Math.random() * 11, v: 28 + Math.random() * 38, w: Math.random() * 6.28, s: .4 + Math.random() * .8, a: Math.random() * 6.28, spin: (Math.random() - .5) * .9, i: Math.floor(Math.random() * 7) });
+          const N = Math.round(Math.min(26, Math.max(10, W / 16))), mk = (y) => ({ x: Math.random() * W, y, r: 7 + Math.random() * 11, v: 28 + Math.random() * 38, w: Math.random() * 6.28, s: .4 + Math.random() * .8, a: Math.random() * 6.28, spin: (Math.random() - .5) * .9, img: { true: crystal(true), false: crystal(false) } });
           const fl = Array.from({ length: N }, () => mk(-Math.random() * 160));
           const frame = (now) => { const dt = Math.min(.05, (now - last) / 1000), k = (now - born) / 1000; last = now;
             if (!snowOn() && now - born > 600) off = off || now;   // a moment's grace while the list switches to Christmas
@@ -212,7 +217,7 @@
             const night = document.documentElement.getAttribute("data-theme") === "dark";
             for (const f of fl) { f.y += f.v * dt; if (f.y > H + f.r) Object.assign(f, mk(-20 - Math.random() * 60));
               const x = f.x + Math.sin(f.w + k * f.s) * 18; f.a += f.spin * dt;
-              g.globalAlpha = .96 * fade; g.save(); g.translate(x, f.y); g.rotate(f.a); g.drawImage(sprites[night][f.i], -f.r, -f.r, f.r * 2, f.r * 2); g.restore(); }   /* white crystals on the night, pale ice blue edged in a deeper blue on the crema */
+              g.globalAlpha = .96 * fade; g.save(); g.translate(x, f.y); g.rotate(f.a); g.drawImage(f.img[night], -f.r, -f.r, f.r * 2, f.r * 2); g.restore(); }   /* white crystals on the night, pale ice blue edged in a deeper blue on the crema */
             requestAnimationFrame(frame); };
           frame(performance.now()); } catch (e) {} };
         const dd = new Date();
