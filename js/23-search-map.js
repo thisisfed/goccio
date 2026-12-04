@@ -293,13 +293,18 @@
         /* (03/12/2026) Map: the world in small dots, an orange dot for each country with roasters on the list, bigger the more there are */
         { const H = document.documentElement, mv = $("mapView"), mt = $("mapTab"); let geo = null, q0 = "", pick = null;
           const fmt = (n) => n.toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" });
-          const draw = () => { if (!geo) return;
+          /* (04/12/2026) "Have we lost some countries? Where is China gone?": the map counted the coffees loaded so far, and while only
+             today's are in (the first, small part of the list) it showed 37 countries and the US at 42. It now says so, waits, and draws
+             again the moment the whole list is in */
+          let drawnN = -1;
+          setInterval(() => { if (geo && H.classList.contains("map-on") && !shelfPart && shelf.length !== drawnN) draw(); }, 700);
+          const draw = () => { if (!geo) return; drawnN = shelfPart ? -1 : shelf.length;
             const by = new Map(); shelf.forEach((r) => { const c = r.roaster_country; if (!c || !geo.cc[c] || !r.roaster) return; (by.get(c) || by.set(c, new Set()).get(c)).add(r.roaster); });
             const rows = [...by].map(([c, set]) => ({ c, n: set.size, name: (it ? geo.it : geo.en)[c] || c, x: geo.cc[c][0], y: geo.cc[c][1] })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
             const total = rows.reduce((a, r) => a + r.n, 0), R = (n) => 0.5 + 0.17 * Math.sqrt(n);
             let d = "", x0 = geo.cols, x1 = 0, y0 = geo.rows, y1 = 0; const rr = 0.3; geo.land.forEach((row, y) => { if (!row) return; y0 = Math.min(y0, y); y1 = Math.max(y1, y); row.split(" ").forEach((run) => { const [s0, len] = run.split(".").map(Number); x0 = Math.min(x0, s0); x1 = Math.max(x1, s0 + len); for (let x = s0; x < s0 + len; x++) d += `M${x + 0.5 - rr} ${y + 0.5}a${rr} ${rr} 0 1 0 ${rr * 2} 0a${rr} ${rr} 0 1 0 ${-rr * 2} 0`; }); });
             const dots = rows.map((r, i) => `<circle class="mp-dot" data-c="${r.c}" cx="${r.x}" cy="${r.y}" r="${R(r.n).toFixed(2)}" tabindex="0" role="button" aria-label="${esc(r.name)}: ${r.n}" style="animation-delay:${(0.25 + Math.min(i, 60) * 0.018).toFixed(3)}s"></circle>`).join("");
-            const all = it ? `<b>${fmt(total)} torrefazioni</b> in ${rows.length} paesi.` : `<b>${fmt(total)} roasters</b> in ${rows.length} countries.`;   /* (03/12/2026) no "Tap a dot", no share of the list: the count only */
+            const all = shelfPart || !shelf.length ? (it ? "Carico tutte le torrefazioni…" : "Loading every roaster…") : it ? `<b>${fmt(total)} torrefazioni</b> in ${rows.length} paesi.` : `<b>${fmt(total)} roasters</b> in ${rows.length} countries.`;   /* (03/12/2026) no "Tap a dot", no share of the list: the count only */
             mv.innerHTML = `<p class="mp-say" aria-live="polite">${all}</p><svg viewBox="${x0 - 1} ${y0 + 0.2} ${x1 - x0 + 2} ${y1 - y0 + 0.6}" role="img" aria-label="${it ? "Mappa delle torrefazioni nel mondo" : "World map of roasters"}"><path class="mp-land" d="${d}"/>${dots}</svg>`
               .replace("</svg>", `<circle class="mp-hi" r="0" cx="-9" cy="-9"></circle></svg>`) + `<ol class="mp-list">${rows.map((r, i) => `<li><button type="button" data-c="${r.c}"><span class="mp-r">${String(i + 1).padStart(2, "0")}</span><span class="mp-c">${esc(r.name)}</span><span class="mp-k">${fmt(r.n)}</span></button></li>`).join("")}</ol>`;
             const say = mv.querySelector(".mp-say"), sel = (c) => { pick = c; mv.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); { const hi = mv.querySelector(".mp-hi"); if (hi) hi.classList.remove("on"); }
