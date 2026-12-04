@@ -95,6 +95,10 @@
     if (!btn) { try { $("shelfQ").value = ""; $("shelfQx").hidden = true; window.__pinCo = { url: r.url, q: "" }; renderShelf(); } catch (e) {} btn = $("shelf").querySelector(`button[data-i="${i}"]`); }
     if (btn) brewThis(r, true, true); else { brewThis(r, false); jumpTo($("coffee")); } }
   function brewThis(r, jump = true, inRow = false) {
+    /* (04/12/2026) "Why is there a recipe after the map list? It's at the end of every page": the old recipe page is never shown. Whatever
+       used to open it (a coffee's name, a bag, the journal's Brew again, a scan) opens the chat brew on that coffee instead; the page still
+       works the recipe out, out of sight, when the chat asks it to (window.__pageBrew) */
+    if (!window.__engineOnly && !window.__pageBrew && window.__brewChat && r) { try { window.__brewChat(r); return; } catch (e) {} }
     brewIn = !!inRow; bagAskShow = false; brewFresh = !!inRow; roPickRecipe = false;
     if (jump) surprisePick = null;
     Object.assign(state, listState(r)); state.roastPhoto = null; state.goal = "light";   // every coffee opens on the cup the recipe is built for
