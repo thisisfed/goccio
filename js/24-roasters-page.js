@@ -112,6 +112,12 @@
             const r = u && shelf.find((x) => x.url === u);
             /* (03/12/2026) the coffee being set up comes back; a brew with no listed coffee starts again; a plain chat just reopens, its messages kept (it was wiped into "Which coffee?") */
             setTimeout(() => { try { if (r && window.__brewChat) window.__brewChat(r); else if (ch.brew !== false && window.__brewChat) window.__brewChat(); else if (window.__chatBack) window.__chatBack(); } catch (e) {} }, 300); } }
+        /* (04/12/2026) "If I brew, close the brew and refresh the page I end up here. Nope. I do not want to see this page ever again, keep the
+           information but hide it": a #brew= link never opens the old recipe page. The address is tidied; a coffee's own Brew link (or a shared
+           recipe) opens the chat brew on that coffee instead; a refresh is just home. The page itself stays, hidden, for the chat to work from */
+        if (m) { let u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {} history.replaceState(null, "", location.pathname + location.search);
+          const nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0] || {}).type, r = u && shelf.find((x) => x.url === u);
+          if (r && nav !== "reload") setTimeout(() => { try { window.__brewChat && window.__brewChat(r); } catch (e) {} }, 300); m = null; }
         if (m) { let u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {}
           let so = null; if (m[3]) try { so = b64d(m[3]); } catch (e) {}
           // a shared recipe: once the coffee is open, its numbers as they were sent, and the coffee shown from its tags down (29/11/2026)
