@@ -217,17 +217,21 @@
           const head = () => Math.max(0, ...[document.querySelector(".top"), $("coTabs"), $("askNote")].map((e) => { if (!e || !e.offsetHeight) return 0; const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight / 2 ? r.bottom : 0; }));
           /* (04/12/2026) "Make it continuous, like a proper snowy day": three depths. Far: many small soft flakes, slow, faint; middle: crystals
              about 20 to 30 px; near: a few big crystals, 40 to 70 px, falling faster and swaying wider. A slow wind leans them all now and then */
+          /* (04/12/2026) "there are still gaps": a flake coming in takes the emptiest of nine places across, away from the ones near it, so no bare strip is left */
+          const spot = (y) => { const w = vw(); let best = Math.random() * w, bd = -1; for (let i = 0; i < 9; i++) { const x = Math.random() * w; let d = Math.min(x + 30, w - x + 30) * 2; for (const g of fl) { if (Math.abs(g.y - y) < 150) { const dx = Math.abs(g.x - x); if (dx < d) d = dx; } } if (d > bd) { bd = d; best = x; } } return best; };
+          const fl = []; let wx = 0;
           const mk = (f, y) => { const q = Math.random(); f.layer = q < .58 ? 0 : q < .88 ? 1 : 2;
             f.r = f.layer === 0 ? 2.2 + Math.random() * 3.3 : f.layer === 1 ? 9 + Math.random() * 7 : 19 + Math.random() * 16;
-            f.x = Math.random() * vw(); f.y = y; f.v = f.layer === 0 ? 22 + Math.random() * 18 : f.layer === 1 ? 38 + Math.random() * 22 : 62 + Math.random() * 30;
+            f.x = spot(y); f.y = y; f.v = f.layer === 0 ? 22 + Math.random() * 18 : f.layer === 1 ? 38 + Math.random() * 22 : 62 + Math.random() * 30;
             f.w = Math.random() * 6.28; f.s = .3 + Math.random() * .7; f.sw = f.layer === 0 ? 6 + Math.random() * 8 : 8 + f.r * .6; f.depth = f.layer === 0 ? .45 : f.layer === 1 ? .8 : 1.15;
             f.a = Math.random() * 6.28; f.spin = f.layer === 0 ? 0 : (Math.random() - .5) * .7; f.seed = (Math.random() * 2147483647) | 0;
             f.el.style.width = f.el.style.height = (f.r * 2).toFixed(1) + "px"; f.el.style.opacity = f.layer === 0 ? (.55 + Math.random() * .35).toFixed(2) : f.layer === 1 ? ".9" : "1"; paint(f); return f; };
           night = isDark();
-          /* a snowy day: about 60 on a phone, 120 on a big screen (most of them the small far ones) */
-          const N = Math.round(Math.min(120, Math.max(45, vw() / 6.5))), fl = []; let wx = 0;
-          { const sh0 = $("shelf"), t0 = sh0 ? sh0.getBoundingClientRect().top + scrollY : 0, edge = Math.max(t0, scrollY + head());   /* they start under the count's rule */
-            for (let i = 0; i < N; i++) { const el = document.createElement("canvas"); box.appendChild(el); fl.push(mk({ el }, edge - 60 + (i / N) * (scrollY + innerHeight - edge) + Math.random() * 40)); } }   /* spread down the screen from the start, a little apart, so they never fall as one clump */
+          /* a snowy day: about 85 on a phone, 160 on a big screen (most of them the small far ones) */
+          const N = Math.round(Math.min(160, Math.max(84, vw() / 5.2)));
+          /* (04/12/2026) spread over the whole of their band from the start, above and below the screen too, evenly down it: begun only on the
+             screen, the strip above was bare, and that bare strip came round again and again as a gap */
+          { const lo0 = scrollY - M, P0 = innerHeight + 2 * M; for (let i = 0; i < N; i++) { const el = document.createElement("canvas"); box.appendChild(el); const f = { el, y: -1e9, x: -1e9 }; mk(f, lo0 + ((i + Math.random()) / N) * P0); fl.push(f); } }
           const frame = (now) => { const dt = Math.min(.05, (now - last) / 1000), k = (now - born) / 1000; last = now;
             if (snowOn()) away = 0; else if (now - born > 600) { away = away || now; if (now - away > 1500) off = off || now; }   /* (04/12/2026) the list can take a moment to switch (its box empty meanwhile): it stops only once Christmas has been gone for a second and a half */   // a moment's grace while the list switches to Christmas
             const fade = off ? Math.max(0, 1 - (now - off) / 700) : Math.min(1, (now - born) / 250);
@@ -239,7 +243,7 @@
               if (t !== boxT) { boxT = t; box.style.top = t + "px"; } if (h !== boxH) { boxH = h; box.style.height = h + "px"; } }
             const d2 = isDark(); if (d2 !== night) { night = d2; for (const f of fl) paint(f); }
             const lo = sy - M, P = innerHeight + 2 * M, w = vw();
-            const wind = Math.sin(k * .11) * 14 + Math.sin(k * .037 + 1.3) * 10; wx += wind * dt;   /* px a second, leaning one way then the other */
+            wx = Math.sin(k * .17) * 5 + Math.sin(k * .061 + 2) * 3;   /* (04/12/2026) "they do not drop straight but slightly to the right": they fall straight down; the air only rocks them a few px either way, as much left as right */
             for (const f of fl) { f.y += f.v * dt;
               if (f.y > lo + P) mk(f, lo + (f.y - lo) % P);   /* fell out at the bottom: a new crystal, in over the top */
               else if (f.y < lo) { f.y = lo + (((f.y - lo) % P) + P) % P; f.x = Math.random() * w; }   /* scrolled past: it is further down the page now */
