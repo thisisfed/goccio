@@ -167,7 +167,7 @@ jobs:
             # a site change merged in the seconds between the pull and the push rejected it once (25 Nov 2026, the day's whole scan lost):
           # pull and push again, a few times, before giving up
           for i in 1 2 3 4 5 6; do
-            git pull --rebase -q -X theirs && git push && exit 0   # during a rebase "theirs" is this scan: today's list wins
+            git pull --rebase --autostash -q -X theirs && git push && exit 0   # during a rebase "theirs" is this scan: today's list wins; (04/12/2026) anything else changed on the machine is put aside, not a reason to give up
             echo "push refused, try $i of 6"; sleep $((i * 10))
           done
           exit 1
