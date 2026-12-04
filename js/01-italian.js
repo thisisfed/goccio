@@ -354,12 +354,14 @@
     };
   })();
   // what a name says about the bag beyond the coffee: shown as a tag after the others, unless the name shown already says it
+  /* (04/12/2026) a Christmas coffee: the same words as the Christmas tab, so every coffee the tab lists has the star */
+  const XMAS_RX = /\b(?:christmas|x-?mas|holiday|festive|navidad|natale|natalizi[oe]|no[eë]l (?:blend|roast|edition)|weihnacht\w*|jule?(?:kaffe|blend|blanding)\w*|julkaffe|advent)\b/i;
   const LABELS = [[/\blimited\s+(?:edition|release)\b/i, "Limited edition"], [/\bspecial\s+edition\b/i, "Special edition"],
-    [/\b(?:christmas|xmas|julekaffe|julkaffe|natale|weihnacht\w*|navidad)\b/i, "Christmas"], [/\brare\b/i, "Rare"],
+    [XMAS_RX, "Christmas"], [/\brare\b/i, "Rare"],
     [/\bauction\b/i, "Auction lot"], [/\b(?:cup of excellence|coe)\b/i, "Cup of Excellence"], [/\bcompetition\b/i, "Competition lot"]];
   const LABEL_DOT = { "Limited edition": "#ffcc00", "Special edition": "#5856d6", "Christmas": "#c41e3a", "Rare": "#ff6482",
     "Auction lot": "#64d2ff", "Cup of Excellence": "#b8860b", "Competition lot": "#ff8c42" };
-  const coffeeLabels = (r, shown) => LABELS.filter(([rx]) => rx.test(r.name || "") && !rx.test(shown || "")).map(([, l]) => l);
+  const coffeeLabels = (r, shown) => LABELS.filter(([rx, l]) => rx.test(r.name || "") && (l === "Christmas" || !rx.test(shown || ""))).map(([, l]) => l);   /* Christmas has its star even when the name says it (04/12/2026) */
   // the name in the coffee list without what the tags under it already say: the origin (and region) and Decaf
   // the variety and the process are in the tags: said again at the end of the name ("El Pergamino Bourbon Natural") they only make it long
   const tailTrim = (n, r) => { let out = String(n || ""); const bits = [r.variety, r.process].filter(Boolean).map((x) => String(x).trim()).filter((x) => x.length >= 3);
