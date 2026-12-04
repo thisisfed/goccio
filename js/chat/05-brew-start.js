@@ -6,7 +6,7 @@
       const tags = [r.origin, r.process && String(r.process).charAt(0).toUpperCase() + String(r.process).slice(1), r.variety].filter(Boolean).join(", ");
       c.innerHTML = `<span class="gb-step"></span><span class="gb-when"></span><span class="gb-what"></span><span class="gb-note"></span>`;
       { const tg0 = cardTags(r); if (tg0) { c.insertBefore(tg0, c.firstChild); c.querySelector(".gb-step").hidden = true; } else c.querySelector(".gb-step").textContent = tags; }
-      cardTitle(c.querySelector(".gb-what"), r.roaster, shownName(r) || r.name || "");
+      cardTitle(c.querySelector(".gb-what"), r.roaster, shownName(r) || r.name || "", r);
       return c; };
     /* (02/12/2026) the chat open as the page goes (a refresh): noted for this tab, so the page comes back to the chat, not the recipe page */
     addEventListener("pagehide", () => { try { const H = document.documentElement; if (H.classList.contains("gd-full")) { const g0 = gbRun || gbs, u = (g0 && g0.r && g0.r.url) || (state.bag && state.bag.url) || ""; sessionStorage.setItem("v60.chatOpen", JSON.stringify({ url: u, brew: !!g0 }));   /* (03/12/2026) the coffee being set up in the chat, so a refresh comes back to it, not to "Which coffee?" */ } else sessionStorage.removeItem("v60.chatOpen"); } catch (e) {} });

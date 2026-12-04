@@ -354,6 +354,24 @@
   const CITY_IT = {"London": "Londra", "Edinburgh": "Edimburgo", "Dublin": "Dublino", "Berlin": "Berlino", "Barcelona": "Barcellona", "Paris": "Parigi", "Bucharest": "Bucarest", "Stockholm": "Stoccolma", "Copenhagen": "Copenaghen", "Gothenburg": "Göteborg", "Warsaw": "Varsavia", "Zurich": "Zurigo", "Seville": "Siviglia", "Florence": "Firenze", "Ghent": "Gand", "Leuven": "Lovanio", "Antwerp": "Anversa", "Athens": "Atene", "Hamburg": "Amburgo", "Prague": "Praga", "Brussels": "Bruxelles", "Geneva": "Ginevra", "Frankfurt": "Francoforte", "Lyon": "Lione", "Bern": "Berna", "Ljubljana": "Lubiana", "Cologne": "Colonia", "Milan": "Milano", "São Paulo": "San Paolo", "Rome": "Roma", "Normandy": "Normandia", "Lisbon": "Lisbona", "Munich": "Monaco di Baviera", "Vienna": "Vienna", "Moscow": "Mosca", "Basel": "Basilea", "Lucerne": "Lucerna", "Salzburg": "Salisburgo", "Krakow": "Cracovia", "Kraków": "Cracovia", "Belgrade": "Belgrado", "Marseille": "Marsiglia", "Nice": "Nizza", "Toulouse": "Tolosa", "Strasbourg": "Strasburgo", "The Hague": "L’Aia", "Dresden": "Dresda", "Nuremberg": "Norimberga", "Aachen": "Aquisgrana", "Mainz": "Magonza", "Freiburg": "Friburgo", "Augsburg": "Augusta", "Regensburg": "Ratisbona", "Philadelphia": "Filadelfia", "Mexico City": "Città del Messico", "Cape Town": "Città del Capo", "Beijing": "Pechino", "Seoul": "Seul", "Valencia": "Valencia", "Bruges": "Bruges", "Brno": "Brno", "Lille": "Lilla", "Bordeaux": "Bordeaux", "Hannover": "Hannover", "Heidelberg": "Heidelberg", "Granada": "Granada", "Edmonton": "Edmonton"};
   const cityL = (c) => (LANG === "it" && CITY_IT[String(c || "").trim()]) || c || "";   // the Italian page names cities in Italian: Paris, Parigi
   const roasteryName = (n) => { n = String(n || "").trim(); return !SAYS_ROASTER.test(n) && /[.!]$/.test(n) ? n.replace(/[\s.!:]+$/, "") : n; };   /* a brand's own full stop ("Chronic.") goes: the sentence puts its own */
+  /* (04/12/2026) "I really liked this clean old version: colours, roaster link, the text nice and compact all together": back to the
+     27/11 sentence in three greys, everywhere a coffee is named (the list, the recipe, a bag, a scan, the chat's card):
+     "Maricela from Skylark Roastery, Brighton (UK). Tastes like raw sugar, cherry and strawberry." The name in ink, who roasted it
+     and where in grey with the roaster underlined (its page), the taste paler. On a roaster's own page the roaster drops out */
+  const sentenceHTML = window.__sentence = (r, o = {}) => { r = r || {}; const it = LANG === "it", and = it ? " e " : " and ";
+    const nm0 = o.name != null ? String(o.name) : esc(capName(calm(shownName(r) || r.name || ""))); const nm = nm0.replace(/[.!?…]+$/, "") || (it ? "Il tuo caffè" : "Your coffee");
+    const nameH = o.href ? `<a class="pl" href="${o.href}"${o.attrs || ""}>${nm}</a>` : nm;
+    const ro = String(r.roaster || "").replace(/[\s.!:]+$/, ""), cc = r.roaster_country === "GB" ? "UK" : r.roaster_country;
+    const place = o.place === false ? "" : `${r.roaster_city ? ", " + esc(cityL(r.roaster_city)) : ""}${cc ? ` (${esc(cc)})` : ""}`;
+    const roH = !ro ? "" : o.roLink === false ? `<span class="rn">${esc(ro)}</span>` : `<a class="rn" href="#roaster=${encodeURIComponent(r.roaster)}" data-ro="${esc(r.roaster)}">${esc(ro)}</a>`;
+    const ts = (o.tastes || []).filter(Boolean), tl = ts.length > 1 ? ts.slice(0, -1).join(", ") + and + ts[ts.length - 1] : ts[0] || "";
+    return `<span class="ss-n"${o.heading ? ' role="heading" aria-level="3"' : ""}>${nameH}</span>${roH ? `<span class="ss-d">.</span> <span class="ss-f">${it ? "di" : "from"} ${roH}${place}.</span>` : `<span class="ss-d ss-on">.</span>`}${tl ? ` <span class="ss-t">${it ? "Sa di" : "Tastes like"} ${String(tl).replace(/[\s.!:]+$/, "")}.</span>` : ""}`; };
+  // the notes a sentence names: three, the concrete ones first, in the roaster's order, lower case after the first word
+  const sentenceNotes = window.__sentenceNotes = (ns) => { const low = (n) => String(n).trim().split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
+    const nt = (ns || []).filter((n) => n && !/^(coarse|medium|fine|extra fine|whole ?beans?|ground|percolator|cafeti[eè]re|plunger|french press|moka( pot)?|stovetop|aeropress|chemex|espresso|filter)$/i.test(String(n).trim()));
+    const vague = /^(?:juicy|sweet|sweetness|clean|bright|brightness|balanced|complex|complexity|smooth|delicate|vibrant|rich|round|rounded|silky|elegant|lively|crisp|refreshing|lingering|long finish|structured|intense|fresh|soft|mild|bold|full(?:[- ]bodied)?|light|heavy|syrupy|creamy|velvety|tea-like|winey|acidity|body|aftertaste|finish)$/i;
+    const conc = nt.filter((n) => !vague.test(String(n).trim())), pick = (conc.length ? conc.concat(nt.filter((n) => vague.test(String(n).trim()))) : nt).slice(0, 3);
+    return nt.filter((n) => pick.includes(n)).map((n) => esc(low(typeof itNote === "function" ? itNote(low(n)) : n))); };
   // Buy and Save wait behind the row's plus, as language and theme do behind the top bar's
   const rowOpen = new Set(), rowKey = (r) => r.url || (r.roaster + "|" + r.name);
   // the liquid between a row's pills while they part or meet: the top bar's own bridge (window.__bridge), drawn between each pill and
@@ -633,7 +651,8 @@
             // "Poma: Volcán Azul" then, on its own line, "Coffee blossom, grapefruit and apricot." (27/11/2026): who roasted it, what it's
             // called, how it tastes. On a roaster's page the roaster drops out; no notes, just the first line
             const roL = `<span class="s-f">${esc(String(r.roaster).replace(/[\s.!:]+$/, "") + ("")   /* (02/12/2026) "Remove city in coffees list" */).replace(/ (\S{1,3})$/, "\u00a0$1").replace(/(\S+)$/, '<span class="s-fe">$1:</span>')}</span> `;   /* a short last word ("Co", "Ltd") never sits alone on its line (29/11/2026): "Ouseburn / Coffee Co:" */   /* plain text, not a link (27/11/2026): the first line in one colour */
-            return `<p class="name sent">${roL}<span class="s-n" role="heading" aria-level="3"><a class="pl" href="${pagePath(r)}" data-pl="${i}">${nm}${/[.!?…)]$/.test(String(nm).replace(/<[^>]*>/g, "").trim()) ? "" : "."}</a></span>${tl ? `<span class="s-t s-line">${tastes.map((t, k) => `<span class="nt">${k && k === tastes.length - 1 ? and.trim() + " " : ""}${k ? t : String(t).charAt(0).toUpperCase() + String(t).slice(1)}${k === tastes.length - 1 ? "." : k < tastes.length - 2 ? "," : ""}</span>`).join(" ")}</span>` : ""}</p>${real ? "" : cardNotes(r)}`; })()}
+            // (04/12/2026) the 27/11 sentence again (sentenceHTML)
+            return `<p class="name sent ss">${sentenceHTML(r, { name: nm, href: pagePath(r), attrs: ` data-pl="${i}"`, heading: true, tastes: real ? sentenceNotes(ns) : [] })}</p>${real ? "" : cardNotes(r)}`; })()}
           ${cardPrice(r)}
         </div>
         <div class="r${rowOpen.has(rowKey(r)) ? " more-open" : ""}">
