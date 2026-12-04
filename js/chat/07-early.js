@@ -183,7 +183,7 @@
           [{ t: T("Show me", "Fammelo vedere"), f: () => { closeTalk(); showCo(r); } }, T("Another one", "Un altro")], happy); return true; }],
       // altitude, MASL (28/11/2026): what it means, what it does in the cup and to Goccio's kettle, and the open coffee's own height when known
       [/\bm\.?\s?a\.?\s?s\.?\s?l\.?(?![a-z])|\bmasl\b|\baltitude\b|\belevation\b|how high (?:was |is )?(?:it|this|my coffee)? ?grown|grown (?:at what|how) high|above sea level|\baltitudine\b|metri (?:sul livello|s\.?\s?l\.?\s?m)|\bs\.l\.m\b|a che (?:quota|altezza)/i, () => {
-        const b = state && state.bag, a = b && Array.isArray(b.alt) ? b.alt : null, it = LANG === "it", nf = (v) => v.toLocaleString(it ? "it-IT" : "en-GB");
+        const b = state && state.bag, a = b && Array.isArray(b.alt) ? b.alt : null, it = LANG === "it", nf = (v) => v.toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" });
         const mid = a ? Math.round((a[0] + (a[1] || a[0])) / 2) : 0, at = a ? (a[1] && a[1] !== a[0] ? `${nf(a[0])}–${nf(a[1])} m` : `${nf(a[0])} m`) : "", ft = nf(Math.round(mid * 3.281 / 100) * 100);
         const mine = !a ? "" : mid >= 1900 ? T(` ${b.name} grew at ${at} (about ${ft} ft): high and dense, so its recipe has the kettle a degree hotter.`, ` ${b.name} è cresciuto a ${at}: in alto e denso, quindi la sua ricetta ha il bollitore un grado più caldo.`)
           : mid < 1200 ? T(` ${b.name} grew at ${at} (about ${ft} ft): low and softer, so its recipe has the kettle a degree cooler.`, ` ${b.name} è cresciuto a ${at}: in basso e più tenero, quindi la sua ricetta ha il bollitore un grado più fresco.`)

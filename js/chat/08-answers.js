@@ -99,7 +99,7 @@
           [{ t: T("Show me", "Fammelo vedere"), f: () => { closeTalk(); showCo(r); } }, T("Surprise me", "Sorprendimi")], happy); }],
       [/^(another|one more|un altro|altro)\b/i, () => ask(moreQ || T("Surprise me", "Sorprendimi"))],
       [/how many (coffees|roasters)|quanti (caff|torref)/i, () => { const cs = { length: window.__coN || coffees().length }, ro = window.__roN || new Set(coffees().map((r) => r.roaster)).size;
-        say(T(`Right now I know ${cs.length.toLocaleString("en-GB")} coffees from ${ro.toLocaleString("en-GB")} roasters, and more arrive every day.`, `Adesso conosco ${cs.length.toLocaleString("it-IT")} caffè di ${ro} torrefazioni, e ogni giorno ne arrivano altri.`), null, surprised); }],
+        say(T(`Right now I know ${cs.length.toLocaleString("en-GB")} coffees from ${ro.toLocaleString("en-GB")} roasters, and more arrive every day.`, `Adesso conosco ${cs.length.toLocaleString("it-IT", { useGrouping: "always" })} caffè di ${ro} torrefazioni, e ogni giorno ne arrivano altri.`), null, surprised); }],
       [/^(?!.*\b(italian|italiano|italia|italy)\b)(.*)(best coffee|favourite coffee|favorite coffee|caff[eè] migliore|caff[eè] preferito|il migliore)/i, () => say(T("There's no single best: it's the one you love. Tell me a flavour, like strawberry or chocolate, and I'll find coffees that taste of it.", "Non c'è un migliore: è quello che ami. Dimmi un sapore, tipo fragola o cioccolato, e ti trovo i caffè che lo ricordano."), null, smile)],
       // brewers
       // the basics: what coffee is, where the bean comes from, how it gets to the cup

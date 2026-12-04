@@ -37,7 +37,7 @@
       // the size of the list: "Search 9,033 coffees from 754 roasters" (the roasters are left out until their count is in)
       const r0 = wkH ? wkH.ro : window.__roN || 0, g = { useGrouping: "always" };
       if (!n) return "";   // nothing until the count is in: a hint flashing first was one change too many
-      const it = LANG === "it", N = n.toLocaleString(it ? "it-IT" : "en-GB", g), R = r0.toLocaleString(it ? "it-IT" : "en-GB", g), K = n >= 10000 ? (Math.floor(n / 100) / 10).toLocaleString(it ? "it-IT" : "en-GB") + "k" : N;
+      const it = LANG === "it", N = n.toLocaleString(it ? "it-IT" : "en-GB", g), R = r0.toLocaleString(it ? "it-IT" : "en-GB", g), K = n >= 10000 ? (Math.floor(n / 100) / 10).toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" }) + "k" : N;
       // the whole line where it fits; a phone too narrow for it drops the roasters, rather than ending in "…"
       // (03/12/2026) Search in front again, then the numbers: the numbers alone read as a figure, not a box to type in.
       // a phone too narrow for the whole line drops the roasters, then shortens the number; Search always stays
@@ -271,7 +271,7 @@
         addEventListener("hashchange", () => { if (location.hash !== "#new") return; history.replaceState(null, "", location.pathname + location.search); const w1 = tabs.querySelector('button[data-q="this week"]'); if (w1) w1.click(); });
         /* (03/12/2026) Map: the world in small dots, an orange dot for each country with roasters on the list, bigger the more there are */
         { const H = document.documentElement, mv = $("mapView"), mt = $("mapTab"); let geo = null, q0 = "", pick = null;
-          const fmt = (n) => n.toLocaleString(it ? "it-IT" : "en-GB");
+          const fmt = (n) => n.toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" });
           const draw = () => { if (!geo) return;
             const by = new Map(); shelf.forEach((r) => { const c = r.roaster_country; if (!c || !geo.cc[c] || !r.roaster) return; (by.get(c) || by.set(c, new Set()).get(c)).add(r.roaster); });
             const rows = [...by].map(([c, set]) => ({ c, n: set.size, name: (it ? geo.it : geo.en)[c] || c, x: geo.cc[c][0], y: geo.cc[c][1] })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
