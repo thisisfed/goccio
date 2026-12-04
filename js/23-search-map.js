@@ -165,9 +165,29 @@
       const reset = () => { if (!a.value.trim()) segs.querySelectorAll("select").forEach((x) => { x.value = ""; show(x); }); sync(); };
       // the kinds row: a tap shows that kind at once; "New today" is the whole list again. It lights the kind the list is on
       const tabs = $("coTabs"); if (tabs) {
-        /* (04/12/2026) Christmas, in December only: the season's coffees (Christmas, holiday, festive… in the name), after Daily rare; gone on 1 January */
-        if (new Date().getMonth() === 11 && !tabs.querySelector('[data-q="christmas"]')) { const x = document.createElement("button"), dr = tabs.querySelector('[data-q="reserve"]');
-          x.type = "button"; x.dataset.q = "christmas"; x.dataset.en = "Christmas"; x.dataset.it = "Natale"; x.setAttribute("aria-pressed", "false"); x.textContent = "Christmas";
+        /* (04/12/2026) "Make the Christmas in the horizontal menu more Christmas and remove it soon after 25/12": red, a gold star, until
+           Christmas Day. "When a user clicks Christmas make it snow from the bottom of the rule that says 631 coffees for christmas in 0.04 s":
+           the snow starts on the tap's own frame, falling from under the count's rule down the screen for a few seconds */
+        const snow = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; try {
+          const old = document.getElementById("xmasSnow"); if (old) old.remove();
+          const cv = document.createElement("canvas"); cv.id = "xmasSnow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+          const night = document.documentElement.getAttribute("data-theme") === "dark", g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, t0 = performance.now(), LIFE = 4200;
+          const rule = () => { const h = [$("askNote"), document.querySelector("#shelf .grp.day-g")].find((e) => e && e.offsetHeight && e.getBoundingClientRect().bottom > 0); const r = h && h.getBoundingClientRect();
+            const bar = $("coTabs"); const rb = bar ? bar.getBoundingClientRect().bottom : 0; return Math.max(0, r && r.bottom > 0 ? r.bottom : rb); };
+          const N = Math.round(Math.min(140, W / 4)), fl = Array.from({ length: N }, () => ({ x: Math.random() * W, y: -Math.random() * 140, r: 1.4 + Math.random() * 2.6, v: 40 + Math.random() * 70, w: Math.random() * 6.28, s: .6 + Math.random() * 1.2 }));
+          const frame = (now) => { const top = rule(), H = Math.max(0, innerHeight - top), k = (now - t0) / 1000;
+            if (cv.width !== W * dpr || cv.height !== Math.round(H * dpr)) { cv.width = W * dpr; cv.height = Math.round(H * dpr); }
+            cv.style.top = top + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+            const fade = Math.min(1, Math.max(0, (LIFE - (now - t0)) / 900));
+            for (const f of fl) { const y = f.y + f.v * k, x = f.x + Math.sin(f.w + k * f.s) * 14; if (y > H + 6) continue;
+              g.globalAlpha = .95 * fade; g.fillStyle = night ? "#fff" : "#dfe7ef"; g.beginPath(); g.arc(x, y, f.r, 0, 6.283); g.fill();
+              g.globalAlpha = (night ? .25 : .6) * fade; g.strokeStyle = night ? "#c9d3dd" : "#9fb0c2"; g.lineWidth = .7; g.stroke(); }   /* white on the night, a pale ice blue edged on the crema */
+            if (now - t0 < LIFE) requestAnimationFrame(frame); else cv.remove(); };
+          frame(performance.now()); } catch (e) {} };
+        const dd = new Date();
+        if (dd.getMonth() === 11 && dd.getDate() <= 25 && !tabs.querySelector('[data-q="christmas"]')) { const x = document.createElement("button"), dr = tabs.querySelector('[data-q="reserve"]');
+          x.type = "button"; x.className = "xmas-tab"; x.dataset.q = "christmas"; x.dataset.en = "Christmas"; x.dataset.it = "Natale"; x.setAttribute("aria-pressed", "false"); x.textContent = "Christmas";
+          x.addEventListener("pointerdown", snow); x.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") snow(); });
           if (dr) dr.after(x); else tabs.querySelector(".co-in").appendChild(x); }
         tabs.querySelectorAll("[data-en]").forEach((b) => b.textContent = it ? b.dataset.it : b.dataset.en);
         const light = () => { const sq = $("shelfQ").value.trim().toLowerCase(); const mapOn = document.documentElement.classList.contains("map-on"); tabs.querySelectorAll("button[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(!mapOn && !shelfY && (b.dataset.q2 || b.dataset.q).toLowerCase() === sq))); };
