@@ -19,26 +19,6 @@
     } catch (e) {}
   }
   window.__tone = tone;   // the chat brew uses the same tones (29/11/2026)
-  /* (04/12/2026) Federico's picks, all in Goccio's voice (a gliding "bloop" and small sparkles): Start "Ready", Countdown
-     "Bubbles", Countdown ends "Pop", Brew done "Big Goccio". The timer here and the chat brew both play them */
-  function glide(t, f, to, dur, gain, slide) {
-    if (!prefs.sound) return;
-    try {
-      bv.audio = bv.audio || new (window.AudioContext || window.webkitAudioContext)(); const a = bv.audio; if (a.resume) a.resume();
-      const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
-      o.frequency.setValueAtTime(f, t0); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t0 + (slide || dur * .7));
-      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + .05);
-    } catch (e) {}
-  }
-  const sparkle = (t, fs, step, gain) => fs.forEach((f, i) => glide(t + i * (step || .07), f, f, .25, gain || .06));
-  const SOUNDS = {
-    start: () => { glide(0, 250, 750, .34, .24, .26); sparkle(.3, [2349, 1760]); },
-    count: (s) => { const m = [1, 1.26, 1.12, 1][s] || 1; glide(0, 500 * m, 800 * m, .09, .16); },   // 3, 2, 1: a step higher each second
-    end: () => { glide(0, 400, 1200, .14, .26, .1); sparkle(.12, [2637], .07, .08); },
-    done: () => { glide(0, 250, 1000, .45, .26, .34); sparkle(.4, [1760, 2093, 2349, 2637, 3136], .06); }
-  };
-  window.__gSound = (k, s) => { try { SOUNDS[k] && SOUNDS[k](s); } catch (e) {} };
   const canBuzz = typeof navigator.vibrate === "function";
   const buzz = (p) => { if (prefs.buzz && canBuzz) { try { navigator.vibrate(p); } catch (e) {} } };
 
@@ -65,7 +45,7 @@
     $("optBuzz").setAttribute("aria-pressed", String(!!prefs.buzz)); $("optBuzz").hidden = true;   // iPhone Safari has no vibration API
   }
   $("optWake").onclick = () => { prefs.keepAwake = !prefs.keepAwake; savePrefs(); renderBvOpts(); prefs.keepAwake ? wakeOn() : wakeOff(); };
-  $("optSound").onclick = () => { prefs.sound = !prefs.sound; savePrefs(); renderBvOpts(); if (prefs.sound) SOUNDS.end(); };
+  $("optSound").onclick = () => { prefs.sound = !prefs.sound; savePrefs(); renderBvOpts(); if (prefs.sound) tone(880, .15, .12); };
   $("optBuzz").onclick = () => { prefs.buzz = !prefs.buzz; savePrefs(); renderBvOpts(); buzz(40); };
 
   function openBrew() { countUse("brew"); try { HS.brew(); } catch (e) {}
@@ -109,13 +89,13 @@
       $("ddIn").value = `${sec} s`;
       const v = sec < r.lo - 2 ? `fast, target ${r.lo}–${r.hi} s` : sec > r.hi + 2 ? `slow, target ${r.lo}–${r.hi} s` : "in the window";
       $("ddHint").innerHTML = ""; ddTitle(`${v === "in the window" ? "Shot in the window" : "Shot ran " + v}. Now pick what you taste.`);
-      SOUNDS.done(); buzz([40, 60, 40]); updateSuggest(); toJournal(); return;
+      buzz([40, 60, 40]); updateSuggest(); toJournal(); return;
     }
-    if (r.kind !== "pour") { SOUNDS.done(); buzz([40, 60, 40]); toJournal(); return; }
+    if (r.kind !== "pour") { buzz([40, 60, 40]); toJournal(); return; }
     $("ddIn").value = fmt(sec);
     const v = sec < r.lo - 5 ? `fast, target ${fmt(r.lo)}–${fmt(r.hi)}` : sec > r.hi + 10 ? `slow, target ${fmt(r.lo)}–${fmt(r.hi)}` : "in the window";
     $("ddHint").innerHTML = ""; ddTitle(`Drained ${v}. Now pick what you taste.`);
-    SOUNDS.done(); buzz([40, 60, 40]);
+    buzz([40, 60, 40]);
     updateSuggest();
     toJournal();
   }
@@ -139,8 +119,8 @@
     const inPour = cur && el < cur.t + cur.dur;
     const afterLast = idx === P.length - 1 && !inPour;
 
-    if (bv.running && idx !== bv.lastIdx) { if (idx >= 0 && idx > bv.lastIdx) { (bv.lastIdx < 0 ? SOUNDS.start : SOUNDS.end)(); buzz([90]); } bv.lastIdx = idx; }
-    if (bv.running && next) { const left = Math.ceil(next.t - el); if (left <= 3 && left >= 1 && bv.lastTick !== left) { bv.lastTick = left; SOUNDS.count(left); } }
+    if (bv.running && idx !== bv.lastIdx) { if (idx >= 0 && idx > bv.lastIdx) { tone(880, .35, .18); buzz([90]); } bv.lastIdx = idx; }
+    if (bv.running && next) { const left = Math.ceil(next.t - el); if (left <= 3 && left >= 1 && bv.lastTick !== left) { bv.lastTick = left; tone(1320, .06, .06); } }
 
     $("bvClock").textContent = fmt(Math.floor(el));
     // same slots in every phase: pill, label, big number, instruction (2 lines), one detail line, progress
