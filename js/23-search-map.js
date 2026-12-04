@@ -168,26 +168,35 @@
         /* (04/12/2026) "Make the Christmas in the horizontal menu more Christmas and remove it soon after 25/12": red, a gold star, until
            Christmas Day. "When a user clicks Christmas make it snow from the bottom of the rule that says 631 coffees for christmas in 0.04 s":
            the snow starts on the tap's own frame, falling from under the count's rule down the screen for a few seconds */
-        const snow = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; try {
-          const old = document.getElementById("xmasSnow"); if (old) old.remove();
+        /* (04/12/2026) "Make it drop continuously, and if I scroll down I just follow the flakes": it snows for as long as Christmas is the
+           list on show, the flakes falling down the screen under the count's rule (under the kinds row once the rule has scrolled away),
+           each one back at the top when it reaches the bottom; another kind, a search or the map, and it stops */
+        const snowOn = () => { const sq = ($("shelfQ") && $("shelfQ").value || "").trim().toLowerCase(); return /^(christmas|natale)$/.test(sq) && !document.documentElement.classList.contains("map-on"); };
+        const snow = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.getElementById("xmasSnow")) return; try {
           const cv = document.createElement("canvas"); cv.id = "xmasSnow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
-          const night = document.documentElement.getAttribute("data-theme") === "dark", g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, t0 = performance.now(), LIFE = 4200;
+          const g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1); let W = innerWidth, last = performance.now(), off = 0, born = last;
           const rule = () => { const h = [$("askNote"), document.querySelector("#shelf .grp.day-g")].find((e) => e && e.offsetHeight && e.getBoundingClientRect().bottom > 0); const r = h && h.getBoundingClientRect();
-            const bar = $("coTabs"); const rb = bar ? bar.getBoundingClientRect().bottom : 0; return Math.max(0, r && r.bottom > 0 ? r.bottom : rb); };
-          const N = Math.round(Math.min(140, W / 4)), fl = Array.from({ length: N }, () => ({ x: Math.random() * W, y: -Math.random() * 140, r: 1.4 + Math.random() * 2.6, v: 40 + Math.random() * 70, w: Math.random() * 6.28, s: .6 + Math.random() * 1.2 }));
-          const frame = (now) => { const top = rule(), H = Math.max(0, innerHeight - top), k = (now - t0) / 1000;
-            if (cv.width !== W * dpr || cv.height !== Math.round(H * dpr)) { cv.width = W * dpr; cv.height = Math.round(H * dpr); }
+            const bar = $("coTabs"); const rb = bar ? bar.getBoundingClientRect().bottom : 0; return Math.max(0, r && r.bottom > rb ? r.bottom : rb); };
+          const N = Math.round(Math.min(140, W / 4)), mk = (y) => ({ x: Math.random() * W, y, r: 1.4 + Math.random() * 2.6, v: 40 + Math.random() * 70, w: Math.random() * 6.28, s: .6 + Math.random() * 1.2 });
+          const fl = Array.from({ length: N }, () => mk(-Math.random() * 160));
+          const frame = (now) => { const dt = Math.min(.05, (now - last) / 1000), k = (now - born) / 1000; last = now;
+            if (!snowOn() && now - born > 600) off = off || now;   // a moment's grace while the list switches to Christmas
+            const fade = off ? Math.max(0, 1 - (now - off) / 700) : Math.min(1, (now - born) / 250);
+            if (off && fade <= 0) { cv.remove(); return; }
+            const top = rule(), H = Math.max(0, innerHeight - top); if (innerWidth !== W) W = innerWidth;
+            if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
             cv.style.top = top + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-            const fade = Math.min(1, Math.max(0, (LIFE - (now - t0)) / 900));
-            for (const f of fl) { const y = f.y + f.v * k, x = f.x + Math.sin(f.w + k * f.s) * 14; if (y > H + 6) continue;
-              g.globalAlpha = .95 * fade; g.fillStyle = night ? "#fff" : "#dfe7ef"; g.beginPath(); g.arc(x, y, f.r, 0, 6.283); g.fill();
+            const night = document.documentElement.getAttribute("data-theme") === "dark";
+            for (const f of fl) { f.y += f.v * dt; if (f.y > H + 6) Object.assign(f, mk(-6 - Math.random() * 30));
+              const x = f.x + Math.sin(f.w + k * f.s) * 14;
+              g.globalAlpha = .95 * fade; g.fillStyle = night ? "#fff" : "#dfe7ef"; g.beginPath(); g.arc(x, f.y, f.r, 0, 6.283); g.fill();
               g.globalAlpha = (night ? .25 : .6) * fade; g.strokeStyle = night ? "#c9d3dd" : "#9fb0c2"; g.lineWidth = .7; g.stroke(); }   /* white on the night, a pale ice blue edged on the crema */
-            if (now - t0 < LIFE) requestAnimationFrame(frame); else cv.remove(); };
+            requestAnimationFrame(frame); };
           frame(performance.now()); } catch (e) {} };
         const dd = new Date();
         if (dd.getMonth() === 11 && dd.getDate() <= 25 && !tabs.querySelector('[data-q="christmas"]')) { const x = document.createElement("button"), dr = tabs.querySelector('[data-q="reserve"]');
           x.type = "button"; x.className = "xmas-tab"; x.dataset.q = "christmas"; x.dataset.en = "Christmas"; x.dataset.it = "Natale"; x.setAttribute("aria-pressed", "false"); x.textContent = "Christmas";
-          x.addEventListener("click", () => { if (x.getAttribute("aria-pressed") !== "true") snow(); });   /* (04/12/2026) "snow only if I click Christmas": a tap or a key, never a swipe along the row starting on it, nor a tap that leaves the tab */
+          x.addEventListener("click", () => snow());   /* (04/12/2026) "snow only if I click Christmas": a tap or a key, never a swipe along the row starting on it, nor a tap that leaves the tab */
           if (dr) dr.after(x); else tabs.querySelector(".co-in").appendChild(x); }
         tabs.querySelectorAll("[data-en]").forEach((b) => b.textContent = it ? b.dataset.it : b.dataset.en);
         const light = () => { const sq = $("shelfQ").value.trim().toLowerCase(); const mapOn = document.documentElement.classList.contains("map-on"); tabs.querySelectorAll("button[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(!mapOn && !shelfY && (b.dataset.q2 || b.dataset.q).toLowerCase() === sq))); };
