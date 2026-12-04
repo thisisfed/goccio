@@ -226,8 +226,14 @@ html[data-theme="dark"] body #coTabs .xmas-tab{color:#ff4d5e!important}
 @keyframes xmasTw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8) rotate(18deg)}}
 #xmasSnow{position:fixed;left:0;width:100vw;z-index:40;pointer-events:none}
 @media (prefers-reduced-motion:reduce){html body #coTabs .xmas-tab::after{animation:none}}
-/* (04/12/2026) "Show Buy and show price on hover": with a mouse over it the pill says both, "Buy £18.00", not Buy alone */
-@media (hover:hover){ html body #shelf .item > .r:has(> button.btn[data-i]) > .buy-p:not(.ro-all):hover .buy-pr{display:inline!important;margin-left:.3em!important} }
+/* (04/12/2026) "Show Buy, and show the price on hover": with a mouse, the pill reads Buy, and its price when the pointer is on it.
+   On a phone (no hover) it keeps showing the price, which would otherwise never be seen */
+@media (hover:hover){
+  html body #shelf .item > .r:has(> button.btn[data-i]) > .buy-p:not(.ro-all){font-size:var(--fs-s, 17px)!important}
+  html body #shelf .item > .r:has(> button.btn[data-i]) > .buy-p:not(.ro-all) .buy-pr{display:none!important}
+  html body #shelf .item > .r:has(> button.btn[data-i]) > .buy-p:not(.ro-all):hover{font-size:0!important}
+  html body #shelf .item > .r:has(> button.btn[data-i]) > .buy-p:not(.ro-all):hover .buy-pr{display:inline!important;margin:0!important;font-size:var(--fs-s, 17px)!important}
+}
 /* (04/12/2026) "Brew pill has a slow ease on hover on background which I like. Keep it like that on every pill on the whole Goccio":
    every pill's colour eases in over 0.2 s as Brew's does (the top bar's sliding pills keep their own, which already ease it) */
 html body :is(.pill, .btn, .chip, .buy-p, .bag-add, .row-more, .ro-all, #gdChips > button, .gd-chips > button, .step button, .seg button, .opt, .gb-acts button, .bv-ctrls button):not(.top .nav *):not(#askGoccio){transition:scale .35s ease, transform .18s cubic-bezier(.2,.7,.2,1), background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, filter .2s ease, opacity .2s ease}
