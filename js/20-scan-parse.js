@@ -396,7 +396,7 @@
       const nextTo = new RegExp(`\\b${r.k}\\s+(coffee|roasters?|roastery|roasting|co|company)\\b|\\b(coffee|roasters?|roastery)\\s+${r.k}\\b`).test(l.n);
       if (!own && suffix && !nextTo) return;
       if (placeLine && !nextTo) return;   // "San Agustín, Huila" is where it grew
-      if (sc0 < 1 && !nextTo && !own && !(/[@.]/.test(l.text) && l.n.split(" ").some((w) => w.length >= 5 && r.k.startsWith(w)))) return;   // a cut-off name (@skylar) still counts   // a near miss ("farmers" for Farrers) only right beside "coffee" or "roasters"
+      if (sc0 < 1 && !nextTo && !own && !(/@|\w\.\w/.test(l.text) && l.n.split(" ").some((w) => w.length >= 5 && r.k.startsWith(w)))) return;   /* (04/12/2026) an @ or a dot inside a web address, not a sentence's full stop ("Timor varietal. Produced by" is not Varietale) */   // a cut-off name (@skylar) still counts   // a near miss ("farmers" for Farrers) only right beside "coffee" or "roasters"
       if (!own && (l.n.split(" ").length > 5 || /,\s*\S/.test(l.text) || /^(of|the|we|our|and|in|a)\b/.test(l.n))) return;   // a sentence, not a name
       // the biggest print is the coffee's name, unless it is nothing but a roaster's own, uncommon name (KOPPI, TANAT: a logo)
       const bare0 = l.n === r.k, topLine = plain.filter((m) => m.y < l.y - l.h * 0.5).length <= 1;   // nothing but the name; at the head of the label
@@ -473,6 +473,8 @@
       HOUSE.push(["Black & White", [/(?:^| \| )funky(?: \| |$)/, /(?:^| \| )clean(?: \| |$)/, /\b12 ?[o0]z .{0,3}34[o0] ?g whole bean\b|\borigin\b.{1,40}\bprocess\b/]]);
       /* (03/12/2026) Color's thin, huge COLOR often doesn't read at all: the label is theirs by its three headings (REGION, NOTES, TYPE) over "WHOLE BEAN COFFEE" */
       HOUSE.push(["Color Coffee Roasters", [/(?:^| \| )type(?: \| |$)/, /(?:^| \| )region(?: \| |$)/, /(?:^| \| )notes(?: \| |$)/, /(?:^| \| )whole bean coffee(?: \| |$)/], 4]);
+      /* (04/12/2026) Miró set their short name over "manufactura / de café", all three the same small size: the lock-up is theirs */
+      HOUSE.push(["Miro", [/(?:^| \| )manufactura(?: \| |$)/, /(?:^| \| )de cafe(?: \| |$)/, /(?:^| \| )mir[o0]?(?: \| |$)/], 2]);
       for (const [name, rxs, need] of HOUSE) if (rxs.filter((rx) => rx.test(all)).length >= (need || 3) && knownRoasterKeys().some((k) => k.name === name)
         && (!roaster || (roasterKey(name) !== roasterKey(roaster.name) && roasterKey(name).endsWith(roasterKey(roaster.name))))) { roaster = { name, s: 0.6, l: { text: name, conf: 60 }, i: -1, house: true }; break; } }
     if (!roaster && (ocr.logo || []).length) { const votes = new Map();
