@@ -70,18 +70,18 @@
           // and how many roasters joined that day (the totals are in the search box): "202 coffees and 12 roasters added yesterday."
           const aR = part && d.added_roasters_n != null ? d.added_roasters_n : (() => { const has = new Set(shelf.map((x) => x.roaster)); return (d.roasters || []).filter((x) => x && x.first_seen === aDay && has.has(x.name)).length; })();
           window.__roN = nR; window.__coN = nC; window.__addN = aN; window.__addDay = aDay;   // one count for the whole site: the hero, the search box, the list button and Goccio all say this
-          const loc0 = it0 ? "it-IT" : "en-GB", cN = `${aN.toLocaleString(loc0)} ${it0 ? "caffè" : "coffee" + (aN === 1 ? "" : "s")}`, rN = aR > 0 ? ` ${it0 ? "e" : "and"} ${aR.toLocaleString(loc0)} ${it0 ? (aR === 1 ? "torrefazione" : "torrefazioni") : "roaster" + (aR === 1 ? "" : "s")}` : "";
+          const loc0 = it0 ? "it-IT" : "en-GB", cN = `${aN.toLocaleString(loc0, { useGrouping: "always" })} ${it0 ? "caffè" : "coffee" + (aN === 1 ? "" : "s")}`, rN = aR > 0 ? ` ${it0 ? "e" : "and"} ${aR.toLocaleString(loc0, { useGrouping: "always" })} ${it0 ? (aR === 1 ? "torrefazione" : "torrefazioni") : "roaster" + (aR === 1 ? "" : "s")}` : "";
           // only the roasters now ("24 roasters added yesterday."): the day's coffees are counted over the list, "Added yesterday, 345 coffees"
-          const added = aR > 0 && when ? `${aR.toLocaleString(loc0)} ${it0 ? (aR === 1 ? "nuova torrefazione" : "nuove torrefazioni") : "new roaster" + (aR === 1 ? "" : "s")} ${when}.` : "";   // "40 new roasters today.": "added" is the list's word
+          const added = aR > 0 && when ? `${aR.toLocaleString(loc0, { useGrouping: "always" })} ${it0 ? (aR === 1 ? "nuova torrefazione" : "nuove torrefazioni") : "new roaster" + (aR === 1 ? "" : "s")} ${when}.` : "";   // "40 new roasters today.": "added" is the list's word
           if (window.__searchHint) try { window.__searchHint(); } catch (e) {}
           // the totals sit on a second line under today's news, now that a phone's search box no longer shows them
-          const g0 = { useGrouping: "always" }, tot = it0 ? `${nC.toLocaleString(loc0, g0)} caffè, ${nR.toLocaleString(loc0, g0)} torrefazioni in totale.` : `${nC.toLocaleString(loc0)} coffees, ${nR.toLocaleString(loc0)} roasters in total.`;
+          const g0 = { useGrouping: "always" }, tot = it0 ? `${nC.toLocaleString(loc0, g0)} caffè, ${nR.toLocaleString(loc0, g0)} torrefazioni in totale.` : `${nC.toLocaleString(loc0, { useGrouping: "always" })} coffees, ${nR.toLocaleString(loc0, { useGrouping: "always" })} roasters in total.`;
           if ($("wmTot")) $("wmTot").hidden = true;   // the totals live in the search box now (25/11/2026), not under the slogan
           // what a newcomer needs: how many shops are read, and that it happens daily ("792 roasters checked every morning."), not the day's joiners
           // one promise with the scale in it, no dot line under it: "Every new coffee from 792 roasters, with its recipe before you buy."
           { const ld = document.querySelector(".wm-more .wm-tagline"); if (ld) ld.textContent = it0 ? "Ogni caffè nuovo, con la ricetta per il tuo metodo" : "Every new coffee, with a recipe for your brewer"; }   /* 26/11/2026: the promise is the line under the name now, "Read the bag" closes the first screen */   // short (26/11/2026): the roaster count is already in the search box above it
           /* (03/12/2026) the big screens' second line counts from the live list, to the thousand below: "2,000+", never stale */
-          { const ld2 = document.querySelector(".wm-more .wm-lead"), k = Math.floor(nR / 1000) * 1000; if (ld2 && k >= 1000) ld2.textContent = it0 ? `Caffè nuovi da ${k.toLocaleString(loc0, g0)}+ torrefazioni, ogni giorno e gratis` : `New coffees from ${k.toLocaleString(loc0)}+ roasters, daily and free`; }
+          { const ld2 = document.querySelector(".wm-more .wm-lead"), k = Math.floor(nR / 1000) * 1000; if (ld2 && k >= 1000) ld2.textContent = it0 ? `Caffè nuovi da ${k.toLocaleString(loc0, g0)}+ torrefazioni, ogni giorno e gratis` : `New coffees from ${k.toLocaleString(loc0, { useGrouping: "always" })}+ roasters, daily and free`; }
           if ($("wmLive")) $("wmLive").hidden = true; } }
       renderShelfV();
       renderShelf();
