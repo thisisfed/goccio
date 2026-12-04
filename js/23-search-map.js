@@ -187,7 +187,7 @@
         const dd = new Date();
         if (dd.getMonth() === 11 && dd.getDate() <= 25 && !tabs.querySelector('[data-q="christmas"]')) { const x = document.createElement("button"), dr = tabs.querySelector('[data-q="reserve"]');
           x.type = "button"; x.className = "xmas-tab"; x.dataset.q = "christmas"; x.dataset.en = "Christmas"; x.dataset.it = "Natale"; x.setAttribute("aria-pressed", "false"); x.textContent = "Christmas";
-          x.addEventListener("pointerdown", snow); x.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") snow(); });
+          x.addEventListener("click", () => { if (x.getAttribute("aria-pressed") !== "true") snow(); });   /* (04/12/2026) "snow only if I click Christmas": a tap or a key, never a swipe along the row starting on it, nor a tap that leaves the tab */
           if (dr) dr.after(x); else tabs.querySelector(".co-in").appendChild(x); }
         tabs.querySelectorAll("[data-en]").forEach((b) => b.textContent = it ? b.dataset.it : b.dataset.en);
         const light = () => { const sq = $("shelfQ").value.trim().toLowerCase(); const mapOn = document.documentElement.classList.contains("map-on"); tabs.querySelectorAll("button[data-q]").forEach((b) => b.setAttribute("aria-pressed", String(!mapOn && !shelfY && (b.dataset.q2 || b.dataset.q).toLowerCase() === sq))); };
