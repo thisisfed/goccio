@@ -1,0 +1,69 @@
+name: Notes by Claude
+
+# Each coffee's page read by Claude Haiku: the roaster's tasting notes as written, in English and in Italian, kept only when
+# their words are on the page (scripts/notes_ai.py). New coffees first, then the rest of the list. After the daily scan, and by hand.
+on:
+  workflow_run:
+    workflows: ["Daily roaster scan"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "How many coffees to read this time"
+        required: false
+        default: "2500"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notes-ai
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Read
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_MAX: ${{ github.event.inputs.max || '2500' }}
+          AI_MINUTES: "290"
+          AI_OUT: /tmp/ai_results.json
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          python3 scripts/notes_ai.py data/releases.json | tee /tmp/ai.txt
+      - name: Save
+        if: always()
+        run: |
+          [ -f /tmp/ai_results.json ] || exit 0
+          cp scripts/notes_ai.py scripts/scan.py scripts/flavours.py /tmp/ 2>/dev/null || true
+          git config user.name "v60-scan-bot"
+          git config user.email "v60-scan-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main && git checkout -q -- data/releases.json && git reset -q --hard origin/main
+            python3 /tmp/notes_ai.py data/releases.json --apply /tmp/ai_results.json
+            git add data/releases.json data/name_en.json 2>/dev/null || git add data/releases.json
+            git diff --cached --quiet && exit 0
+            git commit -qm "Notes by Claude: $(tail -1 /tmp/ai.txt 2>/dev/null || echo some coffees)"
+            git push -q && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
+      - name: Save the private files
+        if: always()
+        uses: ./.github/actions/private-save
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          files: "notes_learned.json"
+          message: "What Claude taught the scanner"

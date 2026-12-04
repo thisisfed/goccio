@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Goccio: the moat</title>
+<style>
+@font-face{font-family:"ALT Riviera";src:url("/fonts/alt-medium.woff2?v=3") format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#fff;--muted:#8c8c8c;--line:#595959;--pill:#222;--hl:#ff5a6e;--acc:#f0843c}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--ink);font:500 15px/1.35 "ALT Riviera",Helvetica,Arial,sans-serif;letter-spacing:-.01em}
+main{max-width:720px;margin:0 auto;padding:16px 12px 48px}
+h1{font-size:39px;line-height:1.05;margin:8px 0 4px;letter-spacing:-.03em;font-weight:500}
+h2{font-size:24px;margin:28px 0 4px;font-weight:500;letter-spacing:-.02em;border-top:1px solid var(--line);padding-top:16px}
+p{margin:4px 0}.m{color:var(--muted)}a{color:var(--ink);text-underline-offset:2px}
+.why{color:var(--muted);margin:0 0 8px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.c{background:var(--pill);border-radius:4px;padding:10px 12px}.c b{display:block;font-size:24px;font-weight:500;letter-spacing:-.02em}.c span{color:var(--muted)}
+.c.goal b{color:var(--acc)}.bad b{color:var(--hl)}
+ul{list-style:none;margin:0;padding:0}li{padding:8px 0;border-bottom:1px solid #222}li .m{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl{display:flex;align-items:center;gap:8px}.gl div{flex:1;min-width:0}.cp{background:var(--pill);color:var(--ink);border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.todo li{color:var(--hl)}
+</style></head><body><main>
+<h1>Goccio, the moat.</h1>
+<p class="m" id="when">Loading…</p>
+<p class="m">Only what makes Goccio hard to copy. The running of the site (scan, failures, limits) is on <a href="/health/ops/">its own page</a>.</p>
+
+<h2>1. What people tasted</h2>
+<p class="why">Answers no one else has. Three or more on a coffee are enough to change its recipe. 10/10: an answer after most brews, on thousands of coffees.</p>
+<div class="g" id="taste"></div><ul id="top"></ul>
+
+<h2>2. Coming back to brew</h2>
+<p class="why">A habit is the hardest thing to take from you. 10/10: brews every day, from people who open Goccio at the kettle, not only to shop.</p>
+<div class="g" id="habit"></div>
+
+<h2>3. Worth something to roasters</h2>
+<p class="why">Buyers you send them. This is what makes roasters link to Goccio, send their coffees and keep you in the loop. 10/10: every roaster sees sales from you.</p>
+<p class="m" id="buysN"></p><div class="g" id="buyg"></div><ul id="buys"></ul>
+
+<h2>4. Found from elsewhere</h2>
+<p class="why">Links from other sites and people sharing yours: what lifts Goccio on Google. 10/10: roasters and coffee sites linking to their Goccio pages.</p>
+<div class="g" id="reach"></div><ul id="refs"></ul>
+<p class="m" style="margin-top:12px">Short links, one for each place you post. Every tap is counted.</p><ul id="golinks"></ul>
+
+<h2>5. The list</h2>
+<p class="why">The way people find Goccio. Copyable on its own: it counts with the four above.</p>
+<div class="g" id="list"></div>
+
+<h2>Not collected yet</h2>
+<ul class="todo"><li>Scan corrections: when the scan picks the wrong coffee and you choose the right one</li><li>Bags saved: which coffees people keep at home</li></ul>
+
+<p class="m" style="margin-top:28px">Not linked anywhere and hidden from search engines. Counts only: nothing about any visitor.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const d = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1].slice(2)}` : "—"; };
+const card = (n, label, cls) => `<div class="c${cls ? " " + cls : ""}"><b>${typeof n === "number" ? n.toLocaleString("en-GB") : esc(n)}</b><span>${esc(label)}</span></div>`;
+const sum = (o) => o ? (o.sour || 0) + (o.balanced || 0) + (o.bitter || 0) : 0, pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "—";
+const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+(async () => {
+  const [ta, u, rel, ros] = await Promise.all([get("/api/taste?stats=1"), get("/api/count?stats=1"), get("/data/releases.json"), get("/data/roasters.json")]);
+  $("when").textContent = `Read ${new Date().toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}.`;
+  const tot = (rows, k) => (rows || []).filter((r) => r.kind === k).reduce((t, r) => t + r.n, 0);
+  const brews30 = u && u.db ? tot(u.month, "brew") : 0;
+  // 1. taste answers (functions/api/taste.js)
+  if (ta && ta.db && !ta.error) {
+    const a30 = sum(ta.month), all = sum(ta.all);
+    $("taste").innerHTML = card(all, "answers, all time") + card(sum(ta.week), "answers, last 7 days")
+      + card(pct(a30, brews30), "of brews answered, last 30 days", "goal") + card(ta.coffees3 || 0, "coffees with 3+ answers", "goal")
+      + card(ta.coffees || 0, "coffees with any answer") + card(pct(ta.drained || 0, all), "with a drain time")
+      + card(pct((ta.all && ta.all.balanced) || 0, all), "just right") + card(pct((ta.all && ta.all.sour) || 0, all), "too sour") + card(pct((ta.all && ta.all.bitter) || 0, all), "too bitter");
+    $("top").innerHTML = (ta.top || []).map((t) => `<li>${esc(t.name)}<span class="m">${esc(t.roaster)}: ${t.n} answers, ${t.right} just right</span></li>`).join("");
+  } else $("taste").innerHTML = card("—", ta && ta.db === false ? "database not connected" : "couldn't read the answers", "bad");
+  // 2. habit, 3. roasters, 4. reach (functions/api/count.js)
+  if (u && u.db) {
+    const o30 = tot(u.month, "open");
+    $("habit").innerHTML = card(tot(u.today, "brew"), "brews today") + card(tot(u.week, "brew"), "brews, last 7 days") + card(brews30, "brews, last 30 days", "goal")
+      + card(pct(brews30, o30), "of recipes opened then brewed") + card(tot(u.all, "brew"), "brews, all time");
+    const B = u.buys || [], bt = B.reduce((a, x) => a + x.n, 0);
+    $("buyg").innerHTML = card(bt, "buyers sent, last 30 days", "goal") + card(B.length, "roasters sent buyers");
+    $("buysN").textContent = "Counted since 29/11/26. Top roasters:";
+    $("buys").innerHTML = B.slice(0, 10).map((x) => `<li><b>${esc(x.roaster)}</b><span class="m">${x.n.toLocaleString("en-GB")}</span></li>`).join("") || '<li class="m">None yet.</li>';
+    const R = u.refs || [], P = u.pages || [], people = P.filter((x) => x.kind === "people").reduce((a, x) => a + x.n, 0);
+    $("reach").innerHTML = card(R.length, "sites that sent visitors", "goal") + card(R.reduce((a, x) => a + x.n, 0), "visits from them, last 30 days") + card(people, "coffee pages read by people, last 7 days");
+    $("refs").innerHTML = R.slice(0, 15).map((x) => `<li><b>${esc(x.site)}</b><span class="m">${x.n.toLocaleString("en-GB")} visit${x.n === 1 ? "" : "s"}, last ${esc(d(x.last))}</span></li>`).join("")
+      || '<li class="m">None yet. Instagram and WhatsApp hide where a visit came from: use a short link there.</li>';
+    const NAMES = ["reddit", "insta", "whatsapp", "discord", "tiktok", "x", "facebook", "threads", "youtube", "email", "april", "orea"];
+    const L = u.links || [], by = Object.fromEntries(L.map((x) => [x.name, x])), names = [...NAMES, ...L.map((x) => x.name).filter((n) => !NAMES.includes(n))];
+    $("golinks").innerHTML = names.map((n) => { const x = by[n], url = "goccio.co.uk/go/" + n;
+      return `<li class="gl"><div><b>${esc(url)}</b><span class="m">${x ? `opened ${x.n.toLocaleString("en-GB")} time${x.n === 1 ? "" : "s"}, last ${esc(d(x.last))}` : "not opened yet"}</span></div><button class="cp" data-u="https://www.${esc(url)}">Copy</button></li>`; }).join("");
+    $("golinks").querySelectorAll(".cp").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.u); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); } catch (e) { prompt("Copy this link", b.dataset.u); } });
+  } else ["habit", "buyg", "reach"].forEach((k) => $(k).innerHTML = card("—", "couldn't read the counts", "bad"));
+  // 5. the list
+  const coffees = rel ? (rel.coffees || rel.releases || []).length : 0;
+  $("list").innerHTML = card(Array.isArray(ros) ? ros.length : "—", "roasters") + card(coffees || "—", "coffees on the list") + card(Array.isArray(ros) ? ros.filter((r) => !r.country).length : "—", "roasters with no country", "bad");
+})();
+</script>
+</body></html>

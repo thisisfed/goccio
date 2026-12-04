@@ -1,0 +1,71 @@
+name: Scanner tests
+
+# Every scanner mistake that has been reported (scripts/test_scan.py) must stay fixed. Runs on every change to the
+# scanner, on any branch, so a change that brings an old mistake back shows a red cross before it's merged.
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "css/**", "js/**", ".github/workflows/tests.yml", "scripts/test_chat.py"]   # the scanner itself lives in the private repo now; (03/12/2026) the page's styles and code are in css/ and js/
+  pull_request:
+    paths: ["index.html", "css/**", "js/**", "scripts/test_chat.py", ".github/workflows/tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private   # the scanner and Goccio's knowledge live in the private repo
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: |   # quiet: the logs of a public repo are public, so only the count and any failure's name are shown, never the list of fixes
+          python3 scripts/test_scan.py > /tmp/tests.log 2>&1 && tail -n 1 /tmp/tests.log || { grep '^FAIL' /tmp/tests.log | cut -c1-80; tail -n 1 /tmp/tests.log; exit 1; }
+      # every script in the page must parse (a stray comment once stopped the whole page). (03/12/2026) the page is put together from its
+      # parts first (css/, js/): a part missing, listed twice or left out fails here
+      - run: python3 scripts/assemble.py . /tmp/page.html && node scripts/check_js.js /tmp/page.html
+      # (02/12/2026) the scan corrections endpoint keeps what it should and throws the rest away (a stand-in database, nothing live)
+      - run: node scripts/test_scanfix.mjs
+      # (03/12/2026) what a week of corrections may and may not teach the scanner (made-up corrections, nothing live)
+      - run: python3 scripts/test_scan_learn.py
+      # (01/12/2026) every recipe the engine can make (every brewer, dose, method, cup, serve, process and roast) checked by its
+      # numbers and on screen: a change to the page that makes any recipe wrong shows a red cross before it's merged
+      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
+      - run: |
+          python3 scripts/serve.py 8765 > /dev/null 2>&1 &   # (03/12/2026) the repo's folder with index.html put together from its parts
+          sleep 2
+          python3 scripts/audit_recipes.py > /tmp/audit.log 2>&1 && tail -n 3 /tmp/audit.log || { tail -n 30 /tmp/audit.log; exit 1; }
+
+  # (02/12/2026) the chat, end to end: bags, scans, the roast date, a full brew with each main brewer, Brew from the list,
+  # closing it. Its own job, side by side with the one above (together they ran past its 25 minutes)
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30   # (03/12/2026) 47 tests in two browsers take about 14 minutes and the set keeps growing: 20 left three minutes to spare
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
+      - run: |
+          python3 scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 &   # (03/12/2026) the repo's folder with index.html put together from its parts
+          sleep 2
+          python3 scripts/test_chat.py
+      # (02/12/2026) the bag scanner on the 207 real bag photos kept in the private repo: what the reader saw on each is replayed through
+      # the page, and the counts (roasters read right, sure matches, wrong offers) must hold their floor. Counts only in the log
+      - uses: actions/checkout@v5
+        with:
+          repository: thisisfed/goccio-private
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: .bagphotos
+          sparse-checkout: data/bagphotos
+      - run: python3 scripts/bag_check.py --photos .bagphotos/data/bagphotos --floor

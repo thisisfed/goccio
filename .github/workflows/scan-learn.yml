@@ -1,0 +1,40 @@
+name: Scan learning
+
+# Mondays (03/12/2026): what people corrected in Scan the bag last week becomes rules the scanner uses (data/scan_learned.json):
+# coffees known by the words their bag carries, coffees never to offer on a guess, and which ways of matching can be trusted.
+# Reads the corrections kept by functions/api/scanfix.js; every rule needs the same answer on two different days.
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan-learn
+  cancel-in-progress: false
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private   # the learning script lives in the private repo
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Learn from the corrections
+        env:
+          GH_TOKEN: ${{ secrets.LISTING_TOKEN }}   # makes the key that opens the corrections, as for the weekly report: no new secret
+        run: python3 scripts/scan_learn.py
+      - name: Save what was learned
+        run: |
+          git config user.name "goccio-bot"; git config user.email "bot@goccio.co.uk"
+          git add data/scan_learned.json
+          git diff --cached --quiet && { echo "Nothing new learned"; exit 0; }
+          git commit -q -m "What the scan corrections taught"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1

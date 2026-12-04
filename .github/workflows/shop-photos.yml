@@ -1,0 +1,68 @@
+name: Shop photo check
+
+# Thursdays, and by hand (03/12/2026): the bag scanner against the roasters' own product photos. For a couple of hundred coffees on
+# the list, one per roaster first, the coffee's page is read as the daily scan reads it (robots.txt followed, a shop asked no more
+# than once every two seconds), its product photo is read by the page's own label reader, and the result is kept: was the roaster
+# read, was this coffee found. The photo itself is never kept, here or anywhere: only what the reader saw, in the private repo
+# (data/shopreads, with summary.md naming the roasters whose labels don't read). Counts only in this log.
+on:
+  schedule:
+    - cron: "47 3 * * 4"
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "How many coffees to check."
+        required: false
+        default: "200"
+      only:
+        description: "Only these roasters (comma-separated names). Empty: one coffee per roaster, those never checked first."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shop-photos
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/checkout@v5   # where the reads are kept: the private repo, beside the site, never in it
+        with:
+          repository: thisisfed/goccio-private
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: .shop
+          sparse-checkout: data/shopreads
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
+      - name: Read the photos
+        env:
+          N: ${{ github.event.inputs.n }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          python3 scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 &   # (03/12/2026) the repo's folder with index.html put together from its parts (css/, js/)
+          sleep 2
+          python3 - <<'PY'
+          import os
+          n = os.environ.get("N") or "200"; assert n.isdigit() and 0 < int(n) <= 600, "n must be a number up to 600"
+          PY
+          mkdir -p .shop/data/shopreads
+          if [ -n "$ONLY" ]; then python3 scripts/shop_photos.py --store .shop/data/shopreads --n "${N:-200}" --only "$ONLY" --again; else python3 scripts/shop_photos.py --store .shop/data/shopreads --n "${N:-200}"; fi
+      - name: Keep the reads (in the private repo)
+        if: always()
+        run: |
+          cd .shop && git config user.name "goccio-bot" && git config user.email "bot@goccio.co.uk"
+          git add data/shopreads
+          git diff --cached --quiet && { echo "Nothing read"; exit 0; }
+          git commit -q -m "Shop photo check: what the reader saw"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:main && { echo "Reads kept"; exit 0; }; git pull -q --rebase origin main || true; sleep 10; done; exit 1
