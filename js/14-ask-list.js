@@ -185,7 +185,7 @@
   /* Drop (28/11/2026): one coffee Goccio picks for the day, and why. From the last days' arrivals: a single origin with its notes, process and
      origin named, scored on what makes a coffee worth trying (a rare variety or process, the roaster's own recipe, a fair price, concrete notes).
      The same pick all day for everyone, changing with the date */
-  const SEASON_Q = /^(?:christmas|xmas|natale|natalizi[oe])$/i, SEASON_NAME = /\b(?:christmas|x-?mas|holiday|festive|navidad|natale|natalizi[oe]|no[eë]l (?:blend|roast|edition)|weihnacht\w*|jule?(?:kaffe|blend|blanding)\w*|julkaffe|advent)\b/i;
+  const SEASON_Q = /^(?:christmas|xmas|natale|natalizi[oe])$/i, SEASON_NAME = XMAS_RX;
   const DROP_Q = /^(?:daily rare|raro del giorno|rare|rari|raro|reserve™?|riserva™?|assaggio™?|goccio'?s drop|drop|goccia|la goccia di goccio)$/i;   /* the daily pick, the rarest coffee on the list: Rare (Rari in Italian) since 04/12/2026, Reserve™ before; the old words still find it */
   let dropCache = null;
   const goccioDrop = () => { const t = new Date(), day = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
