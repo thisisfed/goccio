@@ -432,8 +432,8 @@
     : /guatemala|honduras|costa rica|el salvador|nicaragua|panama|mexico|jamaica|dominican|cuba|haiti|puerto|hawai/i.test(o) ? "central"
     : /colombia|brazil|peru|ecuador|bolivia|venezuela|paraguay|argentina/i.test(o) ? "south"
     : /indonesia|sumatra|java|sulawesi|bali|flores|papua|india|china|yunnan|vietnam|thailand|myanmar|laos|timor|taiwan|philippines|nepal|australia|japan/i.test(o) ? "asia" : "";
-  const originTag = (origin, region) => { const os = (origin || "").split(" / ").filter(Boolean); if (!os.length) return ""; const rg = oReg(os[0]);
-    return `<span class="tg oc" data-o="${esc(os[0])}"${rg ? ` style="--oc:${O_REG[rg]}"` : ""}>${os.map(esc).join(" / ")}${region && os.length === 1 ? ", " + esc(region) : ""}</span>`; };
+  const originTag = (origin, region) => { const os = (origin || "").split(" / ").filter(Boolean); if (!os.length) return ""; const rg = oReg(os[0]); void rg;   /* (04/12/2026) each country its own colour again (27/11), not one per region */
+    return `<span class="tg oc" data-o="${esc(os[0])}">${os.map(esc).join(" / ")}${region && os.length === 1 ? ", " + esc(region) : ""}</span>`; };
   // every variety gets its own colour dot: the name hashed to a hue, the same colour wherever it appears
   // JARC numbers read "Ethiopian 74112"; any other bare number (an altitude read as the variety) isn't a variety
   // a variety as people write it (27/11/2026): never shouted ("YELLOW CATUACI" -> "Yellow Catuai"), shop typos mended against the
@@ -460,8 +460,10 @@
     : /castillo|catimor|sarchimor|colombia\b|cenicafe|parainema|marsellesa|obat[aã]|batian|ruiru|icatu|lempira|tabi|starmaya|chandragiri|hemavathi|selection ?9|sln ?9|topazio|esperanza|milenio|centroamericano|h1|anacafe|ihcaf|catuca[ií]|arara|tupi|chiroso|s795|s\.?795|sln|andung|sigarar|ateng|tim ?tim|timor|abyssinia|lini s|p88|gayo/i.test(v) ? "hybrid"
     : /bourbon|caturra|catua[ií]|pacas\b|villa sarchi|sarchi|mundo novo|sidra|sl[- ]?(?:2[89]|34|14)|nyasaland|k7|french mission|tekisic|pink|laurina|rume sudan|sudan rume|mokka|moka|caturr/i.test(v) ? "bourbon"
     : /typica|maragog|java|kent|pacamara|blue mountain|sumatra|kona|bergendal|garnica|pluma/i.test(v) ? "typica" : "";
-  const varietyTag = (v0) => { const v = varShort(varName(v0) || ""); if (!v) return ""; const f = vFam(v);
-    return `<span class="tg vdot" style="--vc:${f ? V_FAM[f] : "#8e8e93"}">${esc(titleCase(v))}</span>`; };
+  const varietyTag = (v0) => { const v = varShort(varName(v0) || ""); if (!v) return ""; const f = vFam(v); void f;
+    /* (04/12/2026) back to 27/11: every variety its own colour, the name hashed to a hue, the same wherever it appears */
+    const k = String(varName(v0) || "").toLowerCase().trim(); let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return `<span class="tg vdot" style="--vc:hsl(${h % 360} 62% 50%)">${esc(titleCase(v))}</span>`; };
   const procTone = (p) => /decaf/i.test(p || "") ? "p-decaf" : PROC_TONE[bucket(p)];
   const PROC_TONE = { natural: "p-nat", washed: "p-wash", honey: "p-honey", exp: "p-exp", other: "p-other" };
   let scanDay = "";
