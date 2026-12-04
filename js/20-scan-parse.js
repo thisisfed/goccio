@@ -271,6 +271,9 @@
     // (30/11/2026) "NOV 11 2026" (Tandem, Rogue Wave) and "Roasted on October 29" (Prodigal: no year, so the last 29 October) read as dates;
     // a harvest window ("2025.11-2026.1") is not one
     const MONS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec", dayFirst = (t) => { if (/20\d{2}[.\/]\d{1,2}\s*[-–]\s*20\d{2}/.test(t) || /harvest|crop|cosecha/i.test(t)) return "";
+      // (04/12/2026) a stamp's "15 OCT 2026" read as "150CT 2026" (the month's O a zero, glued to the day), or its year as "2O26"
+      t = t.replace(/0(?=(?:CT|TT|KT)\b)/gi, "O").replace(/\bN0V/gi, "NOV").replace(/\b2[O0]([0-9O]{2})\b/g, (m, y) => "20" + y.replace(/O/g, "0"))
+        .replace(new RegExp(`(\\d)(?=(?:${MONS})[a-z]*(?![a-z]))`, "gi"), "$1 ").replace(new RegExp(`\\b((?:${MONS})[a-z]*\\.?)(?=\\d)`, "gi"), "$1 ");
       let x = t.replace(new RegExp(`\\b(${MONS})[a-z]*\\.?\\s*(\\d)\\s?(\\d)?(?:st|nd|rd|th)?,?\\s*(20\\d{2})\\b`, "i"), (m, mo, a, b, y) => `${a}${b || ""} ${mo} ${y}`);
       x = x.replace(new RegExp(`\\b(roast\\w*(?:\\s+on)?)\\s+(${MONS})[a-z]*\\s+(\\d{1,2})\\b(?![\\s,]*\\d)`, "i"), (m, r, mo, d) => { const now = new Date(), mi = MNUM[mo.slice(0, 3).toLowerCase()] - 1; let y = now.getFullYear(); if (new Date(y, mi, +d) > new Date(now.getTime() + 7 * 864e5)) y--; return `${r} ${d} ${mo} ${y}`; });
       return x; };
