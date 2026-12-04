@@ -316,9 +316,9 @@ html body .gd-brew .gb-menu button{display:block;width:100%;text-align:left;padd
 html body .gd-brew .gb-menu button:hover{background:color-mix(in srgb, var(--ink) 8%, transparent)}
 html body .gd-brew .gb-menu button.cur{font-weight:600}
 html body .gd-brew .gb-menu button.cur::after{content:"✓";float:right;opacity:.8}
-/* (04/12/2026) "Make the underline go on hover": Brew again, PDF and Delete in the journal plain, underlined only under the pointer */
-html body #journalList .entry.j-small .j-link{text-decoration:none!important}
-@media (hover:hover){ html body #journalList .entry.j-small .j-link:hover{text-decoration:underline!important;text-underline-offset:3px;text-decoration-thickness:1px} }
+/* (04/12/2026) "Underlined at first, then on hover the underline goes, like the footer links": Brew again, PDF and Delete in the journal */
+html body #journalList .entry.j-small .j-link{text-decoration:underline!important;text-decoration-color:color-mix(in srgb, currentColor 40%, transparent)!important;text-underline-offset:2px!important;transition:text-decoration-color .15s ease}
+@media (hover:hover){ html body #journalList .entry.j-small .j-link:hover{text-decoration-color:transparent!important} }
 /* (04/12/2026) "Filtered water capital F, Light and sweet the same": each set-up pill starts with a capital */
 html body .gd-brew .gb-kit button.gb-kp .gb-kt{display:inline-block}
 html body .gd-brew .gb-kit button.gb-kp .gb-kt::first-letter{text-transform:uppercase}
@@ -329,3 +329,37 @@ html body #gdChips > button.gd-alt{flex:0 0 100%;justify-content:flex-start;back
    How it learns note sat under whatever page you were on. They are never shown: kept in the page (the chat reads its numbers from them),
    moved off the screen, out of reach of taps, the keyboard and screen readers */
 html:not(.eng) body :is(#recipe, #outroSec){position:absolute!important;left:-200vw!important;top:0!important;width:min(100vw, 760px)!important;height:1px!important;min-height:0!important;overflow:hidden!important;pointer-events:none!important;opacity:0!important;margin:0!important;padding:0!important;border:0!important}
+/* (04/12/2026) "One big widget": the coffee's card and the brew card under it are one card. Tags, coffee and roaster on top; a roast the
+   listing doesn't state asked right there, as pills; then the set-up pills, the recipe, Start, and Why these numbers and Change something */
+html body #gdSay .gd-bag:has(+ .gd-brew:not(.gd-bag)){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:0!important;box-shadow:none!important}
+html body #gdSay .gd-bag + .gd-brew:not(.gd-bag){border-top-left-radius:0!important;border-top-right-radius:0!important;margin-top:0!important;border-top:1px solid color-mix(in srgb, var(--ink) 10%, transparent)!important}
+html body #gdSay .gd-bag .gb-ask{display:block;margin:18px 0 2px}
+html body #gdSay .gd-bag .gb-askq{margin:0 0 10px;font:500 var(--fs-s, 17px)/1.3 var(--sans);color:var(--ink)}
+html body #gdSay .gd-bag .gb-askp, html body #gdSay .gd-brew .gb-more{display:flex;flex-wrap:wrap;gap:8px}
+html body #gdSay .gd-bag .gb-askp > button, html body #gdSay .gd-brew .gb-more > button{margin:0;padding:10px 16px;border:0;border-radius:999px;background:color-mix(in srgb, var(--ink) 10%, transparent);color:var(--ink);font:500 var(--fs-s, 17px)/1.2 var(--sans);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+html body #gdSay .gd-brew .gb-more{margin:12px 0 0}
+html body #gdSay .gd-brew:not(.gb-wait) .gb-more{display:none}
+@media (hover:hover){ html body #gdSay .gd-bag .gb-askp > button:hover, html body #gdSay .gd-brew .gb-more > button:hover{background:color-mix(in srgb, var(--ink) 18%, transparent)} }
+/* (04/12/2026) "All pills same size as everywhere": the pills on the brew card (set-up, the roast question, Why these numbers, Change something)
+   are the site's pill: 43 px tall, 15 px type, 14 px each side, the same round ends */
+html body #gdSay .gd-brew .gb-kit button.gb-kp, html body #gdSay .gd-bag .gb-askp > button, html body #gdSay .gd-brew .gb-more > button{box-sizing:border-box;height:43px!important;min-height:43px!important;padding:0 14px!important;border-radius:22px!important;font:500 15px/15px var(--sans)!important;letter-spacing:0!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none}
+html body #gdSay .gd-brew .gb-kit button.gb-kp{padding:0 12px 0 14px!important}
+html body #gdSay .gd-brew .gb-menu button{min-height:43px;font:500 15px/1.25 var(--sans)}
+html body #gdSay .gd-brew .gb-tip{margin:14px 0 0;font:500 var(--fs-s, 17px)/1.35 var(--sans);color:var(--muted)}
+html body #gdSay .gd-brew:not(.gb-wait) .gb-tip{display:none}
+/* (04/12/2026) "This microphone thing must be a pill like the magnifier": a round button at the right end of the field, as the search's magnifier
+   sits in the search box; the field keeps its own round ends and leaves room for it */
+html body .gd-ask input:has(+ #gdMic:not([hidden])), html body .wb-sign .gd-ask input:has(+ #gdMic:not([hidden])){border-radius:var(--r, 22px)!important;padding-right:calc(var(--pill-h, 43px) + 6px)!important}
+html body .gd-ask #gdMic, html body .wb-sign .gd-ask #gdMic, html body .gd-talk .gd-ask #gdMic{position:relative;z-index:1;margin-left:calc(var(--pill-h, 43px) * -1 - 8px)!important;border-radius:50%!important;background:var(--pill)!important;color:var(--ink)!important}
+@media (hover:hover){ html body .gd-ask #gdMic:hover{opacity:.88} }
+html body .gd-ask #gdMic.on{background:var(--hl)!important;color:var(--on-hl)!important;border-radius:50%!important}
+/* (04/12/2026) "These widgets on saved bags need better vertical spacing; look at the main page": the list's rhythm. Tags, then a clear
+   gap; the bag's state and its date as one small block; the same gap; the name; the notes close under it; the bar with room above */
+html body #gdSay .gd-bag > .item.gd-tags{margin:0 0 12px!important}
+html body #gdSay .gd-bag > .gb-step{margin:0!important;line-height:20px}
+html body #gdSay .gd-bag > .gb-when{margin:2px 0 0!important;line-height:20px}
+html body #gdSay .gd-bag > .gb-what{margin-top:12px!important}
+html body #gdSay .gd-bag > .item.gd-tags + .gb-step[hidden] + .gb-when:empty + .gb-what, html body #gdSay .gd-bag > .item.gd-tags + .gb-what{margin-top:0!important}
+html body #gdSay .gd-bag > .gb-tn{margin-top:8px!important}
+html body #gdSay .gd-bag > .gb-what:has(.ss-t) ~ .gb-tn{display:none!important}   /* the notes already in the sentence: not said twice */
+html body #gdSay .gd-bag > .gb-bar.bag-bar{margin-top:20px!important}
