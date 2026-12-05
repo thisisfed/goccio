@@ -203,3 +203,14 @@
   const soon = () => { if (!raf) raf = requestAnimationFrame(lay); };
   const ro = new ResizeObserver(soon); const watch = () => { ro.disconnect(); for (const el of sh.children) ro.observe(el); soon(); };
   new MutationObserver(watch).observe(sh, { childList: true }); mq.addEventListener ? mq.addEventListener("change", soon) : mq.addListener(soon); watch(); })();
+  /* (05/12/2026) "All horizontal scrolling things add again a gradient left and right": every row that slides sideways fades out at
+     the side where there's more to see, and stops fading once you reach that end; a row that fits has no fade. One watcher for all of
+     them (the kinds row, the notes under it, the top menu, the brew card's kit, the chat's chips, the recipe's pickers, the bags) */
+  (() => { const SEL = ".co-tabs .co-in, #askNote .nb-in, .nb-band .nb-in, .sec-list-in, .gd-pick, .big-row, .bag-tiles, .gb-kit > .gb-menu, .rl-row, .w-row, .roast-ask, .qt-btns, #tasteChips, #gdChips, .gb-chips, .chips";
+    const F = "22px", set = (el) => { const m = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
+      const l = m > 2 && x > 1 ? F : "0px", r = m > 2 && m - x > 1 ? F : "0px";
+      if (el.style.getPropertyValue("--fl") !== l) el.style.setProperty("--fl", l); if (el.style.getPropertyValue("--fr") !== r) el.style.setProperty("--fr", r); };
+    let q = 0; const scan = () => { q = 0; document.querySelectorAll(SEL).forEach((el) => { const o = getComputedStyle(el).overflowX; if (o !== "auto" && o !== "scroll") return; el.classList.add("hf"); set(el); }); };
+    const soon = () => { if (!q) q = setTimeout(scan, 150); };
+    document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("hf")) set(t); }, true);
+    addEventListener("resize", soon); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); [0, 600, 2000].forEach((t) => setTimeout(scan, t)); })();
