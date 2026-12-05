@@ -307,3 +307,15 @@
         .replace(/\b(hario|v60|neo|aero ?press|chemex|kalita|wave|french ?press|cafeti[eè]re|plunger|bialetti|moka|espresso|origami|switch|clever|dripper|orea|april|melitta|cold ?brew|moccamaster|aiden|pour ?over|filter|cupping|comandante|c40|k-?ultra|k-?max|k6|kingrinder|ek ?43|niche|zero|timemore|c2|c3|ode|encore|zp6|baratza|1zpresso|fellow|wilfa|sage|df64|grinder)\b/gi, " ");
       if (ro) { const rw = new Set(norm(ro.name).split(" ").filter((w) => w.length >= 3)); t = t.split(/\s+/).filter((w) => !rw.has(norm(w)) && !/^(&|coffee|roasters?|roastery)$/i.test(w)).join(" "); }
       t = t.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim(); return [ro ? ro.name : "", t].filter(Boolean).join(", "); };
+    /* (05/12/2026) "I chose a grinder and ended up here, not able to scroll inside the dropdown": a set-up menu (brewer, grinder, cup...) opened
+       low in the chat ran past its bottom edge, or the chat scrolled so the pills went off the top. Now an open menu always fits: no taller than
+       the chat has room for under its pills, the chat moved just enough to show the pills and the whole menu, and the menu itself opened at
+       your current choice (or the one after it, when yours is hidden) */
+    { const fitMenu = (m) => { const kit = m.previousElementSibling; if (!kit || !m.isConnected) return; const sr = sayEl.getBoundingClientRect();
+        m.style.maxHeight = Math.max(150, Math.min(300, Math.floor(sr.height - kit.offsetHeight - 28))) + "px";
+        const c = m.querySelector("button.cur"), at = c && (c.offsetParent ? c : c.nextElementSibling); if (at) m.scrollTop = Math.max(0, at.offsetTop - (m.clientHeight - at.offsetHeight) / 2);
+        const kr = kit.getBoundingClientRect(), mr = m.getBoundingClientRect(); let d = 0;
+        if (kr.top < sr.top + 8) d = kr.top - sr.top - 8; else if (mr.bottom > sr.bottom - 8) d = Math.min(mr.bottom - sr.bottom + 8, kr.top - sr.top - 8);
+        if (d) sayEl.scrollTop += d; };
+      try { new MutationObserver((ms) => { for (const r of ms) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("gb-menu")) { requestAnimationFrame(() => fitMenu(n)); setTimeout(() => fitMenu(n), 250); } })
+        .observe(sayEl, { childList: true, subtree: true }); } catch (e) {} }
