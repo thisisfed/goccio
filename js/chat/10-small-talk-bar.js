@@ -88,16 +88,9 @@
       ["I don't know, sorry. But I can tell you why your coffee's sour.", "Non lo so, scusa. Ma posso dirti perché il tuo caffè è aspro."],
       ["I don't know that one. Shall we talk about grinders instead?", "Questa non la so. Parliamo di macinini?"]];
     let dunnoLast = -1;
-    /* (01/12/2026) before "I don't know": Claude, on the server (/api/ask), with the last few turns, the coffee open and the brewer.
-       It explains and troubleshoots, never gives recipe numbers or invents coffees. Past the day's limits, or with no answer in 9 s, the old "I don't know" */
-    const dunno = () => { const q0 = lastQ; if (!q0 || dunno.busy) return dunnoRules();
-      const hist = [...sayEl.querySelectorAll(".gd-m")].slice(-7, -1).map((m) => [m.classList.contains("gd-me") ? "me" : "it", m.textContent]);
-      const b = state && state.bag, r = b && b.name && typeof shelf !== "undefined" ? shelf.find((x) => x.name === b.name && x.roaster === b.roaster) : null;
-      const coffee = r ? { roaster: r.roaster, name: r.name, origin: r.origin, process: r.process, variety: r.variety, roast: r.roast, notes: notesOf(r) } : null;
-      let brewer = null; try { brewer = RECIPE_BREWERS[brewerOf(state)].name; } catch (e) {}
-      dunno.busy = true; D.curious();
-      Promise.race([fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: q0, hist, coffee, brewer, lang: LANG }) }).then((x) => x.ok ? x.json() : null).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 9000))])
-        .then((a) => { dunno.busy = false; if (a && a.text) { missAt = 0; say(a.text, null, happy); } else dunnoRules(); }); };
+    /* (05/12/2026) no AI in the chat: a question its own rules can't answer gets "I don't know" (and is noted, words only, for Federico to teach it).
+       Claude answered here from 01/12/2026 to 05/12/2026 */
+    const dunno = () => dunnoRules();
     const dunnoRules = () => { missAt = Date.now(); learn(lastQ, "dunno"); if (thinkNext) thinkNext.pre = "";   /* "Good question!" then "no idea" reads wrong: just say it doesn't know */ if (Math.random() < 0.3 && !(lastMine && lastMine._vibed)) react("❓", 900);   /* now and then, not every time */ let i; do { i = Math.floor(Math.random() * DUNNO.length); } while (i === dunnoLast && DUNNO.length > 1); dunnoLast = i; const hook = !/\?\s*$/.test(T(DUNNO[i][0], DUNNO[i][1])) && Math.random() < 0.6 && typeof shelf !== "undefined" && shelf.some((r) => r.just_in);
       say(T(DUNNO[i][0], DUNNO[i][1]), hook ? [{ t: T("Pick one", "Scegline uno"), ask: (new Date().getHours() >= 21 || new Date().getHours() < 4) ? T("Shall I pick you one for tomorrow morning instead?", "Vuoi che te ne scelga uno per domattina?") : T("Shall I pick you one of today's new coffees instead?", "Vuoi che ti scelga uno dei caffè nuovi di oggi?"), f: () => pickNew(false) }] : null, Math.random() < 0.5 ? hmm : curious); };
     $("gdGo").onclick = () => ask(inEl.value);
