@@ -239,7 +239,10 @@
             if (fade !== shown) { shown = fade; box.style.opacity = fade.toFixed(2); }
             /* the snow's own room in the page: from the top of the list to the end of it, wherever those are now */
             const sh = $("shelf"), ss = $("shelves") || sh, sy = scrollY;
-            if (sh && ss) { const t = Math.round(sh.getBoundingClientRect().top + sy), h = Math.max(0, Math.round(ss.getBoundingClientRect().bottom + sy) - t);
+            /* (05/12/2026) "Snow: make it end on the rule below Brew something good": it stopped at the end of the list, cut off in mid-air beside
+               Goccio; it now falls on past the sign-off and ends on the footer's rule (the end of the list still, if that rule is ever above it) */
+            if (sh && ss) { const ft = document.querySelector("main > footer, footer"), fr = ft && ft.offsetParent !== null ? ft.getBoundingClientRect().top : -1e9,
+                t = Math.round(sh.getBoundingClientRect().top + sy), h = Math.max(0, Math.round(Math.max(ss.getBoundingClientRect().bottom, fr) + sy) - t);
               if (t !== boxT) { boxT = t; box.style.top = t + "px"; } if (h !== boxH) { boxH = h; box.style.height = h + "px"; } }
             const d2 = isDark(); if (d2 !== night) { night = d2; for (const f of fl) paint(f); }
             const lo = sy - M, P = innerHeight + 2 * M, w = vw();
