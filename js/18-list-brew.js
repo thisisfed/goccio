@@ -181,3 +181,13 @@
     if (on && !kept) { kept = [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => [m, m.parentNode, m.nextSibling]); kept.forEach(([m]) => m.remove()); }
     else if (!on && kept) { kept.forEach(([m, p, n]) => { try { p.insertBefore(m, n && n.parentNode === p ? n : null); } catch (e) { p.appendChild(m); } }); kept = null; } };
   new MutationObserver(sync).observe(H, { attributes: true, attributeFilter: ["class"] }); sync(); })();
+/* (05/12/2026) "On big screens every coffee widget should fill every hole, so the whole list is spaced exactly the same": a masonry list.
+   The grid's rows are 1 px; each card spans as many as it is tall plus the 8 px gap, so a short card no longer leaves a hole under it.
+   The order still reads left to right. Re-measured whenever a card changes height (opened, closed, a font in) or the list is redrawn */
+(() => { const sh = document.getElementById("shelf"); if (!sh || !("ResizeObserver" in window)) return; const H = document.documentElement, mq = matchMedia("(min-width: 900px)");
+  let raf = 0; const lay = () => { raf = 0; const on = mq.matches; H.classList.toggle("masonry", on);
+    for (const el of sh.children) { if (!on) { el.style.gridRowEnd = ""; continue; } if (!el.offsetHeight) { el.style.gridRowEnd = ""; continue; }
+      const mb = parseFloat(getComputedStyle(el).marginBottom) || 0, n = Math.max(1, Math.round(el.getBoundingClientRect().height + mb)), v = "span " + n; if (el.style.gridRowEnd !== v) el.style.gridRowEnd = v; } };
+  const soon = () => { if (!raf) raf = requestAnimationFrame(lay); };
+  const ro = new ResizeObserver(soon); const watch = () => { ro.disconnect(); for (const el of sh.children) ro.observe(el); soon(); };
+  new MutationObserver(watch).observe(sh, { childList: true }); mq.addEventListener ? mq.addEventListener("change", soon) : mq.addListener(soon); watch(); })();
