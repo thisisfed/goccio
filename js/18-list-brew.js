@@ -174,3 +174,10 @@
   nav.addEventListener("pointerdown", (e) => { if (e.target.closest(".co-more")) wake(); }, true);
   addEventListener("resize", fit); new MutationObserver(fit).observe(row, { childList: true, subtree: true, characterData: true });
   fit(); requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(fit); })();
+/* (05/12/2026) "The top of the phone is pure black behind the brew page: can it look like the blurred page carries on?" While the chat sheet
+   is open the page names no colour for the browser's bar (theme-color), so Safari tints it from what is under it, the blurred page, not black */
+(() => { const H = document.documentElement; let kept = null;
+  const sync = () => { const on = H.classList.contains("gd-full");
+    if (on && !kept) { kept = [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => [m, m.parentNode, m.nextSibling]); kept.forEach(([m]) => m.remove()); }
+    else if (!on && kept) { kept.forEach(([m, p, n]) => { try { p.insertBefore(m, n && n.parentNode === p ? n : null); } catch (e) { p.appendChild(m); } }); kept = null; } };
+  new MutationObserver(sync).observe(H, { attributes: true, attributeFilter: ["class"] }); sync(); })();
