@@ -179,6 +179,12 @@
           if (dy > innerHeight * 0.25 || (v > 0.6 && dy > 40)) { set(innerHeight, true); setTimeout(() => { closeTalk(); clear(); }, 260); }
           else { set(0, true); setTimeout(clear, 300); } };
         h.addEventListener("touchend", end); h.addEventListener("touchcancel", end); }
+      /* (05/12/2026) "remove the top part, Goccio and the X, leave the horizontal bar only": the bar is the close. Pulled down it closes as
+         before; a tap on it (or a click, on a computer) closes it too, and Escape anywhere */
+      { let moved = false; h.addEventListener("touchmove", () => { moved = true; }, { passive: true }); h.addEventListener("touchstart", () => { moved = false; }, { passive: true });
+        h.addEventListener("click", (e) => { if (moved || e.target.closest("button")) return; closeTalk(); });
+        h.setAttribute("role", "button"); h.setAttribute("aria-label", T("Close", "Chiudi")); h.tabIndex = 0; h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); closeTalk(); } });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape" && talking) closeTalk(); }); }
       // a fresh start: the messages go, and Goccio says hello again (a pill with words, so it never reads as a second close)
       window.__newChat = (quiet) => { sayGen++; finishTyping(); msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; pendingYes = null; ctx = null; replyTo = null; lastMine = null; gbs = null; whichCo = null; try { gbStop(); } catch (e) {} if (!quiet) hello(); };
       h.querySelector(".gh-bags").addEventListener("click", () => bagList());
