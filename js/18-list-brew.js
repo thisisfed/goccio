@@ -207,7 +207,7 @@
      the side where there's more to see, and stops fading once you reach that end; a row that fits has no fade. One watcher for all of
      them (the kinds row, the notes under it, the top menu, the brew card's kit, the chat's chips, the recipe's pickers, the bags) */
   (() => { const SEL = ".co-tabs .co-in, #askNote .nb-in, .nb-band .nb-in, .sec-list-in, .gd-pick, .big-row, .bag-tiles, .gb-kit > .gb-menu, .rl-row, .w-row, .roast-ask, .qt-btns, #tasteChips, #gdChips, .gb-chips, .chips";
-    const F = "22px", set = (el) => { const m = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
+    const F = "8px", set = (el) => { const m = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
       const l = m > 2 && x > 1 ? F : "0px", r = m > 2 && m - x > 1 ? F : "0px";
       if (el.style.getPropertyValue("--fl") !== l) el.style.setProperty("--fl", l); if (el.style.getPropertyValue("--fr") !== r) el.style.setProperty("--fr", r); };
     /* (05/12/2026) "Horizontal menu pills still too transparent, like the search one": a mask on the row cut the pills' glass off from
