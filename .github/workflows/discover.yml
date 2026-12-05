@@ -1,9 +1,12 @@
 name: Find new roasters
 
-# By hand only: reads the public UK roaster directory, leaves out roasters already on the list, and checks whether the
+# (05/12/2026) Every Sunday at 18:17 UTC on its own too (20 machines, every list in turn, adding what passes), done before the night's finder
+# and the 02:31 scan, which then reads the new roasters. Otherwise by hand: reads the public UK roaster directory, leaves out roasters already on the list, and checks whether the
 # scanner can read each new shop. With add=yes, every shop that passes goes straight on the list; otherwise the result
 # (candidates.json) is attached to the run for review.
 on:
+  schedule:
+    - cron: "17 18 * * 0"
   workflow_dispatch:
     inputs:
       urls:
@@ -65,7 +68,7 @@ jobs:
     steps:
       - id: p
         env:
-          M: ${{ github.event.inputs.machines }}
+          M: ${{ github.event.inputs.machines || (github.event_name == 'schedule' && '20') || '' }}
           DIAG: ${{ github.event.inputs.diag }}
           SHOPDIAG: ${{ github.event.inputs.shopdiag }}
           CONTACTS: ${{ github.event.inputs.contacts }}
@@ -97,7 +100,7 @@ jobs:
           CONTACTS: ${{ github.event.inputs.contacts }}
           COFFI: ${{ github.event.inputs.coffi }}
           GUIDE: ${{ github.event.inputs.guide }}
-          ADD: ${{ github.event.inputs.add }}
+          ADD: ${{ github.event.inputs.add || (github.event_name == 'schedule' && 'yes') || '' }}
           HANDLES: ${{ github.event.inputs.handles }}
           RRANK: ${{ github.event.inputs.rrank }}
           COE: ${{ github.event.inputs.coe }}
@@ -107,6 +110,9 @@ jobs:
           if [ -n "$SHOPDIAG" ]; then python scripts/shop_diag.py "$SHOPDIAG"; exit 0; fi
           A=""; [ "$ADD" = "yes" ] && A="--add"
           A="$A --shard ${{ matrix.k }}/${{ needs.plan.outputs.n }}"
+          # (05/12/2026) the Sunday run: every list in turn (Light Roast Coffee Guide, coffi.com, Cup of Excellence buyers, then the UK
+          # directory); a list that fails doesn't stop the others
+          if [ "${{ github.event_name }}" = "schedule" ]; then for X in "--lrg" "--coffi" "--coe yes" ""; do python scripts/discover.py $X $A || echo "::warning::discover.py $X failed"; done; exit 0; fi
           if [ -n "$RRANK" ]; then python scripts/discover.py --rrank "$RRANK" $A; exit 0; fi
           if [ -n "$COE" ]; then python scripts/discover.py --coe "$COE" $A; exit 0; fi
           if [ -n "$HANDLES" ]; then python scripts/discover.py --handles "$HANDLES" $A; exit 0; fi
@@ -116,7 +122,7 @@ jobs:
           if [ "$DIAG" = "yes" ]; then python scripts/diag_process.py; exit 0; fi
           if [ -n "$URLS" ]; then python scripts/discover.py --urls "$URLS" $A; else python scripts/discover.py $A; fi
       - name: Save the roasters added
-        if: github.event.inputs.add == 'yes'
+        if: github.event.inputs.add == 'yes' || github.event_name == 'schedule'
         run: |
           git config user.name "goccio-bot"; git config user.email "bot@goccio.co.uk"
           git diff --quiet -- data/roasters.json && { echo "No roaster added"; exit 0; }
