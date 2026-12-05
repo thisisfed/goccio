@@ -393,7 +393,7 @@
     if (!seen && hint) { const tb = $("askGoccio"); let tmr = 0;
       const shown = () => tb && tb.offsetWidth && !tb.classList.contains("ag-gone") && !tb.classList.contains("ag-hero") && !document.documentElement.classList.contains("gd-big-on");
       const place = () => { if (hint.hidden || !tb) return; const a = tb.getBoundingClientRect(), w = hint.offsetWidth; const cx = a.left + a.width / 2, left = Math.max(12, Math.min(innerWidth - 12 - w, cx - w + 26));
-        hint.style.left = left.toFixed(1) + "px"; hint.style.top = (a.bottom + 10).toFixed(1) + "px"; hint.style.setProperty("--tip", (cx - left).toFixed(1) + "px"); requestAnimationFrame(place); };
+        hint.style.left = left.toFixed(1) + "px"; hint.style.top = (a.bottom + 4).toFixed(1) + "px";   /* (05/12/2026) "hint align to horizontal menu pills": 4 px under the top pills, level with the kinds row stuck under them */ hint.style.setProperty("--tip", (cx - left).toFixed(1) + "px"); requestAnimationFrame(place); };
       const bye = () => { if (hint.hidden) return; hint.classList.add("out"); setTimeout(() => { hint.hidden = true; hint.classList.remove("out"); }, 400); };
       const check = () => { clearTimeout(tmr); if (hinted) { if (!shown()) bye(); return; } if (!shown()) return;
         tmr = setTimeout(() => { const H0 = document.documentElement; if (hinted || !shown() || talking || msgs.length || H0.classList.contains("brew-in") || H0.classList.contains("gd-set")) return; hinted = true;
