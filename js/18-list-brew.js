@@ -149,10 +149,22 @@
      turns orange. One card open at a time; the card tapped stays where it was on the screen. Styles at the end of css/14-old-look.css */
   document.addEventListener("click", (e) => { try { if (!e.target.closest) return;
     const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r")) return;
-    const open = card.classList.contains("it-open"); if (open && e.target.closest("a, button")) return;
+    const open = card.classList.contains("it-open") && !card._shut; if (open && e.target.closest("a, button")) return;
     e.preventDefault(); e.stopPropagation(); const y0 = card.getBoundingClientRect().top;
-    document.querySelectorAll("#shelf > .item.it-open").forEach((x) => { if (x !== card) x.classList.remove("it-open"); });
-    card.classList.toggle("it-open", !open); const dy = card.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy); } catch (err) {} }, true);
+    /* (05/12/2026) "Make the opening and closing of every coffee widget smooth like footer sections": the card's height glides between
+       folded and open, with the footer's own timing. Closing keeps it open until the glide ends, so nothing vanishes before it slides shut.
+       Another open card above the one tapped folds at once (the one tapped must not move); one below glides shut too */
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const glide = (el, opening) => { if (el._gl) { el._gl.cancel(); el._gl = null; }
+      const h0 = el.offsetHeight; el.classList.toggle("it-open", opening); const h1 = el.offsetHeight;
+      if (calm || !el.animate || Math.abs(h1 - h0) < 2) return; if (!opening) el.classList.add("it-open");
+      el._shut = !opening; el.style.overflow = "hidden"; const a = el.animate({ height: [h0 + "px", h1 + "px"] }, { duration: Math.min(420, 180 + Math.abs(h1 - h0) * 0.6), easing: "cubic-bezier(.2,.7,.2,1)" });
+      el._gl = a; const end = () => { if (el._gl !== a) return; el._gl = null; el._shut = false; el.style.overflow = ""; if (!opening) el.classList.remove("it-open"); };
+      a.onfinish = end; a.oncancel = () => { el._shut = false; el.style.overflow = ""; }; };
+    document.querySelectorAll("#shelf > .item.it-open").forEach((x) => { if (x === card) return;
+      if (x.getBoundingClientRect().top < y0) { if (x._gl) { x._gl.cancel(); x._gl = null; } x.classList.remove("it-open"); } else glide(x, false); });
+    const dy = card.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy);
+    glide(card, !open); } catch (err) {} }, true);
   /* (05/12/2026) "First coffee in the list always toggled open": whenever the list is drawn (a kind of coffee, a search, the next day), its first
      coffee comes open; the others folded. Closing it keeps it closed until the list is drawn again */
   { const sh = $("shelf"); let first = null; const openFirst = () => { const it = sh && sh.querySelector(":scope > .item"); if (!it || it === first) return; first = it;
