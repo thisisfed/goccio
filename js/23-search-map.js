@@ -553,6 +553,6 @@
   const fitShelf = () => { const tabs = $("coTabs"); if (!tabs || !tabs.offsetHeight) return; const tb = tabs.getBoundingClientRect(), stk = parseFloat(getComputedStyle(tabs).top) || 0, GAP = 8;
     if (tb.top > stk + 1) return;
     const n = ["askNote", "fyNote", "followNote", "shelfMeta"].map($).find((e) => e && !e.hidden && e.offsetHeight), first = [...$("shelf").querySelectorAll("article.item")].find((e) => e.offsetHeight) || $("shelf");
-    const st = first.getBoundingClientRect(), d = tb.bottom + GAP + (n ? n.offsetHeight + GAP : 0) - st.top; if (Math.abs(d) < .5) return;
+    const st = first.getBoundingClientRect(), d = (n ? tb.bottom + 4 + n.offsetHeight + GAP : tb.bottom + GAP) - st.top; if (Math.abs(d) < .5) return;
     const y = Math.max(0, window.scrollY - d), html = document.documentElement, sb = html.style.scrollBehavior;
     html.style.scrollBehavior = "auto"; window.scrollTo(0, y); html.style.scrollBehavior = sb; };   // plain two-number scrollTo: instant in every browser
