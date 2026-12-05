@@ -30,7 +30,7 @@
       // the day's count is pinned under the bar ("208 coffees added today"): two numbers at once is one too many, so the box just says Search
       // first the size of the list ("10,108 coffees from 826 roasters"); once the day's band is pinned under the bar it says Search,
       // and stays Search from then on: one change, never back and forth (27/11/2026)
-      if (window.__phSearch || document.querySelector(".shelf .grp.day-g.stuck:not([hidden])")) { window.__phSearch = true; return LANG === "it" ? "Cerca" : "Search"; }
+      /* (05/12/2026) "Instead of showing Search, put how many roasters and how many coffees there are in the whole website": the totals stay, always */
       const wkH = null;   // This week's numbers are in the band under the kinds row, not in the box (27/11/2026)
       const n = wkH ? wkH.n : window.__coN || (typeof shelfPart !== "undefined" && shelfPart) || (typeof shelf !== "undefined" && shelf.length) || 0;   // the whole list, also while only its first part is in
       const nr = 0;   // (unused since the wordings below pick what fits; its read of the box's width made the page work out every style, each time)   // and the roasters: "Search 8,757 coffees, 732 roasters" (a very narrow phone keeps just the coffees)
@@ -242,7 +242,7 @@
             /* (05/12/2026) "Snow: make it end on the rule below Brew something good": it stopped at the end of the list, cut off in mid-air beside
                Goccio; it now falls on past the sign-off and ends on the footer's rule (the end of the list still, if that rule is ever above it) */
             if (sh && ss) { const ft = document.querySelector("main > footer, footer"), fr = ft && ft.offsetParent !== null ? ft.getBoundingClientRect().top : -1e9,
-                t = Math.round(sh.getBoundingClientRect().top + sy), h = Math.max(0, Math.round(Math.max(ss.getBoundingClientRect().bottom, fr) + sy) - t);
+                t = Math.round(sh.getBoundingClientRect().top + sy), h = Math.max(0, Math.round(Math.max(ss.getBoundingClientRect().bottom, fr, document.body.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(document.body).marginBottom) || 0)) + sy) - t);   /* (05/12/2026) "Let snow fall to the end of the page": past the footer too, down to the page's very end (the body's own end: the snow box, laid over it, never lengthens it) */
               if (t !== boxT) { boxT = t; box.style.top = t + "px"; } if (h !== boxH) { boxH = h; box.style.height = h + "px"; } }
             const d2 = isDark(); if (d2 !== night) { night = d2; for (const f of fl) paint(f); }
             const lo = sy - M, P = innerHeight + 2 * M, w = vw();
@@ -548,10 +548,11 @@
   // a filter tapped while the bar is stuck: keep the list starting right under it
   // after a search or a filter: if the bar is stuck and the list now starts behind it, scroll back so the first
   // coffee sits right under the bar. Measured after layout, and again once the bar has settled (it can change height)
-  const fitShelf = () => { const t = document.querySelector(".shelf-tools"), top = document.querySelector(".top");
-    const h = top ? top.getBoundingClientRect().height : 0, tb = t.getBoundingClientRect();   // For you's line rides in the bar now
-    // the first coffee, not the list's box (its first group pulls up under the bar), and the same small gap under the rule as
-    // when the list sits in the page unstuck
-    const first = [...$("shelf").querySelectorAll("article.item")].find((e) => e.offsetHeight) || $("shelf"), st = first.getBoundingClientRect(), GAP = 4;
-    if (tb.top <= h - (t._qh || 0) + 1 && st.top < tb.bottom + GAP - 0.5) { const y = Math.max(0, window.scrollY - (tb.bottom + GAP - st.top)), html = document.documentElement, sb = html.style.scrollBehavior;
-      html.style.scrollBehavior = "auto"; window.scrollTo(0, y); html.style.scrollBehavior = sb; } };   // plain two-number scrollTo: instant in every browser
+  /* (05/12/2026) "Space under the horizontal menu always the same, and no overlapping": with the kinds row stuck at the top, the list is
+     put back so its first thing (a note, the count, or the first coffee) starts the same 8 px under the row as everywhere else */
+  const fitShelf = () => { const tabs = $("coTabs"); if (!tabs || !tabs.offsetHeight) return; const tb = tabs.getBoundingClientRect(), stk = parseFloat(getComputedStyle(tabs).top) || 0, GAP = 8;
+    if (tb.top > stk + 1) return;
+    const n = ["askNote", "fyNote", "followNote", "shelfMeta"].map($).find((e) => e && !e.hidden && e.offsetHeight), first = [...$("shelf").querySelectorAll("article.item")].find((e) => e.offsetHeight) || $("shelf");
+    const st = first.getBoundingClientRect(), d = tb.bottom + GAP + (n ? n.offsetHeight + GAP : 0) - st.top; if (Math.abs(d) < .5) return;
+    const y = Math.max(0, window.scrollY - d), html = document.documentElement, sb = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto"; window.scrollTo(0, y); html.style.scrollBehavior = sb; };   // plain two-number scrollTo: instant in every browser
