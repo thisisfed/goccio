@@ -172,9 +172,12 @@
       fi.addEventListener("change", () => { over = true; if (fi.files && fi.files.length) { openTalk(true); sayNow(T("Reading the beans…", "Leggo i chicchi…"), null, null); } }, { once: true });
       fi.click(); setTimeout(() => { if (cap) fi.setAttribute("capture", cap); }, 1500); };
     window.__gbPhotoBeans = () => { const g = gbs; if (!g) return; g.tries = 0; g.at = Date.now();
-      window.__beanHook = Object.assign((got) => { setTimeout(() => { if (gbs !== g || g.step !== "roast") return; openTalk(true); g.at = Date.now(); const k = got && got.roast && got.roast.key;
-        if (k && k !== "unsure" && ROAST[k]) { g.roast = k; g.roastNear = got.roast.near ? { of: k, to: got.roast.near } : null; gbGo(g, window.__beansRead(k, got.roast.near)); }
-        else gbGo(g, (got && got.roast && got.roast.why ? got.roast.why : T("I couldn't read them.", "Non riesco a leggerli."))); }, 350); }, { until: Date.now() + 5 * 60000 });
+      window.__beanHook = Object.assign((got) => { setTimeout(() => { gbs = g; gbLast = null; openTalk(true);   /* (05/12/2026) "stuck at reading the beans": from the Roast pill the brew isn't at a roast question, so this waited for one forever */ g.at = Date.now(); const k = got && got.roast && got.roast.key;
+        /* the answer takes the place of "Reading the beans…" */
+        { const rd = [...sayEl.querySelectorAll(":scope > .gd-m")].reverse().find((e) => /^(Reading the beans|Leggo i chicchi)/.test(e.textContent.trim())); if (rd) rd.remove(); }
+        if (k && k !== "unsure" && ROAST[k]) { g.roast = k; g.roastNear = got.roast.near ? { of: k, to: got.roast.near } : null; g.picked = Object.assign({}, g.picked, { roast: true }); g.roastGuess = false; say(window.__beansRead(k, got.roast.near), null, happy); gbGo(g, ""); }
+        else { /* not read: the reason, then the roast to pick by hand (the card's own question returns quietly) */
+          say((got && got.roast && got.roast.why ? got.roast.why + " " : T("I couldn't read them. ", "Non riesco a leggerli. ")) + T("Try again, or pick the closest from Roast.", "Riprova, o scegli il più vicino da Tostatura."), null, hmm); gbGo(g, ""); } }, 350); }, { until: Date.now() + 5 * 60000 });
       const fi = $("roastPhotoIn"); if (!fi) return; const cap = fi.getAttribute("capture"); fi.removeAttribute("capture"); fi.value = "";
       // closed with no photo: the question comes back, nothing hangs (01/12/2026)
       // closed with no photo ("cancel"): the question again. The photo hook stays a few minutes, so a photo that arrives late (a phone turning a
