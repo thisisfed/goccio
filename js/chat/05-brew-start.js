@@ -20,7 +20,17 @@
       try { mo = new MutationObserver(() => { if (under()) show(); }); mo.observe(sayEl, { childList: true }); } catch (e) {}
       setTimeout(show, 2500); };   // never held longer than that: a brew that says something first still shows its coffee
     let coShown = null;   /* (04/12/2026) "No need to mention the coffee again in the first message below the widget": its card is just above */
-    window.__brewChat = (r, text, line) => { try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
+    /* (05/12/2026) "When I click Brew or Brew again the page shouldn't change. Should stick to what it is and just open the widgets on top of it":
+       where the page was is kept, and when the chat closes the list, the address and the scroll go back to it */
+    window.__brewChat = (r, text, line) => { try { if (!window.__brewUnder) { window.__brewUnder = { y: scrollY, pin: window.__pinCo || null, hash: location.hash, q: ($("shelfQ") || {}).value || "" };
+        /* the page as it was, frozen under the chat: the recipe is still worked out on the real page, out of sight behind it */
+        const y = scrollY, doc = document.documentElement.cloneNode(true);
+        doc.querySelectorAll("script, iframe, video, canvas, noscript, #gdTalk, .gd-scrim, .gd-dock, .gd-freeze, .botnav, #dock, #bv, #qrView, #camView").forEach((x) => x.remove());
+        const bs = doc.querySelector("body"); if (bs) { bs.removeAttribute("style"); bs.style.pointerEvents = "none"; }
+        const hd = doc.querySelector("head"); if (hd) { const bz = document.createElement("base"); bz.href = location.href; hd.prepend(bz); }
+        const fz = document.createElement("iframe"); fz.className = "gd-freeze"; fz.setAttribute("aria-hidden", "true"); fz.tabIndex = -1;
+        fz.onload = () => { try { fz.contentWindow.scrollTo(0, y); fz.classList.add("on"); } catch (e) {} };
+        fz.srcdoc = "<!DOCTYPE html>" + doc.outerHTML; document.body.appendChild(fz); window.__brewUnder.fz = fz; } } catch (e) {} try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
       let wait = 350; try { if (r && r.name && r.roaster) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); gbTop(c); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
       setTimeout(() => gbStart(r, text || null, line || undefined), wait); };   /* (01/12/2026) a brew always starts a new chat */   /* (01/12/2026) Brew on the list brews here, with Goccio, step by step */
     /* (03/12/2026) "Do it love it": Brew, on the home page, over Ask Goccio and Scan a bag: one tap to the card for the coffee you're on.

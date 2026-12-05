@@ -202,6 +202,11 @@
       hello(); };
     closeTalk = () => { if (!talking) return; talking = false; /* (02/12/2026) "If I close chat do not show me this page": the recipe page under the chat closes with it, always */
       if (window.__chatPage || document.documentElement.classList.contains("brew-in")) { window.__chatPage = false; try { window.__chatShut(!!(gbRun || (gbLast && !gbLast.tasted && Date.now() - gbLast.done < 3 * 3600000))); } catch (e) {} } document.documentElement.classList.remove("gd-full", "gd-kb"); fullFit(); pin(false); dim(false); talkEl.hidden = true; el.setAttribute("aria-expanded", "false"); clearInterval(typeT); bob(false);
+      { const u = window.__brewUnder; window.__brewUnder = null; if (u && u.fz) setTimeout(() => u.fz.remove(), 120);
+        if (u) try { window.__pinCo = u.pin; for (let k = shelf.length - 1; k >= 0; k--) if (shelf[k]._visit) shelf.splice(k, 1); shelf._byRo = null;
+          const sq = $("shelfQ"); if (sq && sq.value !== u.q) { sq.value = u.q; sq.dispatchEvent(new Event("input")); } else renderShelf();
+          if (location.hash !== u.hash) history.replaceState(history.state, "", location.pathname + location.search + u.hash);
+          const y = u.y; [0, 80, 300].forEach((t) => setTimeout(() => scrollTo(0, y), t)); } catch (e) {} }
       /* (02/12/2026) "If I close the chat and I am back here where's small goccio?": the top bar reads the page again once the chat is gone */
       [60, 400, 900].forEach((t) => setTimeout(() => { try { dispatchEvent(new Event("scroll")); window.__agSync && window.__agSync(); } catch (e) {} }, t)); };
     $("gdX").onclick = closeTalk;
