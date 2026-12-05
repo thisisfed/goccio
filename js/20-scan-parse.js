@@ -48,7 +48,7 @@
     return (/ /.test(x) && (" " + y + " ").includes(" " + x + " ")) || (/ /.test(y) && (" " + x + " ").includes(" " + y + " ")); };   // "Grind" is not Ride & Grind
   const PLACE_NEAR = ["london", "bristol", "brighton", "leeds", "glasgow", "dublin", "paris", "berlin", "oslo", "york", "manchester", "edinburgh", "cardiff", "belfast", "hackney", "camden", "brixton", "ethiopia", "kenya", "colombia", "brazil", "rwanda", "burundi", "panama", "honduras", "peru"];
   const GEO_WORDS = new Set([...Object.values(V.country).flat(), ...V.variety, ...V.process.flatMap(([, t]) => t)]);
-  const EVERYDAY_ROASTER = /^(origin|notes|april|curve|rave|ozone|assembly|workshop|nomad|kaffa|heart|module|catalyst|alchemy|ritual|subtext|mellow|leaves|scenery|passenger|volcano|union|plot|standout|extract|grind|red|bay|broadway|common|good|blue|black|white|little|north|south|east|west|house|home|lucky|wild|fire|bloom|craft|daily|field|forest|ground|harbour|harbor|island|mountain|ocean|river|rose|sea|smith|square|stone|story|street|sun|sunday|tide|true|village|estate|signature|classic|placebo|baron)$/;
+  const EVERYDAY_ROASTER = /^(everyday|origin|notes|april|curve|rave|ozone|assembly|workshop|nomad|kaffa|heart|module|catalyst|alchemy|ritual|subtext|mellow|leaves|scenery|passenger|volcano|union|plot|standout|extract|grind|red|bay|broadway|common|good|blue|black|white|little|north|south|east|west|house|home|lucky|wild|fire|bloom|craft|daily|field|forest|ground|harbour|harbor|island|mountain|ocean|river|rose|sea|smith|square|stone|story|street|sun|sunday|tide|true|village|estate|signature|classic|placebo|baron)$/;
   // a roaster's web address (squaremilecoffee.com, www.climpsonandsons.com) or handle (@standoutcoffee) read off the bag:
   // the address matches a shop we follow; a handle matches the shop's name in its address, with or without coffee/roasters.
   // OCR often reads the dot as a comma or a space, so a known ending (.com, .co.uk, .coffee …) after one is taken as a dot
@@ -297,6 +297,14 @@
     // (0) first of all, their web address or their handle, printed somewhere on most bags: matched to the shops we follow
     { const web = webRoaster([...ocr.lines, ...(ocr.rot || [])].filter((l) => (l.conf == null || l.conf >= 35)).map((l) => l.text).join("\n"), !!ocr.pp);
       if (web) roaster = { name: web.name, s: 1.2, l: { text: web.seen, conf: 95 }, i: -1, web: web.how }; }
+    /* (05/12/2026) a roaster's own motto printed where its name isn't: Saint Frank's small bags say only EVERYDAY EXTRAORDINARY (it was read as
+       Everyday Coffee Roasters). Only when that roaster is on the list. Subtext's labels: SBTXT, or RESERVE FILTER beside VARIETIES */
+    if (!roaster) { const all = [...ocr.lines, ...(ocr.rot || [])].map((l) => String(l.text || "").toLowerCase()).join(" ");
+      for (const [re, nm] of [[/\beveryday\b[\s\S]{0,20}\bextraordinary\b|\bextraordinary\b[\s\S]{0,20}\beveryday\b/, "saint frank coffee"], [/\bs[bu][bt]?[to]?xt\s?coffee\b|\bsbtxt\b|\breserve\s?f[il1]{0,2}[lt]?[a-z]*\b[\s\S]{0,200}\bvar[il1][a-z]?t[il1]?e?s\b|\bvar[il1][a-z]?t[il1]?e?s\b[\s\S]{0,200}\breserve\s?f/, "subtext coffee roasters"]]) {
+        const r = re.test(all) && known.find((x) => x.k === nm || x.name.toLowerCase() === nm); if (r) { roaster = { name: r.name, s: 1, l: { text: nm === "saint frank coffee" ? "Everyday Extraordinary" : r.name, conf: 90 }, i: -1, whole: true }; break; } } }
+    // Subtext's label is a form: FILTER (or ESPRESSO), VARIETIES, PROCESS and NOTES, each alone on its line (no other bag of 439 has all four)
+    if (!roaster) { const ls = new Set(ocr.lines.map((l) => String(l.text || "").trim().toUpperCase())), has = (re) => [...ls].some((x) => re.test(x)), r = known.find((x) => x.k === "subtext coffee roasters" || x.name.toLowerCase() === "subtext coffee roasters");
+      if (r && has(/^(RESERVE ?)?(F[IL1]{0,2}[LT]?T?ER|ESPRESSO)$/) && has(/^VAR[IL1]?[EA]?T[IL1]?ES$/) && has(/^PROCESS$/) && has(/^NOTES$/)) roaster = { name: r.name, s: 1, l: { text: r.name, conf: 90 }, i: -1, whole: true }; }
     if (!roaster) { const all = [...ocr.lines, ...(ocr.rot || [])].map((l) => String(l.text || "").toLowerCase()).join(" "), b = BLEND_OF.find(([, re]) => re.test(all));
       if (b) { const nm = (b[2] || []).find(([re]) => re.test(all)); roaster = { name: b[0], s: 1.1, l: { text: b[0], conf: 90 }, i: -1, listed: true, blend: nm ? nm[1] : null }; } }
     // (30/11/2026) a roaster's name set as one word or with an odd letter ("DARKWOODS", "NA⊥IVE"), alone on its line: that roaster,
