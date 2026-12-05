@@ -210,7 +210,16 @@
     const F = "22px", set = (el) => { const m = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
       const l = m > 2 && x > 1 ? F : "0px", r = m > 2 && m - x > 1 ? F : "0px";
       if (el.style.getPropertyValue("--fl") !== l) el.style.setProperty("--fl", l); if (el.style.getPropertyValue("--fr") !== r) el.style.setProperty("--fr", r); };
-    let q = 0; const scan = () => { q = 0; document.querySelectorAll(SEL).forEach((el) => { const o = getComputedStyle(el).overflowX; if (o !== "auto" && o !== "scroll") return; el.classList.add("hf"); set(el); }); };
+    /* (05/12/2026) "Horizontal menu pills still too transparent, like the search one": a mask on the row cut the pills' glass off from
+       what's behind it (a masked row blurs nothing). A row of glass pills keeps no mask: two edges laid over it, in the page's colour, fade it instead */
+    const edges = (el) => { const p = el.parentElement; if (!p || p.querySelector(":scope > .hf-e")) return; if (getComputedStyle(p).position === "static") p.style.position = "relative";
+      for (const k of ["l", "r"]) { const i = document.createElement("i"); i.className = "hf-e hf-" + k; i.setAttribute("aria-hidden", "true"); p.appendChild(i); } };
+    const sync = (el) => { if (!el.classList.contains("hf-g")) return; const p = el.parentElement, r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      p.style.setProperty("--fl", el.style.getPropertyValue("--fl")); p.style.setProperty("--fr", el.style.getPropertyValue("--fr"));
+      p.style.setProperty("--hfl", (r.left - pr.left) + "px"); p.style.setProperty("--hfr", (pr.right - r.right) + "px"); };
+    let q = 0; const scan = () => { q = 0; document.querySelectorAll(SEL).forEach((el) => { const o = getComputedStyle(el).overflowX; if (o !== "auto" && o !== "scroll") return; el.classList.add("hf");
+      if (!el.classList.contains("hf-g") && [...el.children].some((c) => getComputedStyle(c).backdropFilter !== "none")) { el.classList.add("hf-g"); edges(el); }
+      set(el); sync(el); }); };
     const soon = () => { if (!q) q = setTimeout(scan, 150); };
-    document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("hf")) set(t); }, true);
+    document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("hf")) { set(t); sync(t); } }, true);
     addEventListener("resize", soon); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); [0, 600, 2000].forEach((t) => setTimeout(scan, t)); })();
