@@ -128,7 +128,7 @@
          stuck at the top and its first thing (a note, the count or the first coffee) 8 px under it, as it sits when the page is at the top */
       if (el.id === "shelves" && !center && !html.classList.contains("ro-page")) { const ct = $("coTabs"); if (ct && ct.offsetHeight && getComputedStyle(ct).position === "sticky") {
         const n = ["askNote", "fyNote", "followNote", "shelfMeta"].map($).find((e) => e && !e.hidden && e.offsetHeight), f = [...document.querySelectorAll("#shelf article.item")].find((e) => e.offsetHeight);   // measured from the first coffee: a note can be stuck itself
-        if (f) return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.round(f.getBoundingClientRect().top + scrollY - ((parseFloat(getComputedStyle(ct).top) || 0) + ct.offsetHeight + (n ? 4 + n.offsetHeight + 8 : 8))))); } }
+        if (f) return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.round(f.getBoundingClientRect().top + scrollY - ((parseFloat(getComputedStyle(ct).top) || 0) + ct.offsetHeight + (n ? 8 + n.offsetHeight + 8 : 8))))); } }
       if (el.id === "shelves" && !center) { const it = document.querySelector("#shelf .item"); if (it) {
         let g = [...document.querySelectorAll("#shelf .day-g")].filter((x) => x.compareDocumentPosition(it) & Node.DOCUMENT_POSITION_FOLLOWING).pop();   // a search's results have no day heading: their note at the top shows, as before
         let base = h; const tl = document.querySelector(".shelf-tools"); if (tl && tl.offsetHeight && getComputedStyle(tl).position === "sticky") base = Math.max(base, (parseFloat(getComputedStyle(tl).top) || h) + tl.offsetHeight);
