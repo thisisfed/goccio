@@ -183,6 +183,8 @@
       fi.addEventListener("cancel", back, { once: true }); fi.addEventListener("change", () => { over = true; if (fi.files && fi.files.length) { openTalk(true); sayNow(T("Reading the beans…", "Leggo i chicchi…"), null, null); } }, { once: true });
       fi.click(); setTimeout(() => { if (cap) fi.setAttribute("capture", cap); }, 1500); };
     const gbAnswer = (q) => { const g = gbs; let ql = q.toLowerCase().trim();
+      /* (05/12/2026) an answer in words to "which brewer / grinder?" is your pick, as a tap on its pill is (Start waits for those two) */
+      if (g && ["brewer", "mill", "dose"].includes(g.step) && !/^__/.test(q) && !/\?\s*$/.test(ql)) g.picked = Object.assign({}, g.picked, { [g.step]: true, ...(g.step === "brewer" ? { dose: true } : {}) });
       { const n = ql.match(/^(?:number |n\.? ?|#|option )?(\d{1,2})[.)]?$/); if (n && g.opts && g.opts[+n[1] - 1]) { q = g.opts[+n[1] - 1][1]; ql = q; } }
       if (/^(stop|cancel|never ?mind|forget it|no thanks|not now|later|basta|lascia stare|annulla|niente)\b/i.test(ql)) { gbs = null; say(T("No problem. Say 'let's brew' when you're ready.", "Nessun problema. Di' 'prepariamo' quando sei pronto."), null, smile); return true; }
       const yes = /^(yes|yeah|yep|yup|sure|ok|okay|same|usual|the usual|still|correct|right|s[iì]|certo|esatto|sempre|il solito)(?![\wà-ÿ])/i.test(ql);
