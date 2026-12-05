@@ -267,11 +267,12 @@
       await finishBar();
       let f = readFields(ocr, scanMem());
       const other = notCoffee(ocr, f); if (other) { msg.textContent = notCoffeeMsg(other); return; }
-      f = await window.__withEyes(file, f);
+      f = await window.__withMark(file, f);
       if (review && review.adding && review.fields) f = mergeFields(review.fields, f);   // the back of the bag adds to the front
       if (!Object.values(f).some((x) => x && x.v)) { msg.textContent = "Couldn’t make out the label. Try flat, close and in good light, or type it."; return; }
       if (!["roaster", "name", "origin", "process", "variety"].some((k) => f[k] && f[k].v)) { msg.textContent = "Couldn’t find a coffee label in that photo. Try the front of the bag, or type it."; return; }
       showReview(f, ocr);
+      if (f.roaster && f.roaster.mark) showMark();
     } catch (err) {
       msg.textContent = err && err.message === "load" ? "Couldn’t load the reader. Check your connection and try again." : "Couldn’t read that photo. Try another, or type it.";
     } finally { clearInterval(tick); btn.disabled = false; }
@@ -296,23 +297,38 @@
     return null; };
   window.__datePhoto = async (file) => { const ocr = await readPhoto(file, () => {}), f = readFields(ocr, {}), v = f && f.date && f.date.v ? String(f.date.v) : "";
     return window.__dateInText([v, ocr && ocr.text, ...((ocr && ocr.lines) || []).map((l) => l && l.text)].filter(Boolean).join("  ")); };
-  /* (03/12/2026) Goccio's eyes: when the phone's reader can't find the roaster, the photo (at most 1024 px) goes once to /api/readbag,
-     where Claude reads the label; the photo is never kept. Scored on the 320 labelled bags: roaster right 223 -> 271, wrong 3 -> 4.
-     Whatever it reads only fills what the phone's own read left empty, and any failure, limit or slow answer (8 s) leaves the scan as it was */
-  const eyes = async (file) => { try {
-    const img = await loadImg(file), k = Math.min(1, 1024 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height)), c = document.createElement("canvas");
-    c.width = Math.round((img.naturalWidth || img.width) * k); c.height = Math.round((img.naturalHeight || img.height) * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
-    const r = await fetch("/api/readbag", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ img: c.toDataURL("image/jpeg", 0.85) }), signal: ac.signal });
-    clearTimeout(t); const j = r.ok ? await r.json() : null; return j && !j.capped ? j : null; } catch (e) { return null; } };
-  const withEyes = async (file, f) => {
+  /* (05/12/2026) the roaster's mark: when no roaster's name is read, the photo is searched for a drawing Goccio knows (Dak's figure with a cup),
+     on the phone itself (lib/marks.js, fetched only then). No photo leaves the phone any more: Claude no longer reads bags (Goccio's eyes,
+     03/12/2026, are gone). A mark found is a likely roaster, to be checked like any other; a miss, or the matcher not loading, leaves the
+     scan as it was */
+  let marksLib = null, lastMark = null;
+  const loadMarks = () => marksLib || (marksLib = new Promise((ok) => { if (window.GoccioMarks) return ok(window.GoccioMarks);
+    const sc = document.createElement("script"); sc.src = "/lib/marks.js?v=1"; sc.onload = () => ok(window.GoccioMarks || null); sc.onerror = () => { marksLib = null; ok(null); }; document.head.appendChild(sc); }));
+  const findMark = async (file) => { try { const M = await loadMarks(); if (!M) return null;
+    const img = await loadImg(file), w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, 1000 / Math.max(w0, h0)), c = document.createElement("canvas");
+    c.width = Math.round(w0 * k); c.height = Math.round(h0 * k); const cx = c.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0, c.width, c.height);
+    const d = cx.getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+    const m = M.match(g, c.width, c.height); return m ? { ...m, canvas: c } : null; } catch (e) { return null; } };
+  const withMark = async (file, f) => { lastMark = null;
     if (!f || (f.roaster && f.roaster.v)) return f;
-    const e = await eyes(file); if (!e || !e.roaster) return f;
-    const why = e.from_logo ? "known by its logo" : "read from the label";
-    f.roaster = { v: e.roaster, c: e.from_logo ? "medium" : "high", why, eyes: true };
-    for (const [k, w] of [["name", "coffee"], ["origin", "origin"], ["process", "process"], ["variety", "variety"]]) if (e[w] && !(f[k] && f[k].v)) f[k] = { v: e[w], c: "medium", why, eyes: true };
-    return f; };
-  window.__withEyes = withEyes;
+    const m = await findMark(file); if (!m || !((roShops && roShops.has(m.name)) || shelf.some((r) => r.roaster === m.name))) return f;   // only a roaster on the list
+    lastMark = m; f.roaster = { v: m.name, c: "medium", why: "known by its drawing", mark: true }; return f; };
+  window.__withMark = withMark;
+  // the find, shown: the bag where the drawing sits, and the drawing traced over it from the top down, the way it was found
+  const showMark = () => { const m = lastMark, box = $("scanReview"); if (!m || !box || box.hidden) return;
+    const pad = 0.14, bw = m.box[2] - m.box[0], bh = m.box[3] - m.box[1], x0 = Math.max(0, m.box[0] - bw * pad), y0 = Math.max(0, m.box[1] - bh * pad), x1 = Math.min(m.canvas.width, m.box[2] + bw * pad), y1 = Math.min(m.canvas.height, m.box[3] + bh * pad);
+    const wrap = document.createElement("div"), cv = document.createElement("canvas"), cap = document.createElement("p"), dpr = Math.min(3, window.devicePixelRatio || 1), Hc = 168, k = Hc / (y1 - y0), Wc = Math.round((x1 - x0) * k);
+    wrap.className = "sc-mark"; cap.className = "sc-key"; cap.textContent = `${m.name}, known by its drawing`; cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); cv.style.width = Wc + "px"; cv.style.height = Hc + "px";
+    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", `The drawing on the bag, found as ${m.name}’s`); wrap.append(cv, cap); box.prepend(wrap);
+    const cx = cv.getContext("2d"), css = getComputedStyle(document.documentElement), ink = css.getPropertyValue("--ink").trim() || "#231b15", paper = css.getPropertyValue("--bg").trim() || "#fff", n = m.pts.length / 2, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
+    const paint = (now) => { const p = still ? 1 : Math.min(1, (now - t0) / 1300), upTo = Math.floor(n * (1 - Math.pow(1 - p, 2)));
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1; cx.drawImage(m.canvas, x0, y0, x1 - x0, y1 - y0, 0, 0, Wc, Hc); cx.fillStyle = "rgba(20,16,13,.16)"; cx.fillRect(0, 0, Wc, Hc);
+      // each point twice: a wide one in the page's paper, a fine one in its ink, so the line shows on a dark bag and on a light one
+      for (const [col, r] of [[paper, 2.6], [ink, 1.3]]) { cx.fillStyle = col; for (let i = 0; i < upTo; i++) { cx.beginPath(); cx.arc((m.pts[2 * i] - x0) * k, (m.pts[2 * i + 1] - y0) * k, r, 0, 6.2832); cx.fill(); } }
+      if (p < 1 && upTo < n) { const y = (m.pts[2 * upTo + 1] - y0) * k; cx.globalAlpha = 0.9; cx.fillStyle = paper; cx.fillRect(0, y, Wc, 1.5); }   // the line that reads it
+      if (p < 1 && wrap.isConnected) requestAnimationFrame(paint); };
+    requestAnimationFrame(paint); };
+  window.__showMark = showMark;
   window.__chatPhoto = async (file, onStep) => {
     const b = await beansFromPhoto(file);
     if (b && !b.err && b.roast && b.roast.key) return { kind: "beans", key: b.roast.key, label: ROAST[b.roast.key].label, why: b.roast.why || "",
@@ -320,7 +336,7 @@
     try {
       const ocr = await readPhoto(file, onStep); let f = readFields(ocr, scanMem());
       const other = notCoffee(ocr, f); if (other) return { kind: "other", what: other };
-      f = await withEyes(file, f);
+      f = await withMark(file, f);
       if (!Object.values(f).some((x) => x && x.v)) return { kind: "none", beans: b && b.err };
       const sm = shelfMatch(f), v = (k) => f[k] && f[k].v ? String(f[k].v) : ""; let pick = sm && sm.sure ? sm.pick : null, guess = null;
       // the roaster's logo unread (big, sideways, stylised) but the coffee's name read: the list says whose it is. One coffee of that name
@@ -333,7 +349,7 @@
         const ros = [...new Set(cs.map((r) => r.roaster))], hit = [...new Set(cs.filter(shows).map((r) => r.roaster))];
         if (hit.length === 1) pick = cs.find((r) => r.roaster === hit[0]); else if (ros.length === 1) guess = cs[0]; }
       return { kind: "bag", pick, guess, roaster: v("roaster"), name: v("name"), origin: v("origin"), process: v("process"), variety: v("variety"),
-        brew: (r) => { if (r || pick) return openListed(r || pick); $("wmBag").click(); setTimeout(() => showReview(f, ocr), 350); } };
+        brew: (r) => { if (r || pick) return openListed(r || pick); $("wmBag").click(); setTimeout(() => { showReview(f, ocr); if (f.roaster && f.roaster.mark) showMark(); }, 350); } };
     } catch (e) { return { kind: "error", load: !!(e && e.message === "load") }; } };
   // test hook (only with ?scantest): run the whole photo pipeline on a file and return the fields
   if (/[?&]scantest\b/.test(location.search)) window.__read = async (blob) => { const T = await loadOcr(), img = await loadImg(blob), w = await newWorker(T, () => {}), r = await w.recognize(toCanvas(img)); await w.terminate(); return r.data.lines.map((l) => [l.text.trim(), Math.round(l.confidence)]); };
