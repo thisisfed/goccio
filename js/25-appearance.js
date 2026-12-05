@@ -72,7 +72,7 @@
       const scanSet = (past) => {
       if (past === (b.classList.contains("as-scan") && !b.classList.contains("sc-in"))) return;
       if (!past && !still()) { try { const pr = plus.getBoundingClientRect(), br = b.getBoundingClientRect(); b.style.setProperty("--to-plus", (pr.left + pr.width / 2 - (br.left + br.width / 2)) + "px"); } catch (e) {}
-        try { const H = document.documentElement, cs = getComputedStyle(H), cur = parseFloat(cs.getPropertyValue("--nav-w")) || 0, g = parseFloat(cs.getPropertyValue("--nav-gap")) || 4;
+        try { const H = document.documentElement, cs = getComputedStyle(H), cur = parseFloat(cs.getPropertyValue("--nav-w")) || 0, g = parseFloat(cs.getPropertyValue("--nav-gap")) || 8;
           if (cur && b.offsetWidth) H.style.setProperty("--nav-w", Math.max(0, cur - b.offsetWidth - g) + "px"); } catch (e) {}   /* (30/11/2026) the search box grows into the room as the pill leaves, at once, not after */
         b.classList.remove("sc-out"); b.classList.add("sc-in"); setTimeout(() => liquid("gulp"), 300);
         const done = () => { b.removeEventListener("animationend", done); if (!b.classList.contains("sc-in")) return; b.classList.remove("sc-in", "as-scan"); b.textContent = langT; b.lang = LANG === "it" ? "en" : "it"; b.setAttribute("aria-label", langL); window.__setTop && window.__setTop(); };
