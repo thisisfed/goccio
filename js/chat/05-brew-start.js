@@ -323,5 +323,10 @@
         if (!b || !b.classList.contains("gp-r") || a.querySelector(".gp-n") || b.querySelector(".gp-n")) return;
         const v = a.querySelector(".gp-v"), k = b.querySelector(".gp-k"); if (!v || !k || !/^\s*\d+(?:[.,]\d+)?\s*g\s*$/.test(v.textContent) || !/^(?:grind|macina)/i.test(k.textContent.trim())) return;
         const w = document.createElement("div"); w.className = "gp-pair gp-long"; a.before(w); w.append(a, b); }); };
-      try { new MutationObserver((ms) => { try { pairUp(); } catch (e) {} for (const r of ms) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("gb-menu")) { requestAnimationFrame(() => fitMenu(n)); setTimeout(() => fitMenu(n), 250); } })
+      /* (05/12/2026) "Add gaps in between lines. Keep together by subject": after a brew, the time's verdict, then smell and sip together,
+         then the question, each its own block with a gap; the lines of one subject stay on plain line breaks */
+      const tasteGaps = () => { sayEl.querySelectorAll(".gb-taste .gb-askq:not([data-gq])").forEach((q) => { q.dataset.gq = "1";
+        const t = q.textContent, m = /\n([^\n]+\?)\s*$/.exec(t); if (!m) return; q.textContent = t.slice(0, m.index);
+        const s = document.createElement("span"); s.className = "gb-q"; s.textContent = m[1]; q.appendChild(s); }); };
+      try { new MutationObserver((ms) => { try { pairUp(); tasteGaps(); } catch (e) {} for (const r of ms) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("gb-menu")) { requestAnimationFrame(() => fitMenu(n)); setTimeout(() => fitMenu(n), 250); } })
         .observe(sayEl, { childList: true, subtree: true }); } catch (e) {} }
