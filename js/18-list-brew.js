@@ -162,10 +162,13 @@
    or tap the arrow, that pill appears at the right distance from For you": until the row is first moved, a pill that would run under the
    arrow is left out (its room kept, so nothing shifts when it comes back) */
 (() => { const nav = document.getElementById("coTabs"), row = nav && nav.querySelector(".co-in"); if (!row) return;
-  let fresh = true;
+  /* (05/12/2026) "When I click the arrow or scroll right, the arrow disappears: after that people know the row scrolls". For good: remembered */
+  let known = false; try { known = localStorage.getItem("goccio.rowKnown") === "1"; } catch (e) {}
+  if (known) nav.classList.add("co-known");
+  let fresh = !known;
   const fit = () => { if (!fresh) return; const ar = nav.querySelector(".co-more:not(.co-less)"), sv = ar && ar.querySelector("svg"), lim = (sv && ar.offsetParent !== null ? sv.getBoundingClientRect().left - 4 : nav.getBoundingClientRect().right);
     for (const b of row.children) b.classList.toggle("co-hid", b.getBoundingClientRect().right > lim + .5); };
-  const wake = () => { if (!fresh) return; fresh = false; for (const b of row.querySelectorAll(".co-hid")) b.classList.remove("co-hid"); };
+  const wake = () => { setTimeout(() => nav.classList.add("co-known"), 450);   /* after the tap has moved the row */ try { localStorage.setItem("goccio.rowKnown", "1"); } catch (e) {} if (!fresh) return; fresh = false; for (const b of row.querySelectorAll(".co-hid")) b.classList.remove("co-hid"); };
   row.addEventListener("scroll", () => { if (row.scrollLeft > 2) wake(); }, { passive: true });
   row.addEventListener("touchmove", wake, { passive: true });
   nav.addEventListener("pointerdown", (e) => { if (e.target.closest(".co-more")) wake(); }, true);
