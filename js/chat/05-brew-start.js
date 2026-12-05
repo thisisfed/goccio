@@ -2,7 +2,7 @@
        (your bag's own card, with its rest, when it's one of your bags), a breath, then Goccio's first question */
     /* (03/12/2026) "I'd show the widget as the coffee in the coffees list. Roast level as a tag and roaster and coffee name big, no notes":
        the list's tags (the roast with them), then "Roaster: Name." big. The notes stay in the list */
-    const coCard = (r) => { const c = document.createElement("div"); c.className = "gd-m gd-it gd-brew gd-bag bt-none gd-co"; c.classList.add("gb-hold"); setTimeout(() => c.classList.remove("gb-hold"), 2500);   /* (05/12/2026) "the top part appears first, then the recipe: make it appear as one": the coffee's card waits for the brew card */
+    const coCard = (r) => { const c = document.createElement("div"); c.className = "gd-m gd-it gd-brew gd-bag bt-none gd-co";
       const tags = [r.origin, r.process && String(r.process).charAt(0).toUpperCase() + String(r.process).slice(1), r.variety].filter(Boolean).join(", ");
       c.innerHTML = `<span class="gb-step"></span><span class="gb-when"></span><span class="gb-what"></span><span class="gb-note"></span>`;
       { const tg0 = cardTags(r); if (tg0) { c.insertBefore(tg0, c.firstChild); c.querySelector(".gb-step").hidden = true; } else c.querySelector(".gb-step").textContent = tags; }
@@ -11,9 +11,17 @@
     /* (02/12/2026) the chat open as the page goes (a refresh): noted for this tab, so the page comes back to the chat, not the recipe page */
     addEventListener("pagehide", () => { try { const H = document.documentElement; if (H.classList.contains("gd-full")) { const g0 = gbRun || gbs, u = (g0 && g0.r && g0.r.url) || (state.bag && state.bag.url) || ""; sessionStorage.setItem("v60.chatOpen", JSON.stringify({ url: u, brew: !!g0 }));   /* (03/12/2026) the coffee being set up in the chat, so a refresh comes back to it, not to "Which coffee?" */ } else sessionStorage.removeItem("v60.chatOpen"); } catch (e) {} });
     window.__chatBack = () => openTalk(true, true);   /* (03/12/2026) a refresh with the chat open and no brew under way: the chat again, as it was */
+    /* (05/12/2026) "the top part appears first, then the recipe: make it appear as one"; and from the home page's Brew (your bag's own card)
+       "background colours are still different and the name and the recipe appear at different times": any card on top of a brew, the
+       coffee's or your bag's, takes the brew card's colour (gb-top) and stays hidden until the brew card is under it, then both show at once */
+    const gbTop = (c) => { c.classList.add("gb-top", "gb-hold"); let mo = null;
+      const show = () => { if (mo) mo.disconnect(); mo = null; requestAnimationFrame(() => c.classList.remove("gb-hold")); };
+      const under = () => { const n = c.nextElementSibling; return n && n.classList.contains("gd-brew") && !n.classList.contains("gd-bag"); };
+      try { mo = new MutationObserver(() => { if (under()) show(); }); mo.observe(sayEl, { childList: true }); } catch (e) {}
+      setTimeout(show, 2500); };   // never held longer than that: a brew that says something first still shows its coffee
     let coShown = null;   /* (04/12/2026) "No need to mention the coffee again in the first message below the widget": its card is just above */
     window.__brewChat = (r, text, line) => { try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
-      let wait = 350; try { if (r && r.name && r.roaster) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
+      let wait = 350; try { if (r && r.name && r.roaster) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); gbTop(c); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
       setTimeout(() => gbStart(r, text || null, line || undefined), wait); };   /* (01/12/2026) a brew always starts a new chat */   /* (01/12/2026) Brew on the list brews here, with Goccio, step by step */
     /* (03/12/2026) "Do it love it": Brew, on the home page, over Ask Goccio and Scan a bag: one tap to the card for the coffee you're on.
        From your bags when you have any: the bag itself when one is open, your bags to choose from when several are (a guess would be
