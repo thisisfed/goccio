@@ -57,7 +57,8 @@
     // It lasts for the visit (kept in this tab, so a reload doesn't lose it), and Goccio sometimes reacts to yours with an emoji, like a tapback
     const MAX_MSG = 40, CHAT_KEY = "v60.gdChat"; let msgs = [], typing = null, lastMine = null;   /* the photo button is wired further down, where the chat can speak */
     const saveChat = () => { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(msgs.slice(-MAX_MSG))); } catch (e) {} };
-    const toBottom = () => { sayEl.scrollTop = sayEl.scrollHeight; };
+    /* (05/12/2026) a brew just opened holds its coffee card at the top for a moment: nothing settling after it scrolls it away */
+    let topHold = 0; const toBottom = () => { if (Date.now() < topHold) return; sayEl.scrollTop = sayEl.scrollHeight; };
     /* (02/12/2026) "When he is typing the scroll in the chat must follow and the three dots must always be in full view at the bottom":
        whatever is added or typed into the chat keeps the bottom in view, unless you have scrolled up to read (then it waits for you) */
     { let stick = true, own = false;
@@ -67,10 +68,10 @@
       let held = false, heldT = 0; const hold = () => { stick = false; held = true; clearTimeout(heldT); heldT = setTimeout(() => { held = false; stick = sayEl.scrollHeight - sayEl.scrollTop - sayEl.clientHeight < 8; }, 1500); };
       sayEl.addEventListener("wheel", (e) => { if (e.deltaY < 0) hold(); }, { passive: true });
       sayEl.addEventListener("touchmove", hold, { passive: true });
-      const follow = () => { if (!stick || !talking) return; const to = sayEl.scrollHeight - sayEl.clientHeight; if (Math.abs(sayEl.scrollTop - to) > 1) { own = true; sayEl.scrollTop = to; } };
+      const follow = () => { if (!stick || !talking || Date.now() < topHold) return; const to = sayEl.scrollHeight - sayEl.clientHeight; if (Math.abs(sayEl.scrollTop - to) > 1) { own = true; sayEl.scrollTop = to; } };
       new MutationObserver(() => requestAnimationFrame(follow)).observe(sayEl, { childList: true, subtree: true, characterData: true });
       try { new ResizeObserver(() => requestAnimationFrame(follow)).observe(sayEl); } catch (e) {}
-      sayEl.addEventListener("gdsend", () => { held = false; clearTimeout(heldT); stick = true; }); window.__gdStick = () => { held = false; clearTimeout(heldT); stick = true; follow(); }; }
+      sayEl.addEventListener("gdsend", () => { held = false; clearTimeout(heldT); stick = true; }); window.__gdStick = () => { held = false; clearTimeout(heldT); stick = true; follow(); }; window.__gdUnstick = () => { stick = false; }; }
     ["wheel", "touchstart"].forEach((ev) => sayEl.addEventListener(ev, () => { if (typing) typing.free = true; }, { passive: true }));
     const toTop = (m, smooth) => { if (!m || !m.isConnected) return toBottom(); const d = m.getBoundingClientRect().top - sayEl.getBoundingClientRect().top - (m.querySelector(".gd-tb") ? 26 : 12);   /* room for a tapback on its corner */ sayEl.scrollTo({ top: sayEl.scrollTop + d, behavior: smooth ? "smooth" : "auto" }); };
     const bubble = (who, text, rx) => { const m = document.createElement("span"); m.className = "gd-m " + (who === "me" ? "gd-me" : "gd-it"); m.textContent = text;
