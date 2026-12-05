@@ -60,7 +60,7 @@
     const r = recipe, c = r.c, W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
     const F = (w, px) => `${w} ${px}px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif`;
-    const ink = "#1d1d1f", mut = "#6e6e73", acc = "#a9704c", blue = "#0071e3", rule = "#e5e5ea", coffee = "#7b4a2b";
+    const ink = "#1d1d1f", mut = "#6e6e73", acc = "#4c85a9", blue = "#0071e3", rule = "#e5e5ea", coffee = "#7b4a2b";
     const rr = (X, Y, w, h, rad, fill) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, rad) : x.rect(X, Y, w, h); x.fillStyle = fill; x.fill(); };
     const fitPx = (text, w, max, weight) => { let px = max; x.font = F(weight, px); while (px > 34 && x.measureText(text).width > w) { px -= 2; x.font = F(weight, px); } return px; };
     const clip = (text, w) => { if (x.measureText(text).width <= w) return text; let t = text; while (t.length > 1 && x.measureText(t + "…").width > w) t = t.slice(0, -1); return t.trimEnd() + "…"; };
