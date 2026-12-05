@@ -47,7 +47,7 @@ on:
         required: false
         default: ""
       machines:
-        description: "How many machines check the new shops at once (1 to 16)."
+        description: "How many machines check the new shops at once (1 to 20)."
         required: false
         default: "16"
 
@@ -55,7 +55,7 @@ permissions:
   contents: write
 
 jobs:
-  # (04/12/2026) up to sixteen machines: each checks its own share of the new shops (discover.py --shard k/n); the save step
+  # (04/12/2026) up to sixteen machines (twenty since 05/12/2026): each checks its own share of the new shops (discover.py --shard k/n); the save step
   # already puts each machine's additions onto the newest list, so they never clash
   plan:
     runs-on: ubuntu-latest
@@ -70,7 +70,7 @@ jobs:
           SHOPDIAG: ${{ github.event.inputs.shopdiag }}
           CONTACTS: ${{ github.event.inputs.contacts }}
         run: |
-          n=$(python3 -c "import os;m=os.environ.get('M') or '16';print(max(1,min(16,int(m) if m.isdigit() else 16)))")
+          n=$(python3 -c "import os;m=os.environ.get('M') or '16';print(max(1,min(20,int(m) if m.isdigit() else 16)))")
           if [ "$DIAG" = "yes" ] || [ -n "$CONTACTS" ] || [ -n "$SHOPDIAG" ]; then n=1; fi   # these don't check shops: one machine
           echo "n=$n" >> "$GITHUB_OUTPUT"; echo "ks=$(python3 -c "print(list(range($n)))")" >> "$GITHUB_OUTPUT"
 
