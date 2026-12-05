@@ -13,6 +13,12 @@ on:
 permissions:
   contents: read
 
+# (05/12/2026) one test run per branch: a newer push cancels the run still waiting or going for the older one, so a busy evening of merges
+# no longer queues a dozen test runs in front of the site's own publishing
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
