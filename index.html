@@ -583,9 +583,9 @@ document.querySelectorAll("a.mail").forEach(function(a){var go=function(){a.href
 ext(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('a[href^="http"]'))ext(n.parentNode||document);else ext(n);}});});}).observe(document.body,{childList:true,subtree:true});})();</script>
 <script>/* the chat lab, only with ?lab in the address (01/12/2026): lab/lab.js */ if (/[?&]lab(=|&|$)/.test(location.search)) { const s = document.createElement("script"); s.src = "/lab/lab.js?v=1"; document.body.appendChild(s); }</script>
 <script>/* (02/12/2026) "Pills at the top always keep the same distance and move in unison, no overlapping": the search box leads; each frame while the bar
-   changes, the pills to its right are set one after another from its edge, 4 px apart, so they move as one chain whatever started the move.
+   changes, the pills to its right are set one after another from its edge, 8 px apart (4 until 05/12/2026), so they move as one chain whatever started the move.
    Pills on their way out keep their place in the chain and fade */
-(function(){var q=function(s){return document.querySelector(s)},run=0,until=0,GAP=4;
+(function(){var q=function(s){return document.querySelector(s)},run=0,until=0,GAP=8;   /* (05/12/2026) 8 px, as every gap on the site */
 function tr(e){var v=e.style.getPropertyValue("translate");var m=/(-?[\d.]+)px/.exec(v||"");return m?parseFloat(m[1]):0}
 function vis(e){if(!e)return false;var c=getComputedStyle(e);return c.display!=="none"&&e.offsetWidth>0}
 function frame(){var box=q(".top .ask-box"),g=q("#askGoccio"),sc=q("#langBtn"),bg=q("#bagsTop");if(!box){run=0;return}
@@ -596,7 +596,7 @@ function frame(){var box=q(".top .ask-box"),g=q("#askGoccio"),sc=q("#langBtn"),b
   /* (02/12/2026) "Little Goccio disappears as it scrolls out. Keep it visible like Scan": he and Scan stay solid all the way and leave past the edge;
      the last few pixels they are pushed a touch further so nothing is left peeking at the screen's edge when they go */
   order.forEach(function(o){var e=o[0],r=e.getBoundingClientRect(),nat=r.left-tr(e);
-    if(!o[1]&&!led){led=true;var rem=(innerWidth-12)-(x-GAP);lead=Math.max(0,Math.min(1,1-rem/94))*16}x+=lead;lead=0;
+    if(!o[1]&&!led){led=true;var rem=(innerWidth-8)-(x-GAP);lead=Math.max(0,Math.min(1,1-rem/94))*16}x+=lead;lead=0;
     if(e===g){if(gOn)g.__onT=performance.now();if(performance.now()<until&&(gOn||performance.now()-(g.__onT||-1e9)<800)){e.style.setProperty("opacity","1","important");e.style.setProperty("visibility","visible","important")}else if(!o[1]){e.style.removeProperty("opacity");e.style.removeProperty("visibility")}}   /* (04/12/2026) whole on the way out too, not only on the way in: he is hidden only once the slide is over and he is past the edge. Only when he was there a moment ago: a Goccio already away (big Goccio on screen) stays away when the search is tapped, never flashing in over the Journal pill */e.style.setProperty("transition",H.classList.contains("landing")?"none":"opacity .4s ease, margin .6s cubic-bezier(.4,0,.2,1), width .6s cubic-bezier(.4,0,.2,1)","important");   /* only translate is the chain's; Goccio's room still opens and closes on the clock */e.style.setProperty("animation","none","important");
     e.style.setProperty("translate",(x-nat).toFixed(2)+"px 0","important");if(e!==g)e.style.setProperty("opacity",o[1]||e===sc?"1":"0","important");   /* (02/12/2026) Scan slides out whole, no fade: off the edge, the bar clips it */x+=r.width+GAP});
   if(performance.now()<until)run=requestAnimationFrame(frame);else if(!frame.last){frame.last=1;frame();frame.last=0;run=0}else run=0}
