@@ -96,21 +96,31 @@
     $("gdGo").onclick = () => ask(inEl.value);
     { const mic = $("gdMic"), Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (mic && Rec) { mic.hidden = false; let rec = null;
-        mic.onclick = () => { if (rec) { try { rec.stop(); } catch (e) {} return; }
-          try { rec = new Rec(); rec.lang = LANG === "it" ? "it-IT" : "en-GB"; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 5; }   /* five guesses a phrase: the one with the most coffee in it wins */ catch (e) { rec = null; return; }
+        /* (05/12/2026) "On the iPhone it types what I say twice, and the second time it doesn't hear me": Safari's continuous listening hands
+           back the same words again as new results, and a stop it never ends left the mic stuck. On an iPhone it listens for one go (it ends at
+           the pause), a repeated or growing piece replaces the one before, and a stop that doesn't end within a second is ended by hand */
+        const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        let finish = null;
+        mic.onclick = () => { if (rec) { const r1 = rec; try { r1.stop(); } catch (e) {} setTimeout(() => { if (rec === r1) { try { r1.abort(); } catch (e) {} if (finish) finish(); } }, 1200); return; }
+          try { rec = new Rec(); rec.lang = LANG === "it" ? "it-IT" : "en-GB"; rec.interimResults = true; rec.continuous = !IOS; rec.maxAlternatives = 5; }   /* five guesses a phrase: the one with the most coffee in it wins */ catch (e) { rec = null; return; }
           /* (02/12/2026) "I say and it types?": the mic types into the box as you speak and keeps listening through pauses; tap it again to stop,
              then read it, fix a word if it misheard, and send with the arrow. Words added to what's already typed */
           mic.classList.add("on"); const pre = inEl.value.trim() ? inEl.value.trim() + " " : ""; inEl.placeholder = T("Listening… tap the mic to stop", "Ti ascolto… tocca il microfono per fermare"); D.curious(); let heard = "", sent = false;
           const send = () => { if (sent) return; sent = true; const t = (pre + heard).replace(/\s+/g, " ").trim(); inEl.value = t; inEl.placeholder = T("Ask Goccio about coffee", "Chiedi a Goccio del caffè"); if (t) { try { inEl.focus({ preventScroll: true }); inEl.setSelectionRange(inEl.value.length, inEl.value.length); } catch (er) {} } };
           // everything said so far, the finished parts and the one still being heard; sent once a part is finished
-          rec.onresult = (e) => { let fin = "", now = ""; for (let i = 0; i < e.results.length; i++) { const r0 = e.results[i];
-              if (r0.isFinal) { let best = null; for (let j = 0; j < r0.length; j++) { const f = hearFix(r0[j].transcript), sc = f.hits - j * 0.01; if (!best || sc > best.sc) best = { sc, t: f.text }; } fin += (best ? best.t : r0[0].transcript) + " "; }
-              else now += r0[0].transcript; }
+          rec.onresult = (e) => { const parts = []; let now = ""; const norm = (x) => String(x).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
+            for (let i = 0; i < e.results.length; i++) { const r0 = e.results[i];
+              if (r0.isFinal) { let best = null; for (let j = 0; j < r0.length; j++) { const f = hearFix(r0[j].transcript), sc = f.hits - j * 0.01; if (!best || sc > best.sc) best = { sc, t: f.text }; } const t = (best ? best.t : r0[0].transcript).trim();
+                const last = parts[parts.length - 1], a0 = norm(t), b0 = last != null ? norm(last) : "";
+                if (last != null && (a0 === b0 || a0.startsWith(b0))) parts[parts.length - 1] = t; else if (last != null && b0.startsWith(a0)) {} else parts.push(t); }   // the same words again, or the same and more: one piece
+              else now = r0[0].transcript; }
+            let fin = parts.join(" ") + " "; if (now && parts.length && norm(now).startsWith(norm(parts[parts.length - 1]))) { parts.pop(); fin = parts.join(" ") + " "; }
             heard = (fin + now).replace(/\s+/g, " "); inEl.value = (pre + heard).trim(); };
           rec.onerror = (e) => { if (e.error === "aborted") return; if (e.error === "no-speech" && heard) return;
             sayNow(e.error === "not-allowed" || e.error === "service-not-allowed" ? T("I need the microphone for that: allow it for this site (on an iPhone, Siri and Dictation need to be on). You can type instead.", "Mi serve il microfono: permettilo per questo sito (su iPhone servono Siri e Dettatura attivi). Puoi anche scrivere.")
               : e.error === "network" ? T("I can't hear you without a connection. Type it instead?", "Senza connessione non ti sento. Scrivilo?") : T("I didn't catch that. Try again or type it?", "Non ho capito. Riprova o scrivilo?"), null, hmm); };
-          rec.onend = () => { mic.classList.remove("on"); rec = null; send(); gdWords(); };   // stopped before a part was finished (Safari often does): what was heard is sent
+          const me = rec; finish = () => { if (rec !== me) return; finish = null; mic.classList.remove("on"); rec = null; send(); gdWords(); };
+          rec.onend = () => { if (rec === me && finish) finish(); };   // a late end from an earlier go never ends this one   // stopped before a part was finished (Safari often does): what was heard is sent
           try { rec.start(); } catch (e) { mic.classList.remove("on"); rec = null; } }; } }
     inEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ask(inEl.value); } if (e.key === "Escape") closeTalk(); });
     // the bubble lives over the drop; asked from the top bar it docks under the bar instead, wherever you are on the page
