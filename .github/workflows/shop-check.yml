@@ -1,0 +1,93 @@
+name: Shop check
+
+# (05/12/2026) By hand only: every roaster with coffees read again for other brands on its shelf (Shopify vendor), words saying it
+# stocks other roasters, the finder's specialty gate, and the shop's own address for roasters with no city. Saves nothing on the
+# site: the joined result (shop_check.json) is attached to the run, to be read before any shop is taken off.
+on:
+  workflow_dispatch:
+    inputs:
+      machines:
+        description: "How many machines at once (1 to 20)."
+        required: false
+        default: "20"
+      only:
+        description: "Only these roasters (comma-separated names). Leave empty for all."
+        required: false
+        default: ""
+      limit:
+        description: "At most this many roasters per machine (a test run). Leave empty for all."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ks: ${{ steps.p.outputs.ks }}
+      n: ${{ steps.p.outputs.n }}
+    steps:
+      - id: p
+        env:
+          M: ${{ github.event.inputs.machines }}
+        run: |
+          n=$(python3 -c "import os;m=os.environ.get('M') or '20';print(max(1,min(20,int(m) if m.isdigit() else 20)))")
+          echo "n=$n" >> "$GITHUB_OUTPUT"; echo "ks=$(python3 -c "print(list(range($n)))")" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        k: ${{ fromJSON(needs.plan.outputs.ks) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+          LIMIT: ${{ github.event.inputs.limit }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          A="--shard ${{ matrix.k }}/${{ needs.plan.outputs.n }}"
+          [ -n "$ONLY" ] && A="$A --only $(printf %q "$ONLY")"
+          [ -n "$LIMIT" ] && A="$A --limit $LIMIT"
+          eval python scripts/shop_check.py $A
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: shop-check-${{ matrix.k }}
+          path: data/shop_check.json
+          if-no-files-found: ignore
+
+  join:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: shop-check-*
+          path: parts
+      - run: |
+          python3 - <<'PY'
+          import json, glob
+          res = [x for f in sorted(glob.glob("parts/*/shop_check.json")) for x in json.load(open(f))]
+          json.dump(res, open("shop_check.json", "w"), ensure_ascii=False, indent=1)
+          fl = [x for x in res if x["flags"]]
+          print(f"{len(res)} roasters read, {len(fl)} flagged, {sum(1 for x in res if x.get('unreadable') or x.get('error'))} unreadable, {sum(1 for x in res if x.get('city'))} cities found")
+          for x in fl: print("FLAG", x["name"], "|", " || ".join(x["flags"])[:400])
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: shop-check
+          path: shop_check.json
