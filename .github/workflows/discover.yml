@@ -1,6 +1,6 @@
 name: Find new roasters
 
-# (05/12/2026) Every Sunday at 18:17 UTC on its own too (20 machines, every list in turn, adding what passes), done before the night's finder
+# (05/12/2026) Every Sunday at 18:17 UTC on its own too (16 machines, leaving room for the site's own jobs, every list in turn, adding what passes), done before the night's finder
 # and the 02:31 scan, which then reads the new roasters. Otherwise by hand: reads the public UK roaster directory, leaves out roasters already on the list, and checks whether the
 # scanner can read each new shop. With add=yes, every shop that passes goes straight on the list; otherwise the result
 # (candidates.json) is attached to the run for review.
@@ -49,6 +49,10 @@ on:
         description: "Instead: why the scanner can't read these shops (comma-separated links): home page, platform, feeds, sitemaps. Nothing saved."
         required: false
         default: ""
+      lists:
+        description: "Every list in turn, as on Sundays (Light Roast Coffee Guide, coffi.com, Cup of Excellence, UK directory). Type yes."
+        required: false
+        default: ""
       machines:
         description: "How many machines check the new shops at once (1 to 20)."
         required: false
@@ -65,20 +69,23 @@ jobs:
     outputs:
       ks: ${{ steps.p.outputs.ks }}
       n: ${{ steps.p.outputs.n }}
+      skip: ${{ steps.p.outputs.skip }}
     steps:
       - id: p
         env:
-          M: ${{ github.event.inputs.machines || (github.event_name == 'schedule' && '20') || '' }}
+          M: ${{ github.event.inputs.machines || (github.event_name == 'schedule' && '16') || '' }}
           DIAG: ${{ github.event.inputs.diag }}
           SHOPDIAG: ${{ github.event.inputs.shopdiag }}
           CONTACTS: ${{ github.event.inputs.contacts }}
         run: |
           n=$(python3 -c "import os;m=os.environ.get('M') or '16';print(max(1,min(20,int(m) if m.isdigit() else 16)))")
           if [ "$DIAG" = "yes" ] || [ -n "$CONTACTS" ] || [ -n "$SHOPDIAG" ]; then n=1; fi   # these don't check shops: one machine
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%F)" = "2026-12-06" ]; then echo "skip=yes" >> "$GITHUB_OUTPUT"; fi   # (05/12/2026) this Sunday skipped: a run by hand the evening before
           echo "n=$n" >> "$GITHUB_OUTPUT"; echo "ks=$(python3 -c "print(list(range($n)))")" >> "$GITHUB_OUTPUT"
 
   find:
     needs: plan
+    if: needs.plan.outputs.skip != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -101,6 +108,7 @@ jobs:
           COFFI: ${{ github.event.inputs.coffi }}
           GUIDE: ${{ github.event.inputs.guide }}
           ADD: ${{ github.event.inputs.add || (github.event_name == 'schedule' && 'yes') || '' }}
+          LISTS: ${{ github.event.inputs.lists }}
           HANDLES: ${{ github.event.inputs.handles }}
           RRANK: ${{ github.event.inputs.rrank }}
           COE: ${{ github.event.inputs.coe }}
@@ -112,7 +120,7 @@ jobs:
           A="$A --shard ${{ matrix.k }}/${{ needs.plan.outputs.n }}"
           # (05/12/2026) the Sunday run: every list in turn (Light Roast Coffee Guide, coffi.com, Cup of Excellence buyers, then the UK
           # directory); a list that fails doesn't stop the others
-          if [ "${{ github.event_name }}" = "schedule" ]; then for X in "--lrg" "--coffi" "--coe yes" ""; do python scripts/discover.py $X $A || echo "::warning::discover.py $X failed"; done; exit 0; fi
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "$LISTS" = "yes" ]; then for X in "--lrg" "--coffi" "--coe yes" ""; do python scripts/discover.py $X $A || echo "::warning::discover.py $X failed"; done; exit 0; fi
           if [ -n "$RRANK" ]; then python scripts/discover.py --rrank "$RRANK" $A; exit 0; fi
           if [ -n "$COE" ]; then python scripts/discover.py --coe "$COE" $A; exit 0; fi
           if [ -n "$HANDLES" ]; then python scripts/discover.py --handles "$HANDLES" $A; exit 0; fi
