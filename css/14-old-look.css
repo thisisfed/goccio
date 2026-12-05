@@ -379,7 +379,7 @@ html body #coTabs.co-tabs::before, html body #coTabs.co-tabs::after, html body #
 html body :is(
   #shelves #shelf#shelf > .item.item, #shelves #shelf#shelf > .item.item > .r > :is(.btn, .pill), #shelves :is(#askNote, #fyNote, #followNote, #shelfMeta):not([hidden]),
   #shelves #shelfMore, .wm-ctas.wm-ctas > .btn, footer details.foot-x.foot-x, footer p.foot-links.foot-links > a, html.ro-page #shelves > .sec-head, html.ro-page #shelves > #roHead.ro-head,
-  #gdSay > .gd-m, #gdSay #gdChips#gdChips > button, #gdSay :is(.gb-askp, .gb-more) > button, #gdSay .gd-brew .gb-kit :is(.gb-kp, .gb-sum), #gdTalk .gd-field, #gdTalk :is(.gd-send, .gd-cam, .gd-mic),
+  #gdSay > .gd-m:not(.gd-bag):not(.gd-brew), #gdSay #gdChips#gdChips > button, #gdSay :is(.gb-askp, .gb-more) > button, #gdSay .gd-brew .gb-kit :is(.gb-kp, .gb-sum), #gdTalk .gd-field, #gdTalk :is(.gd-send, .gd-cam, .gd-mic),
   .lv-card, header.top :is(.lv-mark, .lv-home), #shelf .grp.day-g:not([hidden])
 ) { box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent) !important; }
 /* the shelf's open card keeps its edge, the white "in use" pills a quieter one */
@@ -411,3 +411,16 @@ html body header.top :is(#askIn, #askGoccio, #langBtn, .lang-btn, .lv-mark, .lv-
 /* (05/12/2026) "On big screens the space between the kinds row and 'New coffees from 3,000+ roasters, daily and free' is too big: the same as
    from that line up to Ask Goccio and Scan a bag": about 15 px of air above the line's letters and 15 px under them */
 @media (min-width: 900px) { html:not(.ro-page) body #shelves #coTabs#coTabs { margin-top: -19px !important; } }
+/* (05/12/2026) "A weird rule below the coffee name": the coffee's name and its brew card are one card in two parts; the lit edge drew a line
+   where they meet, so the card's parts carry no edge of their own */
+html body #gdSay > .gd-m:is(.gd-bag, .gd-brew) { box-shadow: none !important; }
+/* "Rather than drop-down menus, one of those menus where you scroll left and right and pick the one you want": a kit row opens a row of
+   pills under it that scrolls sideways; the one in use is white */
+html body #gdSay .gd-brew .gb-kit > .gb-menu.gb-menu { flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; max-height: none !important; height: auto !important;
+  gap: 8px !important; padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+html body #gdSay .gd-brew .gb-kit > .gb-menu.gb-menu::-webkit-scrollbar { display: none; }
+html body #gdSay .gd-brew .gb-kit > .gb-menu.gb-menu > button { flex: 0 0 auto !important; width: auto !important; height: 43px !important; min-height: 43px !important; padding: 0 18px !important; border-radius: 21.5px !important;
+  background: color-mix(in srgb, var(--gd-card, #2c2c2e) 82%, var(--ink)) !important; color: var(--ink) !important; font: 500 15px/1 var(--sans) !important; white-space: nowrap !important; scroll-snap-align: start; justify-content: center !important; margin: 0 !important; }
+html body #gdSay .gd-brew .gb-kit > .gb-menu.gb-menu > button.cur::after { content: none !important; display: none !important; }
+html body #gdSay .gd-brew .gb-kit > .gb-menu.gb-menu > button.cur { background: var(--ink) !important; color: var(--bg) !important; }
+@media (hover:hover) and (pointer:fine) { html body #gdSay .gd-brew .gb-kit > .gb-menu.gb-menu > button:not(.cur):hover { background: color-mix(in srgb, var(--gd-card, #2c2c2e) 70%, var(--ink)) !important; } }
