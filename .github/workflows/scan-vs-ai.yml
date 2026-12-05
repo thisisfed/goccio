@@ -1,0 +1,42 @@
+name: Scanner vs AI
+
+# (05/12/2026) The free scanner read against Claude on the same pages: scores and misses in data/scan_vs_ai.json (scripts/scan_vs_ai.py)
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "Coffees per field"
+        default: "400"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan-vs-ai
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Audit
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          python3 scripts/scan_vs_ai.py ${{ inputs.n || 400 }}
+      - name: Save the private files
+        if: always()
+        uses: ./.github/actions/private-save
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          files: "scan_vs_ai.json"
+          message: "Scanner vs AI"
