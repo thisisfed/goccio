@@ -299,7 +299,7 @@
       // "#–Z, 826 roasters", then "A–Z, 826 roasters", "B–Z"… as each letter's section goes up past the pinned title (27/11/2026)
       const roLetter = () => { const ul = $("roAz"), tt = $("roH"); if (!ul || !tt || !ul.dataset.n) return; const lim = (document.querySelector(".top") || tt).getBoundingClientRect().bottom + 1;
         let L = "#"; for (const li of ul.querySelectorAll("li.L")) { if (li.getBoundingClientRect().bottom <= lim) L = li.textContent; else break; }   /* once the big letter has gone up under the title, not as it reaches it */
-        const t = `${L} / Z, ${(+ul.dataset.n).toLocaleString("en-GB")} roasters`; if (tt.textContent !== t) tt.textContent = t; };
+        const t = `${L === "#" ? "A" : L}–Z, ${(+ul.dataset.n).toLocaleString("en-GB")} roasters`;   /* (05/12/2026) the numbers before A read "# / Z": it is A–Z until A goes up */ if (tt.textContent !== t) tt.textContent = t; };
       addEventListener("scroll", () => { if (H.classList.contains("lv-page") && !$("roView").hidden) roLetter(); }, { passive: true });
       const open = (id, at) => { if (!H.classList.contains("lv-page")) yBack = scrollY;
         VIEWS.forEach((x) => { const on = x.id === id; x.hidden = !on; x.classList.toggle("lv-on", on); }); H.classList.add("lv-page");
@@ -350,3 +350,9 @@
           catch (err) { msg.className = "lv-msg no"; msg.textContent = "That didn't go through. Check your connection and try again."; }
           go.disabled = false; }); }));
       v.querySelectorAll("a.mail").forEach((a) => { const go = () => { a.href = "mailto:" + a.dataset.m.split("").reverse().join("") + (a.dataset.s ? "?subject=" + encodeURIComponent(a.dataset.s) : ""); }; a.addEventListener("pointerdown", go); a.addEventListener("focus", go); a.addEventListener("click", go); }); } }
+
+/* (05/12/2026) "No more rules but widgets": each section of For roasters and Privacy (a title and what follows it) is a card, as the coffees */
+(() => { const wrap = () => { for (const id of ["listView", "pvView"]) { const sec = document.getElementById(id); if (!sec || sec.dataset.cards) continue; sec.dataset.cards = "1"; let card = null;
+    for (const el of [...sec.children]) { if (el.matches("h3.lv-h")) { card = document.createElement("div"); card.className = "lv-card"; el.before(card); card.appendChild(el); }
+      else if (card && !el.matches("h2, .lv-back")) card.appendChild(el); else card = null; } } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wrap); else wrap(); })();
