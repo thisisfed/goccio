@@ -77,7 +77,7 @@
   // Goccio's sign-off: under the list on the home page, at the foot of the page on a recipe or the journal (30/11/2026)
   { const place = () => { const w = document.querySelector(".wb-sign"), h = document.documentElement, on = (id) => { const el = $(id); return !!el && !el.hidden && getComputedStyle(el).display !== "none" && el.offsetHeight > 0; },
         home = !h.classList.contains("mine") && !h.classList.contains("brew-in") && on("shelves") && !on("recipe"),
-        to = home ? $("coffee") : $("outroSec"); if (!w || !to || w.parentElement === to) return; if (document.documentElement.classList.contains("gd-open")) return; to.appendChild(w); };
+        to = home || !h.classList.contains("eng") ? $("coffee") : $("outroSec");   /* (05/12/2026) the old recipe page (#outroSec) is off-screen now: the big Goccio always stays at the foot of the page, after a brew too */ if (!w || !to || w.parentElement === to) return; if (document.documentElement.classList.contains("gd-open")) return; to.appendChild(w); };
     const mo = new MutationObserver(place); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     ["recipe", "shelves", "journal"].forEach((id) => { const el = $(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ["hidden", "class", "style"] }); });
     addEventListener("scroll", () => { if (!place.q) place.q = requestAnimationFrame(() => { place.q = 0; place(); }); }, { passive: true }); place(); }
