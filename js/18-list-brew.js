@@ -163,14 +163,14 @@
    arrow is left out (its room kept, so nothing shifts when it comes back) */
 (() => { const nav = document.getElementById("coTabs"), row = nav && nav.querySelector(".co-in"); if (!row) return;
   /* (05/12/2026) "When I click the arrow or scroll right, the arrow disappears: after that people know the row scrolls". For good: remembered */
-  let known = false; try { known = localStorage.getItem("goccio.rowKnown") === "1"; } catch (e) {}
+  let known = false; try { known = localStorage.getItem("goccio.rowKnown2") === "1"; } catch (e) {}
   if (known) nav.classList.add("co-known");
   let fresh = !known;
   const fit = () => { if (!fresh) return; const ar = nav.querySelector(".co-more:not(.co-less)"), sv = ar && ar.querySelector("svg"), lim = (sv && ar.offsetParent !== null ? sv.getBoundingClientRect().left - 4 : nav.getBoundingClientRect().right);
     for (const b of row.children) b.classList.toggle("co-hid", b.getBoundingClientRect().right > lim + .5); };
-  const wake = () => { setTimeout(() => nav.classList.add("co-known"), 450);   /* after the tap has moved the row */ try { localStorage.setItem("goccio.rowKnown", "1"); } catch (e) {} if (!fresh) return; fresh = false; for (const b of row.querySelectorAll(".co-hid")) b.classList.remove("co-hid"); };
+  const wake = () => { setTimeout(() => nav.classList.add("co-known"), 450);   /* after the tap has moved the row */ try { localStorage.setItem("goccio.rowKnown2", "1"); } catch (e) {} if (!fresh) return; fresh = false; for (const b of row.querySelectorAll(".co-hid")) b.classList.remove("co-hid"); };
   row.addEventListener("scroll", () => { if (row.scrollLeft > 2) wake(); }, { passive: true });
-  row.addEventListener("touchmove", wake, { passive: true });
+  /* (05/12/2026) not on any touch: a finger scrolling the page up or down over the row made the arrow go before the row was ever moved */
   nav.addEventListener("pointerdown", (e) => { if (e.target.closest(".co-more")) wake(); }, true);
   addEventListener("resize", fit); new MutationObserver(fit).observe(row, { childList: true, subtree: true, characterData: true });
   fit(); requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(fit); })();
