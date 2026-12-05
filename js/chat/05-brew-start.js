@@ -60,7 +60,9 @@
       /* (02/12/2026) "I wanted to brew and a brew timer and widget started in the chat up above": a new brew puts the last one's card and clock away first */
       try { if (gbRun) gbStop(); sayEl.querySelectorAll(".gd-brew:not(.gd-bag)").forEach((c) => c.remove()); } catch (e) {}
       gbs = { at: Date.now(), r: r || null, text: text || null, tries: 0 }; window.__gbSeen = gbs; ctx = null; gbFill(gbs, coExtra, true); gbFill(gbs, line || (coExtra && !gbs.brewer ? coExtra : line));
-      try { window.__gbLine = [gbs.method || null, gbs.brewer || null, gbs.dose || null]; } catch (e) {}   /* (04/12/2026) what the line itself named, before your usual and the brewer's own fill the rest */
+      try { window.__gbLine = [gbs.method || null, gbs.brewer || null, gbs.dose || null]; } catch (e) {}
+      /* (05/12/2026) a line that names the brewer or the grinder (a coffee page's Brew link) is your pick, as a tap on its pill is */
+      if (line) { const L = { method: null, brewer: null, dose: null, mill: null }; try { gbFill(L, line, true); } catch (e) {} gbs.picked = Object.assign({}, gbs.picked, L.brewer ? { brewer: true, dose: true } : {}, L.mill ? { mill: true } : {}, L.dose ? { dose: true } : {}); }   /* (04/12/2026) what the line itself named, before your usual and the brewer's own fill the rest */
       const carded = r && coShown === r; coShown = null;
       /* (04/12/2026) brewed before: straight to the card, as last time (againGet, in 02-brew-setup) */
       { const a = r && !text && !line ? againGet(r) : null;

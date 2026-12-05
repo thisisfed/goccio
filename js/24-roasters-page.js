@@ -117,7 +117,18 @@
            recipe) opens the chat brew on that coffee instead; a refresh is just home. The page itself stays, hidden, for the chat to work from */
         if (m) { let u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {} history.replaceState(null, "", location.pathname + location.search);
           const nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0] || {}).type, r = u && shelf.find((x) => x.url === u);
-          if (r && nav !== "reload") setTimeout(() => { try { window.__brewChat && window.__brewChat(r); } catch (e) {} }, 300); m = null; }
+          /* (05/12/2026) the choices made on the coffee's own page (&b= the brewer, &r= grinder, grams, cup, hot or iced) come with it into the
+             chat brew, said as a line ("AeroPress, Fellow Ode Gen 2, 15 g, balanced"), and a Brew link's &go starts the timer straight away */
+          let line = null, cupW = null; try { const so = m[3] ? b64d(m[3]) : null, bk = (so && so.b) || m[2], B = bk && BREWERS[bk], G = so && so.m && GRINDERS[so.m];
+            line = [so && so.d ? so.d + " g" : "", B && B.name, G && G.name, so && so.s === "iced" ? "iced" : ""].filter(Boolean).join(", ") || null; cupW = so && so.g || null; } catch (e) {}   /* the grams first: "Ode Gen 2" has a number in it */
+          if (r && nav !== "reload") setTimeout(() => { try { window.__brewChat && window.__brewChat(r, null, line || undefined);
+            /* the cup picked there, as a tap on the Cup pill; then, for &go, Start once the card has settled (a card takes no tap in its first 0.7 s) */
+            const t0 = Date.now(); let seen = 0, cupDone = !cupW; const tick = () => { const c = document.querySelector("#gdSay > .gd-brew.gb-wait:not(.gb-swap)"), b = c && c.querySelector(".gb-pause");
+                if (c && !seen) seen = Date.now();
+                if (c && !cupDone && Date.now() - seen > 300) { cupDone = true; seen = 0; try { if (window.__gbChoices && window.__gbChoices("cup").some(([, v]) => v === cupW)) window.__gbPick("cup", cupW); } catch (e) {} }
+                else if (goT && cupDone && b && b.offsetParent && !c.classList.contains("gb-need") && seen && Date.now() - seen > 900) { b.click(); return; }
+                else if (!goT && cupDone) return;
+                if (Date.now() - t0 < 15000) setTimeout(tick, 150); }; setTimeout(tick, 500); } catch (e) {} }, 300); m = null; }
         if (m) { let u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {}
           let so = null; if (m[3]) try { so = b64d(m[3]); } catch (e) {}
           // a shared recipe: once the coffee is open, its numbers as they were sent, and the coffee shown from its tags down (29/11/2026)
