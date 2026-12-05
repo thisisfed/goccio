@@ -2,7 +2,7 @@
        (your bag's own card, with its rest, when it's one of your bags), a breath, then Goccio's first question */
     /* (03/12/2026) "I'd show the widget as the coffee in the coffees list. Roast level as a tag and roaster and coffee name big, no notes":
        the list's tags (the roast with them), then "Roaster: Name." big. The notes stay in the list */
-    const coCard = (r) => { const c = document.createElement("div"); c.className = "gd-m gd-it gd-brew gd-bag bt-none gd-co";
+    const coCard = (r) => { const c = document.createElement("div"); c.className = "gd-m gd-it gd-brew gd-bag bt-none gd-co"; c.classList.add("gb-hold"); setTimeout(() => c.classList.remove("gb-hold"), 2500);   /* (05/12/2026) "the top part appears first, then the recipe: make it appear as one": the coffee's card waits for the brew card */
       const tags = [r.origin, r.process && String(r.process).charAt(0).toUpperCase() + String(r.process).slice(1), r.variety].filter(Boolean).join(", ");
       c.innerHTML = `<span class="gb-step"></span><span class="gb-when"></span><span class="gb-what"></span><span class="gb-note"></span>`;
       { const tg0 = cardTags(r); if (tg0) { c.insertBefore(tg0, c.firstChild); c.querySelector(".gb-step").hidden = true; } else c.querySelector(".gb-step").textContent = tags; }
