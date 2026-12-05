@@ -35,7 +35,6 @@ jobs:
       PAGES_STALE_BATCH: ${{ inputs.catch_up && '100000' || '' }}
       PAGES_WORDS_TABS: ${{ inputs.catch_up && '6' || '' }}
       LISTING_TOKEN: ${{ secrets.LISTING_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # (01/12/2026) the chat asks Claude when its rules have no answer (functions/api/ask.js); the key goes only to Cloudflare, never into the page
     steps:
       - name: Skip until the token is added
         id: gate
@@ -127,8 +126,7 @@ jobs:
           if [ -n "$LISTING_TOKEN" ]; then code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $LISTING_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/thisisfed/goccio-requests/labels -d '{"name":"listing","color":"ff4f00"}'); echo "Listing token check: HTTP $code"
             if [ "$code" = "201" ] || [ "$code" = "422" ]; then printf '%s' "$LISTING_TOKEN" | npx --yes wrangler@4 pages secret put LISTING_TOKEN --project-name=v60 >/dev/null 2>&1 && echo "Listing token set" || echo "Couldn't set the listing token"; else echo "Listing token not working: the site keeps the one it has"; fi
           else echo "No LISTING_TOKEN secret yet"; fi
-          # (01/12/2026) the chat's Claude: the key, handed straight to Cloudflare and never printed. The weekly report's key is made from the listing token, so no new secret is needed
-          if [ -n "$ANTHROPIC_API_KEY" ]; then printf '%s' "$ANTHROPIC_API_KEY" | npx --yes wrangler@4 pages secret put ANTHROPIC_API_KEY --project-name=v60 >/dev/null 2>&1 && echo "Claude key set for the chat" || echo "Couldn't set the Claude key"; else echo "No ANTHROPIC_API_KEY secret: the chat keeps to its own rules"; fi
+          # (05/12/2026) the chat no longer asks Claude (functions/api/ask.js is gone): no AI key is handed to Cloudflare any more
           if [ -n "$LISTING_TOKEN" ]; then printf 'goccio-report:%s' "$LISTING_TOKEN" | sha256sum | cut -c1-40 | tr -d '\n' | npx --yes wrangler@4 pages secret put REPORT_KEY --project-name=v60 >/dev/null 2>&1 && echo "Report key set" || echo "Couldn't set the report key"; fi
           # (03/12/2026) the key that opens the scan corrections to the weekly learning job (functions/api/scanfix.js, scripts/scan_learn.py): made from the listing token too
           if [ -n "$LISTING_TOKEN" ]; then printf 'goccio-scanfix:%s' "$LISTING_TOKEN" | sha256sum | cut -c1-40 | tr -d '\n' | npx --yes wrangler@4 pages secret put SCANFIX_KEY --project-name=v60 >/dev/null 2>&1 && echo "Scan corrections key set" || echo "Couldn't set the scan corrections key"; fi
