@@ -190,6 +190,9 @@
       h.querySelector(".gh-bags").addEventListener("click", () => bagList());
       /* the old 70 px swipe that shut the chat at once is gone: the pull above follows the finger (02/12/2026) */ };
     openTalk = (top, brewOnly) => { if (talking) { place(top || isFull()); return; } if (isFull()) { top = true; fullHead(); pin(true); document.documentElement.classList.add("gd-full"); } openY = null; setTimeout(() => { openY = scrollY; }, 800); place(top); gdWords(); talking = true; dim(true, top); talkEl.hidden = false; el.setAttribute("aria-expanded", "true"); fullFit(); if (window.gdFitWatch) window.gdFitWatch(1000); toBottom();
+      /* (05/12/2026) "Error": a brew still on the sheet, reopened (from the top bar, after closing it) got the hello and its name question under
+         it, with the grams' pills: the brew is what's open, so nothing is said and no stray pills */
+      if (sayEl.querySelector(".gd-brew")) { try { chipsEl.textContent = ""; nextPills = null; } catch (e) {} return; }
       const lastAt = msgs.length ? msgs[msgs.length - 1].at || 0 : 0; if (name && msgs.length && Date.now() - lastAt < 20 * 60000) { showChips(); return; }   // still mid-chat: carry on
       replyTo = null;   // a new hello answers nobody: it anchors to itself
       if (brewOnly) return;   /* opened from the bubble over a coffee you're brewing (27/11/2026): no hello, no name, no fun fact, just the brew */
