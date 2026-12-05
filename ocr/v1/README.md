@@ -12,6 +12,6 @@ when they do).
 | `ort.wasm.min.js`, `ort-wasm-simd-threaded.mjs`, `ort-wasm-simd-threaded.wasm` | ONNX Runtime Web 1.20.1, which runs the two networks in the browser | github.com/microsoft/onnxruntime | MIT |
 
 PaddleOCR: Copyright (c) PaddlePaddle Authors. Licensed under the Apache License, Version 2.0
-(https://www.apache.org/licenses/LICENSE-2.0). ONNX Runtime: Copyright (c) Microsoft Corporation, MIT License.
+(https://www.apache.org/licenses/LICENSE-2.0); the full licence is in `LICENSE-APACHE-2.0.txt` beside these files. ONNX Runtime: Copyright (c) Microsoft Corporation, MIT License.
 
 The code that drives them is in `index.html` (search for "the label reader").
