@@ -317,5 +317,11 @@
         const kr = kit.getBoundingClientRect(), mr = m.getBoundingClientRect(); let d = 0;
         if (kr.top < sr.top + 8) d = kr.top - sr.top - 8; else if (mr.bottom > sr.bottom - 8) d = Math.min(mr.bottom - sr.bottom + 8, kr.top - sr.top - 8);
         if (d) sayEl.scrollTop += d; };
-      try { new MutationObserver((ms) => { for (const r of ms) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("gb-menu")) { requestAnimationFrame(() => fitMenu(n)); setTimeout(() => fitMenu(n), 250); } })
+      /* (05/12/2026) "grind shouldn't be next to grams?": the recipe paired them only for a grind of up to 9 letters, so "Medium-coarse" fell to
+         its own line. Any coffee then grind row (no note under either) is a pair now; a long grind breaks at its hyphen inside its column */
+      const pairUp = () => { sayEl.querySelectorAll(".gb-prep > .gp-r").forEach((a) => { const b = a.nextElementSibling;
+        if (!b || !b.classList.contains("gp-r") || a.querySelector(".gp-n") || b.querySelector(".gp-n")) return;
+        const v = a.querySelector(".gp-v"), k = b.querySelector(".gp-k"); if (!v || !k || !/^\s*\d+(?:[.,]\d+)?\s*g\s*$/.test(v.textContent) || !/^(?:grind|macina)/i.test(k.textContent.trim())) return;
+        const w = document.createElement("div"); w.className = "gp-pair gp-long"; a.before(w); w.append(a, b); }); };
+      try { new MutationObserver((ms) => { try { pairUp(); } catch (e) {} for (const r of ms) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("gb-menu")) { requestAnimationFrame(() => fitMenu(n)); setTimeout(() => fitMenu(n), 250); } })
         .observe(sayEl, { childList: true, subtree: true }); } catch (e) {} }
