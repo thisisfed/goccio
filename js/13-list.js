@@ -336,6 +336,13 @@
     const bits = [taste, ps[0], rs[0], pr.decaf >= 0.6 ? (it ? "decaffeinati" : "decaf") : ""].filter(Boolean);
     const list = bits.length > 1 ? bits.slice(0, -1).join(", ") + (it ? " e " : " and ") + bits[bits.length - 1] : bits[0] || "";
     const cap = (x) => x.replace(/^\p{L}/u, (c) => c.toUpperCase());   // (01/12/2026) no "For you:" in front: the tab already says it
+    /* (05/12/2026) Grok: "a one-time cue for the personalised tab". The first visit For you has something to go on, its line says once
+       where the list comes from; from the next visit on, the short line alone. With nothing saved yet it already says how it starts */
+    const first = (() => { try { if (sessionStorage.getItem("goccio.fyFirst")) return true; if (localStorage.getItem("goccio.fySeen")) return false;
+      localStorage.setItem("goccio.fySeen", "1"); sessionStorage.setItem("goccio.fyFirst", "1"); return true; } catch (e) { return false; } })();
+    const low = (x) => x.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase());
+    if (first) return it ? (list ? `Dai caffè che salvi e prepari: ${low(list)}. I più vicini per primi.` : "Dai caffè che salvi e prepari: i più vicini ai tuoi gusti per primi.")
+      : (list ? `From the coffees you save and brew: ${low(list)}. Closest first.` : "From the coffees you save and brew: closest to your taste first.");
     return it ? (list ? `${cap(list)}. I più vicini per primi.` : "I più vicini ai tuoi gusti per primi.") : (list ? `${cap(list)}. Closest first.` : "Closest to your taste first.");
   }
   let xOpen = false, xFold = 0, xTap = { v: "", t: 0 };
