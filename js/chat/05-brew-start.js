@@ -347,7 +347,7 @@
       /* (05/12/2026) "grind shouldn't be next to grams?": the recipe paired them only for a grind of up to 9 letters, so "Medium-coarse" fell to
          its own line. Any coffee then grind row (no note under either) is a pair now; a long grind breaks at its hyphen inside its column */
       const pairUp = () => { sayEl.querySelectorAll(".gb-prep > .gp-r").forEach((a) => { const b = a.nextElementSibling;
-        if (!b || !b.classList.contains("gp-r") || a.querySelector(".gp-n") || b.querySelector(".gp-n")) return;
+        if (!b || !b.classList.contains("gp-r") || a.classList.contains("gp-dose") || a.querySelector(".gp-n") || b.querySelector(".gp-n")) return;   /* (05/12/2026) the set-up's big rows (Weigh, Grind, Heat) stay a row each */
         const v = a.querySelector(".gp-v"), k = b.querySelector(".gp-k"); if (!v || !k || !/^\s*\d+(?:[.,]\d+)?\s*g\s*$/.test(v.textContent) || !/^(?:grind|macina)/i.test(k.textContent.trim())) return;
         const w = document.createElement("div"); w.className = "gp-pair gp-long"; a.before(w); w.append(a, b); }); };
       /* (05/12/2026) "Add gaps in between lines. Keep together by subject": after a brew, the time's verdict, then smell and sip together,
