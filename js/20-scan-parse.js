@@ -305,6 +305,27 @@
     // Subtext's label is a form: FILTER (or ESPRESSO), VARIETIES, PROCESS and NOTES, each alone on its line (no other bag of 439 has all four)
     if (!roaster) { const ls = new Set(ocr.lines.map((l) => String(l.text || "").trim().toUpperCase())), has = (re) => [...ls].some((x) => re.test(x)), r = known.find((x) => x.k === "subtext coffee roasters" || x.name.toLowerCase() === "subtext coffee roasters");
       if (r && has(/^(RESERVE ?)?(F[IL1]{0,2}[LT]?T?ER|ESPRESSO)$/) && has(/^VAR[IL1]?[EA]?T[IL1]?ES$/) && has(/^PROCESS$/) && has(/^NOTES$/)) roaster = { name: r.name, s: 1, l: { text: r.name, conf: 90 }, i: -1, whole: true }; }
+    /* (05/12/2026, from 108 more bags) a roaster's own mark where its name doesn't read letter for letter. Each only for that roaster, and only
+       while it is on the list; a mark is "medium" (the scan asks), never a sure read. Checked against all 547 bags: none fires on another roaster's */
+    if (!roaster) { const kn = (k) => known.find((x) => x.k === k), mark = (r, text) => { roaster = { name: r.name, s: 0.9, l: { text: text || r.name, conf: 80 }, i: -1, house: true }; };
+      const rt = (ocr.rot || []).map((q) => ({ n: norm(q.text).replace(/ /g, ""), c: q.conf || 0 })), one = (re, c) => L.find((l) => re.test(l.n) && (l.conf || 0) >= (c || 80));
+      let r;
+      // Offshoot: the name runs round a circle, read sideways in halves ("OFFSA" and, upside down, "KoOHS") or as one garbled word ("CEFSHOn")
+      if ((r = kn("offshoot"))) { const A = rt.find((q) => /^off?(s[a-z]?)?$/.test(q.n) && q.c >= 65), B = rt.find((q) => /^[kl]ooh[a-z0-9]?$/.test(q.n) && q.c >= 30), tag = rt.find((q) => /^(filter|esp[a-z0-9]{3,6})$/.test(q.n));
+        if ((A && B) || (A && /^offs[as]$/.test(A.n) && A.c >= 80) || rt.some((q) => /fsho/.test(q.n)) || (tag && rt.some((q) => /^s?eshoa$/.test(q.n)))) mark(r, "Offshoot"); }
+      // Hydrangea: the name in handwriting, by far the biggest print, never read letter for letter ("fuylrange", "fiyrange", "Ayrage")
+      if (!roaster && (r = kn("hydrangea"))) { const hs = (ocr.lines || []).slice().sort((a, b) => (b.h || 0) - (a.h || 0)), top = hs[0];
+        if (top && (top.conf || 0) < 45 && (!hs[1] || top.h >= hs[1].h * 1.7) && /^[fah][a-z]{0,2}y[a-z]{0,2}r?a[a-z]{0,2}g/.test(norm(top.text).split(" ")[0])) mark(r, "Hydrangea"); }
+      // Notes: the logo's joined letters read "ndes" or "des", big, right over COFFEE ROASTERS
+      if (!roaster && (r = kn("notes"))) { const nd = L.find((l) => /^n?[a-z]{0,2}[dt]es$/.test(l.n) && l.n.length >= 3 && l.n.length <= 5 && (l.conf || 0) >= 70 && !known.some((x) => x.k === l.n && x !== r)
+          && L.some((m) => m.n === "coffee roasters" && (m.conf || 0) >= 80 && m.y > l.y && m.y - l.y < l.h * 1.6 && l.h >= m.h * 1.8));
+        if (nd) mark(r, "Notes"); }
+      // Curve: the arched logo ("curre", "curt") over ROASTERS on a line of its own, or that line with Curve's own kickers (FEATURE FILTER, RARE & UNIQUE)
+      if (!roaster && (r = kn("curve"))) { const ro = L.find((l) => l.n === "roasters" && (l.conf || 0) >= 90);
+        if (ro && (L.some((l) => /^cur[a-z]{1,2}$/.test(l.n) && (l.conf || 0) >= 50 && l.y < ro.y && ro.y - l.y < l.h * 2 && l.h > ro.h * 1.5 && !known.some((x) => x.k === l.n && x !== r))
+          || one(/^feat[a-z]* (f[a-z]{2,6}|esp[a-z]{2,6})$/, 70) || one(/^rare uni[a-z]+$/, 70))) mark(r, "Curve"); }
+      // Color: the label is a form of its own, REGION, NOTES and TYPE as headings over WHOLE BEAN COFFEE (the big COLOR is often off the photo)
+      if (!roaster && (r = kn("color")) && one(/^region$/, 70) && one(/^type$/, 65) && (one(/^not ?e[a-z]?s?$/, 50) || one(/^whole bean coffe/, 70))) mark(r, "Color"); }
     if (!roaster) { const all = [...ocr.lines, ...(ocr.rot || [])].map((l) => String(l.text || "").toLowerCase()).join(" "), b = BLEND_OF.find(([, re]) => re.test(all));
       if (b) { const nm = (b[2] || []).find(([re]) => re.test(all)); roaster = { name: b[0], s: 1.1, l: { text: b[0], conf: 90 }, i: -1, listed: true, blend: nm ? nm[1] : null }; } }
     // (30/11/2026) a roaster's name set as one word or with an odd letter ("DARKWOODS", "NA⊥IVE"), alone on its line: that roaster,
@@ -340,6 +361,13 @@
       for (const a of L) { if ((a.conf || 0) < 80 || !a.w || !/^[a-z]{2,}$/.test(a.n)) continue; const b = below(a), c = b && below(b);
         const r = c && three.get(roasterKey(a.text + " " + b.text + " " + c.text));
         if (r && a.h >= hTop * 0.8) { roaster = { name: r.name, s: 1, l: { text: [a, b, c].map((x) => x.text.trim()).join(" "), conf: Math.min(a.conf, b.conf, c.conf) }, i: -1, whole: true }; break; } } }
+    /* (05/12/2026) "two" over "chimps", the second line twice the size of the first: a listed two-word name on two lines, the biggest print on the label */
+    if (!roaster) { const two = new Map(known.filter((r) => / /.test(r.k) && !r.geo).map((r) => [r.k, r]));
+      for (const a of L) { if ((a.conf || 0) < 90 || !a.w || !/^[a-z]{3,}$/.test(a.n)) continue;
+        const b = L.find((m) => m !== a && m.y > a.y && m.y - a.y < Math.max(a.h, m.h) * 1.6 && (m.conf || 0) >= 85 && /^[a-z]{3,}$/.test(m.n) && m.h <= a.h * 2.2 && a.h <= m.h * 2.2
+          && Math.abs((m.x + (m.w || 0) / 2) - (a.x + a.w / 2)) < Math.max(a.w, m.w || 0) * 0.6);
+        const r = b && two.get(roasterKey(a.text + " " + b.text));
+        if (r && Math.max(a.h, b.h) >= hTop * 0.9) { roaster = { name: r.name, s: 1, l: { text: a.text.trim() + " " + b.text.trim(), conf: Math.min(a.conf, b.conf) }, i: -1, whole: true }; break; } } }
     // (03/12/2026) letters several times bigger than anything else, their first one or two lost ("OLOR" for COLOR): the end of one roaster's one-word name
     if (!roaster) { const hs = L.filter((l) => (l.conf || 0) >= 60).map((l) => l.h).sort((a, b) => b - a), big = L.find((l) => (l.conf || 0) >= 90 && hs.length >= 3 && l.h === hs[0] && l.h >= hs[1] * 2.5 && /^[a-z]{4,8}$/.test(l.n));
       if (big && !known.some((r) => r.k === big.n)) { const cut = known.filter((r) => !/ /.test(r.k) && r.k.length - big.n.length >= 1 && r.k.length - big.n.length <= 2 && r.k.endsWith(big.n));
@@ -399,6 +427,13 @@
         const cut4 = known.filter((r) => r.long.length === 1 && r.long[0].length >= 7 && sw4.some((w) => w.length >= 4 && w.length < r.long[0].length - 2 && r.long[0].startsWith(w)));
         const cut = cut4.length === 1 ? cut4 : known.filter((r) => r.long.length === 1 && r.long[0].length >= 7 && sw.some((w) => w.length < r.long[0].length && r.long[0].length - w.length <= 3 && r.long[0].startsWith(w)));
         if (cut.length === 1) roaster = { name: cut[0].name, s: 0.8, l: { text: cut[0].name, conf: 70 }, i: -1, cut: true }; } }
+    /* (05/12/2026) a one-word name of eight letters or more down the side, a letter or two out ("Issembly-", "tssemblk", "Ass mbly" for Assembly, its A
+       a drawn mark): within one letter, or two when five letters in a row are the name's, and only one roaster that close. Never the word's own
+       English forms (assemble, assembled) */
+    if (!roaster) { const longOne = known.filter((r) => !r.geo && /^[a-z]{8,}$/.test(r.k)), run = (a, b) => { for (let i = 0; i + 5 <= a.length; i++) if (b.includes(a.slice(i, i + 5))) return true; return false; };
+      for (const q of (ocr.rot || [])) { if ((q.conf || 0) < 55 || q.alt) continue; const w = norm(q.text).replace(/ /g, ""); if (!/^[a-z]{7,12}$/.test(w) || known.some((r) => r.k === w)) continue;
+        const c = longOne.filter((r) => Math.abs(r.k.length - w.length) <= 1 && (lev(r.k, w) <= 1 || (lev(r.k, w) <= 2 && run(r.k, w))) && !(w.startsWith(r.k.slice(0, -1)) && /^(e|ed|es|er|ers|ing|ies)$/.test(w.slice(r.k.length - 1))));
+        if (c.length === 1) { roaster = { name: c[0].name, s: 0.8, l: { text: q.text, conf: q.conf }, i: -1, logoNear: true }; break; } } }
     const frLabel = !!titleHit || L.filter((l) => FR_HEAD.test(l.n)).length >= 2;   // a label we understand: its big top line is the roaster's logo
     if (!roaster) L.forEach((l, i) => { if (i === nIdx || l.conf < (frLabel ? 45 : 55)) return;
       if (/^(process|processing|origin|variety|varietal|notes|region|producer|altitude|roast|method)$/.test(l.n)) return;   // a heading on the label ("Process") is not the roaster of that name
