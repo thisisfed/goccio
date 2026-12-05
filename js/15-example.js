@@ -19,7 +19,7 @@
     return (exLast = exQ.shift()); };
   // the arrow next to Example folds it away and back; kept on this device
   const EX_FOLD = "v60.exFold";
-  const exFold = (on) => { const ex = document.querySelector(".g-ex"), b = $("exTog"); if (!ex || !b) return;
+  const exFold = (on) => { const ex = document.querySelector(".g-ex"), b = $("exTog"); if (!ex || !b) return; if (on && ex.closest("#footEx")) on = false;   /* in the footer it never folds: the footer's own fold does that */
     ex.classList.toggle("fold", on); document.documentElement.classList.toggle("ex-fold", on); b.setAttribute("aria-expanded", String(!on)); b.setAttribute("aria-label", on ? "Show the example" : "Hide the example");
     // folded it is the fold's title; open, a short tag on the right, so the coffee's name keeps to one line and every example sits at the same height
     b.textContent = LANG === "it" ? "Esempio" : "Example";   // folded or open: one short word on the right, next to its arrow
@@ -45,7 +45,7 @@
     if (fe && gx) { fe.appendChild(gx); if ($("exTog")) $("exTog").hidden = true;
       // always unfolded inside: the footer's own slide measures its full height, so opening glides in one go (a fold inside made it jump)
       exFold(false); document.documentElement.classList.add("ex-fold");
-      fe.addEventListener("toggle", () => { if (fe.open) { try { layGlimpse(); } catch (e) {} exTick(); } else clearInterval(exT); }); }
+      fe.addEventListener("toggle", () => { if (fe.open) { try { exFold(false); layGlimpse(); } catch (e) {} exTick(); } else clearInterval(exT); }); }   /* (05/12/2026) "Example in the footer doesn't open again": a brew folded it away (08-water-render.js, from when it sat on the page), and the footer then opened an empty fold. Opening it unfolds it, always */
     else if ($("exTog")) { $("exTog").onclick = () => { const f = document.querySelector(".g-ex").classList.contains("fold"); exFold(!f); if (f) exTick(); }; exFold(true); } }
   // the labels under the example's bar, on one line: each at its step's time. One that would touch the label before it
   // moves right a little (up to 16px) if that's enough; otherwise it's left out (its segment still shows). Done holds the right end.
