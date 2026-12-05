@@ -11,7 +11,7 @@
   let knownRoasters = [];   // every roaster we follow, for reading their names off a bag
   let shelfDayN = null, shelfDayRo = null, shelfSibs = [];   // set while only the first part of the list is in
   let shelfPart = 0;   // while only today's coffees are in: how many the full list holds
-  let shelf = [], shelfF = "all", shelfR = "all", shelfAll = false, shelfV = "all", shelfO = "all", shelfRo = "", shelfN = 10;   // one list: every coffee
+  let shelf = [], shelfF = "all", shelfR = "all", shelfAll = false, shelfV = "all", shelfO = "all", shelfRo = "", shelfN = 9;   // (05/12/2026) nine first, three rows of three on a computer; one list: every coffee
   // Made for, picked by you (Everything until you do). Filter: roasted for filter or omni, single origins, and blends
   // only when the roaster says filter. Espresso & moka: espresso roasts, blends, coffees named espresso, medium and darker,
   // or listed for moka or espresso. A medium-roast single origin fits both.
@@ -152,7 +152,7 @@
       + G.map(([k, t, opts]) => { const cur = opts.find(([v]) => v === qf[k]);
         return `<button type="button" class="chip" data-g="${k}" aria-expanded="${qOpen === k}" aria-pressed="${!!cur}">${cur ? `<span>${esc(cur[1])}</span>` + X : t}</button>`; }).join("")
       + (open ? `<div class="q-opts" role="group" aria-label="${esc(open[1])}">${open[2].map(([v, t]) => `<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${qf[qOpen] === v}">${esc(t)}</button>`).join("")}</div>` : "");
-    const again = () => { shelfN = 10; shelfAll = false; renderShelf(); };
+    const again = () => { shelfN = 9; shelfAll = false; renderShelf(); };
     box.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => { if (qf.price === "cheap") { delete qf.price; qOpen = null; again(); } });   // New is the list's own order, newest first: on unless Cheapest first is; a tap brings it back
     box.querySelectorAll("[data-g]").forEach((b) => b.onclick = (ev) => { const k = b.dataset.g;
       if (ev.target.closest(".gx")) { delete qf[k]; qOpen = null; again(); return; }   // the ×: clear that group
