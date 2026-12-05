@@ -550,7 +550,7 @@
   // coffee sits right under the bar. Measured after layout, and again once the bar has settled (it can change height)
   /* (05/12/2026) "Space under the horizontal menu always the same, and no overlapping": with the kinds row stuck at the top, the list is
      put back so its first thing (a note, the count, or the first coffee) starts the same 8 px under the row as everywhere else */
-  const fitShelf = () => { const tabs = $("coTabs"); if (!tabs || !tabs.offsetHeight) return; const tb = tabs.getBoundingClientRect(), stk = parseFloat(getComputedStyle(tabs).top) || 0, GAP = 8;
+  const fitShelf = () => { const tabs = $("coTabs"); if (!tabs || !tabs.offsetHeight || tabs._push) return;   /* pushed off by Load more: never scroll the page to fit it (that moved Goccio too) */ const tb = tabs.getBoundingClientRect(), stk = parseFloat(getComputedStyle(tabs).top) || 0, GAP = 8;
     if (tb.top > stk + 1) return;
     const n = ["askNote", "fyNote", "followNote", "shelfMeta"].map($).find((e) => e && !e.hidden && e.offsetHeight), first = [...$("shelf").querySelectorAll("article.item")].find((e) => e.offsetHeight) || $("shelf");
     const st = first.getBoundingClientRect(), d = (n ? tb.bottom + 4 + n.offsetHeight + GAP : tb.bottom + GAP) - st.top; if (Math.abs(d) < .5) return;
