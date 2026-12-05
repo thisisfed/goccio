@@ -334,12 +334,14 @@
        low in the chat ran past its bottom edge, or the chat scrolled so the pills went off the top. Now an open menu always fits: no taller than
        the chat has room for under its pills, the chat moved just enough to show the pills and the whole menu, and the menu itself opened at
        your current choice (or the one after it, when yours is hidden) */
-    { const fitMenu = (m) => { const kit = m.previousElementSibling; if (!kit || !m.isConnected) return; const sr = sayEl.getBoundingClientRect();
+    /* (05/12/2026) "When I pick the brewer everything moves weirdly. Make it perfect": the menu scrolled itself into view, then this moved the
+       chat again, and again 250 ms later. Now one smooth move, once, and closing glides back to where the chat was */
+    { const fitMenu = (m, move) => { const kit = m.previousElementSibling; if (!kit || !m.isConnected) return; const sr = sayEl.getBoundingClientRect();
         m.style.maxHeight = Math.max(150, Math.min(300, Math.floor(sr.height - kit.offsetHeight - 28))) + "px";
         const c = m.querySelector("button.cur"), at = c && (c.offsetParent ? c : c.nextElementSibling); if (at) m.scrollTop = Math.max(0, at.offsetTop - (m.clientHeight - at.offsetHeight) / 2);
         const kr = kit.getBoundingClientRect(), mr = m.getBoundingClientRect(); let d = 0;
         if (kr.top < sr.top + 8) d = kr.top - sr.top - 8; else if (mr.bottom > sr.bottom - 8) d = Math.min(mr.bottom - sr.bottom + 8, kr.top - sr.top - 8);
-        if (d) sayEl.scrollTop += d; };
+        if (!move) return; m._y0 = sayEl.scrollTop; if (Math.abs(d) > 1) sayEl.scrollTo({ top: sayEl.scrollTop + d, behavior: "smooth" }); };
       /* (05/12/2026) "grind shouldn't be next to grams?": the recipe paired them only for a grind of up to 9 letters, so "Medium-coarse" fell to
          its own line. Any coffee then grind row (no note under either) is a pair now; a long grind breaks at its hyphen inside its column */
       const pairUp = () => { sayEl.querySelectorAll(".gb-prep > .gp-r").forEach((a) => { const b = a.nextElementSibling;
@@ -351,5 +353,5 @@
       const tasteGaps = () => { sayEl.querySelectorAll(".gb-taste .gb-askq:not([data-gq])").forEach((q) => { q.dataset.gq = "1";
         const t = q.textContent, m = /\n([^\n]+\?)\s*$/.exec(t); if (!m) return; q.textContent = t.slice(0, m.index);
         const s = document.createElement("span"); s.className = "gb-q"; s.textContent = m[1]; q.appendChild(s); }); };
-      try { new MutationObserver((ms) => { try { pairUp(); tasteGaps(); } catch (e) {} for (const r of ms) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("gb-menu")) { requestAnimationFrame(() => fitMenu(n)); setTimeout(() => fitMenu(n), 250); } })
+      try { new MutationObserver((ms) => { try { pairUp(); tasteGaps(); } catch (e) {} for (const r of ms) for (const n of r.addedNodes) if (n.nodeType === 1 && n.classList.contains("gb-menu")) { requestAnimationFrame(() => fitMenu(n, true)); setTimeout(() => fitMenu(n, false), 250); } })
         .observe(sayEl, { childList: true, subtree: true }); } catch (e) {} }
