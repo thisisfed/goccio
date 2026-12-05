@@ -223,3 +223,11 @@
     const soon = () => { if (!q) q = setTimeout(scan, 150); };
     document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("hf")) { set(t); sync(t); } }, true);
     addEventListener("resize", soon); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); [0, 600, 2000].forEach((t) => setTimeout(scan, t)); })();
+  /* (05/12/2026) "Make the horizontal menu go when the pills meet the Load 20 pill": stuck under the search bar, the kinds row (and a
+     line stuck under it) is pushed up and away by Load more as it comes up, 8 px apart, instead of lying over it */
+  (() => { let q = 0; const run = () => { q = 0; const t = $("coTabs"), m = $("shelfMore"); if (!t) return;
+      const stuck = [t, ...["askNote", "fyNote", "followNote"].map($).filter((x) => x && !x.hidden && x.offsetHeight && getComputedStyle(x).position === "sticky")];
+      let push = 0; if (m && m.offsetHeight && !m.hidden) { const top0 = parseFloat(getComputedStyle(t).top) || 0, low = Math.max(...stuck.map((x) => (parseFloat(getComputedStyle(x).top) || 0) + x.offsetHeight));
+        const r = t.getBoundingClientRect(), y = r.top + (t._push || 0); if (y <= top0 + 1) push = Math.max(0, low + 8 - m.getBoundingClientRect().top); }
+      if (push !== (t._push || 0)) { t._push = push; stuck.forEach((x) => { x.style.translate = push ? `0 ${-push}px` : ""; }); } };
+    const soon = () => { if (!q) q = requestAnimationFrame(run); }; addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); })();
