@@ -54,7 +54,7 @@
   if (theme === "auto") { sunFetch(); sunWatch(); }
   window.__theme = { get: () => theme, set: (t) => { theme = t; try { localStorage.setItem("v60.theme", t); } catch (e) {} applyTheme(t); } };   // Goccio's laser flips the look and puts it back
   // IT / EN: kept on this device, and the page reloads in the other language
-  if ($("langLink")) { const a = $("langLink"); if (LANG === "it") { a.textContent = "English"; a.lang = "en"; a.href = "/"; }
+  if ($("langLink")) { const a = $("langLink"); if (LANG === "it") { a.textContent = "🇬🇧"; a.lang = "en"; a.href = "/"; a.setAttribute("aria-label", "English"); a.title = "English"; }   /* (05/12/2026) the other language as its flag, in one pill */
     a.onclick = (e) => { e.preventDefault(); try { localStorage.setItem("v60.lang", LANG === "it" ? "en" : "it"); } catch (x) {} location.href = (LANG === "it" ? "/" : "/it/") + location.search; }; }
   if ($("langBtn")) { const b = $("langBtn"); if (LANG === "it") { b.textContent = "EN"; b.lang = "en"; b.setAttribute("aria-label", "English"); }
     const langT = b.textContent, langL = b.getAttribute("aria-label");

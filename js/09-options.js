@@ -124,6 +124,11 @@
       const gap = el.matches("section.sec") ? 0 : parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
       // the coffee list (27/11/2026): it lands exactly as it looks when you scroll there yourself. The day's heading sits stuck under
       // the top bar, its line where it always is, and the first coffee starts right on that line, nothing half hidden, not a pixel off
+      /* (05/12/2026) "Space under the horizontal menu always the same, and no overlapping": with the kinds row there, the list lands with the row
+         stuck at the top and its first thing (a note, the count or the first coffee) 8 px under it, as it sits when the page is at the top */
+      if (el.id === "shelves" && !center && !html.classList.contains("ro-page")) { const ct = $("coTabs"); if (ct && ct.offsetHeight && getComputedStyle(ct).position === "sticky") {
+        const n = ["askNote", "fyNote", "followNote", "shelfMeta"].map($).find((e) => e && !e.hidden && e.offsetHeight), f = [...document.querySelectorAll("#shelf article.item")].find((e) => e.offsetHeight);   // measured from the first coffee: a note can be stuck itself
+        if (f) return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.round(f.getBoundingClientRect().top + scrollY - ((parseFloat(getComputedStyle(ct).top) || 0) + ct.offsetHeight + 8 + (n ? n.offsetHeight + 8 : 0))))); } }
       if (el.id === "shelves" && !center) { const it = document.querySelector("#shelf .item"); if (it) {
         let g = [...document.querySelectorAll("#shelf .day-g")].filter((x) => x.compareDocumentPosition(it) & Node.DOCUMENT_POSITION_FOLLOWING).pop();   // a search's results have no day heading: their note at the top shows, as before
         let base = h; const tl = document.querySelector(".shelf-tools"); if (tl && tl.offsetHeight && getComputedStyle(tl).position === "sticky") base = Math.max(base, (parseFloat(getComputedStyle(tl).top) || h) + tl.offsetHeight);
