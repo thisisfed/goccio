@@ -45,7 +45,7 @@
       if (w && w.k === "bag") { const b = w.b; return window.__brewChat((b.url && shelf.find((x) => x.url === b.url)) || b); }
       if (w && w.k === "last") { const r = w.r || shelf.find((x) => x.url === mem.last.url); if (r) return window.__brewChat(r); }
       return window.__brewChat(); };   // several bags, or nothing to go back to: which coffee, your bags first
-    const hbPaint = () => { const box = document.querySelector(".wm-more .wm-ctas"), ask = $("wmFind"); if (!box || !ask) return; const w = hbWhat(); let b = $("wmBrew");
+    const hbPaint = () => { const box = document.querySelector(".wm-more .wm-ctas"), ask = $("wmFind"); if (!box || !ask) return; const w = null;   /* (05/12/2026) "When the brew pill appears above Ask Goccio and Scan I'd remove that feature": the home page stays Ask Goccio and Scan a bag; /?brew still works */ let b = $("wmBrew");
       if (!w) { if (b) b.remove(); box.classList.remove("has-brew"); ask.classList.add("wm-go"); ask.classList.remove("wm-bag"); return; }
       if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "wmBrew"; b.className = "btn wm-go"; b.onclick = hbGo; box.insertBefore(b, box.firstChild); }
       const tx = w.name ? T(`Brew ${w.name}`, `Prepara ${w.name}`) : T("Brew", "Prepara"); if (b.textContent !== tx) b.textContent = tx;
