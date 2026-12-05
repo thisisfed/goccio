@@ -135,7 +135,7 @@
         if (g && g.offsetHeight && getComputedStyle(g).position === "sticky") base = (parseFloat(getComputedStyle(g).top) || base) + g.offsetHeight; else g = null;
         // a search's results: the list's top line lands on the top bar's own line, so the two read as one and the note sits under it
         if (!g || html.classList.contains("ro-page")) { g = null; const sh = document.querySelector("#shelves > .sec-head"); if (sh && sh.getBoundingClientRect().height) { const pl = document.querySelector(".hero .wm-more"), pb = pl && pl.getBoundingClientRect().height ? Math.ceil(pl.getBoundingClientRect().bottom + scrollY - h) + 1 : 0;   /* (04/12/2026) "a pixel of the top pills still shows on the roaster page": the hero's pills end half a pixel under the bar: scrolled till they are under it */
-          return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.max(pb, Math.round(sh.getBoundingClientRect().top + scrollY - (h - 1))))); } }
+          return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.max(pb, Math.round(sh.getBoundingClientRect().top + scrollY - (html.classList.contains("ro-page") && document.querySelector("#askForm .ask-box") ? document.querySelector("#askForm .ask-box").getBoundingClientRect().bottom + 8 : h - 1))))); } }
         if (g) return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.round(it.getBoundingClientRect().top + scrollY - base))); } }
       return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.round(center ? r.top + scrollY - (innerHeight - r.height) / 2 : r.top + scrollY - (h - 3) - gap))); };
     const put = (y) => { const sb = html.style.scrollBehavior; html.style.scrollBehavior = "auto"; window.scrollTo(0, y); html.style.scrollBehavior = sb; };
