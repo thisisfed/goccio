@@ -153,3 +153,21 @@
     e.preventDefault(); e.stopPropagation(); const y0 = card.getBoundingClientRect().top;
     document.querySelectorAll("#shelf > .item.it-open").forEach((x) => { if (x !== card) x.classList.remove("it-open"); });
     card.classList.toggle("it-open", !open); const dy = card.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy); } catch (err) {} }, true);
+  /* (05/12/2026) "First coffee in the list always toggled open": whenever the list is drawn (a kind of coffee, a search, the next day), its first
+     coffee comes open; the others folded. Closing it keeps it closed until the list is drawn again */
+  { const sh = $("shelf"); let first = null; const openFirst = () => { const it = sh && sh.querySelector(":scope > .item"); if (!it || it === first) return; first = it;
+      if (!sh.querySelector(":scope > .item.it-open")) it.classList.add("it-open"); };
+    if (sh) { new MutationObserver(openFirst).observe(sh, { childList: true }); openFirst(); } }
+/* (05/12/2026) "Don't show the cut pill in the row below Ask Goccio and Scan a bag, so you can actually see the arrow; as soon as I scroll
+   or tap the arrow, that pill appears at the right distance from For you": until the row is first moved, a pill that would run under the
+   arrow is left out (its room kept, so nothing shifts when it comes back) */
+(() => { const nav = document.getElementById("coTabs"), row = nav && nav.querySelector(".co-in"); if (!row) return;
+  let fresh = true;
+  const fit = () => { if (!fresh) return; const ar = nav.querySelector(".co-more:not(.co-less)"), sv = ar && ar.querySelector("svg"), lim = (sv && ar.offsetParent !== null ? sv.getBoundingClientRect().left - 4 : nav.getBoundingClientRect().right);
+    for (const b of row.children) b.classList.toggle("co-hid", b.getBoundingClientRect().right > lim + .5); };
+  const wake = () => { if (!fresh) return; fresh = false; for (const b of row.querySelectorAll(".co-hid")) b.classList.remove("co-hid"); };
+  row.addEventListener("scroll", () => { if (row.scrollLeft > 2) wake(); }, { passive: true });
+  row.addEventListener("touchmove", wake, { passive: true });
+  nav.addEventListener("pointerdown", (e) => { if (e.target.closest(".co-more")) wake(); }, true);
+  addEventListener("resize", fit); new MutationObserver(fit).observe(row, { childList: true, subtree: true, characterData: true });
+  fit(); requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(fit); })();
