@@ -666,3 +666,11 @@ html body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p.buy-p.buy
   html body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p.buy-p.buy-p.buy-p:not(.ro-all):has(.buy-pr):is(:hover, :focus-visible) > .buy-pr.buy-pr.buy-pr { opacity: 0; }
 }
 html body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p.buy-p.buy-p.buy-p:not(.ro-all):has(.buy-pr) > .sr-x { position: absolute; }
+/* (06/12/2026) "When stuff scrolls past search bar make it vanish gradually but fast": what scrolls up under the top bar is gone behind it, and
+   fades out over the 16 px just under it (under the stuck tabs when they are pinned, as the tabs are then the bar's lower edge). At the top of
+   the page nothing changes. The 14 px haze of 06/12 under the tabs becomes this band */
+html body header.top::before { content: ""; position: absolute; z-index: -1; left: calc(50% - 50vw); right: calc(50% - 50vw); top: -8px; bottom: -16px; pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 16px), color-mix(in srgb, var(--bg) 0%, transparent) 100%); opacity: 0; transition: opacity .12s ease; }
+html.scrolled body header.top::before { opacity: 1; }
+html body #shelves #coTabs#coTabs::after { display: block !important; z-index: -1; top: -12px !important; height: calc(100% + 28px) !important;
+  background: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 16px), color-mix(in srgb, var(--bg) 0%, transparent) 100%) !important; transition: opacity .12s ease; }
