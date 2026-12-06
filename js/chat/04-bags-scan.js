@@ -8,7 +8,7 @@
         /* (03/12/2026) "show the widget as the coffee in the coffees list. Roast level as a tag": the roast sits with the other tags (the
            bag's own roast when you've said it, else the roaster's), no more "Roaster ( Light roast )" */
         const rk = (() => { try { return bagRoastKey(r) || L.roast || ""; } catch (e) { return L.roast || ""; } })();
-        const bits = [L.origin ? originTag(L.origin, L.region) : "", L.process ? tg(esc(tr(L.process)), procTone(L.process)) : "", L.variety && !/^\s*\d+\s?(?:g|gr|kg|oz|lb)\b/i.test(L.variety) ? varietyTag(L.variety) : "", roastTag({ roast: rk })].filter(Boolean);
+        const bits = [L.origin ? originTag(L.origin, L.region) : "", L.process ? tg(esc(((x) => x.charAt(0).toUpperCase() + x.slice(1))(String(tr(L.process)))), procTone(L.process)) : "", L.variety && !/^\s*\d+\s?(?:g|gr|kg|oz|lb)\b/i.test(L.variety) ? varietyTag(L.variety) : "", roastTag({ roast: rk })].filter(Boolean);
         if (!bits.length) return null; const p0 = document.createElement("span"); p0.className = "item gd-tags"; p0.innerHTML = `<span class="tags">${bits.join("")}</span>`; return p0; } catch (e) { return null; } };
     /* (03/12/2026) "roaster and coffee name big": the list's own line, "Roaster: Name.", the roaster in the accent */
     /* (04/12/2026) the chat's coffee card names it as the list does: the 27/11 sentence (window.__sentence) */

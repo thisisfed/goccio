@@ -602,7 +602,7 @@
       // what the coffee is: plain text, never pills (pills are things you can tap)
       const tg = (t, c = "") => `<span class="tg${c ? " " + c : ""}">${t}</span>`;
       const tagBits = [
-        r.process ? tg(esc(tr(r.process)), procTone(r.process)) : tg(LANG === "it" ? "Processo non indicato" : "Process not listed", "miss p-none"),
+        r.process ? tg(esc(((x) => x.charAt(0).toUpperCase() + x.slice(1))(String(tr(r.process)))), procTone(r.process)) : tg(LANG === "it" ? "Processo non indicato" : "Process not listed", "miss p-none"),
         r.variety && !/^\s*\d+\s?(?:g|gr|kg|oz|lb)\b/i.test(r.variety) ? varietyTag(r.variety) : tg(LANG === "it" ? "Varietà non indicata" : "Variety not listed", "miss v-none"),   // a bag size read as the variety ("250g") is not shown; unknown says so, as the process does (27/11/2026)
         roastTag(r),   /* (03/12/2026) back in the list, only where the roaster states the roast; an unstated roast shows nothing */
       ];
