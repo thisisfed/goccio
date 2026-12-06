@@ -120,6 +120,12 @@
     if (/£/.test(own)) return n0 || null;
     if (ccy === "GBP") return /kr|€|\$|chf|zł|kč|¥|eur|sek|dkk|nok|usd|czk|pln|vnd|₫|jpy|aud|cad|nzd|sgd|myr|krw|₩|\brp\b|idr|thb|฿/i.test(own) ? null : n0 && n0 < 1000 ? n0 : null;   // a price in another money the shop's currency doesn't say: no guess
     const g = r._p100 != null && r.bag_g ? r._p100 * r.bag_g / 100 : n0 && k0 ? n0 * k0 : null; return g != null && g < 1000 ? g : null; };   // a bag over £1,000 is a misread price, not a bag
+  /* (06/12/2026) first-visit pass: "fruity v60" gave 25,327 of 33,644 coffees, which reads as a search that doesn't filter: one apple beside
+     chocolate and brown sugar counted as fruity. A taste family that more than half of all coffees have a touch of (fruit, today) asks for
+     more: at least half of the coffee's own notes must be of that family. The other families (floral, nutty, chocolatey) stay as they were */
+  const askBroadSeen = new Map();
+  const askBroad = (t) => { if (t.hay) return false; const k = t.list.join(" ") + "|" + shelf.length; if (askBroadSeen.has(k)) return askBroadSeen.get(k);
+    let n = 0; shelf.forEach((r) => { const tx = tasteText(r); if (t.list.some((w) => tx.includes(w))) n++; }); const v = n > shelf.length / 2; askBroadSeen.set(k, v); return v; };
   function askScore(want) {
     const W = { taste: 3, proc: 2, roast: 2, land: 2.5, word: 2.5, fresh: 1, treat: 1.5, cheap: 1.5, filter: 1 };
     return (r) => {
@@ -132,9 +138,12 @@
       let s = 0.01, asked = 0;
       const notes = tasteText(r); let bonus = 0;
       const own = [r.name, r.origin, r.region, r.variety, r.process].join(" ").toLowerCase().replace(/geisha/g, "gesha");
-      want.tastes.forEach((t) => { asked += W.taste; if (t.list.some((w) => notes.includes(w) || (t.hay && own.includes(w)))) { s += W.taste;
+      want.tastes.forEach((t) => { asked += W.taste; if (t.list.some((w) => notes.includes(w) || (t.hay && own.includes(w)))) {
+        const ns = Array.isArray(r.notes) ? r.notes : [], share = ns.length ? ns.filter((n) => t.list.some((w) => String(n).toLowerCase().includes(w))).length / ns.length : 0;
+        if (ns.length && share < 0.5 && askBroad(t)) return;   // (06/12/2026) "fruity" must mean fruity: see askBroad
+        s += W.taste;
         // the more of its notes fit the taste, the higher it sits: all fruit beats one plum beside chocolate and walnut
-        const ns = Array.isArray(r.notes) ? r.notes : []; if (ns.length) bonus += W.taste * 0.2 * ns.filter((n) => t.list.some((w) => String(n).toLowerCase().includes(w))).length / ns.length; } });
+        if (ns.length) bonus += W.taste * 0.2 * share; } });
       if (want.proc) { asked += W.proc; const b = bucket(r.process); if (b === want.proc) s += W.proc; }
       if (want.roast) { asked += W.roast; const rr = roastRank(r), aim = { vlight: 0, light: 1, medium: 2, dark: 3.5 }[want.roast];
         if (rr != null) s += Math.max(0, W.roast - Math.abs(rr - aim) * 0.9); else if (want.roast !== "dark" && r.roast_for !== "espresso") s += W.roast * 0.3; }
