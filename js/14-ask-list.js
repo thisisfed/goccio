@@ -729,7 +729,7 @@
             // called, how it tastes. On a roaster's page the roaster drops out; no notes, just the first line
             const roL = `<span class="s-f">${esc(String(r.roaster).replace(/[\s.!:]+$/, "") + ("")   /* (02/12/2026) "Remove city in coffees list" */).replace(/ (\S{1,3})$/, "\u00a0$1").replace(/(\S+)$/, '<span class="s-fe">$1:</span>')}</span> `;   /* a short last word ("Co", "Ltd") never sits alone on its line (29/11/2026): "Ouseburn / Coffee Co:" */   /* plain text, not a link (27/11/2026): the first line in one colour */
             // (04/12/2026) the 27/11 sentence again (sentenceHTML)
-            return `<p class="name sent ss">${sentenceHTML(r, { name: nm, heading: true, tastes: real ? sentenceNotes(ns) : [] })}</p>${""   /* (06/12/2026) "Hide notes in small text": a guessed line is not shown */}`; })()}
+            return `<p class="name sent ss">${sentenceHTML(r, { name: nm, heading: true, colour: false   /* (06/12/2026) "Coffee cards back to greys, colours only tags on top" */, tastes: real ? sentenceNotes(ns) : [] })}</p>${""   /* (06/12/2026) "Hide notes in small text": a guessed line is not shown */}`; })()}
           ${cardPrice(r)}
         </div>
         <div class="r${rowOpen.has(rowKey(r)) ? " more-open" : ""}">
