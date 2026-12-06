@@ -301,7 +301,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   // (06/12/2026) "Keep the search bar right in the middle of the page, always": the bar is fixed at the middle of the screen, the hero (Goccio,
   // his name and line) slides so it ends 16 px over the bar, and Ask Goccio lives in the footer, pinned at the bottom
   let hsY = 0, mhDy = 0, dropK = null;
-  const place = () => { const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(innerHeight / 2 - 21.5);
+  const place = () => { const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(innerHeight / 2 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pill-h")) || 50) / 2);
     H.style.setProperty("--mh-top", top + "px"); H.style.setProperty("--mh-left", Math.round((innerWidth - w) / 2) + "px"); H.style.setProperty("--mh-w", w + "px");
     if (hs) { const tl = [...hs.querySelectorAll(".wm-screen p, .wm-screen h1, .wm-screen svg")].filter((e) => e.offsetParent && !e.closest(".wm-ctas")).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
       // (06/12/2026) "it shouldn't be moving up and down": only ever moved by what is off by more than a pixel, never reset and re-measured
