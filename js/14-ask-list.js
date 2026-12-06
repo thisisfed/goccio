@@ -562,7 +562,9 @@
       { const st = wordAt(q), hayOf = (r) => [r.roaster, r.name, r.origin, r.region, r.variety].join(" "); const a0 = [], b0 = []; list.forEach((r) => (st.test(hayOf(r)) ? a0 : b0).push(r));
         // (30/11/2026: "kolo" showed every Danish "Økologisk") a search that names a roaster, from a word's start, keeps to the words that start so
         if (a0.length && a0.some((r) => st.test(r.roaster || ""))) { list = a0; b0.length = 0; }
-        startFirst = a0.length && b0.length ? new Map([...a0.map((r) => [r, 2]), ...b0.map((r) => [r, 1])]) : null; } }   // names that start as typed come first, those that only hold it after; near-misses only when nothing does
+        // (06/12/2026: "clim" showed Pirates of Coffee's "...Natural Climate Control" among Climpson & Sons) a roaster whose name starts as typed comes before a coffee whose name only holds a word that does
+        const ro = a0.filter((r) => st.test(r.roaster || ""));
+        startFirst = (a0.length && b0.length) || (ro.length && ro.length < a0.length) ? new Map([...a0.map((r) => [r, ro.includes(r) ? 3 : 2]), ...b0.map((r) => [r, 1])]) : null; } }   // names that start as typed come first, those that only hold it after; near-misses only when nothing does
     else { askWant = null; askRank = null; }
     if (shelfV !== "all") list = list.filter(shelfFit());
     if (shelfO === "light") list = list.filter(isLight);
