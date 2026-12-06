@@ -327,7 +327,15 @@
             mv.innerHTML = `<p class="mp-say" aria-live="polite">${all}</p><svg viewBox="${x0 - 1} ${y0 + 0.2} ${x1 - x0 + 2} ${y1 - y0 + 0.6}" role="img" aria-label="${it ? "Mappa delle torrefazioni nel mondo" : "World map of roasters"}"><path class="mp-land" d="${d}"/>${dots}</svg>`
               .replace("</svg>", `<circle class="mp-hi" r="0" cx="-9" cy="-9"></circle></svg>`) + `<ol class="mp-list">${rows.map((r, i) => `<li><button type="button" data-c="${r.c}"><span class="mp-r">${String(i + 1).padStart(2, "0")}</span><span class="mp-c">${esc(r.name)}</span><span class="mp-k">${fmt(r.n)}</span></button></li>`).join("")}</ol>`;
             const say = mv.querySelector(".mp-say"), sel = (c) => { pick = c; mv.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); { const hi = mv.querySelector(".mp-hi"); if (hi) hi.classList.remove("on"); }
+              mv.querySelectorAll(".mp-cities").forEach((e) => e.remove());
               const r = rows.find((x) => x.c === c); if (!r) { say.innerHTML = all; return; }
+              /* (06/12/2026) "if I click the country it shows the cities?": under the country's pill, a pill for each of its cities with
+                 roasters, most first; a city's pill searches the list for it */
+              if (pinned === c) { const cm = new Map(); shelf.forEach((x) => { if (x.roaster_country !== c || !x.roaster) return; const ct = String(x.roaster_city || "").trim(); if (!ct) return; (cm.get(ct) || cm.set(ct, new Set()).get(ct)).add(x.roaster); });
+                const cs = [...cm].map(([ct, set]) => [ct, set.size]).sort((a2, b2) => b2[1] - a2[1] || a2[0].localeCompare(b2[0]));
+                const li0 = mv.querySelector(`.mp-list [data-c="${c}"]`); if (cs.length && li0) { const li = document.createElement("li"); li.className = "mp-cities";
+                  li.innerHTML = cs.map(([ct, n]) => `<button type="button" class="mp-city" data-city="${esc(ct)}"><span class="mp-c">${esc(typeof cityL === "function" ? cityL(ct) : ct)}</span><span class="mp-k">${fmt(n)}</span></button>`).join("");
+                  li0.closest("li").after(li); } }
               mv.querySelectorAll(`.mp-list [data-c="${c}"]`).forEach((e) => e.classList.add("on"));
               /* (03/12/2026) "The hover Europe map needs a look at": the dots never move in the page (moving one replayed its pop and shuffled
                  Europe); a white copy drawn on top marks the one picked */
@@ -387,7 +395,9 @@
             const near = (e) => { const [px, py] = pt(e);
               let best = null, bd = Infinity; rows.forEach((r) => { const rr2 = R(r.n) * zs, dc = Math.hypot(r.x - px, r.y - py); if (dc > rr2 + 1.5 * (zoomed ? 0.4 : 1)) return; const sc = dc / Math.max(zoomed ? 0.3 : 1, rr2); if (sc < bd) { bd = sc; best = r.c; } }); return best; };
             { const wb = document.createElement("button"); wb.type = "button"; wb.className = "mp-world"; wb.textContent = it ? "Mondo" : "World"; wb.onclick = (e) => { e.stopPropagation(); zoomOut(); sel(pinned = null); }; sv.after(wb); }   /* the dot whose centre is nearest for its size: a small one inside a big one can be picked */
-            mv.onclick = (e) => { if (dragged) { dragged = false; if (e.target.closest("svg")) return; } const li = e.target.closest(".mp-list [data-c]"); if (li) { pinned = li.dataset.c === pinned ? null : li.dataset.c; const r0 = pinned && rows.find((x) => x.c === pinned); if (r0) zoomIn(r0.x, r0.y); else if (zoomed) zoomOut(); setTimeout(() => sel(pinned), 0); if (pinned) jumpTo($("shelves")); return; }
+            mv.onclick = (e) => { if (dragged) { dragged = false; if (e.target.closest("svg")) return; }
+              { const cb = e.target.closest(".mp-city"); if (cb) { const a = $("askIn"); try { mt.click(); } catch (x) {} a.value = cb.dataset.city; a.dispatchEvent(new Event("input", { bubbles: true })); setTimeout(() => jumpTo($("shelves")), 60); return; } }
+              const li = e.target.closest(".mp-list [data-c]"); if (li) { pinned = li.dataset.c === pinned ? null : li.dataset.c; const r0 = pinned && rows.find((x) => x.c === pinned); if (r0) zoomIn(r0.x, r0.y); else if (zoomed) zoomOut(); setTimeout(() => sel(pinned), 0); return; }   /* (06/12/2026) a country's tap shows its cities under it: the page stays on the map; a city's tap goes to the list */
               if (!e.target.closest("svg")) return; const [px, py] = pt(e);
               if (!zoomed && crowd(px, py) >= 2) { zoomIn(px, py); pinned = null; sel(null); return; }   /* crowded: in first, then pick */
               const c = near(e); if (!c || c === pinned) { if (zoomed) zoomOut(); pinned = null; sel(null); return; }
