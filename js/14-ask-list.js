@@ -424,7 +424,7 @@
     const tc = !tc0 || o.colour === false ? tc0 : (() => { const cs = ts.map((t, i) => { const w = String(t).replace(/[\s.!:]+$/, ""), w1 = i ? w : w.charAt(0).toUpperCase() + w.slice(1), c = noteColour(w.replace(/&[a-z#0-9]+;/gi, "'"));
         return c ? `<span class="nc" style="--nc:${c}">${w1}</span>` : w1; });   /* each note in its own colour; the commas and "and" stay grey */
       return cs.length > 1 ? cs.slice(0, -1).join(", ") + and + cs[cs.length - 1] : cs[0]; })();
-    return `${roH ? `<span class="ss-f">${roH}<span class="ss-c">:</span></span> ` : ""}<span class="ss-n"${o.heading ? ' role="heading" aria-level="3"' : ""}>${nameH}</span><span class="ss-d ss-on">.</span>${tc ? `<span class="ss-t ss-tb">${tc}.</span>` : ""}`; };
+    return `${roH ? `<span class="ss-f">${roH}</span> ` : ""}<span class="ss-n"${o.heading ? ' role="heading" aria-level="3"' : ""}>${nameH}</span><span class="ss-d ss-on">.</span>${tc ? `<span class="ss-t ss-tb">${tc}.</span>` : ""}`; };
   // the notes a sentence names: three, the concrete ones first, in the roaster's order, lower case after the first word
   const sentenceNotes = window.__sentenceNotes = (ns) => { const low = (n) => String(n).trim().split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
     const nt = (ns || []).filter((n) => n && !/^(coarse|medium|fine|extra fine|whole ?beans?|ground|percolator|cafeti[eè]re|plunger|french press|moka( pot)?|stovetop|aeropress|chemex|espresso|filter)$/i.test(String(n).trim()));
