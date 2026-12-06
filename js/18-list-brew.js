@@ -230,4 +230,4 @@
       let push = 0; if (m && m.offsetHeight && !m.hidden) { const top0 = parseFloat(getComputedStyle(t).top) || 0, low = Math.max(...stuck.map((x) => (parseFloat(getComputedStyle(x).top) || 0) + x.offsetHeight));
         const r = t.getBoundingClientRect(), y = r.top + (t._push || 0); if (y <= top0 + 1) push = Math.min(low + 8, Math.max(0, low - m.getBoundingClientRect().top)); }   /* (05/12/2026) "goes too far: make it go when exactly on top of Load more": it moves from the moment they touch, no sooner, no further than out of sight */
       if (push !== (t._push || 0)) { t._push = push; stuck.forEach((x) => { x.style.translate = push ? `0 ${-push}px` : ""; }); } };
-    const soon = () => { if (!q) q = requestAnimationFrame(run); }; addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); })();
+    /* (06/12/2026) the browser does this now, fluidly (css/14-old-look.css: the shelf ends at Load more) */ void run; })();
