@@ -175,6 +175,7 @@
        by just what is missing, never so far that the card's top goes under the pills stuck at the top */
     let h1 = 0; if (!open) { card.classList.add("it-open"); h1 = card.offsetHeight; card.classList.remove("it-open"); }
     glide(card, !open);
+    if (!open) try { const bi = card.querySelector(".r > .btn[data-i]"); if (bi && window.__tapCoffee) window.__tapCoffee(shelf[+bi.dataset.i]); } catch (er) {}   /* (06/12/2026) an opened coffee is remembered for what it is: see interleave (js/13-list.js) */
     if (h1) { const bar = document.querySelector(".top-in"), tabs = $("coTabs"), floor = (bar ? bar.getBoundingClientRect().bottom : 56) + (tabs ? tabs.offsetHeight : 44) + 16;
       const by = Math.min(y0 + h1 + 12 - innerHeight, y0 - floor); if (by > 1) window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" }); } } catch (err) {} }, true);
   /* (05/12/2026) "First coffee in the list always toggled open": whenever the list is drawn (a kind of coffee, a search, the next day), its first
