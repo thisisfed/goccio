@@ -1122,7 +1122,10 @@ html.has-q body footer :is(.fcol, .fcol3) { display: none !important; }
 html.has-q body main.page { min-height: 0 !important; }
 /* (06/12/2026) "When I refresh, Goccio, the bar and everything straight in place, no moving up and down": the home page cannot scroll, and its
    hero and bar show only once placed (html.mh-ready, at the latest 2.5 s in) */
-html.mini-home, html.mini-home body { overflow: hidden !important; overscroll-behavior: none; height: 100%; }
+/* (06/12/2026) "pull down to refresh on a phone": the page is no taller than the screen (so it has nothing to scroll and nothing moves), but
+   it is not locked either, so the phone's own pull to refresh works from the top */
+html.mini-home { overflow-y: auto !important; overscroll-behavior-y: auto !important; }   /* set on the page itself, so the body's clip below stays the body's */
+html.mini-home body { height: 100dvh !important; max-height: 100dvh !important; overflow: clip !important; overscroll-behavior-y: auto !important; }
 html.mini-home:not(.mh-ready) body :is(.hero-sec, header.top) { visibility: hidden !important; }
 /* (06/12/2026) option 2: the name at the size of a coffee's title in its card (38 px), Goccio still big above it */
 html.mini-home body .wm-screen :is(p.wordmark.wordmark, #wm) { font-size: calc(var(--fs-big, 44px) * 1.618) !important;   /* (06/12/2026) the golden ratio of a coffee's name: 71.192 px on a laptop, 61.5 px on a phone */   /* (06/12/2026) the same size as a coffee's name in the list: 38 px on a phone, 44 px wider */
@@ -1152,3 +1155,4 @@ html body #askForm .ask-hints .ah.ah-rc .ah-x svg { width: 11px; height: 11px; }
 /* (06/12/2026) "no border, as part of the bigger pill": the x has no ring of its own */
 html body #askForm .ask-hints .ah.ah-rc .ah-x { box-shadow: none !important; }
 @media (min-width: 561px) { html.mini-home body .wm-screen > .hero-drop.hero-drop.hero-drop { translate: 0 -97px !important; } }   /* 8 px over the bigger name, as on a phone */
+html.mini-home body .botnav { display: none !important; }
