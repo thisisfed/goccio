@@ -62,7 +62,7 @@ const isMe = () => /(?:^|;\s*)goccio_me=1(?:;|$)/.test(document.cookie), meShow 
 $("meBt").onclick = () => { document.cookie = isMe() ? "goccio_me=; path=/; max-age=0; secure; samesite=lax" : "goccio_me=1; path=/; max-age=157680000; secure; samesite=lax"; meShow(); };
 meShow();
 (async () => {
-  const [ta, u, rel, ros] = await Promise.all([get("/api/taste?stats=1"), get("/api/count?stats=1"), get("/data/releases.json"), get("/data/roasters.json")]);
+  const [ta, u, rel, ros] = await Promise.all([get("/health/api/taste?stats=1"), get("/health/api/count?stats=1"), get("/data/releases.json"), get("/data/roasters.json")]);
   $("when").textContent = `Read ${new Date().toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}.`;
   const tot = (rows, k) => (rows || []).filter((r) => r.kind === k).reduce((t, r) => t + r.n, 0);
   const brews30 = u && u.db ? tot(u.month, "brew") : 0;
