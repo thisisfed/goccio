@@ -14,6 +14,9 @@
   const hasBag = (r) => bags.some((b) => b.id === bagId(r));
   // one short line over the bottom bar that goes by itself
   function toast(t) { let n = document.getElementById("toast"); if (!n) { n = document.createElement("p"); n.id = "toast"; n.setAttribute("role", "status"); document.body.appendChild(n); }
+    /* (06/12/2026) "these notifications at the top, behind the sticky horizontal menu, always": the note slides down from under whatever is
+       stuck to the top of the screen (the bar and, once scrolled, the row of kinds) */
+    try { let b = 0; document.querySelectorAll("body *").forEach((x) => { if (x === n || !x.offsetHeight) return; const ps = getComputedStyle(x).position; if (ps !== "sticky" && ps !== "fixed") return; const r = x.getBoundingClientRect(); if (r.top <= 2 && r.bottom < innerHeight * .4 && r.bottom > b) b = r.bottom; }); n.style.setProperty("--toast-top", Math.round(b) + "px"); } catch (e) {}
     n.textContent = t; n.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove("on"), 4500); }
   window.__bagAdd = (r) => { try { if (!hasBag(r)) toggleBag(r); return bags.find((b) => b.id === bagId(r)) || null; } catch (e) { return null; } };
   window.__bagHas = (r) => { try { return hasBag(r); } catch (e) { return false; } };
