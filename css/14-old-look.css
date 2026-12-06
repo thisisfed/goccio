@@ -369,7 +369,7 @@ html body footer p.foot-links.foot-links > a { margin: 0 !important; }
 html body #shelves #coTabs#coTabs .co-in > button.xmas-tab:not([aria-pressed="true"]), html[data-theme] body #shelves #coTabs#coTabs .co-in > button.xmas-tab:not([aria-pressed="true"]) { color: var(--ink) !important; }
 html body #coTabs .xmas-tab::before, html body #coTabs .xmas-tab::after, html[data-theme] body #coTabs .xmas-tab::before, html[data-theme] body #coTabs .xmas-tab::after { display: none !important; content: none !important; }
 /* (05/12/2026) "Load 20 more 8 px under the last coffee, as long as that widget, the text centred" */
-html:not(.mine) body #shelves #shelfMore#shelfMore { margin-top: -14px !important; width: 100% !important; max-width: none !important; justify-self: stretch !important; justify-content: center !important; text-align: center !important; box-sizing: border-box; }
+html:not(.mine) body #shelves #shelfMore#shelfMore { margin-top: -40px !important; width: 100% !important; max-width: none !important; justify-self: stretch !important; justify-content: center !important; text-align: center !important; box-sizing: border-box; }
 @media (min-width: 900px) { html:not(.mine) body #shelves #shelfMore#shelfMore { width: calc((100% - 16px) / 3) !important; justify-self: center !important; } }
 /* "Remove the two gradients left and right of the horizontal menu": the row's ends are cut clean, and its arrow sits on nothing */
 html body #coTabs.co-tabs .co-more, html body #coTabs.co-tabs .co-more.co-less { background: none !important; }
@@ -589,3 +589,31 @@ html body .hero .wm-screen.wm-screen.wm-screen { padding-bottom: 16px !important
    Now 8, as between the messages */
 html:not(.brew-in) body #gdTalk.gd-talk #gdSay#gdSay { padding-bottom: 0 !important; margin-bottom: -2px !important; }
 html body #gdSay #gdChips#gdChips { margin-top: 0 !important; margin-bottom: 0 !important; }
+/* (06/12/2026) "you click Brew and the widget expands in height to give space to brewing instructions": brewing from the list happens inside
+   the coffee's own card. The chat's sheet is moved into the card (js: window.__brewHereEl) and shown as part of it: a line, then only the brew
+   card, at the card's own padding. The page itself never moves, nothing is laid over it */
+html.brew-here body .gd-scrim, html.brew-here body .gd-freeze { display: none !important; }
+html.brew-here body #shelf .item.it-brewing > #gdTalk.gd-talk { position: static !important; inset: auto !important; transform: none !important; translate: none !important; width: auto !important; height: auto !important; max-height: none !important; min-height: 0 !important; margin: 18px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; z-index: auto !important; display: block !important; opacity: 1 !important; overflow: visible !important; grid-column: 1 / -1; order: 99; flex: 0 0 100%; --gd-card: transparent; }
+html.brew-here body #shelf .item.it-brewing > #gdTalk :is(.gd-head, .gd-ask, #gdX, .gd-x, .gd-hint) { display: none !important; }
+html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay#gdSay { position: static !important; height: auto !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 8px !important; }
+html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay > :not(.gd-brew):not(#gdChips) { display: none !important; }
+html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay > .gd-brew.gd-bag { display: none !important; }
+html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag):not(:last-of-type) { display: none !important; }
+html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag) { background: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; max-width: none !important; width: 100% !important; }
+html.brew-here body #shelf .item.it-brewing > .r > .btn[data-i] { background: var(--pill) !important; color: var(--ink) !important; }
+html.brew-here body :is(#coffee, #recipe, #dock, .botnav, .outro) { display: none !important; }
+html.brew-here body #shelf .item.it-brewing > .r > .btn.btn[data-i] { background: var(--pill) !important; color: var(--ink) !important; }
+html.brew-here body #shelves #shelf#shelf > .item.item.it-open.it-brewing > .r > .btn.btn[data-i] { background: var(--pill) !important; color: var(--ink) !important; }
+/* (06/12/2026) Roasters A–Z: every letter in a card of its own, like every other widget */
+html body #roView .ro-az > li.ro-g { display: block; box-sizing: border-box; margin: 0 0 8px !important; padding: 18px !important; border-radius: 21.5px; background: var(--wash); list-style: none; }
+html body #roView .ro-az > li.ro-g > .L { display: block; margin: 0 0 8px; padding: 0; border: 0; color: var(--ink); }
+html body #roView .ro-az > li.ro-g > ul { margin: 0; padding: 0; list-style: none; }
+html body #roView .ro-az > li.ro-g > ul > li { margin: 0; padding: 0; }
+/* (06/12/2026) the coffee cards on a phone rise into place as they come up from the bottom: tied to the scroll, still once fully in view,
+   none for anyone who turns motion off or on browsers without scroll-linked animation */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes gc-rise { from { opacity: .35; transform: translateY(28px) scale(.97); } to { opacity: 1; transform: none; } }
+    html body #shelf .item:not(.it-open):not(.it-brewing):not(.brewing) { animation: gc-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
