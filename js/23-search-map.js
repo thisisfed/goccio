@@ -320,6 +320,14 @@
           const draw = () => { if (!geo) return; drawnN = shelfPart ? -1 : shelf.length;
             const by = new Map(); shelf.forEach((r) => { const c = r.roaster_country; if (!c || !geo.cc[c] || !r.roaster) return; (by.get(c) || by.set(c, new Set()).get(c)).add(r.roaster); });
             const rows = [...by].map(([c, set]) => ({ c, n: set.size, name: (it ? geo.it : geo.en)[c] || c, x: geo.cc[c][0], y: geo.cc[c][1] })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+            /* (06/12/2026) "zoomed in, make the blue ones always fit in the map's dot grid, even if slightly off the exact place": each country's
+               dot sits on the centre of the nearest land dot, the biggest first; one already taken (small neighbours) moves to the next nearest */
+            { const land = new Set(); geo.land.forEach((row, y) => { if (!row) return; row.split(" ").forEach((run) => { const [s0, len] = run.split(".").map(Number); for (let x = s0; x < s0 + len; x++) land.add(x + "," + y); }); });
+              const used = new Set();
+              rows.forEach((r) => { const fx = Math.floor(r.x), fy = Math.floor(r.y); let best = null, bd = 1e9;
+                for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const k = (fx + dx) + "," + (fy + dy); if (used.has(k)) continue;
+                  const d = (fx + dx + 0.5 - r.x) ** 2 + (fy + dy + 0.5 - r.y) ** 2 + (land.has(k) ? 0 : 6); if (d < bd) { bd = d; best = [fx + dx, fy + dy]; } }
+                if (best) { used.add(best[0] + "," + best[1]); r.x = best[0] + 0.5; r.y = best[1] + 0.5; } }); }
             const total = rows.reduce((a, r) => a + r.n, 0), R = (n) => 0.5 + 0.17 * Math.sqrt(n);
             let d = "", x0 = geo.cols, x1 = 0, y0 = geo.rows, y1 = 0; const rr = 0.3; geo.land.forEach((row, y) => { if (!row) return; y0 = Math.min(y0, y); y1 = Math.max(y1, y); row.split(" ").forEach((run) => { const [s0, len] = run.split(".").map(Number); x0 = Math.min(x0, s0); x1 = Math.max(x1, s0 + len); for (let x = s0; x < s0 + len; x++) d += `M${x + 0.5 - rr} ${y + 0.5}a${rr} ${rr} 0 1 0 ${rr * 2} 0a${rr} ${rr} 0 1 0 ${-rr * 2} 0`; }); });
             const dots = rows.map((r, i) => `<circle class="mp-dot" data-c="${r.c}" cx="${r.x}" cy="${r.y}" r="${R(r.n).toFixed(2)}" tabindex="0" role="button" aria-label="${esc(r.name)}: ${r.n}" style="animation-delay:${(0.25 + Math.min(i, 60) * 0.018).toFixed(3)}s"></circle>`).join("");
