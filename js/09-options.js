@@ -126,6 +126,9 @@
       // the top bar, its line where it always is, and the first coffee starts right on that line, nothing half hidden, not a pixel off
       /* (05/12/2026) "Space under the horizontal menu always the same, and no overlapping": with the kinds row there, the list lands with the row
          stuck at the top and its first thing (a note, the count or the first coffee) 8 px under it, as it sits when the page is at the top */
+      /* (06/12/2026) "Gap on top of world title too big, 8 px": the map lands with its title 8 px under the stuck kinds row, as a list's first coffee */
+      if (el.id === "shelves" && !center && html.classList.contains("map-on")) { const ct = $("coTabs"), ms = document.querySelector(".map-view .mp-say"); if (ct && ct.offsetHeight && ms && ms.offsetHeight && getComputedStyle(ct).position === "sticky")
+        return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.round(ms.getBoundingClientRect().top + scrollY - ((parseFloat(getComputedStyle(ct).top) || 0) + ct.offsetHeight + 8)))); }
       if (el.id === "shelves" && !center && !html.classList.contains("ro-page")) { const ct = $("coTabs"); if (ct && ct.offsetHeight && getComputedStyle(ct).position === "sticky") {
         const n = ["askNote", "fyNote", "followNote", "shelfMeta"].map($).find((e) => e && !e.hidden && e.offsetHeight), f = [...document.querySelectorAll("#shelf article.item")].find((e) => e.offsetHeight);   // measured from the first coffee: a note can be stuck itself
         if (f) return Math.max(0, Math.min(html.scrollHeight - innerHeight, Math.round(f.getBoundingClientRect().top + scrollY - ((parseFloat(getComputedStyle(ct).top) || 0) + ct.offsetHeight + (n ? 8 + n.offsetHeight + 8 : 8))))); } }
