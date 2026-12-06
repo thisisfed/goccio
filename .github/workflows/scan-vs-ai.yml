@@ -1,44 +1,33 @@
 name: Scanner vs AI
-
-# (05/12/2026) The free scanner read against Claude on the same pages: scores and misses in data/scan_vs_ai.json (scripts/scan_vs_ai.py)
 on:
-  schedule:
-    - cron: "23 9 * * *"   # (06/12/2026) daily, after the morning scans: its history turns the Claude notes step off once the scanner matches it
   workflow_dispatch:
-    inputs:
-      n:
-        description: "Coffees per field"
-        default: "400"
-
-permissions:
-  contents: write
-
-concurrency:
-  group: scan-vs-ai
-  cancel-in-progress: true
-
 jobs:
-  audit:
+  mail:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: main
-      - uses: ./.github/actions/private
-        with:
-          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: Audit
+      - name: Emails
         run: |
-          pip install -q -r scripts/requirements.txt 2>/dev/null || true
-          python3 scripts/scan_vs_ai.py ${{ inputs.n || 400 }}
-      - name: Save the private files
-        if: always()
-        uses: ./.github/actions/private-save
-        with:
-          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-          files: "scan_vs_ai.json"
-          message: "Scanner vs AI"
+          cat > m.py <<'PY'
+          import re,sys,urllib.request,urllib.parse,collections,html
+          P=["","/policies/contact-information","/policies/privacy-policy","/policies/terms-of-service","/policies/refund-policy","/policies/shipping-policy","/pages/contact","/pages/contact-us","/contact","/contact-us","/pages/faq","/pages/faqs","/pages/wholesale","/wholesale","/pages/about","/about","/privacy-policy","/privacy","/terms","/kontakt","/impressum","/pages/impressum","/pages/get-in-touch","/pages/help"]
+          def cf(h):
+              k=int(h[:2],16);return "".join(chr(int(h[i:i+2],16)^k) for i in range(2,len(h),2))
+          for s in sys.argv[1:]:
+              c=collections.Counter()
+              for p in P:
+                  try:
+                      r=urllib.request.Request(s+p,headers={"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126 Safari/537.36"})
+                      t=urllib.request.urlopen(r,timeout=15).read().decode("utf-8","ignore")
+                  except Exception as e:
+                      continue
+                  t=html.unescape(urllib.parse.unquote(t))
+                  for h in re.findall(r'data-cfemail="([0-9a-f]+)"',t)+re.findall(r'email-protection#([0-9a-f]+)',t):
+                      try: c[cf(h).lower()]+=1
+                      except Exception: pass
+                  for m in re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",t):
+                      m=m.lower()
+                      if re.search(r"\.(png|jpe?g|webp|svg|gif|js|css)$|sentry|wixpress|example|shopify|domain\.com|email\.com|godaddy|@2x|@3x",m): continue
+                      c[m]+=1
+              print("MAIL",s," ".join(f"{m}({n})" for m,n in c.most_common(6)))
+          PY
+          python3 m.py https://darkmatterroasters.com https://uk.allpress.com https://taithcoffee.com https://swevencoffee.co.uk https://skylark.coffee https://radicalroasters.co.uk https://limakcoffee.co.uk https://roundhillroastery.com https://darkartscoffee.co.uk https://campbellandsyme.co.uk https://pharmacie.coffee https://cliftoncoffee.co.uk https://saintsofmokha.com https://ravecoffee.co.uk https://thesourcecoffee.co.uk https://www.ridegrind.com https://scenery.coffee https://www.redemptionroasters.com https://machina-coffee.com https://shop.squaremilecoffee.com https://coffeecollective.dk https://dakcoffeeroasters.com https://www.threemarkscoffee.com https://standoutcoffee.com https://thebarn.de
