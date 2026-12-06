@@ -535,7 +535,13 @@
       const found = LANG === "it" ? `${n0.toLocaleString("it-IT", { useGrouping: "always" })} caffè§ in ${secs.toFixed(2).replace(".", ",")} secondi` : `${n0.toLocaleString("en-GB")} coffee${n0 === 1 ? "" : "s"}§ in ${secs.toFixed(2)} seconds`;
       var askFound = (q || askWant) ? found : ""; }
     { const n = $("askNote"), t = !q ? "" : (() => { const qq = $("shelfQ").value.trim(), it = LANG === "it", f0 = typeof askFound === "string" && askFound ? askFound : "";   /* said as done: "200 coffees for “blueberry” in 0.12 seconds" */
-          if (DROP_Q.test(qq)) { const d = goccioDrop(); if (d) window.__rvWhy = d.why; return d ? d.line : (it ? "Nessun raro oggi: niente di nuovo da scegliere, per ora." : "No rare one today: nothing new to pick from yet."); }
+          if (DROP_Q.test(qq)) { const d = goccioDrop(); if (d) window.__rvWhy = d.why;
+            /* (06/12/2026) Grok: "a first-time line explaining what Daily rare surfaces", as For you has. The first visit (that whole visit) the
+               line starts by saying what the tab is; from the next visit on, the pick's line alone */
+            const drFirst = (() => { try { if (sessionStorage.getItem("goccio.drFirst")) return true; if (localStorage.getItem("goccio.drSeen")) return false;
+              localStorage.setItem("goccio.drSeen", "1"); sessionStorage.setItem("goccio.drFirst", "1"); return true; } catch (e) { return false; } })();
+            const drLead = !d || !drFirst ? "" : (it ? "Il raro del giorno: un caffè al giorno, il più raro di tutta la lista. " : "Daily rare: one coffee a day, the rarest find on the whole list. ");
+            return d ? drLead + d.line : (it ? "Nessun raro oggi: niente di nuovo da scegliere, per ora." : "No rare one today: nothing new to pick from yet."); }
           const nr = /^(near (you|me)|vicino a (te|me))$/i.test(qq) && window.NEAR;   /* Near you says how near (27/11/2026) */
           if (nr && window.NEAR.none) return it ? `Vicino a te: consenti la posizione per vedere i caffè torrefatti entro ${window.NEAR.dist} da te.` : `Near you: allow your location to see coffees roasted within ${window.NEAR.dist} of you.`;
           if (nr && f0 && !list.length) return it ? `Nessuna torrefazione entro ${window.NEAR.dist} da te, per ora.` : `No roasters within ${window.NEAR.dist} of you yet.`;
