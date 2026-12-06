@@ -432,12 +432,14 @@
     const same = !own || ccy === myCcy, gbp = same ? null : ccy === "GBP" ? n0 : r._p100 != null && r.bag_g ? r._p100 * r.bag_g / 100 : n0 && k0 ? n0 * k0 : null;
     const mine = gbp != null ? gbp / GBP_PER[myCcy] : null, whole = mine != null && (mine >= 10 || GBP_PER[myCcy] < 0.02);
     const p1 = mine != null ? `≈ ${CCY_SYM[myCcy] || myCcy + " "}${whole ? Math.round(mine).toLocaleString("en-GB") : mine.toFixed(2)}` : own;
-    if (mine != null && GBP_PER[myCcy] < 0.02) return priceOnly ? p1 : `<a class="pill buy-p" href="${esc(r.url)}" target="_blank" rel="noopener" ><span class="buy-w">${it ? "Compra" : "Buy"}</span> <span class="buy-pr">${p1}</span><span class="sr-x"> ${esc(r.name)} ${it ? "da" : "from"} ${esc(r.roaster)}</span></a>`;   /* yen, won, dong: no pence */
+    if (mine != null && GBP_PER[myCcy] < 0.02) return priceOnly ? p1 : `<a class="pill buy-p" href="${esc(r.url)}" target="_blank" rel="noopener" ><span class="buy-w">${it ? "Compra" : "Buy"}</span> <span class="buy-pr">${p1}</span>${r.bag_g && r.bag_g >= 50 && r.bag_g <= 1000 ? ` <span class="buy-g">${Math.round(r.bag_g)} g</span>` : ""}<span class="sr-x"> ${esc(r.name)} ${it ? "da" : "from"} ${esc(r.roaster)}</span></a>`;   /* yen, won, dong: no pence */
     // always pounds and pence, the pence small and level with the top of the pounds: "£15.00", "£13.50"
     const p = p1.replace(/(\d+)(?:([.,])(\d{1,2}))?(?!\d|[.,]\d)/, (m, a, sep, d) => `${a}<span class="pd">${sep || "."}${(d || "").padEnd(2, "0")}</span>`);
     if (priceOnly) return p.replace(/<[^>]+>/g, "");
-    // no bag size or price per kilo (27/11/2026): Goccio isn't a shop, it finds every coffee and its recipe; the shop's own price is enough
-    return `<a class="pill buy-p" href="${esc(r.url)}" target="_blank" rel="noopener" ><span class="buy-w">${it ? "Compra" : "Buy"}</span>${p ? ` <span class="buy-pr">${p}</span>` : ""}<span class="sr-x"> ${esc(r.name)} ${it ? "da" : "from"} ${esc(r.roaster)}</span></a>`; };   // the price is said once, on the pill that spends it
+    // no price per kilo (27/11/2026): Goccio isn't a shop. (06/12/2026) "Show £7.50 150 g, no middle dots, both inside the pill": a price
+    // means little without the bag it buys, so the bag's size follows the price, a shade lighter, when the shop says it
+    const bg = p && r.bag_g && r.bag_g >= 50 && r.bag_g <= 1000 ? ` <span class="buy-g">${Math.round(r.bag_g)} g</span>` : "";
+    return `<a class="pill buy-p" href="${esc(r.url)}" target="_blank" rel="noopener" ><span class="buy-w">${it ? "Compra" : "Buy"}</span>${p ? ` <span class="buy-pr">${p}</span>${bg}` : ""}<span class="sr-x"> ${esc(r.name)} ${it ? "da" : "from"} ${esc(r.roaster)}</span></a>`; };   // the price is said once, on the pill that spends it
   /* ways on from a search that found nothing: one of each kind, picked afresh for every new search, each tested to find coffees (Nov 2026) */
   const TRY_POOLS = [
     ["blueberry", "strawberry", "peach", "jasmine", "chocolate", "caramel", "mango", "raspberry", "bergamot", "lychee", "hazelnut", "cherry", "pineapple", "hibiscus", "floral", "juicy", "tea-like"],

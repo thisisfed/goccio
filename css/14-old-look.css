@@ -818,3 +818,40 @@ html.brew-here body #shelf .item.it-brewing #gdSay .gd-brew .gb-big > .gb-bk { p
 html.brew-here body #shelf .item.it-brewing #gdSay .gd-brew .gb-big > .gb-bk > .gb-bn { position: absolute !important; top: 50%; transform: translateY(-50%); margin: 0 !important; }
 html.brew-here body #shelf .item.it-brewing #gdSay .gd-brew .gb-big > .gb-bk > .gb-bn:first-of-type { left: 101px; }
 html.brew-here body #shelf .item.it-brewing #gdSay .gd-brew .gb-big > .gb-bk > .gb-bn:last-of-type { left: 143px; }
+
+/* (06/12/2026) Review of the home page, the points Federico agreed to */
+
+/* 1. "Reduce top empty gap so that the first coffee is in view with 8 px gap at the bottom": on a phone the room over Goccio is the
+   screen's height less what sits under it, down to the first coffee's foot, and 8 px (js/31-06-12.js measures it as --hero-below;
+   672 px is a 390 × 844 phone, so the first paint is already close) */
+@media (max-width:640px){
+  html body .hero .wm-screen.wm-screen{padding-top:max(8px, calc(100vh - var(--hero-below, 672px)))!important;padding-top:max(8px, calc(100svh - var(--hero-below, 672px)))!important}
+}
+
+/* 2. "Nothing covers anything": a band in the page's own colour behind the bars that stay at the top, so a coffee scrolling up goes
+   under them instead of showing through and round them (js/31-06-12.js sets its height) */
+#topBand{position:fixed;left:0;right:0;top:0;height:0;z-index:4;pointer-events:none;background:var(--bg)}
+
+/* 7. Tasting notes on every coffee, open or not */
+html body #shelves #shelf#shelf > .item.item:not(.it-open) .ss-t { display: inline !important; }
+
+/* 8. The kinds row is kinds of coffee only: For you and Christmas leave it, and Map is a button in the search box */
+html body #shelves #coTabs#coTabs .co-in > :is(#fyPill, #mapTab, .xmas-tab) { display: none !important; }
+#askForm .ask-box .ask-map{position:absolute;top:0;right:39px;width:43px;height:43px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;z-index:2}
+#askForm .ask-box .ask-map svg{width:18px;height:18px}
+#askForm .ask-box .ask-map[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#askForm .ask-box:has(.ask-map) #askIn{padding-right:86px!important}
+#askForm .ask-box:has(.ask-map) .ask-ph{right:90px!important}
+html.lv-page #askForm .ask-box .ask-map, #askForm .ask-box.segs-on .ask-map{display:none}
+
+/* 9. The tags keep their shapes (round origin, square process, diamond variety, triangle roast) in the tags' own grey: colour on a card
+   is left to what you tap (Brew, Ask Goccio) */
+html body .tags .tg.tg.tg.tg::before { background: currentColor !important; }
+
+/* 10. Close on an open recipe: the same neutral pill as the others, not red (red is for alerts) */
+html body #shelves #shelf#shelf > .item.item.it-open.it-brewing > .r > .btn.btn[data-i].it-x { background: color-mix(in srgb, var(--ink) 13%, var(--wash)) !important; color: var(--ink) !important; }
+
+/* 5. The bag's size in the Buy pill, after the price, a shade lighter: "£7.50 250 g" */
+html body .buy-p:has(.buy-g){grid-template-columns:auto auto!important;column-gap:.35em!important;align-items:baseline}
+html body .buy-p .buy-g{display:block!important;color:var(--muted);white-space:nowrap}
+html body #shelves #shelf#shelf > .item.it-brewing > .r > .btn[data-i].it-x.it-x::before, html body #shelves #shelf#shelf > .item.it-brewing > .r > .btn[data-i].it-x.it-x::after { background: var(--ink) !important; }

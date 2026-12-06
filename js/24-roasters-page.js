@@ -81,7 +81,8 @@
           // one promise with the scale in it, no dot line under it: "Every new coffee from 792 roasters, with its recipe before you buy."
           { const ld = document.querySelector(".wm-more .wm-tagline"); if (ld) ld.textContent = it0 ? "Ogni caffè nuovo, con la ricetta per il tuo metodo" : "Every new coffee, with a recipe for your brewer"; }   /* 26/11/2026: the promise is the line under the name now, "Read the bag" closes the first screen */   // short (26/11/2026): the roaster count is already in the search box above it
           /* (03/12/2026) the big screens' second line counts from the live list, to the thousand below: "2,000+", never stale */
-          { const ld2 = document.querySelector(".wm-more .wm-lead"), k = Math.floor(nR / 1000) * 1000; if (ld2 && k >= 1000) ld2.textContent = it0 ? `Caffè nuovi da ${k.toLocaleString(loc0, g0)}+ torrefazioni, ogni giorno e gratis` : `New coffees from ${k.toLocaleString(loc0, { useGrouping: "always" })}+ roasters, daily and free`; }
+          /* (06/12/2026) "add current numbers": the count itself, as the search box says it ("New coffees from 3,228 roasters"), not "3,000+" */
+          { const ld2 = document.querySelector(".wm-more .wm-lead"); if (ld2 && nR >= 100) ld2.textContent = it0 ? `Caffè nuovi da ${nR.toLocaleString(loc0, g0)} torrefazioni, ogni giorno e gratis` : `New coffees from ${nR.toLocaleString(loc0, { useGrouping: "always" })} roasters, daily and free`; }
           if ($("wmLive")) $("wmLive").hidden = true; } }
       renderShelfV();
       renderShelf();
