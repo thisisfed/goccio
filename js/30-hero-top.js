@@ -323,7 +323,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b);
       // (06/12/2026) "New this week": the coffees the daily scan added in the last seven days, as the results page; first in the footer
       if (!document.getElementById("footWeek")) { const it = (document.documentElement.lang || "").startsWith("it"), a = document.createElement("a"); a.href = "#"; a.id = "footWeek"; a.textContent = it ? "Nuovi questa settimana" : "New this week";
-        a.addEventListener("click", (e) => { e.preventDefault(); inp.value = it ? "Questa settimana" : "New this week"; inp.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); inp.blur(); }); fl.prepend(a); } } }
+        a.addEventListener("click", (e) => { e.preventDefault(); window.__noRecent = true; inp.value = it ? "Questa settimana" : "New this week"; inp.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); inp.blur(); }); fl.prepend(a); } } }
   let rzT = 0, rzR = 0; const follow = () => { check(); if (performance.now() < rzT) rzR = requestAnimationFrame(follow); else rzR = 0; };
   inp.addEventListener("input", check); addEventListener("resize", () => { rzT = performance.now() + 700; if (!rzR) rzR = requestAnimationFrame(follow); }); addEventListener("load", check); setInterval(check, 400); check();   // (06/12/2026) "smooth resizing": placed on every frame while the window changes, and a little after
   try { document.fonts.ready.then(() => { check(); setTimeout(() => H.classList.add("mh-ready"), 60); }); } catch (e) {} setTimeout(() => H.classList.add("mh-ready"), 2500);   // shown once in place, at the latest after 2.5 s
@@ -350,9 +350,9 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
     if (!document.documentElement.classList.contains("mini-home")) { el.hidden = true; return; }
     // (06/12/2026) "remember what I searched": with the box empty, the last searches, each with an x to forget it
-    if (!q) { const rc = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && t.trim()).slice(0, 10);
+    if (!q) { const rc = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && t.trim() && !/^(?:new )?this week$|^questa settimana$/i.test(t.trim())).slice(0, 10);
       if (!rc.length) { el.hidden = true; return; }
-      el.innerHTML = rc.map((t) => `<button type="button" class="ah ah-rc" data-q="${esc(t)}"><span class="ah-t">${esc(t)}</span><span class="ah-x" role="button" data-forget="${esc(t)}" aria-label="Forget this search"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>`).join("");
+      el.innerHTML = rc.map((t) => `<button type="button" class="ah ah-rc" data-q="${esc(t)}"><svg class="ah-clock" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.8V8l2.2 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ah-t">${esc(t)}</span><span class="ah-x" role="button" data-forget="${esc(t)}" aria-label="Forget this search"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>`).join("");
       el.hidden = false; fitH(); return; }
     if (q.length < 2 || !all.length) { el.hidden = true; return; }
     const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
