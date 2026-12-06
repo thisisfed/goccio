@@ -296,7 +296,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   if (!inp || !hd || !ctas) return;
   const full = (() => { try { return /[?&](list|engine)\b/.test(location.search) || localStorage.getItem("v60.fullList") === "1"; } catch (e) { return false; } })();   // ?list, or the tests: the whole list as before
   const sq = () => (document.getElementById("shelfQ") || {}).value || "";
-  const home = () => !full && !sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname);
+  const home = () => !full && !sq().trim() && !H.classList.contains("lv-page") &&   // (06/12/2026) a page such as Privacy is a page: it scrolls
+    !/^\/(coffee|new|health)\//.test(location.pathname);
   // (06/12/2026) "Keep the search bar right in the middle of the page, always": the bar is fixed at the middle of the screen, the hero (Goccio,
   // his name and line) slides so it ends 16 px over the bar, and Ask Goccio lives in the footer, pinned at the bottom
   let hsY = 0;
