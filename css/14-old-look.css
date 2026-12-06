@@ -518,7 +518,7 @@ html.gd-full body #gdTalk.gd-talk .gd-head { height: 16px !important; }
 /* (06/12/2026) "the horizontal menu gets unsticky weirdly when it overlaps Load more; make it nice and fluid": no script now. The shelf's
    own box ends at the top of Load more (its 43 px hang below by a negative margin, given back as padding), so the browser lets the stuck
    kinds row go exactly as Load more reaches it, at the speed of the scroll */
-html:not(.mine) body #shelves#shelves #shelfMore#shelfMore { margin-bottom: -55px !important; }
+html:not(.mine) body #shelves#shelves #shelfMore#shelfMore { margin-bottom: 2px !important; }   /* (06/12/2026) "it gets unsticky 8 px above Load more": the tabs now let go when they sit right on it (was -55) */
 html:not(.mine) body #shelves#shelves { padding-bottom: calc(56px + 55px + 77px) !important; }
 /* (06/12/2026) "make the long pill go and reappear only once an item is selected": the row hides while its choices show, in its place,
    full width, 43 px pills sliding sideways; picking one (or tapping away) brings the row back with the new value */
@@ -628,24 +628,20 @@ html.map-on body #shelves#shelves#shelves :is(#askNote, #fyNote, #followNote, #s
    own spacing: the tabs rose 26 px over Ask Goccio and Scan a bag, and Load more lost its 8 px. The list keeps its spacing while a card brews */
 html.brew-here:not(.brew-in):not(.lv-page):not(.ro-page) body #shelves#shelves { margin-top: -46px !important; }
 html.brew-here body #shelves #shelfMore#shelfMore { margin-top: -40px !important; }
-/* (06/12/2026) "sticky pills with some tridimensionality when stuff scrolls under them": once something passes under them, the pinned bar's pills and
-   the stuck tabs lift (a soft shadow), their glass thickens (text under them goes to haze, not a second row of words), and under the tabs a
-   12 px band of the page colour fades the coffees out before they reach the pills. At rest, nothing changes: no shadow over an empty page */
+/* (06/12/2026) pinned pills, as Federico put it: "keep shadow, tiny, and a darker background colour", no band under them. Once something passes
+   under them, the pinned bar's pills and the stuck tabs take a darker fill and a tiny shadow */
 html body header.top :is(#askIn, #askGoccio, #langBtn, .lang-btn), html body #shelves #coTabs#coTabs .co-in > button { transition: box-shadow .2s ease, background-color .2s ease; }
 html.scrolled body header.top :is(#askIn, #askGoccio, #langBtn, .lang-btn), html.tabs-stuck body #shelves #coTabs#coTabs .co-in > button:not([aria-pressed="true"]) {
-  background: color-mix(in srgb, var(--pill) 90%, transparent) !important; -webkit-backdrop-filter: blur(40px) saturate(1.8) !important; backdrop-filter: blur(40px) saturate(1.8) !important;
-  box-shadow: 0 6px 18px rgb(0 0 0 / .16), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent) !important; }
-html.tabs-stuck body #shelves #coTabs#coTabs .co-in > button[aria-pressed="true"] { box-shadow: 0 6px 18px rgb(0 0 0 / .28) !important; }
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]).scrolled body header.top :is(#askIn, #askGoccio, #langBtn, .lang-btn), html:not([data-theme="light"]).tabs-stuck body #shelves #coTabs#coTabs .co-in > button:not([aria-pressed="true"]) {
-    box-shadow: 0 6px 20px rgb(0 0 0 / .5), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent) !important; } }
-html[data-theme="dark"].scrolled body header.top :is(#askIn, #askGoccio, #langBtn, .lang-btn), html[data-theme="dark"].tabs-stuck body #shelves #coTabs#coTabs .co-in > button:not([aria-pressed="true"]) {
-  box-shadow: 0 6px 20px rgb(0 0 0 / .5), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent) !important; }
-html body #shelves #coTabs#coTabs::after { content: ""; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); top: 100%; height: 14px; pointer-events: none;
-  background: linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 0%, transparent)); opacity: 0; transition: opacity .2s ease; }
-html.tabs-stuck body #shelves #coTabs#coTabs::after { opacity: 0; }   /* (06/12/2026) option B picked: lift and glass, no fade band */
+  background: color-mix(in srgb, color-mix(in srgb, var(--pill) 90%, var(--ink)) 94%, transparent) !important; -webkit-backdrop-filter: blur(30px) saturate(1.8) !important; backdrop-filter: blur(30px) saturate(1.8) !important;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .14), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent) !important; }
+html.tabs-stuck body #shelves #coTabs#coTabs .co-in > button[aria-pressed="true"] { box-shadow: 0 1px 4px rgb(0 0 0 / .2) !important; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]).scrolled body header.top :is(#askIn, #askGoccio, #langBtn, .lang-btn), html:not([data-theme="light"]).tabs-stuck body #shelves #coTabs#coTabs .co-in > button:not([aria-pressed="true"]) { box-shadow: 0 1px 5px rgb(0 0 0 / .45), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent) !important; } }
+html[data-theme="dark"].scrolled body header.top :is(#askIn, #askGoccio, #langBtn, .lang-btn), html[data-theme="dark"].tabs-stuck body #shelves #coTabs#coTabs .co-in > button:not([aria-pressed="true"]) { box-shadow: 0 1px 5px rgb(0 0 0 / .45), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent) !important; }
+/* the footer's link pills: centred on the screen on a computer, under the three columns, not under the last one */
+html body footer .foot-out.foot-links { display: flex !important; flex-wrap: wrap; justify-content: center !important; gap: 8px; grid-column: 1 / -1 !important; justify-self: stretch !important; width: auto !important; max-width: none !important; margin: 8px 0 0 !important; padding: 0 !important; text-align: center; }
 /* (06/12/2026) card B, "Roaster: coffee. Taste notes.": the notes on their own line, 8 px under the name, in the small type and in ink */
-:root:root body .ss .ss-t.ss-tb, :root[data-theme] body .ss .ss-t.ss-tb { display: block !important; margin-top: 8px; font-size: var(--fs-s, 15px) !important; line-height: 1.33 !important; letter-spacing: 0 !important; color: var(--ink) !important; }
+/* (06/12/2026) "Keep notes big font as I said!": the notes stay on their own line, in the big type and the taste grey */
+:root:root body .ss .ss-t.ss-tb, :root[data-theme] body .ss .ss-t.ss-tb { display: block !important; margin-top: 8px; font-size: inherit !important; line-height: inherit !important; letter-spacing: inherit !important; }
 /* (06/12/2026) "38px everywhere": on a computer the big type is 38 px, as on a phone (it was 44 on the homepage, 63 on titles, 48 and 39 elsewhere).
    Type comes in two sizes on every screen: 15 and 38 */
 @media (min-width: 561px) { :root { --fs-big: 38px; --fs-xl: 38px; --fs-l: 38px; --big: 38px; --hs: 38px; } }
@@ -692,3 +688,6 @@ html body #shelves #coTabs#coTabs::after { display: block !important; z-index: -
   html:root body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f .bag-g.bag-g input { font-size: 44px !important; }
   html:root body .spec.time b { font-size: min(44px, 15cqi) !important; }
 }
+/* (06/12/2026) "Brew something good always 8 px from Example": on a computer the 38 px sign-off sat 2 px from it */
+@media (min-width: 561px) { html:not(.mine) body footer { margin-top: 4px !important; } }
+html body #shelves#shelves#shelves #askNote.nb-drop { position: relative !important; top: auto !important; }
