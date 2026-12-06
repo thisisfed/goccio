@@ -40,7 +40,7 @@ const sum = (o) => o ? (o.sour || 0) + (o.balanced || 0) + (o.bitter || 0) : 0;
   const [rep, rel, ta, ros0] = await Promise.all([
     fetch("/data/scan_report.json", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null),
     fetch("/data/releases.json", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null),
-    fetch("/api/taste?stats=1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null),
+    fetch("/health/api/taste?stats=1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null),
     fetch("/data/roasters.json", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null)]);
   // roasters added to the list by the roaster finder (data/roasters.json "added"), before or after the scan first reads them
   if (Array.isArray(ros0)) {
@@ -51,7 +51,7 @@ const sum = (o) => o ? (o.sour || 0) + (o.balanced || 0) + (o.bitter || 0) : 0;
       : '<li class="m">None dated yet: roasters the finder adds are dated from its next run on.</li>';
   }
   // (02/12/2026) how bag scans go and what people correct (functions/api/scanfix.js): the number that says when Scan the bag leaves Beta
-  fetch("/api/scanfix?stats=1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null).then((x) => {
+  fetch("/health/api/scanfix?stats=1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null).then((x) => {
     if (!x || !x.db || x.error) { $("scanfix").innerHTML = card("—", x && x.db === false ? "no database" : "couldn't read the scans", "bad"); return; }
     const n = (o, k) => (o && o[k]) || 0, scans = (o) => n(o, "sure") + n(o, "asked") + n(o, "read") + n(o, "unread"), ok = (o) => n(o, "sure") + n(o, "yes") - n(o, "undo");
     const den = (o) => scans(o) - n(o, "readok"), pct = (o) => den(o) > 0 ? Math.round(100 * ok(o) / den(o)) + "%" : "—";
@@ -62,7 +62,7 @@ const sum = (o) => o ? (o.sour || 0) + (o.balanced || 0) + (o.bitter || 0) : 0;
     $("scanfixl").innerHTML = (rules.map((r) => `<li><b>${esc(r.how)}</b><span class="m">right ${r.yes || 0}, refused ${r.no || 0}, undone ${r.undo || 0}</span></li>`).join("")
       + wrong.slice(0, 8).map((w) => `<li><a href="${esc(w.offered)}" rel="noopener">${esc(w.offered.replace(/^https?:\/\//, ""))}</a><span class="m">offered wrongly ${w.n} time${w.n === 1 ? "" : "s"}${w.sure ? ", as a sure match" : ""}${w.chosen ? ", it was " + esc(w.chosen.replace(/^https?:\/\//, "")) : ""}</span></li>`).join("")) || '<li class="m">No corrections yet.</li>'; });
   // recipes opened and brews started, by brewer (functions/api/count.js): the numbers to show a brewer's maker
-  fetch("/api/count?stats=1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null).then((u) => {
+  fetch("/health/api/count?stats=1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null).then((u) => {
     if (!u || !u.db) { $("use").innerHTML = card("—", "no database"); return; }
     const NAME = { v60: "V60", neo: "V60 NEO", kalita: "Kalita Wave", april: "April Brewer", orea: "Orea V4", melitta: "Melitta", chemex: "Chemex", origami: "Origami", switch: "Hario Switch", clever: "Clever Dripper", aero: "AeroPress", press: "French Press", cold: "Cold brew", espresso: "Espresso", mocca: "Moccamaster", moka: "Bialetti Moka Express", cupping: "Cupping" };
     const tot = (rows, k) => (rows || []).filter((r) => r.kind === k).reduce((t, r) => t + r.n, 0), of = (rows, b, k) => ((rows || []).find((r) => r.brewer === b && r.kind === k) || {}).n || 0;
