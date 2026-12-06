@@ -1008,12 +1008,16 @@ html.map-on body #shelves > #mapView.map-view { margin-top: -24px !important; } 
 html body .map-view.mp-zoom svg { cursor: grab; } html body .map-view.mp-zoom.mp-drag svg { cursor: grabbing; } html body .map-view svg .mp-dot { cursor: pointer; }   /* (06/12/2026) zoomed in, the map is dragged; a dot is a pointer */
 
 
-/* (06/12/2026) first-visit pass: "nothing on a folded card says recipe": the first coffee of the list, while folded, says Recipe beside its arrow, in the
-   tags' own grey and size. Only the first one (twenty of them would be noise), gone once it is open (Brew is there then). Its tags keep the room in
-   both states, so nothing moves when it opens */
-html:not(.ro-page) body #shelves #shelf#shelf > .item.item:not(.item ~ .item):not(.bag) .c-top { padding-right: 84px; }
-html:not(.ro-page) body #shelves #shelf#shelf > .item.item:not(.item ~ .item):not(.bag):not(.it-open)::before { content: "Recipe"; position: absolute; right: 35.5px; top: 13px; height: 20px; display: flex; align-items: center; color: var(--muted); font: 500 var(--fs-s)/20px var(--sans); letter-spacing: 0; pointer-events: none; }
-html[lang="it"]:not(.ro-page) body #shelves #shelf#shelf > .item.item:not(.item ~ .item):not(.bag):not(.it-open)::before { content: "Ricetta"; }
+/* (06/12/2026) "Hide tasting notes, put recipe next to the arrow down, break tags in two lines if needed. Tasting notes appear with pills on clicking
+   the arrow down": a folded card is its tags, the roaster and the coffee's name, with Recipe beside its arrow (every card, in the tags' grey and size).
+   Opened, the tasting notes come back with the pills and Recipe goes (Brew is there then). The tags keep Recipe's room in both states and run onto a
+   second line when they need it, so nothing moves when a card opens. And "Remove : after roaster": the roaster's name with no colon after it
+   (js/14-ask-list.js) */
+html body #shelves #shelf#shelf > .item.item:not(.bag) .c-top { padding-right: 84px; }
+html body #shelves #shelf#shelf > .item.item:not(.bag) .c-top .tags { flex-wrap: wrap !important; white-space: normal !important; overflow: visible !important; }
+html:root body #shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open) > .l > .c-top::after { content: "Recipe"; position: absolute; right: 35.5px; top: 13px; height: 20px; display: flex; align-items: center; color: var(--muted); font: 500 var(--fs-s)/20px var(--sans); letter-spacing: 0; pointer-events: none; }
+html[lang="it"]:root body #shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open) > .l > .c-top::after { content: "Ricetta"; }
+html:root body #shelves #shelf#shelf > .item.item.item:not(.it-open) > .l > .name.sent > .ss-t.ss-t.ss-t { display: none !important; }
 
 /* (06/12/2026) "Go simply back to version with tags coloured. Roaster / Name / Flavours": the card as it was (the tags on top, the big type, each
    tasting note in its own colour), with a line of its own for each of the three: the roaster, the coffee's name, the flavours */
