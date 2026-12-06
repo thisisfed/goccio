@@ -326,7 +326,7 @@
       { const mk = document.querySelector(".top .lv-mark"); if (mk) { const esc1 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
           // (30/11/2026) every page in the page says where you are beside the name: Goccio → My bags, → Roasters A–Z, → For roasters, → Privacy, → the roaster
           const crumb = () => { const it = LANG === "it", v = H.classList.contains("lv-page") ? VIEWS.find((x) => !x.hidden) : null;
-            let w = v ? ({ bags: it ? "I miei sacchetti" : "My bags", journal: it ? "Diario" : "Journal", roView: it ? "Torrefazioni A–Z" : "Roasters A–Z", listView: it ? "Per le torrefazioni" : "For roasters", pvView: "Privacy" })[v.id] || "" : "";
+            let w = v ? ({ bags: it ? "I miei sacchetti" : "My bags", journal: it ? "Diario" : "Journal", roView: it ? "Torrefazioni A–Z" : "Roasters A–Z", listView: it ? "Per le torrefazioni" : "For roasters", pvView: "Privacy", abView: it ? "Informazioni" : "About" })[v.id] || "" : "";
             /* (30/11/2026) the page's own title rides next to the arrow (A / Z, 1,311 roasters as you scroll), no pinned title bar under the top */
             if (v && /^(roView|listView|pvView)$/.test(v.id)) { const h = v.querySelector(".lv-title"); if (h && h.textContent.trim()) w = h.textContent.trim(); }
             if (!w && H.classList.contains("ro-page")) { const m = /^#roaster=(.+)$/.exec(location.hash); if (m) try { w = decodeURIComponent(m[1]); } catch (e) {} }
