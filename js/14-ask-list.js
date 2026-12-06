@@ -433,12 +433,6 @@
     return nt.filter((n) => pick.includes(n)).map((n) => esc(low(typeof itNote === "function" ? itNote(low(n)) : n))); };
   // Buy and Save wait behind the row's plus, as language and theme do behind the top bar's
   const rowOpen = new Set(), rowKey = (r) => r.url || (r.roaster + "|" + r.name);
-  /* (06/12/2026) "After Buy, offer Keep this for when it arrives": the coffees whose Buy was tapped on this visit. Their Save pill makes the
-     offer, in the row itself, there when you come back from the shop's tab; one tap keeps the coffee in your bags, on this device */
-  const keepAsk = new Set();
-  document.addEventListener("click", (e) => { try { const a = e.target.closest && e.target.closest("#shelf .item > .r > a.buy-p:not(.ro-all)"); if (!a || e.defaultPrevented) return;
-      const b = a.parentNode.querySelector("button.bag-add[data-b]"), r = b && shelf[+b.dataset.b]; if (!r || hasBag(r)) return; keepAsk.add(rowKey(r));
-      const it = LANG === "it"; b.classList.add("keep-ask"); b.textContent = it ? "Tienilo per quando arriva" : "Keep for when it arrives"; } catch (x) {} });
   // the liquid between a row's pills while they part or meet: the top bar's own bridge (window.__bridge), drawn between each pill and
   // the next from the rounds at their facing ends. Fat while they overlap, thinning as the gap opens, gone at the gap they keep
   const rowBridges = (r, opening, sel) => { const bridge = window.__bridge; if (!bridge || matchMedia("(prefers-reduced-motion: reduce)").matches) return; cancelAnimationFrame(r._br || 0);
@@ -735,8 +729,7 @@
         <div class="r${rowOpen.has(rowKey(r)) ? " more-open" : ""}">
           <button class="btn" type="button" data-i="${i}" aria-label="${LANG === "it" ? "Prepara" : "Brew"} ${esc(r.name)}">Brew</button><button type="button" class="row-more" data-more="${esc(rowKey(r))}" aria-expanded="${rowOpen.has(rowKey(r))}" aria-label="${LANG === "it" ? "Compra o salva" : "Buy or save"}"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tb-v" d="M6 2v8"/><path d="M2 6h8"/></svg></button>${cardBuy(r)}<a class="pill buy-p ro-all" href="${pagePath(r, true)}" data-ro="${esc(r.roaster)}">${LANG === "it" ? "Torrefattore" : "Roaster"}</a>
           ${(() => { const sv = hasBag(r), fresh = sv && savedAt.has(rowKey(r)) && Date.now() - savedAt.get(rowKey(r)) < 3000, it = LANG === "it";   /* (01/12/2026) Save; just saved, Saved for 3 s; then Remove (no little x) */
-            const ka = !sv && keepAsk.has(rowKey(r));   /* (06/12/2026) after Buy: "Keep for when it arrives" in place of Save */
-            return `<button type="button" class="pill bag-add${sv ? " in" : ""}${sv && !fresh ? " rm" : ""}${ka ? " keep-ask" : ""}" data-b="${i}" aria-pressed="${sv}" aria-label="${!sv ? (it ? "Salva nei miei sacchetti" : "Save to my bags") : fresh ? (it ? "Salvato nei miei sacchetti" : "Saved to my bags") : (it ? "Togli dai miei sacchetti" : "Remove from my bags")}">${!sv ? (ka ? (it ? "Tienilo per quando arriva" : "Keep for when it arrives") : it ? "Salva" : "Save") : fresh ? (it ? "Salvato" : "Saved") : (it ? "Rimuovi" : "Remove")}</button>${""   /* (06/12/2026) "Remove the follow button": no Follow pill under a coffee; following is on the roaster's own page */}`; })()}
+            return `<button type="button" class="pill bag-add${sv ? " in" : ""}${sv && !fresh ? " rm" : ""}" data-b="${i}" aria-pressed="${sv}" aria-label="${!sv ? (it ? "Salva nei miei sacchetti" : "Save to my bags") : fresh ? (it ? "Salvato nei miei sacchetti" : "Saved to my bags") : (it ? "Togli dai miei sacchetti" : "Remove from my bags")}">${!sv ? (it ? "Salva" : "Save") : fresh ? (it ? "Salvato" : "Saved") : (it ? "Rimuovi" : "Remove")}</button>${""   /* (06/12/2026) "Remove the follow button": no Follow pill under a coffee; following is on the roaster's own page */}`; })()}
         </div></article>`;   /* (30/11/2026) a bag's own rows show on My bags only, not under the coffee in the list */ }).join("") : (() => { if (shelfRo) { const an = $("askNote"), back = `<a href="#" class="ro-back-q">${LANG === "it" ? "Torna a tutti i caffè" : "Back to all coffees"}</a>`;
             if (!an.hidden && an.textContent) { an.innerHTML = esc(an.textContent).replace(/([^.])$/, "$1.") + "<br>" + back + "."; return ""; } return `<p class="muted" style="padding:16px 0;margin:0">${back}.</p>`; }
           /* nothing found: one sentence with ways on, searches that work in it; then, on its own line, the way to ask for a roaster */
