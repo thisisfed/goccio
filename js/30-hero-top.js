@@ -210,7 +210,8 @@
          round him (14px of empty room under him), against the top bar's real bottom, read on every scroll */
       { let qd = 0; const body = () => d.querySelector(".ag-b > path") || d.querySelector("svg"), bar = () => document.querySelector("header.top") || document.querySelector(".top");
         const chk = () => { qd = 0; if (window.__landY != null) return; const b = body(), t = bar(); if (!b || !t) return; const r = b.getBoundingClientRect(); if (!r.height) return;
-          const s = r.bottom > t.getBoundingClientRect().bottom + 1; if (s !== seen) { seen = s; upd(); if (s && d.__eyes) d.__eyes(); } };
+          // (06/12/2026) on the search-first home page the bar sits in the middle, under him: he is in view whenever he is on screen
+          const s = document.documentElement.classList.contains("mini-home") ? r.bottom > 0 && r.top < innerHeight : r.bottom > t.getBoundingClientRect().bottom + 1; if (s !== seen) { seen = s; upd(); if (s && d.__eyes) d.__eyes(); } };
         d.__agChk = chk; addEventListener("scroll", () => { if (!qd) qd = requestAnimationFrame(chk); }, { passive: true }); addEventListener("resize", () => { if (!qd) qd = requestAnimationFrame(chk); }, { passive: true }); }
       new MutationObserver(upd).observe(H, { attributes: true, attributeFilter: ["class"] }); upd(); } }
   { const v = $("wmVideo"); if (v) { v.muted = true; v.defaultMuted = true; v.playsInline = true;
@@ -302,7 +303,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     H.style.setProperty("--mh-top", top + "px"); H.style.setProperty("--mh-left", Math.round((innerWidth - w) / 2) + "px"); H.style.setProperty("--mh-w", w + "px");
     if (hs) { hs.style.transform = ""; const tl = [...hs.querySelectorAll(".wm-screen p, .wm-screen h1, .wm-screen svg")].filter((e) => e.offsetParent && !e.closest(".wm-ctas")).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
       if (tl) hs.style.transform = `translateY(${Math.round(top - 16 - tl)}px)`; } };
-  const check = () => { const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; } } if (m) place(); };
+  const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; } } if (m) place(); };
   { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.textContent = "Ask Goccio";
       b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b); } }
   inp.addEventListener("input", check); addEventListener("resize", check); addEventListener("load", check); setInterval(check, 400); check();
