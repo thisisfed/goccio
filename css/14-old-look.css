@@ -1098,9 +1098,9 @@ html.mini-home body .hero-sec { padding-bottom: 0 !important; }
 html.mini-home body main.page { min-height: 0 !important; }
 html.mini-home body footer { position: fixed !important; left: 0; right: 0; bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; padding: 0 8px !important; z-index: 5; }
 html body footer .foot-links .foot-ask { display: none; }
-html.mini-home body footer .foot-links .foot-ask { display: inline-flex; align-items: center; height: var(--pill-h, 50px); padding: 0 18px; border: 0; border-radius: 22px; background: var(--acc, #2f8cff); color: #000; font: 500 var(--fs-s, 15px)/1 var(--sans); cursor: pointer; }
+html.mini-home body footer .foot-links .foot-ask { display: inline-flex; align-items: center; height: var(--pill-h, 50px); padding: 0 18px; border: 0; border-radius:calc(var(--pill-h, 50px) / 2); background: var(--acc, #2f8cff); color: #000; font: 500 var(--fs-s, 15px)/1 var(--sans); cursor: pointer; }
 html.mini-home body header.top.top, html.mini-home body header.top.top :is(.ask-line, .ask-box) { overflow: visible !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; contain: none !important; }
-html body footer .foot-links a#langLink#langLink { width: auto !important; min-width: 0 !important; max-width: none !important; padding: 0 14px !important; overflow: visible !important; border-radius: 22px !important; }
+html body footer .foot-links a#langLink#langLink { width: auto !important; min-width: 0 !important; max-width: none !important; padding: 0 14px !important; overflow: visible !important; border-radius:calc(var(--pill-h, 50px) / 2) !important; }
 /* (06/12/2026) "Go with B": the pills stop looking like the phone's own. A pill is a hairline outline on the page, no fill and no blur; the one
    that matters (Ask Goccio) is solid, white on the night look and black on the light one. The hints under the search bar are a card on the
    page's own colour with the same hairline */
@@ -1191,7 +1191,10 @@ html.mini-home body footer { bottom: calc(16px + env(safe-area-inset-bottom, 0px
    home page (kept in place, unseen, so Goccio's own drawing stays where it was made to be); the line sits 12 px under the bar */
 html.mini-home body .wm-screen :is(p.wordmark.wordmark, #wm) { visibility: hidden !important; }
 html.mini-home body .wm-screen .wm-tagline.wm-tagline { position: fixed !important; left: 8px !important; right: 8px !important; top: calc(var(--mh-top) + var(--pill-h, 50px) + 8px) !important; margin: 0 !important; text-align: center !important; z-index: 6; }
-html.mini-home body .wm-screen .wm-tagline.wm-tagline::before { content: "Goccio: "; }
+/* (06/12/2026) "Goccio is not selectable": the name is real text now (it was drawn by the style sheet, which can't be selected) */
+html body .wm-tagline .tg-g { display: none; }
+html.mini-home body .wm-screen .wm-tagline.wm-tagline .tg-g { display: inline; }
+html.mini-home body .wm-screen .wm-tagline.wm-tagline, html.mini-home body .wm-screen .wm-tagline.wm-tagline * { -webkit-user-select: text !important; user-select: text !important; }
 html.mini-home.gd-open body .wm-screen .wm-tagline.wm-tagline { z-index: 1; }
 html.mini-home body :is(.hero-sec, .hero, .wm-screen) { overflow: visible !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; contain: none !important; }
 /* (06/12/2026) "Google's bar stands out more": by day the bar (and its hints) are white on the warm page, as Google's white bar sits on its page,
@@ -1215,3 +1218,15 @@ html body .wb-sign .gd-hints .ah:is(:hover, .on) { background: color-mix(in srgb
 /* (06/12/2026) "Goccio moves up and down 8 px": on the home page he stays still over the bar (his eyes still look around); the float also
    made his place over the bar depend on when it was measured */
 html.mini-home body .hero .wm-screen > .hero-drop > svg, html.mini-home body .hero-drop .hd-sh { animation: none !important; transform: none !important; }
+/* (06/12/2026) "Goccio 3 times the search bar": his drawing 150 px tall over a 50 px bar (the drawing is 0.838 of his box) */
+html.mini-home body .hero .wm-screen > #heroDrop#heroDrop.hero-drop { --hd: calc(var(--pill-h, 50px) * 3 / .8384) !important; width: var(--hd) !important; height: var(--hd) !important; scale: none !important; }
+/* (06/12/2026) "before the S in the search bar, a blinking type bar": with the box empty and not in use, a caret blinks where the typing
+   starts, as in a text field waiting for you; it goes as soon as the real one is there */
+html.mini-home body #askForm .ask-box:has(.ask-map) { position: relative; }
+html.mini-home body #askForm .ask-box:has(.ask-map):has(#askIn:placeholder-shown:not(:focus))::after { content: ""; position: absolute; left: 16px; top: 50%; width: 1.5px; height: 1.25em;
+  translate: -3px -50%; background: var(--ink); border-radius: 1px; pointer-events: none; z-index: 3; font-size: var(--fs-s, 15px); animation: ask-caret 1.06s steps(1, end) infinite; }
+html.mini-home body #askForm .ask-box:has(.ask-map):has(#askIn:placeholder-shown:not(:focus)) #askIn#askIn#askIn::placeholder { text-indent: 3px; }
+@keyframes ask-caret { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.mini-home body #askForm .ask-box::after { animation: none !important; } }
+/* (06/12/2026) "hide Italiano from the footer links": the link goes (the Italian page stays at /it/) */
+html body footer #langLink { display: none !important; }
