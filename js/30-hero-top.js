@@ -308,7 +308,10 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };
   { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.textContent = "Ask Goccio";
-      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b); } }
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b);
+      // (06/12/2026) "New this week": the coffees the daily scan added in the last seven days, as the results page; first in the footer
+      if (!document.getElementById("footWeek")) { const it = (document.documentElement.lang || "").startsWith("it"), a = document.createElement("a"); a.href = "#"; a.id = "footWeek"; a.textContent = it ? "Nuovi questa settimana" : "New this week";
+        a.addEventListener("click", (e) => { e.preventDefault(); inp.value = it ? "Questa settimana" : "New this week"; inp.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); inp.blur(); }); fl.prepend(a); } } }
   inp.addEventListener("input", check); addEventListener("resize", check); addEventListener("load", check); setInterval(check, 400); check();
   try { document.fonts.ready.then(() => { check(); setTimeout(() => H.classList.add("mh-ready"), 60); }); } catch (e) {} setTimeout(() => H.classList.add("mh-ready"), 2500);   // shown once in place, at the latest after 2.5 s
 })();
@@ -346,7 +349,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   const fitH = () => { if (el.hidden) return; const ft = [...document.querySelectorAll("footer .foot-links > *")].filter((e) => e.offsetParent).reduce((m, e) => Math.min(m, e.getBoundingClientRect().top), Infinity);
     const top = el.getBoundingClientRect().top; el.style.maxHeight = isFinite(ft) ? Math.max(86, Math.floor(ft - 8 - top)) + "px" : ""; };
   addEventListener("resize", fitH); if (window.visualViewport) visualViewport.addEventListener("resize", fitH);
-  const go = (b) => { inp.value = b.dataset.q; el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur(); };
+  const go = (b) => { inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur(); };
   inp.addEventListener("input", draw); inp.addEventListener("focus", draw);
   inp.addEventListener("blur", () => setTimeout(() => { el.hidden = true; }, 150));
   el.addEventListener("pointerdown", (e) => e.preventDefault());
