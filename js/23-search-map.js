@@ -125,6 +125,7 @@
     if (!v) { askLive = setTimeout(() => { if (!$("askIn").value.trim() && $("shelfQ").value) { $("shelfQ").value = ""; $("shelfQ").dispatchEvent(new Event("input")); } }, 120); return; }   // emptied: the full list comes back a beat later, not mid-keystroke
     // results as you type, from anywhere: after a short pause the list filters, and if Coffees isn't on screen the page glides
     // there once (the box keeps the keyboard; later keys just refine the list)
+    if (document.documentElement.classList.contains("mini-home")) return;   // (06/12/2026) the search-first home page: hints as you type, the list only on Enter or a hint
     askLive = setTimeout(() => { const sq = $("shelfQ");
       if (sq.value !== v) { sq.value = v; $("shelfQx").hidden = !v; shelfAll = false; renderShelf(); }
       const sh = $("shelves").getBoundingClientRect(), topH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top-h")) || 49;
