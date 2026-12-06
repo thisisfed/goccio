@@ -423,7 +423,7 @@
             if (geo) draw(); else fetch("/data/map.json").then((x) => x.json()).then((j) => { geo = j; draw(); }).catch(() => {});
             jumpTo($("shelves")); mt.scrollIntoView({ block: "nearest", inline: "nearest" }); };
           window.__mapOff = off;
-          if (mt && mv) { mt.addEventListener("click", () => H.classList.contains("map-on") ? 0 : on());
+          if (mt && mv) { mt.addEventListener("click", () => { if (!H.classList.contains("map-on")) return on(); off(); const hb = tabs.querySelector('button[data-q=""]'); if (hb) hb.click(); });   /* (06/12/2026) the kinds row is hidden on the map, so the globe closes it again */
             tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && b !== mt) off(); }, true);
             setInterval(() => { if (H.classList.contains("map-on") && ($("shelfQ").value !== q0 || H.matches(".brew-in, .lv-page, .ro-page"))) off(); }, 400);   /* a search from the bar, a page opened: the map steps aside */
             const hm = () => { if (location.hash !== "#map") return; const t2 = setInterval(() => { if (!shelf.length || H.classList.contains("wait")) return; clearInterval(t2); history.replaceState(null, "", location.pathname + location.search); on(); }, 150); setTimeout(() => clearInterval(t2), 15000); };
