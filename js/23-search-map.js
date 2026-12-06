@@ -408,6 +408,7 @@
               const li = e.target.closest(".mp-list [data-c]"); if (li) { pinned = li.dataset.c === pinned ? null : li.dataset.c; const r0 = pinned && rows.find((x) => x.c === pinned); if (r0) zoomIn(r0.x, r0.y); else if (zoomed) zoomOut(); setTimeout(() => sel(pinned), 0); return; }   /* (06/12/2026) a country's tap shows its cities under it: the page stays on the map; a city's tap goes to the list */
               if (!e.target.closest("svg")) return; const [px, py] = pt(e);
               if (!zoomed && crowd(px, py) >= 2) { zoomIn(px, py); pinned = null; sel(null); return; }   /* crowded: in first, then pick */
+              if (!zoomed && !near(e)) { zoomIn(px, py); pinned = null; sel(null); return; }   /* (06/12/2026) "the cursor is a magnifier but it doesn't zoom": a click anywhere on the world zooms in there */
               const c = near(e); if (!c || c === pinned) { if (zoomed) zoomOut(); pinned = null; sel(null); return; }
               /* (03/12/2026) "If I click a country zoom in on it": the map flies to the country picked */
               pinned = c; sel(c); const r1 = rows.find((x) => x.c === c); if (r1) zoomIn(r1.x, r1.y); };
