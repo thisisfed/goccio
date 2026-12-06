@@ -73,7 +73,7 @@
         setTimeout(() => { try { if (an.playState !== "finished") an.finish(); } catch (e) {} }, dur + 150); an.finished.then(() => fit(false)).catch(() => {}); } } catch (e) {} }   /* a travel that stalls (a phone saving power) is ended: the coffee never rests part-way down */
   // where a visit came from (02/12/2026): the other site's name only, once per visit, one number a day per site (functions/api/count.js)
   try { const rh = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : "";
-    if (rh && !/(^|\.)goccio\.co\.uk$|pages\.dev$|^localhost$/.test(rh) && !sessionStorage.getItem("v60.ref")) { sessionStorage.setItem("v60.ref", "1");
+    if (rh && !/(^|\.)goccio\.co\.uk$|(^|\.)thisisfed\.xyz$|pages\.dev$|^localhost$/.test(rh) && !sessionStorage.getItem("v60.ref")) { sessionStorage.setItem("v60.ref", "1");
       const body = JSON.stringify({ k: "ref", r: rh }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/count", body))) fetch("/api/count", { method: "POST", keepalive: true, body }).catch(() => {}); } } catch (e) {}
   // how often a recipe is opened, by brewer (28/11/2026): one number a day per brewer, nothing about the coffee or the person (functions/api/count.js)
   const countUse = (kind) => { try { if (/[?&]scantest\b/.test(location.search) || !/goccio\.co\.uk$/.test(location.hostname)) return; const b = brewerOf(state);
