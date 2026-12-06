@@ -503,15 +503,24 @@ html body .hf-e.hf-r { right: var(--hfr, 0px); width: var(--fr, 0px); background
 html body #coTabs.co-tabs .co-in { padding-right: 0 !important; }
 html body #coTabs.co-tabs .co-in::after { content: "" !important; display: block !important; width: 8px !important; min-width: 8px !important; flex: 0 0 8px !important; margin-left: -8px; }   /* an empty 8 px end after the last pill, in place of end padding (Safari drops a scroller's end padding) */
 /* (05/12/2026) "Spaces are not 8 px here": the line under the kinds row ("699 coffees for christmas…", For you's line) sits 8 px under it, not 4 */
-/* (05/12/2026) "all the selectors in one line inside the long pill": a kit row's choices open inside the row, after its name, in one
-   sliding line (js: site-js/chat/03-brew-card.js, .gb-inl); the row's value and Another hide while they show */
-html body #gdSay .gb-kit { position: relative; }
-html body #gdSay .gb-kit > .gb-menu.gb-menu.gb-inl { position: absolute !important; z-index: 2; margin: 0 !important; padding: 0 5px 0 0 !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center; gap: 6px !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: transparent !important; box-shadow: none !important; border-radius: 0 21.5px 21.5px 0; }
+/* (06/12/2026) "make the long pill go and come back once an item is picked": a kit row's choices take the row's place, one line of
+   43 px pills sliding sideways, the one in use white; the row comes back when one is picked (js: site-js/chat/03-brew-card.js, .gb-inl) */
+html body #gdSay .gb-kit > .gb-kp.on:has(+ .gb-menu.gb-inl) { display: none !important; }
+html body #gdSay .gb-kit > .gb-menu.gb-menu.gb-inl { position: static !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center; gap: 8px !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: transparent !important; box-shadow: none !important; max-height: none !important; }
 html body #gdSay .gb-kit > .gb-menu.gb-inl::-webkit-scrollbar { display: none; }
-html body #gdSay .gb-kit > .gb-menu.gb-inl > button { flex: none; height: 33px !important; min-height: 0 !important; padding: 0 14px !important; border-radius: 50px !important; font: 500 15px/20px var(--sans) !important; background: color-mix(in srgb, var(--gd-card, #1a1a1a) 70%, var(--ink)) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; white-space: nowrap; }
+html body #gdSay .gb-kit > .gb-menu.gb-inl > button { flex: none; height: 43px !important; min-height: 0 !important; padding: 0 18px !important; border-radius: 50px !important; font: 500 15px/20px var(--sans) !important; white-space: nowrap; }
 html body #gdSay#gdSay .gb-kit > .gb-menu.gb-menu.gb-inl > button.cur.cur { background: #fff !important; color: #000 !important; opacity: 1 !important; }
-html body #gdSay .gb-kit > .gb-kp.on:has(+ .gb-menu.gb-inl) .gb-kt, html body #gdSay .gb-kit > .gb-kp.on:has(+ .gb-menu.gb-inl)::after { visibility: hidden !important; }
 /* (06/12/2026) "Back to the horizontal line at the top instead of an X": the handle again, in the middle of the 8 px over the first message; no X */
 html.gd-full body #gdTalk.gd-talk .gd-head::before { display: block !important; top: 7.5px !important; }
 html.gd-full body #gdTalk.gd-talk #gdX.gd-x { display: none !important; }
 html.gd-full body #gdTalk.gd-talk .gd-head { height: 16px !important; }
+/* (06/12/2026) "the horizontal menu gets unsticky weirdly when it overlaps Load more; make it nice and fluid": no script now. The shelf's
+   own box ends at the top of Load more (its 43 px hang below by a negative margin, given back as padding), so the browser lets the stuck
+   kinds row go exactly as Load more reaches it, at the speed of the scroll */
+html:not(.mine) body #shelves#shelves #shelfMore#shelfMore { margin-bottom: -55px !important; }
+html:not(.mine) body #shelves#shelves { padding-bottom: calc(56px + 55px + 77px) !important; }
+/* (06/12/2026) "make the long pill go and reappear only once an item is selected": the row hides while its choices show, in its place,
+   full width, 43 px pills sliding sideways; picking one (or tapping away) brings the row back with the new value */
+html body #gdSay#gdSay .gd-brew .gb-kit > .gb-kp.gb-kp.on:has(+ .gb-menu.gb-inl) { display: none !important; }
+html body #gdSay .gb-kit > .gb-menu.gb-menu.gb-inl { position: static !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; border-radius: 0 !important; padding: 0 !important; gap: 8px !important; }
+html body #gdSay .gb-kit > .gb-menu.gb-inl > button { height: 43px !important; padding: 0 18px !important; background: color-mix(in srgb, var(--gd-card, #1a1a1a) 82%, var(--ink)) !important; }
