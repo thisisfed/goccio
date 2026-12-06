@@ -29,13 +29,18 @@
         document.documentElement.classList.add("brew-here"); mark(here);
         /* the list is drawn again while the recipe is worked out (and later, by a new day's list): the brew follows its coffee into the new card,
            which keeps its place on the screen */
-        const url = r && r.url, top0 = here.getBoundingClientRect().top, sh = $("shelf");
+        /* (06/12/2026) "when I click Brew, the coffee scrolls up to 8 px from the horizontal menu on top, then it toggles down and shows the
+           recipe, all smooth and immediate": the card glides to 8 px under the pinned tabs and grows there */
+        const tb = $("coTabs"), top0 = tb ? Math.round(parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + 8 : 8;
+        const glide = (it) => { const d = it.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) scrollTo({ top: scrollY + d, behavior: "smooth" }); };
+        glide(here);
+        const url = r && r.url, sh = $("shelf");
         const follow = () => { const cur = window.__brewHereEl; if (!cur || cur.isConnected) return; let it = null;
           try { it = [...sh.querySelectorAll(":scope > .item")].find((x) => { const m = x.querySelector(".r .row-more"); return m && m.dataset.more === url; }); } catch (e) {}
           if (!it) { if (!talkEl.isConnected || talkEl.closest(".item") === null) document.body.appendChild(talkEl); return; }
           mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) scrollBy(0, d); };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
-        [300, 900, 2000].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected) { const d = it.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) scrollBy(0, d); } }, t)); }
+        [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected) glide(it); }, t)); }
       try { if (!here && !window.__brewUnder) { window.__brewUnder = { y: scrollY, pin: window.__pinCo || null, hash: location.hash, q: ($("shelfQ") || {}).value || "" };
         /* the page as it was, frozen under the chat: the recipe is still worked out on the real page, out of sight behind it */
         const y = scrollY, doc = document.documentElement.cloneNode(true);
