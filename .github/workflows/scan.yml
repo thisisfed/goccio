@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false   # one part failing never stops the others: its roasters keep yesterday's coffees
       matrix:
-        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]   # (04/12/2026) sixteen: about half an hour, still inside the account's 20 machines at once. (04/12/2026) eight machines, not four: each asks at most 3 pages a second (scan.py ALL_GAP), so a quarter took 2 hours
+        k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]   # (06/12/2026) nineteen: the account runs 20 machines at once, and prep is done before they start. (04/12/2026) sixteen: about half an hour, still inside the account's 20 machines at once. (04/12/2026) eight machines, not four: each asks at most 3 pages a second (scan.py ALL_GAP), so a quarter took 2 hours
     steps:
       - uses: actions/checkout@v5
         with:
@@ -97,12 +97,19 @@ jobs:
           python-version: "3.12"
       - name: Photo reader (notes printed only on a coffee's label, read from the shop's photos)
         run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-ita tesseract-ocr-spa tesseract-ocr-swe tesseract-ocr-nld tesseract-ocr-dan tesseract-ocr-nor > /dev/null 2>&1 || echo "No photo reader this time"
-      - name: Scan a sixteenth of the roasters
+      # (06/12/2026) the pages read last time, so a page that hasn't changed isn't opened again (scan.py PAGE_CACHE); kept by GitHub, never in a repo
+      - uses: actions/cache/restore@v4
+        with:
+          path: .page_cache.json.gz
+          key: page-cache-${{ github.run_id }}
+          restore-keys: page-cache-
+      - name: Scan a nineteenth of the roasters
         env:
           ONLY: ${{ github.event.inputs.only }}
+          PAGE_CACHE: .page_cache.json.gz
         run: |
-          if [ -n "$ONLY" ]; then python3 scripts/scan.py --only "$ONLY" --shard ${{ matrix.k }}/16 --part parts/part-${{ matrix.k }}.json
-          else python3 scripts/scan.py --shard ${{ matrix.k }}/16 --part parts/part-${{ matrix.k }}.json; fi
+          if [ -n "$ONLY" ]; then python3 scripts/scan.py --only "$ONLY" --shard ${{ matrix.k }}/19 --part parts/part-${{ matrix.k }}.json
+          else python3 scripts/scan.py --shard ${{ matrix.k }}/19 --part parts/part-${{ matrix.k }}.json; fi
       - uses: actions/upload-artifact@v6
         with:
           name: part-${{ matrix.k }}
@@ -131,12 +138,24 @@ jobs:
           pattern: part-*
           path: parts
         continue-on-error: true   # no parts at all: every roaster keeps yesterday's coffees
+      - uses: actions/cache/restore@v4
+        with:
+          path: .page_cache.json.gz
+          key: page-cache-${{ github.run_id }}
+          restore-keys: page-cache-
       - name: Put the parts together
         env:
           ONLY: ${{ github.event.inputs.only }}
+          PAGE_CACHE: .page_cache.json.gz
         run: |
           mkdir -p parts
           if [ -n "$ONLY" ]; then python3 scripts/scan.py --only "$ONLY" --merge parts; else python3 scripts/scan.py --merge parts; fi
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.page_cache.json.gz') != ''
+        with:
+          path: .page_cache.json.gz
+          key: page-cache-${{ github.run_id }}
+        continue-on-error: true
       - name: Hold back today's odd coffees (data/held.json; publishing leaves them off until you tick Show it in the email)
         run: python3 scripts/odd_coffees.py --hold || echo "Nothing held this time"
       # (01/12/2026) Claude reads every new coffee here, before the list is saved: no scanner reading goes live unchecked
