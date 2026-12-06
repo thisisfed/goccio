@@ -369,6 +369,17 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     el.innerHTML = rs.map(([n, c]) => `<button type="button" class="ah ah-ro" data-q="${esc(n)}"><span class="ah-t">${bold(n, q)}</span><span class="ah-s">${c} ${c === 1 ? "coffee" : "coffees"}</span></button>`).join("")
       + cs.map((r) => `<button type="button" class="ah" data-q="${esc(r.roaster + " " + nm(r))}"><span class="ah-t">${bold(nm(r), q)}</span><span class="ah-s">${esc(r.roaster)}</span></button>`).join("");
     el.hidden = false; fitH(); };
+  // (06/12/2026) "hints in the chat while I type, like on the home page": the same finder, for the chat's box
+  window.__coHints = (raw, max) => { const q = fold(String(raw || "").trim()), all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
+    if (q.length < 2 || !all.length || /^[\d\s.,:gml°cx×-]+$/i.test(q)) return []; nmFill(all); const nm = (r) => nmC.get(r) ?? r.name;
+    const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const ros = new Map(); all.forEach((r) => { if (at.test(fold(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
+    const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 2);
+    const seen = new Set(), out = rs.map(([n, c]) => ({ t: n, s: c + (c === 1 ? " coffee" : " coffees"), q: n, html: bold(n, q), ro: true }));
+    for (const r of all) { if (out.length >= (max || 5)) break; const n = nm(r), k = r.roaster + "|" + n; if (seen.has(k) || !at.test(fold(n))) continue;
+      seen.add(k); out.push({ t: n, s: r.roaster, q: n + " " + r.roaster, html: bold(n, q) }); }
+    return out; };
+  window.__coHintEsc = esc;
   // (06/12/2026) "the hints box no taller than to 8 px over the top footer pill, so the footer is always in view": as many hints as fit, the rest scroll
   const fitH = () => { if (el.hidden) return; const ft = [...document.querySelectorAll("footer .foot-links > *")].filter((e) => e.offsetParent).reduce((m, e) => Math.min(m, e.getBoundingClientRect().top), Infinity);
     const top = el.getBoundingClientRect().top; el.style.maxHeight = isFinite(ft) ? Math.max(86, Math.floor(ft - 8 - top)) + "px" : ""; };
@@ -405,3 +416,26 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
 document.addEventListener("pointerdown", (e) => { const H = document.documentElement; if (!H.classList.contains("gd-open") || H.classList.contains("gd-full")) return;
   const t = document.getElementById("gdTalk"); if (!t || !t.closest(".gd-dock") || t.contains(e.target) || e.target.closest("#heroDrop, #footAsk, #wmFind, #askGoccio, .gd-hint")) return;
   const x = document.getElementById("gdX"); if (x) x.click(); }, true);
+
+// (06/12/2026) "hints in the chat while I type, like on the home page": coffees and roasters whose names start with what is typed, over the
+// chat's box; only while Goccio could be asked for a coffee (not while it waits for grams, a grinder or a name); a tap sends that name
+(() => {
+  const inp = document.getElementById("gdIn"), box = inp && inp.closest(".gd-ask"); if (!box) return;
+  const el = document.createElement("div"); el.className = "gd-hints"; el.hidden = true; el.setAttribute("role", "listbox"); box.appendChild(el);
+  let cur = -1;
+  const ok = () => { try { return typeof window.__gdHintOk !== "function" || window.__gdHintOk(); } catch (e) { return true; } };
+  const draw = () => { cur = -1; const hs = ok() && typeof window.__coHints === "function" ? window.__coHints(inp.value, 5) : [];
+    if (!hs.length) { el.hidden = true; return; } const e = window.__coHintEsc || ((t) => t);
+    el.innerHTML = hs.map((h) => `<button type="button" class="ah${h.ro ? " ah-ro" : ""}" data-q="${e(h.q)}"><span class="ah-t">${h.html}</span><span class="ah-s">${e(h.s)}</span></button>`).join("");
+    el.hidden = false; };
+  const go = (b) => { inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; const g = document.getElementById("gdGo"); if (g) g.click(); };
+  inp.addEventListener("input", draw);
+  inp.addEventListener("blur", () => setTimeout(() => { el.hidden = true; }, 150));
+  el.addEventListener("pointerdown", (e) => e.preventDefault());
+  el.addEventListener("click", (e) => { const b = e.target.closest(".ah"); if (b) go(b); });
+  inp.addEventListener("keydown", (e) => { if (el.hidden) return; const bs = [...el.querySelectorAll(".ah")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = e.key === "ArrowDown" ? (cur + 1 >= bs.length ? -1 : cur + 1) : (cur <= -1 ? bs.length - 1 : cur - 1);
+      bs.forEach((b, i) => b.classList.toggle("on", i === cur)); }
+    else if (e.key === "Enter" && cur >= 0) { e.preventDefault(); e.stopImmediatePropagation(); go(bs[cur]); }
+    else if (e.key === "Escape") { el.hidden = true; } }, true);
+})();
