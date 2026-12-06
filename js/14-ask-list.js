@@ -186,7 +186,7 @@
      origin named, scored on what makes a coffee worth trying (a rare variety or process, the roaster's own recipe, a fair price, concrete notes).
      The same pick all day for everyone, changing with the date */
   const SEASON_Q = /^(?:christmas|xmas|natale|natalizi[oe])$/i, SEASON_NAME = XMAS_RX;
-  const DROP_Q = /^(?:daily rare|raro del giorno|rare|rari|raro|reserve™?|riserva™?|assaggio™?|goccio'?s drop|drop|goccia|la goccia di goccio)$/i;   /* the daily pick, the rarest coffee on the list: Rare (Rari in Italian) since 04/12/2026, Reserve™ before; the old words still find it */
+  const DROP_Q = /^(?:rare find|rarit[aà]|daily rare|raro del giorno|rare|rari|raro|reserve™?|riserva™?|assaggio™?|goccio'?s drop|drop|goccia|la goccia di goccio)$/i;   /* the daily pick, the rarest coffee on the list: Rare (Rari in Italian) since 04/12/2026, Reserve™ before; the old words still find it */
   let dropCache = null;
   const goccioDrop = () => { const t = new Date(), day = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     if (dropCache && dropCache.day === day && dropCache.n === shelf.length) return dropCache;
@@ -546,7 +546,7 @@
                line starts by saying what the tab is; from the next visit on, the pick's line alone */
             const drFirst = (() => { try { if (sessionStorage.getItem("goccio.drFirst")) return true; if (localStorage.getItem("goccio.drSeen")) return false;
               localStorage.setItem("goccio.drSeen", "1"); sessionStorage.setItem("goccio.drFirst", "1"); return true; } catch (e) { return false; } })();
-            const drLead = !d || !drFirst ? "" : (it ? "Il raro del giorno: un caffè al giorno, il più raro di tutta la lista. " : "Daily rare: one coffee a day, the rarest find on the whole list. ");
+            const drLead = !d || !drFirst ? "" : (it ? "Rarità: un caffè al giorno, il più raro di tutta la lista. " : "Rare find: one coffee a day, the rarest on the whole list. ");
             return d ? drLead + d.line : (it ? "Nessun raro oggi: niente di nuovo da scegliere, per ora." : "No rare one today: nothing new to pick from yet."); }
           const nr = /^(near (you|me)|vicino a (te|me))$/i.test(qq) && window.NEAR;   /* Near you says how near (27/11/2026) */
           if (nr && window.NEAR.none) return it ? `Vicino a te: consenti la posizione per vedere i caffè torrefatti entro ${window.NEAR.dist} da te.` : `Near you: allow your location to see coffees roasted within ${window.NEAR.dist} of you.`;
@@ -557,7 +557,7 @@
       else if (t && !f.hidden) { f.textContent = f.textContent.trim() + " " + t; n.hidden = true; n.textContent = ""; delete n.dataset.fy; } else { n.hidden = !t; n.textContent = t; delete n.dataset.fy; }
       if (/§WHY§/.test(n.textContent)) { const it = LANG === "it", base = n.textContent.replace(/\s*§WHY§/, ""); n.textContent = base + " ";
         const a = document.createElement("a"); a.href = "#"; a.className = "rv-why"; a.textContent = it ? "Perché questo" : "Why this one"; n.appendChild(a);
-        a.onclick = (e) => { e.preventDefault(); n.textContent = (window.__rvWhy || "") + (it ? " Il raro del giorno è un caffè al giorno, il più raro di tutta la lista." : " Daily rare is one coffee a day, the rarest find on the whole list."); }; }
+        a.onclick = (e) => { e.preventDefault(); n.textContent = (window.__rvWhy || "") + (it ? " Rarità è un caffè al giorno, il più raro di tutta la lista." : " Rare find is one coffee a day, the rarest on the whole list."); }; }
       if (wk && !shelfRo) { const it = LANG === "it", k = list.length, ro = new Set(list.map((r) => r.roaster)).size;   /* This week says what it holds */
         n.hidden = true; n.textContent = ""; void it; void k; void ro; }   /* This week's count is in the band under the kinds row: no grey line over it, which pushed the list down for a moment (27/11/2026) */
       // a search's line sits in the day's band: the same 44 px bar, pinned, sliding sideways when it's longer than the screen (27/11/2026).
