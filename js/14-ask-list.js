@@ -691,7 +691,15 @@
       if (brewIn && b.closest(".item.brewing")) { brewShut(); brewBack(); return; }   // Close on the open coffee: it folds, and the page is where it was
       if (!(window.__pageBrew && window.__brewFrom)) { const it = b.closest(".item"); window.__brewFrom = { key: rowKey(r), top: it ? it.getBoundingClientRect().top : null, y: scrollY }; }   /* (01/12/2026) where the coffee sat on the screen, for Close; the chat's own click keeps the first one */
       { const it = b.closest(".item"); if (it && it.classList.contains("it-brewing") && !window.__pageBrew) { try { $("gdX").click(); } catch (e) {} return; }   /* (06/12/2026) Close on a coffee being brewed in its card */
-        if (window.__brewChat && !window.__pageBrew && it && !window.__brewHereEl) { window.__brewHere = it; } }
+        if (window.__brewChat && !window.__pageBrew && it && !window.__brewHereEl) { window.__brewHere = it;
+          /* (06/12/2026) "what would it take for the brew to be there already": the card opens at once with the recipe's outline (the kit pill and its
+             lines), and the numbers fill it as soon as they are worked out (about 0.3 s later) */
+          if (!it.querySelector(".brew-skel")) { const sk = document.createElement("div"); sk.className = "brew-skel"; sk.setAttribute("aria-hidden", "true");
+            sk.innerHTML = '<i class="bs-pill"></i>' + [72, 84, 60].map((w) => `<i class="bs-lab"></i><i class="bs-big" style="width:${w}%"></i>`).join("");
+            it.appendChild(sk);
+            const drop = () => { try { sk.remove(); } catch (x) {} };
+            const mo = new MutationObserver(() => { if (!sk.isConnected) { mo.disconnect(); return; } if (it.querySelector("#gdTalk .gd-brew") || !it.classList.contains("it-brewing") && !window.__brewHere && !window.__brewHereEl) { mo.disconnect(); drop(); } });
+            mo.observe(it, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); setTimeout(() => { mo.disconnect(); drop(); }, 4000); } } }
       if (window.__brewChat && !window.__pageBrew) { try { window.__brewChat(r); return; } catch (e) {} }   /* (01/12/2026) the list's Brew goes to the chat: Goccio sets it up and counts you through it */
       brewThis(r, true, true); });
     placeBrew();
