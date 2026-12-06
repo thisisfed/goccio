@@ -327,16 +327,16 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
     if (!document.documentElement.classList.contains("mini-home")) { el.hidden = true; return; }
     // (06/12/2026) "remember what I searched": with the box empty, the last searches, each with an x to forget it
-    if (!q) { const rc = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && t.trim()).slice(0, 6);
+    if (!q) { const rc = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && t.trim()).slice(0, 10);
       if (!rc.length) { el.hidden = true; return; }
       el.innerHTML = rc.map((t) => `<button type="button" class="ah ah-rc" data-q="${esc(t)}"><span class="ah-t">${esc(t)}</span><span class="ah-x" role="button" data-forget="${esc(t)}" aria-label="Forget this search"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>`).join("");
       el.hidden = false; fitH(); return; }
     if (q.length < 2 || !all.length) { el.hidden = true; return; }
     const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const ros = new Map(); all.forEach((r) => { if (at.test(fold(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
-    const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3);
+    const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3);   // (06/12/2026) hints: 10 at most, roasters (up to 3) then coffees
     const seen = new Set(), cs = [];
-    for (const r of all) { if (cs.length >= 6) break; const k = r.roaster + "|" + r.name; if (seen.has(k)) continue;
+    for (const r of all) { if (rs.length + cs.length >= 10) break; const k = r.roaster + "|" + r.name; if (seen.has(k)) continue;
       if (at.test(fold(r.name)) || (ros.has(r.roaster) && rs.some((x) => x[0] === r.roaster))) { seen.add(k); cs.push(r); } }
     if (!rs.length && !cs.length) { el.hidden = true; return; }
     el.innerHTML = rs.map(([n, c]) => `<button type="button" class="ah ah-ro" data-q="${esc(n)}"><span class="ah-t">${bold(n, q)}</span><span class="ah-s">${c} ${c === 1 ? "coffee" : "coffees"}</span></button>`).join("")

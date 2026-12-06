@@ -13,13 +13,14 @@
   // known, Auto follows daylight worked out from the time zone (29/11/2026; it followed the phone's setting, dark at 10am)
   const sunPlace = () => { try { const p = JSON.parse(localStorage.getItem("v60.sun") || "null"); return p && p.la != null && p.lo != null ? p : null; } catch (e) { return null; } };
   // (29/11/2026) until the town is known, daylight is worked out from the time zone (window.__autoDark), not the phone's own dark setting
-  const autoDark = () => { const p = sunPlace(); return p && window.__sun ? window.__sun(p.la, p.lo).dark : window.__autoDark ? window.__autoDark() : sysDark.matches; };
+  // (06/12/2026) "follow the user's phone or laptop settings": Auto is the device's own light or dark setting again, not sunrise and sunset
+  const autoDark = () => sysDark.matches;
   let sunT = 0;
   const sunWatch = () => { clearTimeout(sunT); if (theme !== "auto") return; const p = sunPlace(), s0 = p && window.__sun ? window.__sun(p.la, p.lo) : null;
     const mins = s0 && s0.next != null ? Math.min(s0.next + 0.5, 30) : 10; sunT = setTimeout(() => { if (theme === "auto") applyTheme("auto"); sunWatch(); }, mins * 60000); };   // looked at again at sunrise or sunset, and every half hour anyway
   const sunFetch = () => { const p = sunPlace(); if (p && Date.now() - (p.at || 0) < 864e5) return;
     fetch("/api/where", { cache: "no-store" }).then((r) => r.json()).then((w) => { if (w && w.la != null && w.lo != null) { try { localStorage.setItem("v60.sun", JSON.stringify({ la: w.la, lo: w.lo, at: Date.now() })); } catch (e) {} if (theme === "auto") { applyTheme("auto"); sunWatch(); } } }).catch(() => {}); };
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && theme === "auto") { applyTheme("auto"); sunWatch(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && theme === "auto") applyTheme("auto"); });
   function applyTheme(t) {
     const root = document.documentElement;
     // (01/12/2026) while the first film plays the page stays dark, whatever Auto says (the town's daylight came back mid-film and turned
@@ -50,8 +51,7 @@
   { const H = document.documentElement, over = () => H.classList.contains("film-off") || H.classList.contains("hero-done");
     if (!over()) { requestAnimationFrame(() => applyTheme("dark")); const mo = new MutationObserver(() => { if (!over()) return; mo.disconnect(); H.classList.add("hero-fade"); setTimeout(() => H.classList.remove("hero-fade"), 1000); if (theme === "auto") { applyTheme("auto"); sunFetch(); sunWatch(); } }); mo.observe(H, { attributes: true, attributeFilter: ["class"] });
       setTimeout(() => { if (!over()) H.classList.add("hero-done"); }, 20000); } }   /* a film that never ends (blocked, stalled) still lets the page go to Auto */
-  try { sysDark.addEventListener("change", () => { if (theme === "auto" && !sunPlace()) applyTheme("auto"); }); } catch (e) {}
-  if (theme === "auto") { sunFetch(); sunWatch(); }
+  try { sysDark.addEventListener("change", () => { if (theme === "auto") applyTheme("auto"); }); } catch (e) {}   // the device switches (by hand, or its own sunset schedule): the page follows at once
   window.__theme = { get: () => theme, set: (t) => { theme = t; try { localStorage.setItem("v60.theme", t); } catch (e) {} applyTheme(t); } };   // Goccio's laser flips the look and puts it back
   // IT / EN: kept on this device, and the page reloads in the other language
   if ($("langLink")) { const a = $("langLink"); if (LANG === "it") { a.textContent = "English"; a.lang = "en"; a.href = "/"; a.setAttribute("aria-label", "English"); a.title = "English"; }   /* (05/12/2026) the other language as its flag, in one pill */
