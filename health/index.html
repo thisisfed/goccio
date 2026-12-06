@@ -28,7 +28,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:8px 0;border-bottom:1px solid #
 
 <h2>2. Coming back to brew</h2>
 <p class="why">A habit is the hardest thing to take from you. 10/10: brews every day, from people who open Goccio at the kettle, not only to shop.</p>
-<div class="g" id="habit"></div>
+<div class="g" id="habit"></div><ul id="weeks"></ul>
 
 <h2>3. Worth something to roasters</h2>
 <p class="why">Buyers you send them. This is what makes roasters link to Goccio, send their coffees and keep you in the loop. 10/10: every roaster sees sales from you.</p>
@@ -73,6 +73,11 @@ const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.ok ? r.json() :
     const o30 = tot(u.month, "open");
     $("habit").innerHTML = card(tot(u.today, "brew"), "brews today") + card(tot(u.week, "brew"), "brews, last 7 days") + card(brews30, "brews, last 30 days", "goal")
       + card(pct(brews30, o30), "of recipes opened then brewed") + card(tot(u.all, "brew"), "brews, all time");
+    // brewers by week (06/12/2026): each phone counts once a week, as new or back. Counted from 07/12/26: everyone is new that first week
+    const W = u.weeks || [], w0 = W[0] || { new: 0, back: 0 }, wt = (x) => x.new + x.back;
+    $("habit").innerHTML += card(wt(w0), "brewers this week", "goal") + card(w0.back, "came back this week", "goal") + card(pct(w0.back, wt(w0)), "of this week's brewers came back");
+    $("weeks").innerHTML = W.map((x) => `<li>Week of ${esc(d(x.week))}<span class="m">${wt(x).toLocaleString("en-GB")} brewer${wt(x) === 1 ? "" : "s"}: ${x.back.toLocaleString("en-GB")} back, ${x.new.toLocaleString("en-GB")} new</span></li>`).join("")
+      || '<li class="m">No weeks yet. Counted from 07/12/26: every brewer is new the first week.</li>';
     const B = u.buys || [], bt = B.reduce((a, x) => a + x.n, 0);
     $("buyg").innerHTML = card(bt, "buyers sent, last 30 days", "goal") + card(B.length, "roasters sent buyers");
     $("buysN").textContent = "Counted since 29/11/26. Top roasters:";

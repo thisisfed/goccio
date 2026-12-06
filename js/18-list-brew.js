@@ -77,7 +77,13 @@
       const body = JSON.stringify({ k: "ref", r: rh }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/count", body))) fetch("/api/count", { method: "POST", keepalive: true, body }).catch(() => {}); } } catch (e) {}
   // how often a recipe is opened, by brewer (28/11/2026): one number a day per brewer, nothing about the coffee or the person (functions/api/count.js)
   const countUse = (kind) => { try { if (/[?&]scantest\b/.test(location.search) || !/goccio\.co\.uk$/.test(location.hostname)) return; const b = brewerOf(state);
-      const body = JSON.stringify({ b, k: kind }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/count", body))) fetch("/api/count", { method: "POST", keepalive: true, body }).catch(() => {}); } catch (e) {} };
+      const body = JSON.stringify({ b, k: kind }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/count", body))) fetch("/api/count", { method: "POST", keepalive: true, body }).catch(() => {});
+      // brewers this week (06/12/2026): the first brew of a week adds one to that week's count, as "new" or "back" (brewed in an earlier week).
+      // The phone keeps only the Monday of its first and last brewing week; nothing else is sent: no id, no coffee
+      if (kind === "brew") { const t = new Date(), mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() + 6) % 7), wk = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, "0")}-${String(mon.getDate()).padStart(2, "0")}`;
+        let w = {}; try { w = JSON.parse(localStorage.getItem("v60.wk") || "{}") || {}; } catch (e) {}
+        if (w.l !== wk) { const back = !!w.f && w.f < wk; localStorage.setItem("v60.wk", JSON.stringify({ f: w.f || wk, l: wk }));
+          const wb = JSON.stringify({ k: "week", r: back ? "back" : "new" }); if (!(navigator.sendBeacon && navigator.sendBeacon("/api/count", wb))) fetch("/api/count", { method: "POST", keepalive: true, body: wb }).catch(() => {}); } } } catch (e) {} };
   // how often Buy sends someone to a roaster's shop (29/11/2026): one number a day per roaster, nothing about the coffee or the
   // person. Counted when the link really opens (a first tap that only arms the pill isn't one)
   window.addEventListener("click", (e) => { try { if (e.defaultPrevented) return; const a = e.target.closest && e.target.closest("a.buy-pill, a#buyBtn, a[data-buy]"); if (!a || !/^https?:/.test(a.href || "")) return;
