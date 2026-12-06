@@ -286,3 +286,5 @@
   addEventListener("resize", later); addEventListener("load", later); try { document.fonts.ready.then(later); } catch (e) {}
   later();
 })();
+// (06/12/2026) "make the big mascot clickable and take it to the chat": a tap on the big Goccio over the name opens the chat, as Ask Goccio does
+document.addEventListener("click", (e) => { const d = e.target.closest && e.target.closest("#heroDrop"); if (!d) return; e.preventDefault(); e.stopPropagation(); const go = document.getElementById("wmFind"); if (go) setTimeout(() => go.click(), 0); }, true);   // capture, and after this click is done: the chat's own tap-outside close must not see it
