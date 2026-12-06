@@ -386,3 +386,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     setTimeout(() => { b.style.transition = ""; }, 300);
     if (dy > 90) { const x = document.getElementById("gdX"); if (x) x.click(); } dy = 0; }, { passive: true });
 })();
+// (06/12/2026) "if I click outside the chat, close it": on a big screen a click anywhere outside the open chat closes it, as its X does
+document.addEventListener("pointerdown", (e) => { const H = document.documentElement; if (!H.classList.contains("gd-open") || H.classList.contains("gd-full")) return;
+  const t = document.getElementById("gdTalk"); if (!t || !t.closest(".gd-dock") || t.contains(e.target) || e.target.closest("#heroDrop, #footAsk, #wmFind, #askGoccio, .gd-hint")) return;
+  const x = document.getElementById("gdX"); if (x) x.click(); }, true);
