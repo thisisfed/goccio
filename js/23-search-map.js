@@ -414,7 +414,7 @@
             /* (03/12/2026) "If I am not hovering the map show title only, do not get stuck to the last one hovered": a hover shows a country only
                while the pointer is on it; leaving goes back to the title, or to the country tapped, if one was */
             let mvT = 0, pinned = null; mv.onpointermove = (e) => { if (e.pointerType !== "mouse" || drag) return; const now = performance.now(); if (now - mvT < 40) return; mvT = now;
-              const c = e.target.closest("svg") ? near(e) : null, want = c || pinned; if (want !== pick) sel(want); };
+              const lb = e.target.closest(".mp-list [data-c]"), c = e.target.closest("svg") ? near(e) : lb ? lb.dataset.c : null, want = c || pinned; if (want !== pick) sel(want); };   /* (06/12/2026) a country's pill under the map lights its dot too */
             mv.onpointerleave = (e) => { if (e.pointerType === "mouse" && pick !== pinned) sel(pinned); };
             mv.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("mp-dot")) { e.preventDefault(); sel(e.target.dataset.c); } };
             if (pick) sel(pick); };
