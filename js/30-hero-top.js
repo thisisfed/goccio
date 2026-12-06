@@ -130,7 +130,7 @@
       const real = (sv, o) => { if (!sv || sv.dataset.real || !o.body) return; sv.dataset.real = "1"; const u = Math.random().toString(36).slice(2, 7), R = o.R, X = (x) => (o.cx + x * R).toFixed(2), Y = (y) => (o.cy + y * R).toFixed(2), n = (v) => (v * R).toFixed(2);
         let df = sv.querySelector("defs"); if (!df) { df = document.createElementNS(NS, "defs"); sv.prepend(df); }
         df.appendChild(mk(`<radialGradient id="re${u}" gradientUnits="userSpaceOnUse" cx="${X(0)}" cy="${Y(0)}" r="${n(1.04)}"><stop offset="0" stop-opacity="0"/><stop offset=".52" stop-opacity="0"/><stop offset=".82" stop-opacity=".34"/><stop offset="1" stop-opacity=".78"/></radialGradient>
-          <radialGradient id="rs${u}"><stop offset="0" stop-color="#e07a2c" stop-opacity=".36"/><stop offset=".55" stop-color="#b9541a" stop-opacity=".14"/><stop offset="1" stop-color="#b9541a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="rs${u}"><stop offset="0" stop-color="#e0402c" stop-opacity=".42"/><stop offset=".55" stop-color="#b0281c" stop-opacity=".18"/><stop offset="1" stop-color="#b0281c" stop-opacity="0"/></radialGradient>
           <linearGradient id="rh${u}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".95"/><stop offset=".8" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
           <filter id="rb${u}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="${n(.045)}"/></filter><filter id="rc${u}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="${n(.014)}"/></filter>
           <radialGradient id="rv${u}"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`));   /* the side window is a soft-edged ellipse, drawn with a gradient and no blur filter: Safari cut a tall thin blur off in a straight line (29/11/2026) */
@@ -139,7 +139,7 @@
           <ellipse cx="${X(.1)}" cy="${Y(.56)}" rx="${n(.82)}" ry="${n(.5)}" fill="url(#rs${u})"/>`);   /* (04/12/2026) the pin-point dot on his shoulder is gone again: it stayed put and blurred while his eyes moved. The sparkle he has is the glint in each eye, which moves with them */
         const spec = mk(`<path d="M ${X(-.64)} ${Y(-.44)} Q ${X(0)} ${Y(-1.0)} ${X(.64)} ${Y(-.44)} Q ${X(0)} ${Y(-.7)} ${X(-.64)} ${Y(-.44)} Z" fill="url(#rh${u})" opacity=".42" filter="url(#rb${u})"/>
           <path d="M ${X(-.5)} ${Y(-.55)} Q ${X(0)} ${Y(-.93)} ${X(.5)} ${Y(-.55)} Q ${X(0)} ${Y(-.79)} ${X(-.5)} ${Y(-.55)} Z" fill="url(#rh${u})" opacity=".9" filter="url(#rc${u})"/>
-          <path d="M ${X(-.56)} ${Y(.68)} Q ${X(.05)} ${Y(1.06)} ${X(.66)} ${Y(.62)} Q ${X(.05)} ${Y(.93)} ${X(-.56)} ${Y(.68)} Z" fill="#ffc48a" opacity=".34" filter="url(#rb${u})"/>
+          <path d="M ${X(-.56)} ${Y(.68)} Q ${X(.05)} ${Y(1.06)} ${X(.66)} ${Y(.62)} Q ${X(.05)} ${Y(.93)} ${X(-.56)} ${Y(.68)} Z" fill="#ff9a86" opacity=".34" filter="url(#rb${u})"/>
 `);   /* the pin-point glint on his right shoulder is gone (29/11/2026: it sat on top of the eye when he looked that way) */
         if (o.clip) { shade.setAttribute("clip-path", `url(#${o.clip})`); spec.setAttribute("clip-path", `url(#${o.clip})`); }
         if (o.track) { shade.setAttribute("class", "re-shade"); spec.setAttribute("class", "re-spec"); }   /* (01/12/2026) the big Goccio's light rides on him: his own drawing loop moves, squashes and tilts these with his body (they were painted once where he stands still, and stayed there in the air when he hopped, leaned or squashed) */
@@ -441,11 +441,9 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     else if (e.key === "Enter" && cur >= 0) { e.preventDefault(); e.stopImmediatePropagation(); go(bs[cur]); }
     else if (e.key === "Escape") { el.hidden = true; } }, true);
 })();
-// (06/12/2026) "the footer we had before, worth re-adding?": its sections (Example, Disclaimer, Methods, Sources, Credits) on an About page,
-// copied from the footer once, open, as cards
+// (06/12/2026) "the footer we had before, worth re-adding?" / "keep these like the ones we had on the home page": the footer's own sections
+// (Disclaimer, Methods, Sources, Credits, as they looked) show on the About page only; everywhere else the footer is just its links
 (() => {
-  const box = document.querySelector("#abView .ab-cols"); if (!box) return;
-  const fill = () => { if (box.childElementCount) return; document.querySelectorAll("footer details.foot-x:not(.foot-ex)").forEach((d) => { const c = d.cloneNode(true);
-    c.removeAttribute("id"); c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")); c.open = true; c.className = "lv-card ab-x"; box.appendChild(c); }); };
-  fill(); addEventListener("hashchange", fill);
+  const set = () => document.documentElement.classList.toggle("ab-on", location.hash === "#about");
+  set(); addEventListener("hashchange", set); addEventListener("popstate", set);
 })();
