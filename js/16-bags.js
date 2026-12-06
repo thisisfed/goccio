@@ -18,6 +18,12 @@
        stuck to the top of the screen (the bar and, once scrolled, the row of kinds) */
     try { let b = 0; document.querySelectorAll("body *").forEach((x) => { if (x === n || !x.offsetHeight) return; const ps = getComputedStyle(x).position; if (ps !== "sticky" && ps !== "fixed") return; const r = x.getBoundingClientRect(); if (r.top <= 2 && r.bottom < innerHeight * .4 && r.bottom > b) b = r.bottom; }); n.style.setProperty("--toast-top", Math.round(b) + "px"); } catch (e) {}
     n.textContent = t; n.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => n.classList.remove("on"), 4500); }
+  /* (06/12/2026) "Keep this for when it arrives. On the next visit that coffee is at the top with one tap to brew": the bags kept before
+     this visit that still hold coffee, as the list's own coffees, the newest kept first, three at most (the rest are behind the bags pill
+     at the top). One saved during this visit stays where it is in the list: it moves up on the next visit, never under your finger */
+  const keptIds = new Set(bags.map((b) => b && b.id));
+  function keptFirst(list) { const out = []; try { for (const b of bags) { if (out.length >= 3) break; if (!b || !keptIds.has(b.id) || !(b.left == null || b.left > 0)) continue;
+      const r = list.find((x) => (b.url && x.url === b.url) || (x.roaster === b.roaster && x.name === b.name)); if (r && !out.includes(r)) out.push(r); } } catch (e) {} return out; }
   window.__bagAdd = (r) => { try { if (!hasBag(r)) toggleBag(r); return bags.find((b) => b.id === bagId(r)) || null; } catch (e) { return null; } };
   window.__bagHas = (r) => { try { return hasBag(r); } catch (e) { return false; } };
   if (/[?&]scantest\b/.test(location.search) || !/goccio\.co\.uk$/.test(location.hostname)) window.__bagDrop = (r) => { try { if (hasBag(r)) toggleBag(r); } catch (e) {} };   // for the tests: a bag taken off the shelf   /* (02/12/2026) a scanned bag goes onto your shelf from the chat */
