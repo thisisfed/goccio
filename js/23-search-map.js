@@ -115,7 +115,8 @@
       { const fx = e.target.closest("[data-forget]"); if (fx) { e.preventDefault(); e.stopPropagation();   // the x in a recent pill: that search forgotten
           try { localStorage.setItem("v60.askRecent", JSON.stringify(recent().filter((x) => x !== fx.dataset.forget))); } catch (err) {} draw(); fit(); a.focus(); return; } }
       const b = e.target.closest("[data-q]"); if (!b) return; a.value = b.dataset.q; shut(); $("askForm").requestSubmit(); });
-    $("askForm").addEventListener("submit", () => { shut(); const t = a.value.trim(); if (!t) return;
+    // (06/12/2026) "if I clicked a link, don't show it as a recent search": New this week and the like submit with __noRecent set
+    $("askForm").addEventListener("submit", () => { shut(); const t = a.value.trim(); const nr = window.__noRecent; window.__noRecent = false; if (!t || nr) return;
       try { localStorage.setItem("v60.askRecent", JSON.stringify([t, ...recent().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 10))); } catch (e) {} });
     document.addEventListener("pointerdown", (e) => { if (!box.hidden && !e.target.closest(".ask-line")) shut(); }); }
   // with the coffee list on screen, the results follow as you type (a short pause after the last key), no Enter or lens needed
