@@ -330,7 +330,11 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     if (!rs.length && !cs.length) { el.hidden = true; return; }
     el.innerHTML = rs.map(([n, c]) => `<button type="button" class="ah ah-ro" data-q="${esc(n)}"><span class="ah-t">${bold(n, q)}</span><span class="ah-s">${c} ${c === 1 ? "coffee" : "coffees"}</span></button>`).join("")
       + cs.map((r) => `<button type="button" class="ah" data-q="${esc(r.roaster + " " + r.name)}"><span class="ah-t">${bold(r.name, q)}</span><span class="ah-s">${esc(r.roaster)}</span></button>`).join("");
-    el.hidden = false; };
+    el.hidden = false; fitH(); };
+  // (06/12/2026) "the hints box no taller than to 8 px over the top footer pill, so the footer is always in view": as many hints as fit, the rest scroll
+  const fitH = () => { if (el.hidden) return; const ft = [...document.querySelectorAll("footer .foot-links > *")].filter((e) => e.offsetParent).reduce((m, e) => Math.min(m, e.getBoundingClientRect().top), Infinity);
+    const top = el.getBoundingClientRect().top; el.style.maxHeight = isFinite(ft) ? Math.max(86, Math.floor(ft - 8 - top)) + "px" : ""; };
+  addEventListener("resize", fitH); if (window.visualViewport) visualViewport.addEventListener("resize", fitH);
   const go = (b) => { inp.value = b.dataset.q; el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur(); };
   inp.addEventListener("input", draw); inp.addEventListener("focus", draw);
   inp.addEventListener("blur", () => setTimeout(() => { el.hidden = true; }, 150));
