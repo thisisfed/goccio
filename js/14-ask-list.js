@@ -365,7 +365,11 @@
     const place = o.place === false ? "" : `${r.roaster_city ? ", " + esc(cityL(r.roaster_city)) : ""}${cc ? ` (${esc(cc)})` : ""}`;
     const roH = !ro ? "" : o.roLink === false ? `<span class="rn">${esc(ro)}</span>` : `<a class="rn" href="#roaster=${encodeURIComponent(r.roaster)}" data-ro="${esc(r.roaster)}">${esc(ro)}</a>`;
     const ts = (o.tastes || []).filter(Boolean), tl = ts.length > 1 ? ts.slice(0, -1).join(", ") + and + ts[ts.length - 1] : ts[0] || "";
-    return `<span class="ss-n"${o.heading ? ' role="heading" aria-level="3"' : ""}>${nameH}</span>${roH ? `<span class="ss-d">.</span> <span class="ss-f">${it ? "di" : "from"} ${roH}${place ? `<span class="ss-p">${place}</span>` : ""}.</span>` : `<span class="ss-d ss-on">.</span>`}${tl ? ` <span class="ss-t">${it ? "Sa di" : "Tastes like"} ${String(tl).replace(/[\s.!:]+$/, "")}.</span>` : ""}`; };
+    /* (06/12/2026) "Roaster: coffee. Taste notes." (card B on the design canvas): "Light Up Coffee: Chelchele Tariku." in the big type, the
+       roaster first in grey and underlined (its page), no "from", no city; the notes on their own line in the small type, no "Tastes like".
+       On a roaster's own page the roaster drops out and the name stands alone */
+    const tx = String(tl).replace(/[\s.!:]+$/, ""), tc = tx ? tx.charAt(0).toUpperCase() + tx.slice(1) : "";
+    return `${roH ? `<span class="ss-f">${roH}<span class="ss-c">:</span></span> ` : ""}<span class="ss-n"${o.heading ? ' role="heading" aria-level="3"' : ""}>${nameH}</span><span class="ss-d ss-on">.</span>${tc ? `<span class="ss-t ss-tb">${tc}.</span>` : ""}`; };
   // the notes a sentence names: three, the concrete ones first, in the roaster's order, lower case after the first word
   const sentenceNotes = window.__sentenceNotes = (ns) => { const low = (n) => String(n).trim().split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
     const nt = (ns || []).filter((n) => n && !/^(coarse|medium|fine|extra fine|whole ?beans?|ground|percolator|cafeti[eè]re|plunger|french press|moka( pot)?|stovetop|aeropress|chemex|espresso|filter)$/i.test(String(n).trim()));
