@@ -223,7 +223,15 @@
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#roFollow"); if (!b || !shelfRo) return;
     let f = follows(); const on = f.includes(shelfRo); f = on ? f.filter((x) => x !== shelfRo) : [...f, shelfRo];
     try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(f)); if (!on && !localStorage.getItem(FSEEN_KEY)) localStorage.setItem(FSEEN_KEY, new Date().toISOString().slice(0, 10)); } catch (e) {}
-    followSync(); try { toast(on ? (LANG === "it" ? `Non segui più ${shelfRo}.` : `You no longer follow ${shelfRo}.`) : (LANG === "it" ? `Segui ${shelfRo}. Quando torni, Goccio ti dice cosa c’è di nuovo, sopra la lista.` : `Following ${shelfRo}. When you come back, Goccio tells you what’s new from them, above the list.`)); } catch (e2) {} });
+    followSync(); followMarks(); try { toast(on ? (LANG === "it" ? `Non segui più ${shelfRo}.` : `You no longer follow ${shelfRo}.`) : (LANG === "it" ? `Segui ${shelfRo}. Quando torni, Goccio ti dice cosa c’è di nuovo, sopra la lista.` : `Following ${shelfRo}. When you come back, Goccio tells you what’s new from them, above the list.`)); } catch (e2) {} });
+  /* (06/12/2026) Follow from an open coffee's pills, and every coffee from a roaster you follow carries a "Following" tag, seen while scrolling */
+  function followMarks() { const f = follows(), it = LANG === "it";
+    document.querySelectorAll("#shelf > .item[data-ro]").forEach((a) => a.classList.toggle("fw", f.includes(a.dataset.ro)));
+    document.querySelectorAll("#shelf .ro-fw[data-fw]").forEach((b) => { const on = f.includes(b.dataset.fw); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? (it ? "Segui già" : "Following") : (it ? "Segui" : "Follow"); }); }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".ro-fw[data-fw]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const ro = b.dataset.fw;
+    let f = follows(); const on = f.includes(ro); f = on ? f.filter((x) => x !== ro) : [...f, ro];
+    try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(f)); if (!on && !localStorage.getItem(FSEEN_KEY)) localStorage.setItem(FSEEN_KEY, new Date().toISOString().slice(0, 10)); } catch (e2) {}
+    followMarks(); followSync(); try { toast(on ? (LANG === "it" ? `Non segui più ${ro}.` : `You no longer follow ${ro}.`) : (LANG === "it" ? `Segui ${ro}. Quando torni, Goccio ti dice cosa c’è di nuovo, sopra la lista.` : `Following ${ro}. When you come back, Goccio tells you what’s new from them, above the list.`)); } catch (e3) {} }, true);
   let followShown = false;
   function followNote() { const el = $("followNote"); if (!el) return; const f = follows();
     if (!f.length || shelfRo || ($("shelfQ") && $("shelfQ").value.trim())) { el.hidden = true; return; }
