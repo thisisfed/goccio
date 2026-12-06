@@ -20,6 +20,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:8px 0;border-bottom:1px solid #
 </style></head><body><main>
 <h1>Goccio, the moat.</h1>
 <p class="m" id="when">Loading…</p>
+<p class="gl" style="margin:8px 0"><span class="m" id="meTx" style="flex:1"></span><button class="cp" id="meBt" type="button"></button></p>
 <p class="m">Only what makes Goccio hard to copy. The running of the site (scan, failures, limits) is on <a href="/health/ops/">its own page</a>.</p>
 
 <h2>1. What people tasted</h2>
@@ -53,6 +54,13 @@ const d = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); retur
 const card = (n, label, cls) => `<div class="c${cls ? " " + cls : ""}"><b>${typeof n === "number" ? n.toLocaleString("en-GB") : esc(n)}</b><span>${esc(label)}</span></div>`;
 const sum = (o) => o ? (o.sour || 0) + (o.balanced || 0) + (o.bitter || 0) : 0, pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "—";
 const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+// (06/12/2026) your own visits: a cookie on this device (goccio_me) and nothing on the site counts it, page reads, brews, answers, scans, links.
+// Set it once on each phone and computer you use, in each browser
+const isMe = () => /(?:^|;\s*)goccio_me=1(?:;|$)/.test(document.cookie), meShow = () => { const me = isMe();
+  $("meTx").textContent = me ? "This device isn't counted." : "This device is counted, like any visitor.";
+  $("meBt").textContent = me ? "Count it again" : "Don't count this device"; };
+$("meBt").onclick = () => { document.cookie = isMe() ? "goccio_me=; path=/; max-age=0; secure; samesite=lax" : "goccio_me=1; path=/; max-age=157680000; secure; samesite=lax"; meShow(); };
+meShow();
 (async () => {
   const [ta, u, rel, ros] = await Promise.all([get("/api/taste?stats=1"), get("/api/count?stats=1"), get("/data/releases.json"), get("/data/roasters.json")]);
   $("when").textContent = `Read ${new Date().toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}.`;
