@@ -25,7 +25,7 @@
     window.__brewChat = (r, text, line) => { const here = window.__brewHere; window.__brewHere = null;
       /* (06/12/2026) "you click Brew and the widget expands in height to give space to brewing instructions": from the list, the brew opens
          inside the coffee's own card, under its pills; the page stays the page (no sheet, no frozen copy) */
-      if (here) { const mark = (it) => { window.__brewHereEl = it; it.classList.add("it-brewing", "it-open"); const bb = it.querySelector(".r > .btn[data-i]"); if (bb && !bb.dataset.was) { bb.dataset.was = bb.textContent; bb.textContent = "×"; bb.setAttribute("aria-label", T("Close", "Chiudi")); bb.classList.add("it-x"); }   /* (06/12/2026) "Close: red background and just a multiplier" */ };
+      if (here) { const mark = (it) => { window.__brewHereEl = it; it.classList.add("it-brewing", "it-open"); const bb = it.querySelector(".r > .btn[data-i]"); if (bb && !bb.dataset.was) { bb.dataset.was = bb.textContent; bb.textContent = ""; bb.setAttribute("aria-label", T("Close", "Chiudi")); bb.classList.add("it-x"); }   /* (06/12/2026) "Close: red background and just a multiplier" */ };
         document.documentElement.classList.add("brew-here"); mark(here);
         /* the list is drawn again while the recipe is worked out (and later, by a new day's list): the brew follows its coffee into the new card,
            which keeps its place on the screen */
