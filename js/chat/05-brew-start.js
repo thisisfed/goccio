@@ -37,12 +37,18 @@
         const url = r && r.url, sh = $("shelf");
         const follow = () => { const cur = window.__brewHereEl; if (!cur || cur.isConnected) return; let it = null;
           try { it = [...sh.querySelectorAll(":scope > .item")].find((x) => { const m = x.querySelector(".r .row-more"); return m && m.dataset.more === url; }); } catch (e) {}
-          if (!it) { if (!talkEl.isConnected || talkEl.closest(".item") === null) document.body.appendChild(talkEl); return; }
+          if (!it) { /* (06/12/2026) "not sure what happened": another tab (Map, Daily rare) drew a list without the coffee; the brew hung under the footer
+            and the page stayed dimmed. The coffee is gone from view, so the brew closes with it */
+            try { closeTalk(); } catch (e) {} if (window.__brewHereEl === cur) { window.__brewHereEl = null; document.documentElement.classList.remove("brew-here"); try { home.appendChild(talkEl); } catch (e) {} } return; }
           mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) scrollBy(0, d); };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
         [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected) glide(it); }, t));
         /* (06/12/2026) "if I click Start it should show the timer, now I see a different coffee": Start folds the recipe away and the card
            shrinks under the screen's top, so the page showed the next coffees. The card glides back to its place under the tabs */
+        /* (06/12/2026) another tab (Map, Daily rare, a search) is another page of the list: the brew closes first, so it never hangs under the
+           footer or keeps the coffees dimmed */
+        if (!document.__tabClose) { document.__tabClose = 1; document.addEventListener("click", (e) => { if (!window.__brewHereEl || !e.target.closest) return;
+          if (e.target.closest("#coTabs button, .mp-city, .mp-list button, header.top .ask-go")) { try { closeTalk(); } catch (er) {} } }, true); }
         if (!talkEl.__startGlide) { talkEl.__startGlide = 1; talkEl.addEventListener("click", (e) => { if (!e.target.closest(".gb-pause")) return;
           [60, 350, 800].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected && it.getBoundingClientRect().top < top0 - 1) glide(it); }, t)); }); } }
       try { if (!here && !window.__brewUnder) { window.__brewUnder = { y: scrollY, pin: window.__pinCo || null, hash: location.hash, q: ($("shelfQ") || {}).value || "" };

@@ -269,9 +269,15 @@
            was a bubble of its own; and once I change something it should go": the pill opens the reasons inside the card itself, under the
            set-up, as one block (what to expect with them); tapped again it closes. A change redraws the card, so the old reasons go with it */
         const card = q === "__gbwhy" ? ((gbRun && gbRun.card && gbRun.card.isConnected && gbRun.card) || [...document.querySelectorAll("#gdSay .gd-brew:not(.gd-bag)")].pop()) : null;
-        if (card) { const had = card.querySelector(".gb-why"); if (had) { had.remove(); return; }
+        /* (06/12/2026) "Why this recipe: the text starts where No temperature control? is, that line and the instructions go, and the pill becomes
+           a red pill with an × like Brew's": the reasons take the tip's place; the × closes them and brings the lines back */
+        const whyPill = (on) => { const pb = card && [...card.querySelectorAll(".gb-more button")].find((x) => x.classList.contains("gb-why-x") || /^(why this recipe|perch[eé] questa ricetta)$/i.test(x.textContent.trim()));
+          if (!pb) return; if (on) { pb.dataset.was = pb.textContent; pb.textContent = ""; pb.setAttribute("aria-label", T("Close", "Chiudi")); pb.classList.add("gb-why-x"); }
+          else { if (pb.dataset.was) pb.textContent = pb.dataset.was; pb.removeAttribute("aria-label"); pb.classList.remove("gb-why-x"); } };
+        if (card) { const had = card.querySelector(".gb-why"); if (had) { had.remove(); card.classList.remove("gb-why-on"); whyPill(false); return; }
           const box = document.createElement("div"); box.className = "gb-why"; W.forEach((w) => { const pEl = document.createElement("p"); pEl.textContent = w; box.appendChild(pEl); });
-          const at = card.querySelector(".gb-prep") || card.querySelector(".gb-kit"); if (at) at.after(box); else card.prepend(box); return; }
+          const tipAt = card.querySelector(".gb-prep > .gp-tip") || card.querySelector(".gb-prep > .gp-setup"), at = card.querySelector(".gb-prep") || card.querySelector(".gb-kit");
+          if (tipAt) tipAt.before(box); else if (at) at.after(box); else card.prepend(box); card.classList.add("gb-why-on"); whyPill(true); return; }
         say(parts.join(GAP), null, curious); return;   /* asked in words: one message, not two */   /* (05/12/2026) no Change something pill: the set-up pills do it */ } }   /* (04/12/2026) told before the card: I'm ready and Change something come back */
       if (scanCmd(q)) return;
       if (gbFix(q)) return;
