@@ -549,7 +549,11 @@
       if (!term || term.length < 2 || /\b(?:in|from|near|under|over|da|vicino|sotto)\b/.test(term)) return null;   // "roasters in Berlin": not a name, the usual search
       const ws = term.split(" ").map((w) => new RegExp("(?:^|[^a-zà-ü])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
       return k === "notes" ? (r) => { const t = tasteText(r); return !!t && ws.every((w) => w.test(t)); }
-        : (r) => { const t = (r.roaster || "") + " " + (typeof roasteryName === "function" ? roasteryName(r.roaster) : ""); return ws.every((w) => w.test(t)); }; })();
+        : (() => { const f = (r) => { const t = (r.roaster || "") + " " + (typeof roasteryName === "function" ? roasteryName(r.roaster) : ""); return ws.every((w) => w.test(t)); };
+          // (06/12/2026) "Tin Man Coffee Roasters Hey Ciccio Blend" (a hint, roaster and coffee) found 0: "roasters" in a full roaster name
+          // is not "only in the roasters' names" when no roaster's name holds the rest; then the usual search reads it
+          return shelf.some(f) ? f : null; })(); })();
+    const list0 = list;
     const drop = q && DROP_Q.test(q.trim()) ? goccioDrop() : null;
     if (q && DROP_Q.test(q.trim())) { list = drop ? [drop.r] : []; askWant = null; askRank = null; }
     else if (q && SEASON_Q.test(q.trim())) { list = list.filter((r) => SEASON_NAME.test(r.name || "")); askWant = null; askRank = null; }   /* (04/12/2026) the Christmas tab: by the coffee's name only (a "Christmas cake" tasting note is not a Christmas coffee) */
@@ -566,6 +570,12 @@
         const ro = a0.filter((r) => st.test(r.roaster || ""));
         startFirst = (a0.length && b0.length) || (ro.length && ro.length < a0.length) ? new Map([...a0.map((r) => [r, ro.includes(r) ? 3 : 2]), ...b0.map((r) => [r, 1])]) : null; } }   // names that start as typed come first, those that only hold it after; near-misses only when nothing does
     else { askWant = null; askRank = null; }
+    // (06/12/2026) "clicked a hint and got 0 results": a hint is a roaster and a coffee as the site shows them. When the readings above find
+    // nothing, every word of it in the roaster's name, the coffee's name or the name its card shows is enough
+    if (q && !list.length && !(q && DROP_Q.test(q.trim()))) { const fd = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const ws = fd(q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1);
+      if (ws.length) { list = list0.filter((r) => { let sn = ""; try { sn = typeof shownName === "function" ? shownName(r) : ""; } catch (e) {} const h = fd([r.roaster, r.name, sn].join(" ")); return ws.every((w) => h.includes(w)); });
+        if (list.length) { askWant = null; askRank = null; startFirst = null; } } }
     if (shelfV !== "all") list = list.filter(shelfFit());
     if (shelfO === "light") list = list.filter(isLight);
     if (shelfT) list = list.filter(isTopLot);

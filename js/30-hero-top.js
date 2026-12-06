@@ -313,9 +313,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     { const wmE = document.getElementById("wm"), bd = document.querySelector("#heroDrop .ag-b > path");
       if (wmE && bd) { const fs = parseFloat(getComputedStyle(wmE).fontSize) || 0, lt = wmE.getBoundingClientRect().top + fs * .17, off = lt - 4 - bd.getBoundingClientRect().bottom;
         // measured on his box, which does not bob (his drawing does): the room under his drawing inside the box is read once, as a share of it
-        const bx = document.getElementById("heroDrop"); H.style.setProperty("--mh-dy", "0px"); const br = bx.getBoundingClientRect();
-        if (dropK == null && br.height) dropK = Math.max(0, Math.min(.4, (br.bottom - bd.getBoundingClientRect().bottom) / br.height));
-        const nat = br.bottom - (dropK || 0) * br.height, want = Math.round(top - 8 - nat);   // (06/12/2026) "Goccio closer to the search bar": his drawing ends 8 px over the bar
+        // (06/12/2026) he no longer floats on the home page, so his drawing is measured as it is: it ends 8 px over the bar
+        const g = document.querySelector("#heroDrop .ag-b") || bd; H.style.setProperty("--mh-dy", "0px"); const nat = g.getBoundingClientRect().bottom, want = Math.round(top - 8 - nat);
         mhDy = Math.max(-320, Math.min(200, want)); H.style.setProperty("--mh-dy", mhDy + "px"); } }
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };

@@ -197,7 +197,9 @@
       /* (05/12/2026) "Error": a brew still on the sheet, reopened (from the top bar, after closing it) got the hello and its name question under
          it, with the grams' pills: the brew is what's open, so nothing is said and no stray pills */
       if (sayEl.querySelector(".gd-brew")) { try { chipsEl.textContent = ""; nextPills = null; } catch (e) {} return; }
-      const lastAt = msgs.length ? msgs[msgs.length - 1].at || 0 : 0; if (name && msgs.length && Date.now() - lastAt < 20 * 60000) { showChips(); return; }   // still mid-chat: carry on
+      const lastAt = msgs.length ? msgs[msgs.length - 1].at || 0 : 0; let askd0 = false; try { askd0 = !!localStorage.getItem("v60.nameAsked"); } catch (e) {}
+      /* (06/12/2026) "if I close and reopen the chat, no need to greet every time": still mid-chat (20 minutes), or his last word unanswered, carries on */
+      if (msgs.length && (name || askd0 || !msgs.some((m) => m.w === "me")) && (Date.now() - lastAt < 20 * 60000 || msgs[msgs.length - 1].w !== "me")) { showChips(); return; }   // still mid-chat: carry on
       replyTo = null;   // a new hello answers nobody: it anchors to itself
       if (brewOnly) return;   /* opened from the bubble over a coffee you're brewing (27/11/2026): no hello, no name, no fun fact, just the brew */
       let asked = false; try { asked = !!localStorage.getItem("v60.nameAsked"); } catch (e) {}
