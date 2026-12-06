@@ -290,7 +290,7 @@
   { const v = $("listView"), H = document.documentElement;
     if (v) {
       // the pages in the page (27/11/2026): roasters (#list, #remove), Privacy (#privacy) and Roasters A–Z (#roasters)
-      const VIEWS = [...document.querySelectorAll("main > .sec.lv")], ROUTES = { "#list": ["listView"], "#remove": ["listView", "lvRemove"], "#privacy": ["pvView"], "#roasters": ["roView"], "#bags": ["bags"], "#journal": ["journal"] };
+      const VIEWS = [...document.querySelectorAll("main > .sec.lv")], ROUTES = { "#list": ["listView"], "#remove": ["listView", "lvRemove"], "#privacy": ["pvView"], "#about": ["abView"], "#roasters": ["roView"], "#bags": ["bags"], "#journal": ["journal"] };
       let yBack = 0;
       const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       // every roaster, A to Z, with its town and how many coffees: a tap opens its coffees in the page
