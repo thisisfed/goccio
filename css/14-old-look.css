@@ -1008,3 +1008,25 @@ html body .map-view.mp-zoom svg { cursor: grab; } html body .map-view.mp-zoom.mp
 /* (06/12/2026) after Buy, the Save pill offers to keep the coffee for when it arrives: the one light pill, a line of its own over the others (8 px apart) */
 html body #shelves #shelf#shelf > .item.item > .r.r > .bag-add.keep-ask.keep-ask:not(.in){background:var(--ink)!important;color:var(--bg)!important;white-space:nowrap;order:-1!important;flex:1 0 100%!important;width:100%!important;max-width:none!important;justify-content:center!important}
 html body #shelves #shelf#shelf > .item.item > .r.r:has(> .bag-add.keep-ask:not(.in)){flex-wrap:wrap!important;row-gap:8px!important}
+
+/* (06/12/2026) first-visit pass: "nothing on a folded card says recipe": the first coffee of the list, while folded, says Recipe beside its arrow, in the
+   tags' own grey and size. Only the first one (twenty of them would be noise), gone once it is open (Brew is there then). Its tags keep the room in
+   both states, so nothing moves when it opens */
+html:not(.ro-page) body #shelves #shelf#shelf > .item.item:not(.item ~ .item):not(.bag) .c-top { padding-right: 84px; }
+html:not(.ro-page) body #shelves #shelf#shelf > .item.item:not(.item ~ .item):not(.bag):not(.it-open)::before { content: "Recipe"; position: absolute; right: 35.5px; top: 13px; height: 20px; display: flex; align-items: center; color: var(--muted); font: 500 var(--fs-s)/20px var(--sans); letter-spacing: 0; pointer-events: none; }
+html[lang="it"]:not(.ro-page) body #shelves #shelf#shelf > .item.item:not(.item ~ .item):not(.bag):not(.it-open)::before { content: "Ricetta"; }
+
+/* (06/12/2026) "Go simply back to version with tags coloured. Roaster / Name / Flavours": the card as it was (the tags on top, the big type, each
+   tasting note in its own colour), with a line of its own for each of the three: the roaster, the coffee's name, the flavours */
+html:root body #shelves #shelf#shelf > .item.item > .l > .name.sent > .ss-f { display: block !important; }
+html:root body #shelves #shelf#shelf > .item.item > .l > .name.sent > .ss-t.ss-tb { display: block !important; }
+html:root body #shelves #shelf#shelf > .item.item > .l > .name.sent > .ss-t.ss-tb::before { content: none !important; }
+
+/* (06/12/2026) "Be sure that the pills under every single coffee widget never break lines": one row, always. Brew fell to a second line whenever the
+   price came with the bag's weight (396 px of pills in a 374 px card). In a narrow card the weight is left out of the price pill (it is on the shop's
+   page), in a narrower one the pills are a little tighter, and whatever still doesn't fit slides sideways like the pills under the search */
+html:root body #shelves #shelf#shelf > .item.item > .r.r:not(:has(> .bag-add.keep-ask:not(.in))) { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; container-type: inline-size; }
+html:root body #shelves #shelf#shelf > .item.item > .r.r::-webkit-scrollbar { display: none; }
+html:root body #shelves #shelf#shelf > .item.item > .r.r > :is(.btn, .pill) { white-space: nowrap !important; flex-shrink: 0 !important; }
+@container (max-width: 470px) { html:root body #shelves #shelf#shelf > .item.item > .r.r > .buy-p .buy-g { display: none !important; } }
+@container (max-width: 350px) { html:root body #shelves #shelf#shelf > .item.item > .r.r > :is(.btn, .pill) { padding-left: 14px !important; padding-right: 14px !important; } }

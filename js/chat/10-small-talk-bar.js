@@ -202,7 +202,12 @@
       if (brewOnly) return;   /* opened from the bubble over a coffee you're brewing (27/11/2026): no hello, no name, no fun fact, just the brew */
       let asked = false; try { asked = !!localStorage.getItem("v60.nameAsked"); } catch (e) {}
       if (!name && msgs.length && msgs[msgs.length - 1].w !== "me" && /call you\?|Come ti chiamo\?/.test(msgs[msgs.length - 1].t || "")) { askingName = true; showChips(); return; }   /* still waiting for your answer: not asked again */
-      if (!name && !asked) { askingName = true; try { localStorage.setItem("v60.nameAsked", "1"); } catch (e) {} return say(T("Hi! I'm Goccio, the drop that knows coffee. What should I call you?", "Ciao! Sono Goccio, la goccia che sa tutto del caffè. Come ti chiamo?"), [T("Skip", "Salta")], happy); }
+      /* (06/12/2026) first-visit pass: "let them ask first and get the name later": a first tap on Ask Goccio gets the hello and something to brew, never a
+         question about you. The name is asked once, on a later opening, when you have already written to him */
+      if (!name && !asked && msgs.some((m) => m.w === "me")) { askingName = true; try { localStorage.setItem("v60.nameAsked", "1"); } catch (e) {} return say(T("Hi! I'm Goccio, the drop that knows coffee. What should I call you?", "Ciao! Sono Goccio, la goccia che sa tutto del caffè. Come ti chiamo?"), [T("Skip", "Salta")], happy); }
+      /* (06/12/2026) the very first opening (no name, nothing ever said): who he is and two ways in, where the everyday hello said "Welcome back!" to a stranger */
+      if (!name && !msgs.length) return say(T("Hi! I'm Goccio, the drop that knows coffee. Ask me anything.", "Ciao! Sono Goccio, la goccia che sa tutto del caffè. Chiedimi quello che vuoi."),
+        [{ t: T("Brew one with me", "Preparane uno con me"), ask: T("Shall we brew one together?", "Ne prepariamo uno insieme?"), f: () => gbStart(null, null, null) }], happy);
       hello(); };
     closeTalk = () => { if (!talking) return; talking = false;
       /* (06/12/2026) brewing in a coffee's card: Close folds the card back to the coffee; the sheet goes home, the page never moved */
