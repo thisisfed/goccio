@@ -169,7 +169,7 @@
      coffee comes open; the others folded. Closing it keeps it closed until the list is drawn again */
   { const sh = $("shelf"); let first = null; const openFirst = () => { const it = sh && sh.querySelector(":scope > .item"); if (!it || it === first) return; first = it;
       if (!sh.querySelector(":scope > .item.it-open")) it.classList.add("it-open"); };
-    if (sh) { new MutationObserver(openFirst).observe(sh, { childList: true }); openFirst(); } }
+    if (sh && false) { new MutationObserver(openFirst).observe(sh, { childList: true }); openFirst(); } }   /* (06/12/2026) "Do not show this on first coffee": the first coffee comes folded like the rest, its pills only once tapped */
 /* (05/12/2026) "Don't show the cut pill in the row below Ask Goccio and Scan a bag, so you can actually see the arrow; as soon as I scroll
    or tap the arrow, that pill appears at the right distance from For you": until the row is first moved, a pill that would run under the
    arrow is left out (its room kept, so nothing shifts when it comes back) */
