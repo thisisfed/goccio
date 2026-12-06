@@ -134,14 +134,15 @@
     addEventListener("resize", fitDock, { passive: true }); fitDock();
     // while the chat is open the page behind it dims and softens, so the conversation stands out; a tap on it closes the chat
     const scrim = document.createElement("div"); scrim.className = "gd-scrim"; document.body.appendChild(scrim);
-    const dim = (on, top) => { document.documentElement.classList.toggle("gd-open", on); document.documentElement.classList.toggle("gd-docked", !!(on && top)); };
-    const place = (top) => { const want = top ? dock : home; if (talking) dim(true, top); if (top) fitDock(); if (talkEl.parentNode !== want) want.appendChild(talkEl); talkEl.classList.toggle("docked", !!top); };
+    const dim = (on, top) => { if (window.__brewHereEl) on = false;   /* a brew in a coffee's card dims nothing and docks nothing: the page stays the page */
+      document.documentElement.classList.toggle("gd-open", on); document.documentElement.classList.toggle("gd-docked", !!(on && top)); };
+    const place = (top) => { const want = window.__brewHereEl || (top ? dock : home);   /* (06/12/2026) brewing in a coffee's own card: the sheet lives in that card */ if (talking) dim(true, top); if (top) fitDock(); if (talkEl.parentNode !== want) want.appendChild(talkEl); talkEl.classList.toggle("docked", !!top); };
     let openY = null, kbT = 0; const kb = () => { kbT = performance.now(); if (openY !== null) openY = scrollY; };
     // typing: the keyboard coming up (or going down) scrolls the page by itself, which isn't you scrolling away
     ["focusin", "focusout"].forEach((t) => talkEl.addEventListener(t, kb)); if (window.visualViewport) visualViewport.addEventListener("resize", kb);
     addEventListener("scroll", () => { if (!talking || openY === null) return;
       if (talkEl.contains(document.activeElement) || performance.now() - kbT < 1200) { openY = scrollY; return; }
-      if (Math.abs(scrollY - openY) > 140) closeTalk(); }, { passive: true });   // scroll away from an open chat: it closes and the page clears
+      if (Math.abs(scrollY - openY) > 140 && !window.__brewHereEl) closeTalk(); }, { passive: true });   /* a brew in a coffee's card stays open while the page scrolls */   // scroll away from an open chat: it closes and the page clears
     // phones: the chat is a full-screen sheet, like a messaging app: Goccio as the contact at the top, the box on the keyboard. Nothing behind it
     // can scroll or be tapped, so it never closes by accident; the X, Escape or a swipe down on its top closes it
     const fullMQ = matchMedia("(max-width: 640px)"), isFull = () => fullMQ.matches;
@@ -192,7 +193,7 @@
       window.__newChat = (quiet) => { sayGen++; finishTyping(); msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; pendingYes = null; ctx = null; replyTo = null; lastMine = null; gbs = null; whichCo = null; try { gbStop(); } catch (e) {} if (!quiet) hello(); };
       h.querySelector(".gh-bags").addEventListener("click", () => bagList());
       /* the old 70 px swipe that shut the chat at once is gone: the pull above follows the finger (02/12/2026) */ };
-    openTalk = (top, brewOnly) => { if (talking) { place(top || isFull()); return; } if (isFull()) { top = true; fullHead(); pin(true); document.documentElement.classList.add("gd-full"); } openY = null; setTimeout(() => { openY = scrollY; }, 800); place(top); gdWords(); talking = true; dim(true, top); talkEl.hidden = false; el.setAttribute("aria-expanded", "true"); fullFit(); if (window.gdFitWatch) window.gdFitWatch(1000); toBottom();
+    openTalk = (top, brewOnly) => { if (talking) { place(top || isFull()); return; } if (isFull() && !window.__brewHereEl) { top = true; fullHead(); pin(true); document.documentElement.classList.add("gd-full"); } openY = null; setTimeout(() => { openY = scrollY; }, 800); place(top); gdWords(); talking = true; dim(true, top); talkEl.hidden = false; el.setAttribute("aria-expanded", "true"); fullFit(); if (window.gdFitWatch) window.gdFitWatch(1000); toBottom();
       /* (05/12/2026) "Error": a brew still on the sheet, reopened (from the top bar, after closing it) got the hello and its name question under
          it, with the grams' pills: the brew is what's open, so nothing is said and no stray pills */
       if (sayEl.querySelector(".gd-brew")) { try { chipsEl.textContent = ""; nextPills = null; } catch (e) {} return; }
@@ -203,7 +204,10 @@
       if (!name && msgs.length && msgs[msgs.length - 1].w !== "me" && /call you\?|Come ti chiamo\?/.test(msgs[msgs.length - 1].t || "")) { askingName = true; showChips(); return; }   /* still waiting for your answer: not asked again */
       if (!name && !asked) { askingName = true; try { localStorage.setItem("v60.nameAsked", "1"); } catch (e) {} return say(T("Hi! I'm Goccio, the drop that knows coffee. What should I call you?", "Ciao! Sono Goccio, la goccia che sa tutto del caffè. Come ti chiamo?"), [T("Skip", "Salta")], happy); }
       hello(); };
-    closeTalk = () => { if (!talking) return; talking = false; /* (02/12/2026) "If I close chat do not show me this page": the recipe page under the chat closes with it, always */
+    closeTalk = () => { if (!talking) return; talking = false;
+      /* (06/12/2026) brewing in a coffee's card: Close folds the card back to the coffee; the sheet goes home, the page never moved */
+      { const it = window.__brewHereEl; if (it) { window.__brewHereEl = null; document.documentElement.classList.remove("brew-here"); it.classList.remove("it-brewing"); try { if (gbRun) gbStop(true); } catch (e) {}
+          const bb = it.querySelector(".r > .btn[data-i]"); if (bb && bb.dataset.was) { bb.textContent = bb.dataset.was; delete bb.dataset.was; } document.querySelectorAll(".it-brewing").forEach((x) => x.classList.remove("it-brewing")); home.appendChild(talkEl); document.documentElement.classList.remove("mine", "bag-read", "gd-set"); } } /* (02/12/2026) "If I close chat do not show me this page": the recipe page under the chat closes with it, always */
       if (window.__chatPage || document.documentElement.classList.contains("brew-in")) { window.__chatPage = false; try { window.__chatShut(!!(gbRun || (gbLast && !gbLast.tasted && Date.now() - gbLast.done < 3 * 3600000))); } catch (e) {} } document.documentElement.classList.remove("gd-full", "gd-kb"); fullFit(); pin(false); dim(false); talkEl.hidden = true; el.setAttribute("aria-expanded", "false"); clearInterval(typeT); bob(false);
       { const u = window.__brewUnder; window.__brewUnder = null; if (u && u.fz) setTimeout(() => u.fz.remove(), 120);
         if (u) try { window.__pinCo = u.pin; for (let k = shelf.length - 1; k >= 0; k--) if (shelf[k]._visit) shelf.splice(k, 1); shelf._byRo = null;
@@ -427,7 +431,7 @@
       setInterval(() => { const now = performance.now(); if (CALM || !talking || document.hidden || now - still < 15000 || now - last < 11000 || sayEl.querySelector(".gd-typing")) return; last = now;
         if (document.documentElement.classList.contains("gd-docked")) { const tb = $("askGoccio"); if (tb && tb.bored) tb.bored(); } else if (!D.busy()) D.bored(); }, 1000); }
     // a tap elsewhere closes it; a scroll doesn't (a finger that moves is scrolling, and a scroll never makes a click)
-    document.addEventListener("click", (e) => { if (talking && e.isTrusted && e.target.isConnected && !talkEl.contains(e.target) && !el.contains(e.target) && !e.target.closest("#askGoccio, #askForm, #camView, input[type=file]")) closeTalk();   /* a pill gone as it was tapped (the answer replaced it) is not a tap outside */ }, true);
+    document.addEventListener("click", (e) => { if (talking && !window.__brewHereEl && e.isTrusted && e.target.isConnected && !talkEl.contains(e.target) && !el.contains(e.target) && !e.target.closest("#askGoccio, #askForm, #camView, input[type=file]")) closeTalk();   /* a pill gone as it was tapped (the answer replaced it) is not a tap outside */ }, true);
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); talking ? closeTalk() : openTalk(); } });
     window.gdrop = D;
     // the tag by big Goccio's shoulder stops at the right margin: the CSS needs its width, measured here once the font is in (28/11/2026)

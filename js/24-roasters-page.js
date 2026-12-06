@@ -293,12 +293,12 @@
         for (const r of shelf) { if (r.sponsored) continue; const o = by.get(r.roaster) || { n: 0, c: r.roaster_city || "" }; o.n++; by.set(r.roaster, o); }
         const names = [...by.keys()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })); let L = "", html = "";
         for (const nm of names) { const o = by.get(nm), l0 = (nm.normalize("NFD").replace(/[^A-Za-z0-9]/g, "")[0] || "#").toUpperCase(), l = /[0-9]/.test(l0) ? "#" : l0;
-          if (l !== L) html += `<li class="L" aria-hidden="true">${l}</li>`;   /* a new letter: its own rule and big letter, as the page's section titles */
+          if (l !== L) html += `${L ? "</ul></li>" : ""}<li class="ro-g"><span class="L" aria-hidden="true">${l}</span><ul>`;   /* (06/12/2026) each letter a card of its own: the letter on top, its roasters under it */   /* a new letter: its own rule and big letter, as the page's section titles */
           html += `<li><a href="#roaster=${encodeURIComponent(nm)}" data-ro="${esc(nm)}"><span class="n">${esc(nm)}</span><span class="w">${o.c ? ", " + esc(o.c) : ""} (${o.n})</span></a></li>`; L = l; }   /* one roaster a line, big: the name in black, its town and how many coffees in grey */
-        ul.innerHTML = html; ul.dataset.n = names.length; roLetter();   /* the count in the pinned title, no lead under it */ return true; };
+        ul.innerHTML = html + (L ? "</ul></li>" : ""); ul.dataset.n = names.length; roLetter();   /* the count in the pinned title, no lead under it */ return true; };
       // "#–Z, 826 roasters", then "A–Z, 826 roasters", "B–Z"… as each letter's section goes up past the pinned title (27/11/2026)
       const roLetter = () => { const ul = $("roAz"), tt = $("roH"); if (!ul || !tt || !ul.dataset.n) return; const lim = (document.querySelector(".top") || tt).getBoundingClientRect().bottom + 1;
-        let L = "#"; for (const li of ul.querySelectorAll("li.L")) { if (li.getBoundingClientRect().bottom <= lim) L = li.textContent; else break; }   /* once the big letter has gone up under the title, not as it reaches it */
+        let L = "#"; for (const li of ul.querySelectorAll(".L")) { if (li.getBoundingClientRect().bottom <= lim) L = li.textContent; else break; }   /* once the big letter has gone up under the title, not as it reaches it */
         const t = `${L === "#" ? "A" : L}–Z, ${(+ul.dataset.n).toLocaleString("en-GB")} roasters`;   /* (05/12/2026) the numbers before A read "# / Z": it is A–Z until A goes up */ if (tt.textContent !== t) tt.textContent = t; };
       addEventListener("scroll", () => { if (H.classList.contains("lv-page") && !$("roView").hidden) roLetter(); }, { passive: true });
       const open = (id, at) => { if (!H.classList.contains("lv-page")) yBack = scrollY;

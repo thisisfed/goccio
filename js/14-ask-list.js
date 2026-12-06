@@ -680,6 +680,8 @@
     $("shelf").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.i]; window.__fromBags = false;
       if (brewIn && b.closest(".item.brewing")) { brewShut(); brewBack(); return; }   // Close on the open coffee: it folds, and the page is where it was
       if (!(window.__pageBrew && window.__brewFrom)) { const it = b.closest(".item"); window.__brewFrom = { key: rowKey(r), top: it ? it.getBoundingClientRect().top : null, y: scrollY }; }   /* (01/12/2026) where the coffee sat on the screen, for Close; the chat's own click keeps the first one */
+      { const it = b.closest(".item"); if (it && it.classList.contains("it-brewing") && !window.__pageBrew) { try { $("gdX").click(); } catch (e) {} return; }   /* (06/12/2026) Close on a coffee being brewed in its card */
+        if (window.__brewChat && !window.__pageBrew && it && !window.__brewHereEl) { window.__brewHere = it; } }
       if (window.__brewChat && !window.__pageBrew) { try { window.__brewChat(r); return; } catch (e) {} }   /* (01/12/2026) the list's Brew goes to the chat: Goccio sets it up and counts you through it */
       brewThis(r, true, true); });
     placeBrew();
