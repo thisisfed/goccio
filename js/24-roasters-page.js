@@ -99,7 +99,11 @@
         full = startFull();
         if (d0 && Array.isArray(d0.releases) && d0.releases.length >= 5) { apply(d0, true); early = true; } } catch (e) {}
       if (!full) full = startFull();
-      apply(await full, false);
+      /* (06/12/2026) "if I click Start on a coffee's page it should show the timer, now I see a different coffee": the page hands its coffee over,
+         so the brew opens on it at once instead of after the whole list (several seconds on a phone, with the home list showing meanwhile) */
+      let goR = null; try { const mm = location.hash.match(/^#brew=([^&]+)/), g = JSON.parse(sessionStorage.getItem("goccio.goR") || "null"); sessionStorage.removeItem("goccio.goR");
+        if (mm && g && g.url && g.url === decodeURIComponent(mm[1])) goR = g; } catch (e) {}
+      if (goR) full.then((d) => { try { apply(d, false); } catch (e) {} }); else apply(await full, false);
       // a coffee's own page links here with #brew=<its shop link>: open its recipe straight away
       { let m = location.hash.match(/^#brew=([^&]+)(?:&b=([a-z0-9]+))?(?:&r=([A-Za-z0-9_-]+))?(&go)?$/); const goT = !!(m && m[4]); if (goT) { document.documentElement.classList.add("go-brew"); setTimeout(() => document.documentElement.classList.remove("go-brew"), 12000); }   /* the recipe isn't shown on the way to the timer */   /* &go: from a coffee's own page, straight to the timer (03/12/2026) */
         if (m) try { if (sessionStorage.getItem("v60.doneBrew") === decodeURIComponent(m[1])) { history.replaceState(history.state, "", location.pathname + location.search); m = null; } } catch (e) {}   /* (01/12/2026) a coffee already brewed and logged: home, not its recipe again */
@@ -116,7 +120,7 @@
            information but hide it": a #brew= link never opens the old recipe page. The address is tidied; a coffee's own Brew link (or a shared
            recipe) opens the chat brew on that coffee instead; a refresh is just home. The page itself stays, hidden, for the chat to work from */
         if (m) { let u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {} history.replaceState(null, "", location.pathname + location.search);
-          const nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0] || {}).type, r = u && shelf.find((x) => x.url === u);
+          const nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0] || {}).type, r = u && (shelf.find((x) => x.url === u) || (goR && goR.url === u ? goR : null));
           /* (05/12/2026) the choices made on the coffee's own page (&b= the brewer, &r= grinder, grams, cup, hot or iced) come with it into the
              chat brew, said as a line ("AeroPress, Fellow Ode Gen 2, 15 g, balanced"), and a Brew link's &go starts the timer straight away */
           let line = null, cupW = null; try { const so = m[3] ? b64d(m[3]) : null, bk = (so && so.b) || m[2], B = bk && BREWERS[bk], G = so && so.m && GRINDERS[so.m];

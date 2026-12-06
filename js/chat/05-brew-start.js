@@ -40,7 +40,11 @@
           if (!it) { if (!talkEl.isConnected || talkEl.closest(".item") === null) document.body.appendChild(talkEl); return; }
           mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) scrollBy(0, d); };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
-        [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected) glide(it); }, t)); }
+        [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected) glide(it); }, t));
+        /* (06/12/2026) "if I click Start it should show the timer, now I see a different coffee": Start folds the recipe away and the card
+           shrinks under the screen's top, so the page showed the next coffees. The card glides back to its place under the tabs */
+        if (!talkEl.__startGlide) { talkEl.__startGlide = 1; talkEl.addEventListener("click", (e) => { if (!e.target.closest(".gb-pause")) return;
+          [60, 350, 800].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected && it.getBoundingClientRect().top < top0 - 1) glide(it); }, t)); }); } }
       try { if (!here && !window.__brewUnder) { window.__brewUnder = { y: scrollY, pin: window.__pinCo || null, hash: location.hash, q: ($("shelfQ") || {}).value || "" };
         /* the page as it was, frozen under the chat: the recipe is still worked out on the real page, out of sight behind it */
         const y = scrollY, doc = document.documentElement.cloneNode(true);
