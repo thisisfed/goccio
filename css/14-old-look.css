@@ -725,7 +725,7 @@ html body header.top::after { content: ""; display: block !important; position: 
 html.scrolled body header.top::after { opacity: 1; }
 /* (06/12/2026) "Why does Close have a different colour and no hover? If anything a red background and just a multiplier": while a coffee brews in its
    card, its Brew pill becomes a red circle with ×, with the hover every pill has */
-html body #shelves #shelf#shelf > .item.item.it-open.it-brewing > .r > .btn.btn[data-i].it-x { width: 43px !important; min-width: 43px !important; padding: 0 !important; justify-content: center; background: var(--warn) !important; color: #fff !important; font-size: 22px !important; line-height: 1 !important; box-shadow: none !important; }
+html body #shelves #shelf#shelf > .item.item.it-open.it-brewing > .r > .btn.btn[data-i].it-x { width: 43px !important; min-width: 43px !important; padding: 0 !important; justify-content: center; background: var(--warn) !important; color: #fff !important; font-size: 0 !important; line-height: 1 !important; box-shadow: none !important; position: relative; }
 @media (hover: hover) { html body #shelves #shelf#shelf > .item.it-brewing > .r > .btn[data-i].it-x:hover { filter: brightness(1.1); } }
 /* the kit pill runs the card's whole width, to the right edge of Close */
 html.brew-here body #shelf .item.it-brewing #gdSay .gb-kit > .gb-sum { flex: 1 1 100% !important; width: 100% !important; max-width: none !important; box-sizing: border-box; justify-content: space-between; }
@@ -735,3 +735,15 @@ html.brew-here body #shelf .item.it-brewing #gdSay .gb-kit > .gb-sum { flex: 1 1
    inset, where there is one) */
 html body main.page { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
 html.brew-here body { padding-bottom: 0 !important; }   /* (06/12/2026) the chat bar's room is not needed while a coffee brews in its card: the footer stays 8 px from the bottom */
+/* (06/12/2026) "the × of Close is not perfectly centred; draw it like the plus we used to have, turned 45°": two 16 × 2 px bars crossing at the centre */
+html body #shelves #shelf#shelf > .item.it-brewing > .r > .btn[data-i].it-x::before, html body #shelves #shelf#shelf > .item.it-brewing > .r > .btn[data-i].it-x::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px; border-radius: 1px; background: #fff; transform: rotate(45deg); }
+html body #shelves #shelf#shelf > .item.it-brewing > .r > .btn[data-i].it-x::after { transform: rotate(-45deg); }
+/* (06/12/2026) "when I open the kit it shows bits of the menu on the right before hiding": the recipe's sliding lines fade at their ends from the
+   first frame (a mask on the line itself), not once the page's fade watcher gets to them */
+html body #gdSay .gd-brew .gb-big .gb-bo { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%); }
+html body #gdSay .gd-brew .gb-prep > .gp-r.gp-tip > .gp-n { margin-top: 0 !important; }   /* (06/12/2026) "No temperature control: same space top and bottom": 18 px over it and under it */
+/* (06/12/2026) "if a brew is open, add opacity to the rest of the coffees in the list": the coffee brewing stays whole, the others step back */
+html body #shelf > .item { transition: opacity .25s ease; }
+html.brew-here body #shelf > .item:not(.it-brewing) { opacity: .4; }
+@media (hover: hover) { html.brew-here body #shelf > .item:not(.it-brewing):hover { opacity: .75; } }
