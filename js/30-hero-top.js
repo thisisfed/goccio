@@ -296,17 +296,21 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   if (!inp || !hd || !ctas) return;
   const full = (() => { try { return /[?&](list|engine)\b/.test(location.search) || localStorage.getItem("v60.fullList") === "1"; } catch (e) { return false; } })();   // ?list, or the tests: the whole list as before
   const sq = () => (document.getElementById("shelfQ") || {}).value || "";
-  const home = () => !full && !sq().trim() && !H.classList.contains("gd-open") && !/^\/(coffee|new|health)\//.test(location.pathname);
+  const home = () => !full && !sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname);
   // (06/12/2026) "Keep the search bar right in the middle of the page, always": the bar is fixed at the middle of the screen, the hero (Goccio,
   // his name and line) slides so it ends 16 px over the bar, and Ask Goccio lives in the footer, pinned at the bottom
+  let hsY = 0;
   const place = () => { const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(innerHeight / 2 - 21.5);
     H.style.setProperty("--mh-top", top + "px"); H.style.setProperty("--mh-left", Math.round((innerWidth - w) / 2) + "px"); H.style.setProperty("--mh-w", w + "px");
-    if (hs) { hs.style.transform = ""; const tl = [...hs.querySelectorAll(".wm-screen p, .wm-screen h1, .wm-screen svg")].filter((e) => e.offsetParent && !e.closest(".wm-ctas")).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
-      if (tl) hs.style.transform = `translateY(${Math.round(top - 16 - tl)}px)`; } };
-  const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; } } if (m) place(); };
+    if (hs) { const tl = [...hs.querySelectorAll(".wm-screen p, .wm-screen h1, .wm-screen svg")].filter((e) => e.offsetParent && !e.closest(".wm-ctas")).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
+      // (06/12/2026) "it shouldn't be moving up and down": only ever moved by what is off by more than a pixel, never reset and re-measured
+      if (tl) { const off = top - 16 - tl; if (Math.abs(off) > 1) { hsY = Math.round(hsY + off); hs.style.transform = `translateY(${hsY}px)`; } } }
+    if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
+  const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };
   { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.textContent = "Ask Goccio";
       b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b); } }
   inp.addEventListener("input", check); addEventListener("resize", check); addEventListener("load", check); setInterval(check, 400); check();
+  try { document.fonts.ready.then(() => { check(); setTimeout(() => H.classList.add("mh-ready"), 60); }); } catch (e) {} setTimeout(() => H.classList.add("mh-ready"), 2500);   // shown once in place, at the latest after 2.5 s
 })();
 
 // (06/12/2026) "When I search, give me hints before changing page": as on Google, typing shows hints under the box (roasters whose name starts
@@ -321,7 +325,13 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   let cur = -1;
   const draw = () => { const q = fold(inp.value.trim()); cur = -1;
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
-    if (q.length < 2 || !all.length || !document.documentElement.classList.contains("mini-home")) { el.hidden = true; return; }
+    if (!document.documentElement.classList.contains("mini-home")) { el.hidden = true; return; }
+    // (06/12/2026) "remember what I searched": with the box empty, the last searches, each with an x to forget it
+    if (!q) { const rc = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && t.trim()).slice(0, 6);
+      if (!rc.length) { el.hidden = true; return; }
+      el.innerHTML = rc.map((t) => `<button type="button" class="ah ah-rc" data-q="${esc(t)}"><span class="ah-t">${esc(t)}</span><span class="ah-x" role="button" data-forget="${esc(t)}" aria-label="Forget this search"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>`).join("");
+      el.hidden = false; fitH(); return; }
+    if (q.length < 2 || !all.length) { el.hidden = true; return; }
     const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const ros = new Map(); all.forEach((r) => { if (at.test(fold(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
     const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3);
@@ -340,10 +350,27 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   inp.addEventListener("input", draw); inp.addEventListener("focus", draw);
   inp.addEventListener("blur", () => setTimeout(() => { el.hidden = true; }, 150));
   el.addEventListener("pointerdown", (e) => e.preventDefault());
-  el.addEventListener("click", (e) => { const b = e.target.closest(".ah"); if (b) go(b); });
+  el.addEventListener("click", (e) => { const fx = e.target.closest("[data-forget]");
+    if (fx) { e.preventDefault(); e.stopPropagation(); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify(rc.filter((t) => t !== fx.dataset.forget))); } catch (err) {} draw(); inp.focus(); return; }
+    const b = e.target.closest(".ah"); if (b) go(b); });
+  inp.addEventListener("click", draw);
   inp.addEventListener("keydown", (e) => { if (el.hidden) return; const bs = [...el.querySelectorAll(".ah")];
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : -1) + bs.length + 1) % (bs.length + 1) - (cur === -1 && e.key === "ArrowUp" ? 0 : 0); bs.forEach((b, i) => b.classList.toggle("on", i === cur)); }
     else if (e.key === "Enter" && cur >= 0 && bs[cur]) { e.preventDefault(); go(bs[cur]); }
     else if (e.key === "Escape") el.hidden = true; });
   document.getElementById("askForm").addEventListener("submit", () => { el.hidden = true; });
+})();
+// (06/12/2026) "No bar at the top: scroll down to close": on a phone, with the chat full screen and its messages at the top, pulling down moves
+// the chat with your finger, and letting go past 90 px closes it (as the X does); less, and it springs back
+(() => {
+  const H = document.documentElement; let y0 = null, dy = 0, t = null;
+  const box = () => document.getElementById("gdTalk"), say = () => document.getElementById("gdSay");
+  document.addEventListener("touchstart", (e) => { const b = box(); if (!H.classList.contains("gd-full") || !b || !b.contains(e.target) || e.target.closest("input, textarea, .gd-ask, button.gd-x")) { y0 = null; return; }
+    const s = say(); if (s && s.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; t = b; }, { passive: true });
+  document.addEventListener("touchmove", (e) => { if (y0 == null || !t) return; dy = e.touches[0].clientY - y0;
+    if (dy <= 0) { t.style.transform = ""; return; } t.style.transition = "none"; t.style.transform = `translateY(${Math.round(dy * .6)}px)`; }, { passive: true });
+  document.addEventListener("touchend", () => { if (y0 == null || !t) return; const b = t; y0 = null; t = null;
+    b.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1)"; b.style.transform = "";
+    setTimeout(() => { b.style.transition = ""; }, 300);
+    if (dy > 90) { const x = document.getElementById("gdX"); if (x) x.click(); } dy = 0; }, { passive: true });
 })();
