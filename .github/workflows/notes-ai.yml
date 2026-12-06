@@ -47,7 +47,9 @@ jobs:
         if: always()
         run: |
           [ -f /tmp/ai_results.json ] || exit 0
-          cp scripts/notes_ai.py scripts/scan.py scripts/flavours.py scripts/note_junk.py /tmp/ 2>/dev/null || true
+          # (06/12/2026) every script, not a list of four: scan.py began to import cities.py on 05/12 and each save since stopped on "No module named 'cities'"
+          cp scripts/*.py scripts/*.json /tmp/ 2>/dev/null || true
+          python3 -c "import sys; sys.path.insert(0, '/tmp'); import notes_ai"   # a script it needs is missing: stop here, before the loop
           git config user.name "v60-scan-bot"
           git config user.email "v60-scan-bot@users.noreply.github.com"
           for i in 1 2 3 4 5 6; do
