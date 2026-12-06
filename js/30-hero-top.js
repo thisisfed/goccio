@@ -300,12 +300,17 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     !/^\/(coffee|new|health)\//.test(location.pathname);
   // (06/12/2026) "Keep the search bar right in the middle of the page, always": the bar is fixed at the middle of the screen, the hero (Goccio,
   // his name and line) slides so it ends 16 px over the bar, and Ask Goccio lives in the footer, pinned at the bottom
-  let hsY = 0;
+  let hsY = 0, mhDy = 0;
   const place = () => { const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(innerHeight / 2 - 21.5);
     H.style.setProperty("--mh-top", top + "px"); H.style.setProperty("--mh-left", Math.round((innerWidth - w) / 2) + "px"); H.style.setProperty("--mh-w", w + "px");
     if (hs) { const tl = [...hs.querySelectorAll(".wm-screen p, .wm-screen h1, .wm-screen svg")].filter((e) => e.offsetParent && !e.closest(".wm-ctas")).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
       // (06/12/2026) "it shouldn't be moving up and down": only ever moved by what is off by more than a pixel, never reset and re-measured
       if (tl) { const off = top - 16 - tl; if (Math.abs(off) > 1) { hsY = Math.round(hsY + off); hs.style.transform = `translateY(${hsY}px)`; } } }
+    // (06/12/2026) "Goccio higher, on top of the name": his drawn body ends 4 px over the top of the letters (the name's box less its
+    // empty room over the capitals, about a sixth of the font size)
+    { const wmE = document.getElementById("wm"), bd = document.querySelector("#heroDrop .ag-b > path");
+      if (wmE && bd) { const fs = parseFloat(getComputedStyle(wmE).fontSize) || 0, lt = wmE.getBoundingClientRect().top + fs * .17, off = lt - 4 - bd.getBoundingClientRect().bottom;
+        if (Math.abs(off) > .5) { mhDy = Math.round(mhDy + off); H.style.setProperty("--mh-dy", mhDy + "px"); } } }
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };
   { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.textContent = "Ask Goccio";
@@ -313,7 +318,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       // (06/12/2026) "New this week": the coffees the daily scan added in the last seven days, as the results page; first in the footer
       if (!document.getElementById("footWeek")) { const it = (document.documentElement.lang || "").startsWith("it"), a = document.createElement("a"); a.href = "#"; a.id = "footWeek"; a.textContent = it ? "Nuovi questa settimana" : "New this week";
         a.addEventListener("click", (e) => { e.preventDefault(); inp.value = it ? "Questa settimana" : "New this week"; inp.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); inp.blur(); }); fl.prepend(a); } } }
-  inp.addEventListener("input", check); addEventListener("resize", check); addEventListener("load", check); setInterval(check, 400); check();
+  let rzT = 0, rzR = 0; const follow = () => { check(); if (performance.now() < rzT) rzR = requestAnimationFrame(follow); else rzR = 0; };
+  inp.addEventListener("input", check); addEventListener("resize", () => { rzT = performance.now() + 700; if (!rzR) rzR = requestAnimationFrame(follow); });   // (06/12/2026) "smooth resizing": placed on every frame while the window changes, and a little after addEventListener("load", check); setInterval(check, 400); check();
   try { document.fonts.ready.then(() => { check(); setTimeout(() => H.classList.add("mh-ready"), 60); }); } catch (e) {} setTimeout(() => H.classList.add("mh-ready"), 2500);   // shown once in place, at the latest after 2.5 s
 })();
 
@@ -339,12 +345,14 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const ros = new Map(); all.forEach((r) => { if (at.test(fold(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
     const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3);   // (06/12/2026) hints: 10 at most, roasters (up to 3) then coffees
+    // (06/12/2026) "hints match the names that appear on the website, nothing else": a coffee's name as its card shows it (shownName), not the shop's full title
+    const nm = (r) => { try { return typeof shownName === "function" ? shownName(r) : r.name; } catch (e) { return r.name; } };
     const seen = new Set(), cs = [];
-    for (const r of all) { if (rs.length + cs.length >= 10) break; const k = r.roaster + "|" + r.name; if (seen.has(k)) continue;
-      if (at.test(fold(r.name)) || (ros.has(r.roaster) && rs.some((x) => x[0] === r.roaster))) { seen.add(k); cs.push(r); } }
+    for (const r of all) { if (rs.length + cs.length >= 10) break; const n = nm(r), k = r.roaster + "|" + n; if (seen.has(k)) continue;
+      if (at.test(fold(n)) || (ros.has(r.roaster) && rs.some((x) => x[0] === r.roaster))) { seen.add(k); cs.push(r); } }
     if (!rs.length && !cs.length) { el.hidden = true; return; }
     el.innerHTML = rs.map(([n, c]) => `<button type="button" class="ah ah-ro" data-q="${esc(n)}"><span class="ah-t">${bold(n, q)}</span><span class="ah-s">${c} ${c === 1 ? "coffee" : "coffees"}</span></button>`).join("")
-      + cs.map((r) => `<button type="button" class="ah" data-q="${esc(r.roaster + " " + r.name)}"><span class="ah-t">${bold(r.name, q)}</span><span class="ah-s">${esc(r.roaster)}</span></button>`).join("");
+      + cs.map((r) => `<button type="button" class="ah" data-q="${esc(r.roaster + " " + nm(r))}"><span class="ah-t">${bold(nm(r), q)}</span><span class="ah-s">${esc(r.roaster)}</span></button>`).join("");
     el.hidden = false; fitH(); };
   // (06/12/2026) "the hints box no taller than to 8 px over the top footer pill, so the footer is always in view": as many hints as fit, the rest scroll
   const fitH = () => { if (el.hidden) return; const ft = [...document.querySelectorAll("footer .foot-links > *")].filter((e) => e.offsetParent).reduce((m, e) => Math.min(m, e.getBoundingClientRect().top), Infinity);
