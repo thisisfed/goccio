@@ -294,8 +294,51 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   const H = document.documentElement, inp = document.getElementById("askIn"), hd = document.querySelector("header.top"), ctas = document.querySelector(".wm-ctas");
   if (!inp || !hd || !ctas) return;
   const full = (() => { try { return /[?&](list|engine)\b/.test(location.search) || localStorage.getItem("v60.fullList") === "1"; } catch (e) { return false; } })();   // ?list, or the tests: the whole list as before
-  const home = () => !full && !inp.value.trim() && !H.classList.contains("gd-open") && !/^\/(coffee|new|health)\//.test(location.pathname);
-  const place = () => { const r = ctas.getBoundingClientRect(), ld = document.querySelector(".wm-lead"), lr = ld && ld.offsetParent && ld.getBoundingClientRect(), y = Math.max(r.bottom, lr && lr.height ? lr.bottom : 0) + scrollY + 8; H.style.setProperty("--mh-top", y + "px"); H.style.setProperty("--mh-left", r.left + "px"); H.style.setProperty("--mh-w", r.width + "px"); };
-  const check = () => { const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); if (!m) H.classList.add("mini-was"); } if (m) place(); };
+  const sq = () => (document.getElementById("shelfQ") || {}).value || "";
+  const home = () => !full && !sq().trim() && !H.classList.contains("gd-open") && !/^\/(coffee|new|health)\//.test(location.pathname);
+  // (06/12/2026) "Keep the search bar right in the middle of the page, always": the bar is fixed at the middle of the screen, the hero (Goccio,
+  // his name and line) slides so it ends 16 px over the bar, and Ask Goccio lives in the footer, pinned at the bottom
+  const place = () => { const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(innerHeight / 2 - 21.5);
+    H.style.setProperty("--mh-top", top + "px"); H.style.setProperty("--mh-left", Math.round((innerWidth - w) / 2) + "px"); H.style.setProperty("--mh-w", w + "px");
+    if (hs) { hs.style.transform = ""; const tl = [...hs.querySelectorAll(".wm-screen p, .wm-screen h1, .wm-screen svg")].filter((e) => e.offsetParent && !e.closest(".wm-ctas")).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
+      if (tl) hs.style.transform = `translateY(${Math.round(top - 16 - tl)}px)`; } };
+  const check = () => { const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; } } if (m) place(); };
+  { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.textContent = "Ask Goccio";
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b); } }
   inp.addEventListener("input", check); addEventListener("resize", check); addEventListener("load", check); setInterval(check, 400); check();
+})();
+
+// (06/12/2026) "When I search, give me hints before changing page": as on Google, typing shows hints under the box (roasters whose name starts
+// as typed, then coffees), and the page changes only on Enter or a tap on a hint. Built from the coffee list the page already holds
+(() => {
+  const inp = document.getElementById("askIn"), bx = inp && inp.closest(".ask-box"); if (!bx) return;
+  const el = document.createElement("div"); el.className = "ask-hints"; el.hidden = true; el.setAttribute("role", "listbox"); bx.appendChild(el);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const bold = (t, q) => { const f = fold(t), i = f.search(new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))); if (i < 0) return esc(t); const j = i + (f[i] === q[0] ? 0 : 1);
+    return esc(t.slice(0, j)) + "<b>" + esc(t.slice(j, j + q.length)) + "</b>" + esc(t.slice(j + q.length)); };
+  let cur = -1;
+  const draw = () => { const q = fold(inp.value.trim()); cur = -1;
+    const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
+    if (q.length < 2 || !all.length || !document.documentElement.classList.contains("mini-home")) { el.hidden = true; return; }
+    const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const ros = new Map(); all.forEach((r) => { if (at.test(fold(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
+    const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3);
+    const seen = new Set(), cs = [];
+    for (const r of all) { if (cs.length >= 6) break; const k = r.roaster + "|" + r.name; if (seen.has(k)) continue;
+      if (at.test(fold(r.name)) || (ros.has(r.roaster) && rs.some((x) => x[0] === r.roaster))) { seen.add(k); cs.push(r); } }
+    if (!rs.length && !cs.length) { el.hidden = true; return; }
+    el.innerHTML = rs.map(([n, c]) => `<button type="button" class="ah ah-ro" data-q="${esc(n)}"><span class="ah-t">${bold(n, q)}</span><span class="ah-s">${c} ${c === 1 ? "coffee" : "coffees"}</span></button>`).join("")
+      + cs.map((r) => `<button type="button" class="ah" data-q="${esc(r.roaster + " " + r.name)}"><span class="ah-t">${bold(r.name, q)}</span><span class="ah-s">${esc(r.roaster)}</span></button>`).join("");
+    el.hidden = false; };
+  const go = (b) => { inp.value = b.dataset.q; el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur(); };
+  inp.addEventListener("input", draw); inp.addEventListener("focus", draw);
+  inp.addEventListener("blur", () => setTimeout(() => { el.hidden = true; }, 150));
+  el.addEventListener("pointerdown", (e) => e.preventDefault());
+  el.addEventListener("click", (e) => { const b = e.target.closest(".ah"); if (b) go(b); });
+  inp.addEventListener("keydown", (e) => { if (el.hidden) return; const bs = [...el.querySelectorAll(".ah")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : -1) + bs.length + 1) % (bs.length + 1) - (cur === -1 && e.key === "ArrowUp" ? 0 : 0); bs.forEach((b, i) => b.classList.toggle("on", i === cur)); }
+    else if (e.key === "Enter" && cur >= 0 && bs[cur]) { e.preventDefault(); go(bs[cur]); }
+    else if (e.key === "Escape") el.hidden = true; });
+  document.getElementById("askForm").addEventListener("submit", () => { el.hidden = true; });
 })();
