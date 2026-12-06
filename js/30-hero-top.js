@@ -339,6 +339,13 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   const bold = (t, q) => { const f = fold(t), i = f.search(new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))); if (i < 0) return esc(t); const j = i + (f[i] === q[0] ? 0 : 1);
     return esc(t.slice(0, j)) + "<b>" + esc(t.slice(j, j + q.length)) + "</b>" + esc(t.slice(j + q.length)); };
   let cur = -1;
+  const nmC = new WeakMap(); let nmSrc = null, nmI = 0;
+  const nmFill = (all) => { if (nmSrc === all) return; nmSrc = all; nmI = 0;
+    const step = (dl) => { if (nmSrc !== all) return; const end = performance.now() + 8;
+      while (nmI < all.length && ((dl && dl.timeRemaining() > 1) || (!dl && performance.now() < end))) { const r = all[nmI++];
+        if (!nmC.has(r)) { let n = null; try { n = typeof shownName === "function" ? shownName(r) : null; } catch (e) {} nmC.set(r, n || r.name); } }
+      if (nmI < all.length) (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 300 }) : setTimeout(step, 16)); };
+    (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 300 }) : setTimeout(step, 16)); };
   const draw = () => { const q = fold(inp.value.trim()); cur = -1;
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
     if (!document.documentElement.classList.contains("mini-home")) { el.hidden = true; return; }
@@ -352,7 +359,9 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const ros = new Map(); all.forEach((r) => { if (at.test(fold(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
     const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3);   // (06/12/2026) hints: 10 at most, roasters (up to 3) then coffees
     // (06/12/2026) "hints match the names that appear on the website, nothing else": a coffee's name as its card shows it (shownName), not the shop's full title
-    const nm = (r) => { try { return typeof shownName === "function" ? shownName(r) : r.name; } catch (e) { return r.name; } };
+    // (06/12/2026) "type one letter and get stuck": the shown names are worked out once, a few hundred at a time when the phone is idle,
+    // never 33,000 on a keystroke; until a coffee's is ready its own name stands in
+    const nm = (r) => nmC.get(r) ?? r.name; nmFill(all);
     const seen = new Set(), cs = [];
     for (const r of all) { if (rs.length + cs.length >= 10) break; const n = nm(r), k = r.roaster + "|" + n; if (seen.has(k)) continue;
       if (at.test(fold(n)) || (ros.has(r.roaster) && rs.some((x) => x[0] === r.roaster))) { seen.add(k); cs.push(r); } }
