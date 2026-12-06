@@ -82,7 +82,7 @@
       if (past) { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>`; b.removeAttribute("lang"); b.setAttribute("aria-label", LANG === "it" ? "Leggi un sacchetto" : "Scan a bag"); }
       else { b.textContent = langT; b.lang = LANG === "it" ? "en" : "it"; b.setAttribute("aria-label", langL); }
       requestAnimationFrame(() => window.__setTop && window.__setTop()); };
-      let raf = 0; const chk = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const ps = scanPast(); scanSet(ps); window.__scanPast = ps; document.dispatchEvent(new CustomEvent("scanpast", { detail: ps })); }); };
+      let raf = 0; const chk = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const ps = scanPast(); scanSet(false);   /* (06/12/2026) "Remove bag scan from top bar": Scan a bag is still a beta, so it stays in the hero only */ window.__scanPast = ps; document.dispatchEvent(new CustomEvent("scanpast", { detail: ps })); }); };
       addEventListener("scroll", chk, { passive: true }); addEventListener("resize", chk); setInterval(chk, 700);
       new MutationObserver(chk).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); chk(); } }
   if ($("themeBtn")) $("themeBtn").onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; try { localStorage.setItem("v60.theme", theme); } catch (e) {} applyTheme(theme); if (theme === "auto") { sunFetch(); sunWatch(); } };
