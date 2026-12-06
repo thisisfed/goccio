@@ -71,7 +71,7 @@
       setTimeout(() => document.documentElement.classList.add("hero-shown"), 2600);   /* never left hidden */
       let lockH = 0; const locked = () => !phone() && !!lock && lockW === innerWidth && (lockH === innerHeight || matchMedia("(pointer:coarse)").matches) && performance.now() > lockUntil;   /* a computer's window changing height is laid out again; a phone needs no lock at all */
       window.__heroLocked = () => locked();
-      const place = () => { if (locked()) { if (scr.style.cssText !== lock.css) scr.style.cssText = lock.css; if (d.style.cssText !== lock.d) d.style.cssText = lock.d; if (wmEl().style.transform !== lock.wm) wmEl().style.transform = lock.wm; document.documentElement.classList.add("hero-set"); return; }
+  const place = () => { if (locked()) { if (scr.style.cssText !== lock.css) scr.style.cssText = lock.css; if (d.style.cssText !== lock.d) d.style.cssText = lock.d; if (wmEl().style.transform !== lock.wm) wmEl().style.transform = lock.wm; document.documentElement.classList.add("hero-set"); return; }
         if (lockW && (lockW !== innerWidth || lockH !== innerHeight)) { lock = null; lockUntil = performance.now() + 4000; } place0(); setTimeout(snap, 700); };
       setTimeout(snap, 1400); setInterval(() => { if (performance.now() < lockUntil + 1000 && !locked()) snap(); }, 1000);
       let lastW = innerWidth; const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
@@ -301,7 +301,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   // (06/12/2026) "Keep the search bar right in the middle of the page, always": the bar is fixed at the middle of the screen, the hero (Goccio,
   // his name and line) slides so it ends 16 px over the bar, and Ask Goccio lives in the footer, pinned at the bottom
   let hsY = 0, mhDy = 0, dropK = null;
-  const place = () => { const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(innerHeight / 2 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pill-h")) || 50) / 2);
+  let svP = null; const svhH = () => { if (!svP) { svP = document.createElement("div"); svP.style.cssText = "position:absolute;left:-9px;top:0;width:1px;height:100svh;visibility:hidden;pointer-events:none"; document.body.appendChild(svP); } return svP.offsetHeight || innerHeight; };
+  const place = () => { const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(svhH() / 2 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pill-h")) || 50) / 2);
     H.style.setProperty("--mh-top", top + "px"); H.style.setProperty("--mh-left", Math.round((innerWidth - w) / 2) + "px"); H.style.setProperty("--mh-w", w + "px");
     if (hs) { const tl = [...hs.querySelectorAll(".wm-screen p, .wm-screen h1, .wm-screen svg")].filter((e) => e.offsetParent && !e.closest(".wm-ctas")).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
       // (06/12/2026) "it shouldn't be moving up and down": only ever moved by what is off by more than a pixel, never reset and re-measured
@@ -318,7 +319,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
         mhDy = Math.max(-320, Math.min(200, want)); H.style.setProperty("--mh-dy", mhDy + "px"); } }
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };
-  { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.textContent = "Ask Goccio";
+  { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.style.setProperty("color", "var(--hl)", "important");   /* (06/12/2026) "Ask Goccio in the accent colour" */ b.textContent = "Ask Goccio";
       b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b);
       // (06/12/2026) "New this week": the coffees the daily scan added in the last seven days, as the results page; first in the footer
       if (!document.getElementById("footWeek")) { const it = (document.documentElement.lang || "").startsWith("it"), a = document.createElement("a"); a.href = "#"; a.id = "footWeek"; a.textContent = it ? "Nuovi questa settimana" : "New this week";
@@ -381,7 +382,9 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   window.__coHintEsc = esc;
   // (06/12/2026) "the hints box no taller than to 8 px over the top footer pill, so the footer is always in view": as many hints as fit, the rest scroll
   const fitH = () => { if (el.hidden) return; const ft = [...document.querySelectorAll("footer .foot-links > *")].filter((e) => e.offsetParent).reduce((m, e) => Math.min(m, e.getBoundingClientRect().top), Infinity);
-    const top = el.getBoundingClientRect().top; el.style.maxHeight = isFinite(ft) ? Math.max(86, Math.floor(ft - 8 - top)) + "px" : ""; };
+    // (06/12/2026) "on the phone, tapping the bar is a mess": with the keyboard up, the hints also stop 8 px over the keyboard
+    const vv = window.visualViewport, kb = vv ? vv.offsetTop + vv.height : Infinity, lim = Math.min(ft, kb);
+    const top = el.getBoundingClientRect().top; el.style.maxHeight = isFinite(lim) ? Math.max(86, Math.floor(lim - 8 - top)) + "px" : ""; };
   addEventListener("resize", fitH); if (window.visualViewport) visualViewport.addEventListener("resize", fitH);
   const go = (b) => { inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur(); };
   inp.addEventListener("input", draw); inp.addEventListener("focus", draw);
@@ -437,4 +440,12 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
       bs.forEach((b, i) => b.classList.toggle("on", i === cur)); }
     else if (e.key === "Enter" && cur >= 0) { e.preventDefault(); e.stopImmediatePropagation(); go(bs[cur]); }
     else if (e.key === "Escape") { el.hidden = true; } }, true);
+})();
+// (06/12/2026) "the footer we had before, worth re-adding?": its sections (Example, Disclaimer, Methods, Sources, Credits) on an About page,
+// copied from the footer once, open, as cards
+(() => {
+  const box = document.querySelector("#abView .ab-cols"); if (!box) return;
+  const fill = () => { if (box.childElementCount) return; document.querySelectorAll("footer details.foot-x:not(.foot-ex)").forEach((d) => { const c = d.cloneNode(true);
+    c.removeAttribute("id"); c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")); c.open = true; c.className = "lv-card ab-x"; box.appendChild(c); }); };
+  fill(); addEventListener("hashchange", fill);
 })();
