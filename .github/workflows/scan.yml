@@ -52,6 +52,9 @@ jobs:
         env:
           INSPECT: ${{ github.event.inputs.inspect }}
         run: |
+          # (06/12/2026) today's whole history, not the last 50 commits: on 05/12 the morning scan was 66 commits back by 16:37, the backup did not
+          # see it and scanned everything again (87 minutes on 16 machines, in the middle of the day's merges)
+          git fetch -q --shallow-since="$(date -u +%F)T00:00:00Z" origin main 2>/dev/null || true
           if { [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.daily }}" = "1" ]; } && git log --format=%s | grep -qx "Roaster scan $(date -u +'%d %b %Y')"; then
             echo "Today's scan is already in, nothing to do"; echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
