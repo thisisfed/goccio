@@ -148,7 +148,7 @@
      its roaster, with Brew. A tap on the card (its name too) opens it: where the roaster is, what it tastes like, Buy and Save, and Brew
      turns orange. One card open at a time; the card tapped stays where it was on the screen. Styles at the end of css/14-old-look.css */
   document.addEventListener("click", (e) => { try { if (!e.target.closest) return;
-    const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r")) return;
+    const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r, #gdTalk")) return;   /* (06/12/2026) "if I click Hario V60, C40 nothing happens": a tap in a brew inside the card is the brew's, never the card's */
     const open = card.classList.contains("it-open") && !card._shut; if (open && e.target.closest("a, button")) return;
     e.preventDefault(); e.stopPropagation(); const y0 = card.getBoundingClientRect().top;
     /* (05/12/2026) "Make the opening and closing of every coffee widget smooth like footer sections": the card's height glides between
