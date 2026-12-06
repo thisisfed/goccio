@@ -744,7 +744,7 @@ html body #shelves #shelf#shelf > .item.it-brewing > .r > .btn[data-i].it-x::bef
 html body #shelves #shelf#shelf > .item.it-brewing > .r > .btn[data-i].it-x::after { transform: rotate(-45deg); }
 /* (06/12/2026) "when I open the kit it shows bits of the menu on the right before hiding": the recipe's sliding lines fade at their ends from the
    first frame (a mask on the line itself), not once the page's fade watcher gets to them */
-html body #gdSay .gd-brew .gb-big .gb-bo { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%); }
+html body #gdSay .gd-brew .gb-big .gb-bo:not(.hf) { -webkit-mask-image: none; mask-image: none; }
 html body #gdSay .gd-brew .gb-prep > .gp-r.gp-tip > .gp-n { margin-top: 0 !important; }   /* (06/12/2026) "No temperature control: same space top and bottom": 18 px over it and under it */
 /* (06/12/2026) "if a brew is open, add opacity to the rest of the coffees in the list": the coffee brewing stays whole, the others step back */
 html body #shelf > .item { transition: opacity .25s ease; }
@@ -771,3 +771,30 @@ html body #shelves #shelf#shelf > .item > .r > .btn[data-i]:not(.it-x) { min-wid
 /* (06/12/2026) "look into this layout problem on desktop, fewer columns and wider?": at most two coffees across, so a brew's big lines
    (30 clicks beside 90) have room */
 @media (min-width: 641px) { html body #shelves #shelf#shelf { grid-template-columns: repeat(auto-fill, minmax(max(340px, calc((100% - 16px) / 3 + 1px)), 1fr)) !important; } }
+/* (06/12/2026) Why this recipe open: the reasons stand where the kettle tip was; the tip and the set-up line step aside; the pill is a red × */
+html body #gdSay .gd-brew.gb-why-on .gb-prep > :is(.gp-tip, .gp-setup) { display: none !important; }
+html body #gdSay .gd-brew .gb-prep > .gb-why { flex: 1 1 100%; width: 100%; margin: 0 !important; }
+html body #gdSay .gd-brew .gb-more button.gb-why-x { position: relative; width: 43px !important; min-width: 43px !important; padding: 0 !important; background: var(--warn) !important; color: #fff !important; font-size: 0 !important; }
+html body #gdSay .gd-brew .gb-more button.gb-why-x::before, html body #gdSay .gd-brew .gb-more button.gb-why-x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.5px; margin: -.75px 0 0 -7px; border-radius: 1px; background: #fff; transform: rotate(45deg); }
+html body #gdSay .gd-brew .gb-more button.gb-why-x::after { transform: rotate(-45deg); }
+@media (hover: hover) { html body #gdSay .gd-brew .gb-more button.gb-why-x:hover { filter: brightness(1.1); } }
+/* (06/12/2026) "space between the pills in the footer always the same": every pill 8 px from the next, by gaps alone (no margins). On two
+   columns Methods runs down the right beside the rest, so an open Methods never pushes Sources away from Disclaimer */
+html body footer.footer, html body footer { row-gap: 8px !important; align-items: start !important; }
+html body footer :is(.fcol, .fcol3) { display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 0 !important; padding: 0 !important; }
+html:root body footer :is(.fcol, .fcol3) > :is(details.foot-x.foot-x.foot-x, .fcol.fcol), html:root body footer :is(.fcol, .fcol3) > details.foot-x.foot-x.foot-x + details.foot-x.foot-x.foot-x { margin: 0 !important; }
+html body footer > p.foot-out.foot-links.foot-links.foot-links { margin: 0 !important; }
+@media (min-width: 641px) {
+  html body footer.footer, html body footer { grid-template-rows: auto 1fr auto !important; }
+  html body footer > .fcol:not(.f-meth) { grid-column: 1 !important; grid-row: 1 !important; }
+  html body footer > .fcol.f-meth { grid-column: 2 !important; grid-row: 1 / span 2 !important; }
+  html body footer > .fcol3 { grid-column: 1 !important; grid-row: 2 !important; }
+  html body footer > .foot-out.foot-links { grid-row: 3 !important; }
+}
+/* (06/12/2026) "the little arrow on a coffee, aligned to the tags line": the chevron's middle on the middle of the tags' letters */
+html body #shelves #shelf#shelf > .item.item::after { top: 17.85px !important; }
+@media (min-width: 900px) { html body #shelves #shelf#shelf > .item.item::after { top: 18.55px !important; } }
+/* (06/12/2026) Daily rare's line sat on its coffee: a sticky rule's top (110 px) still moved it down. It is just a line in the page now */
+html:root body #shelves#shelves#shelves #askNote.nb-drop.nb-drop { position: static !important; top: auto !important; }
+/* (06/12/2026) "the map's title in small font" */
+html:root body .map-view .mp-say.mp-say, html:root body .map-view .mp-say.mp-say b { font-size: var(--fs-s, 16px) !important; line-height: 1.35 !important; }

@@ -268,3 +268,21 @@
   // Goccio interrupts at most once a visit (the first-visit fly-in, the big one's hello, its show on landing, the brew offer): the coffee comes first
   window.gdOnce = (k) => { const key = "v60.gdOnce" + (k ? "." + k : ""); try { if (sessionStorage.getItem(key)) return false; sessionStorage.setItem(key, "1"); } catch (e) {} return true; };   // one of each kind a visit: the hello, the brew offer
   window.__v60 = { shelfMatch: (f) => { try { return shelfMatch(f); } catch (e) { return { err: String(e) }; } }, listFind: (f) => { try { return listFind(f); } catch (e) { return { err: String(e) }; } }, shelfMatch0: (f) => { try { return shelfMatch0(f); } catch (e) { return { err: String(e) }; } }, showReview, analyseBeans, decafGuard, parseCoffee, engine, suggest, cupNotes, cardImage, risks, recipeText, BASE, get recipe() { return recipe; }, get shelf() { return shelf; } };
+
+/* (06/12/2026) "Brew something good 8 px to the bottom pill. ALWAYS": the margins above the footer collapse differently in every state
+   (list, your bags, a brew open, a search), so the gap is measured and the footer set 8 px under the line, whenever anything moves */
+(function () {
+  const foot = document.querySelector("footer"); if (!foot) return;
+  let base = null, busy = false;
+  const fit = () => { busy = false;
+    const s = document.querySelector("#coffee > .wb-sign"), f = foot.querySelector(".fcol, details, summary");
+    if (base === null) base = parseFloat(getComputedStyle(foot).marginTop) || 0;
+    if (!s || !f || !s.offsetHeight || !f.offsetHeight) { foot.style.removeProperty("margin-top"); return; }
+    const cur = parseFloat(getComputedStyle(foot).marginTop) || 0, gap = f.getBoundingClientRect().top - s.getBoundingClientRect().bottom;
+    if (Math.abs(gap - 8) > 0.5) foot.style.setProperty("margin-top", (cur - (gap - 8)) + "px", "important"); };
+  const later = () => { if (!busy) { busy = true; requestAnimationFrame(fit); } };
+  try { new ResizeObserver(later).observe(document.body); } catch (e) {}
+  try { new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+  addEventListener("resize", later); addEventListener("load", later); try { document.fonts.ready.then(later); } catch (e) {}
+  later();
+})();
