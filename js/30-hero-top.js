@@ -300,17 +300,23 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     !/^\/(coffee|new|health)\//.test(location.pathname);
   // (06/12/2026) "Keep the search bar right in the middle of the page, always": the bar is fixed at the middle of the screen, the hero (Goccio,
   // his name and line) slides so it ends 16 px over the bar, and Ask Goccio lives in the footer, pinned at the bottom
-  let hsY = 0, mhDy = 0;
+  let hsY = 0, mhDy = 0, dropK = null;
   const place = () => { const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(innerHeight / 2 - 21.5);
     H.style.setProperty("--mh-top", top + "px"); H.style.setProperty("--mh-left", Math.round((innerWidth - w) / 2) + "px"); H.style.setProperty("--mh-w", w + "px");
     if (hs) { const tl = [...hs.querySelectorAll(".wm-screen p, .wm-screen h1, .wm-screen svg")].filter((e) => e.offsetParent && !e.closest(".wm-ctas")).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
       // (06/12/2026) "it shouldn't be moving up and down": only ever moved by what is off by more than a pixel, never reset and re-measured
-      if (tl) { const off = top - 16 - tl; if (Math.abs(off) > 1) { hsY = Math.round(hsY + off); hs.style.transform = `translateY(${hsY}px)`; } } }
+      // (06/12/2026) "the website gets stuck" (iPhone): measured with no shift on, in the same frame (nothing is painted in between), then
+      // shifted once, so no guess is ever built on a guess and nothing can run away
+      hs.style.transform = "none"; hsY = 0; }   // (06/12/2026) the name is gone from the home page: the hero no longer moves, Goccio alone is placed
     // (06/12/2026) "Goccio higher, on top of the name": his drawn body ends 4 px over the top of the letters (the name's box less its
     // empty room over the capitals, about a sixth of the font size)
     { const wmE = document.getElementById("wm"), bd = document.querySelector("#heroDrop .ag-b > path");
       if (wmE && bd) { const fs = parseFloat(getComputedStyle(wmE).fontSize) || 0, lt = wmE.getBoundingClientRect().top + fs * .17, off = lt - 4 - bd.getBoundingClientRect().bottom;
-        if (Math.abs(off) > .5) { mhDy = Math.round(mhDy + off); H.style.setProperty("--mh-dy", mhDy + "px"); } } }
+        // measured on his box, which does not bob (his drawing does): the room under his drawing inside the box is read once, as a share of it
+        const bx = document.getElementById("heroDrop"); H.style.setProperty("--mh-dy", "0px"); const br = bx.getBoundingClientRect();
+        if (dropK == null && br.height) dropK = Math.max(0, Math.min(.4, (br.bottom - bd.getBoundingClientRect().bottom) / br.height));
+        const nat = br.bottom - (dropK || 0) * br.height, want = Math.round(top - 8 - nat);   // (06/12/2026) "Goccio closer to the search bar": his drawing ends 8 px over the bar
+        mhDy = Math.max(-320, Math.min(200, want)); H.style.setProperty("--mh-dy", mhDy + "px"); } }
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };
   { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.textContent = "Ask Goccio";
