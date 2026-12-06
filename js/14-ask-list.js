@@ -424,6 +424,12 @@
     return nt.filter((n) => pick.includes(n)).map((n) => esc(low(typeof itNote === "function" ? itNote(low(n)) : n))); };
   // Buy and Save wait behind the row's plus, as language and theme do behind the top bar's
   const rowOpen = new Set(), rowKey = (r) => r.url || (r.roaster + "|" + r.name);
+  /* (06/12/2026) "After Buy, offer Keep this for when it arrives": the coffees whose Buy was tapped on this visit. Their Save pill makes the
+     offer, in the row itself, there when you come back from the shop's tab; one tap keeps the coffee in your bags, on this device */
+  const keepAsk = new Set();
+  document.addEventListener("click", (e) => { try { const a = e.target.closest && e.target.closest("#shelf .item > .r > a.buy-p:not(.ro-all)"); if (!a || e.defaultPrevented) return;
+      const b = a.parentNode.querySelector("button.bag-add[data-b]"), r = b && shelf[+b.dataset.b]; if (!r || hasBag(r)) return; keepAsk.add(rowKey(r));
+      const it = LANG === "it"; b.classList.add("keep-ask"); b.textContent = it ? "Tienilo per quando arriva" : "Keep for when it arrives"; } catch (x) {} });
   // the liquid between a row's pills while they part or meet: the top bar's own bridge (window.__bridge), drawn between each pill and
   // the next from the rounds at their facing ends. Fat while they overlap, thinning as the gap opens, gone at the gap they keep
   const rowBridges = (r, opening, sel) => { const bridge = window.__bridge; if (!bridge || matchMedia("(prefers-reduced-motion: reduce)").matches) return; cancelAnimationFrame(r._br || 0);
@@ -626,6 +632,10 @@
     const pins = !q && !shelfRo && !fy ? promosNow().flatMap((p) => list.filter((r) => r.roaster === p.roaster)
       .sort((a, b) => shelfDate(b).localeCompare(shelfDate(a))).slice(0, Math.max(1, Math.min(3, p.coffees || 1)))) : [];
     if (pins.length) shown = [...pins, ...shown.filter((r) => !pins.includes(r))];
+    /* (06/12/2026) the coffees you kept on an earlier visit come first, open, with Brew one tap away (keptFirst, js/16-bags.js): on the list as
+       it is with no search; with a kind of coffee picked, the kept ones of that kind */
+    const kept = !q0 && !shelfRo && !fy ? keptFirst(list) : [];
+    if (kept.length) shown = [...kept, ...shown.filter((r) => !kept.includes(r))];
     // two of a roaster's coffees that would show the same short name (Koppi's La Lia, a Red Honey SL28 and a White Honey
     // Catuai) keep the rest of their own name, so they read as two coffees, not one listed twice
     // only the coffees on screen and their roaster's others are looked at (each name worked out once and kept), so it costs nothing
@@ -647,7 +657,7 @@
     brewHome();   // the recipe sits inside a row while a listed coffee is being brewed: out before the rows are redrawn, back in after
     $("shelf").innerHTML = shown.length ? shown.map((r) => {
       const i = shelf.indexOf(r);
-      const isSp = pins.includes(r);
+      const isSp = pins.includes(r), isK = kept.includes(r);
       // Just in (the accent on the roaster line) and new coffees need no heading: the list opens with a bare black rule
       const group = isSp ? "Paid promotion" : "";   // one list: no "Still on the shelves" heading
       const head = !shelfRo && group !== lastGroup ? (group ? `<div class="grp${isSp ? " promo" : ""}">${group}</div>` : `<div class="grp bare" aria-hidden="true"></div>`) : ""; lastGroup = group;
@@ -683,12 +693,12 @@
       const addW = (c, n) => it1 ? (n ? "aggiunti" : c === 1 ? "aggiunto" : "aggiunti") : "added";
       const dayT = wkB ? (it1 ? `${wkB.n.toLocaleString("it-IT", { useGrouping: "always" })}<span class="day-what"> caffè nuovi</span>${andR(wkB.ro)} questa settimana` : `${wkB.n.toLocaleString("en-GB")}<span class="day-what"> new coffees</span>${andR(wkB.ro)} this week`) : !dN ? day : it1 ? `${dN.toLocaleString("it-IT", { useGrouping: "always" })}<span class="day-what"> ${dN === 1 ? "caffè nuovo" : "caffè nuovi"}</span>${andR(rN)} ${addW(dN, rN)} ${rest}` : `${dN.toLocaleString("en-GB")}<span class="day-what"> new ${dN === 1 ? "coffee" : "coffees"}</span>${andR(rN)} added ${/^\d/.test(rest) ? "on " : ""}${rest}`;
       // each day's count where its coffees start ("25 added today", then "230 added yesterday"…), pinned under the bar while its coffees go by; the next day's pushes it away
-      if (byDay && !isSp && day) (window.__dayT = window.__dayT || {})[String(shelfDate(r) || "").slice(0, 10)] = dayT;   // every day's words, for the one pinned line to switch to as its coffees go by
-      const dayHead = byDay && !isSp && day && lastDay === null ? `<h3 class="grp day-g" data-day="${String(shelfDate(r) || "").slice(0, 10)}"><span class="day-t${dWait ? " day-wait" : ""}">${window.__swHintOn && window.__swHintOn() ? window.__swHintT : dayT}</span></h3>` : ""; if (byDay && !isSp && day) lastDay = day;   // one span: the heading lays out its children in a row
+      if (byDay && !isSp && !isK && day) (window.__dayT = window.__dayT || {})[String(shelfDate(r) || "").slice(0, 10)] = dayT;   // every day's words, for the one pinned line to switch to as its coffees go by
+      const dayHead = byDay && !isSp && !isK && day && lastDay === null ? `<h3 class="grp day-g" data-day="${String(shelfDate(r) || "").slice(0, 10)}"><span class="day-t${dWait ? " day-wait" : ""}">${window.__swHintOn && window.__swHintOn() ? window.__swHintT : dayT}</span></h3>` : ""; if (byDay && !isSp && !isK && day) lastDay = day;   // one span: the heading lays out its children in a row
       tagBits.push(...coffeeLabels(r, shown).map((l) => `<span class="tg lbl" style="--vc:${LABEL_DOT[l] || "#8e8e93"}">${l}</span>`));
-      return `${head}${dayHead}<article class="item${r.just_in ? " ji" : ""}${isSp ? " sponsored" : ""}${(() => { try { return JSON.parse(localStorage.getItem("v60.follow") || "[]").includes(r.roaster) ? " fw" : ""; } catch (e) { return ""; } })()}" data-ro="${esc(r.roaster)}" data-day="${isSp ? "" : String(shelfDate(r) || "").slice(0, 10)}">
+      return `${head}${dayHead}<article class="item${r.just_in ? " ji" : ""}${isSp ? " sponsored" : ""}${isK ? " it-kept it-open" : ""}${(() => { try { return JSON.parse(localStorage.getItem("v60.follow") || "[]").includes(r.roaster) ? " fw" : ""; } catch (e) { return ""; } })()}" data-ro="${esc(r.roaster)}" data-day="${isSp ? "" : String(shelfDate(r) || "").slice(0, 10)}">
         <div class="l">
-          ${/* the tags on top: origin, process, variety (27/11/2026) */ ""}<div class="c-top"><p class="tags">${[place, ...tagBits].filter(Boolean).join("")}</p></div>
+          ${/* the tags on top: origin, process, variety (27/11/2026) */ ""}<div class="c-top"><p class="tags">${[isK ? `<span class="tg lbl tg-kept" style="--vc:var(--go)">${LANG === "it" ? "Nei tuoi sacchetti" : "In your bags"}</span>` : "", place, ...tagBits].filter(Boolean).join("")}</p></div>
           ${/* one sentence in three greys (27/11/2026): the name; who roasted it and where; how it tastes. Guessed notes stay a small line under it */ ""}${(() => { const ns = noteList(r), real = ns.length && !(ns.length === 1 && !/\s/.test(ns[0].trim())), it = LANG === "it";
             // the roaster's words as written: "Rich chocolate" stays rich (29/11/2026)
             const low = (n) => n.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" "), and = it ? " e " : " and ";
@@ -716,7 +726,8 @@
         <div class="r${rowOpen.has(rowKey(r)) ? " more-open" : ""}">
           <button class="btn" type="button" data-i="${i}" aria-label="${LANG === "it" ? "Prepara" : "Brew"} ${esc(r.name)}">Brew</button><button type="button" class="row-more" data-more="${esc(rowKey(r))}" aria-expanded="${rowOpen.has(rowKey(r))}" aria-label="${LANG === "it" ? "Compra o salva" : "Buy or save"}"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tb-v" d="M6 2v8"/><path d="M2 6h8"/></svg></button>${cardBuy(r)}<a class="pill buy-p ro-all" href="${pagePath(r, true)}" data-ro="${esc(r.roaster)}">${LANG === "it" ? "Torrefattore" : "Roaster"}</a>
           ${(() => { const sv = hasBag(r), fresh = sv && savedAt.has(rowKey(r)) && Date.now() - savedAt.get(rowKey(r)) < 3000, it = LANG === "it";   /* (01/12/2026) Save; just saved, Saved for 3 s; then Remove (no little x) */
-            return `<button type="button" class="pill bag-add${sv ? " in" : ""}${sv && !fresh ? " rm" : ""}" data-b="${i}" aria-pressed="${sv}" aria-label="${!sv ? (it ? "Salva nei miei sacchetti" : "Save to my bags") : fresh ? (it ? "Salvato nei miei sacchetti" : "Saved to my bags") : (it ? "Togli dai miei sacchetti" : "Remove from my bags")}">${!sv ? (it ? "Salva" : "Save") : fresh ? (it ? "Salvato" : "Saved") : (it ? "Rimuovi" : "Remove")}</button>${shelfRo ? "" : (() => { let fw = false; try { fw = JSON.parse(localStorage.getItem("v60.follow") || "[]").includes(r.roaster); } catch (e) {}   /* (06/12/2026) "Add a follow this roaster (shorter if poss) in the pill when you open a coffee" */
+            const ka = !sv && keepAsk.has(rowKey(r));   /* (06/12/2026) after Buy: "Keep for when it arrives" in place of Save */
+            return `<button type="button" class="pill bag-add${sv ? " in" : ""}${sv && !fresh ? " rm" : ""}${ka ? " keep-ask" : ""}" data-b="${i}" aria-pressed="${sv}" aria-label="${!sv ? (it ? "Salva nei miei sacchetti" : "Save to my bags") : fresh ? (it ? "Salvato nei miei sacchetti" : "Saved to my bags") : (it ? "Togli dai miei sacchetti" : "Remove from my bags")}">${!sv ? (ka ? (it ? "Tienilo per quando arriva" : "Keep for when it arrives") : it ? "Salva" : "Save") : fresh ? (it ? "Salvato" : "Saved") : (it ? "Rimuovi" : "Remove")}</button>${shelfRo ? "" : (() => { let fw = false; try { fw = JSON.parse(localStorage.getItem("v60.follow") || "[]").includes(r.roaster); } catch (e) {}   /* (06/12/2026) "Add a follow this roaster (shorter if poss) in the pill when you open a coffee" */
               return `<button type="button" class="pill ro-fw" data-fw="${esc(r.roaster)}" aria-pressed="${fw}">${fw ? (it ? "Segui già" : "Following") : (it ? "Segui" : "Follow")}</button>`; })()}`; })()}
         </div></article>`;   /* (30/11/2026) a bag's own rows show on My bags only, not under the coffee in the list */ }).join("") : (() => { if (shelfRo) { const an = $("askNote"), back = `<a href="#" class="ro-back-q">${LANG === "it" ? "Torna a tutti i caffè" : "Back to all coffees"}</a>`;
             if (!an.hidden && an.textContent) { an.innerHTML = esc(an.textContent).replace(/([^.])$/, "$1.") + "<br>" + back + "."; return ""; } return `<p class="muted" style="padding:16px 0;margin:0">${back}.</p>`; }
