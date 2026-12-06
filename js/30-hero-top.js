@@ -319,7 +319,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       if (!document.getElementById("footWeek")) { const it = (document.documentElement.lang || "").startsWith("it"), a = document.createElement("a"); a.href = "#"; a.id = "footWeek"; a.textContent = it ? "Nuovi questa settimana" : "New this week";
         a.addEventListener("click", (e) => { e.preventDefault(); inp.value = it ? "Questa settimana" : "New this week"; inp.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); inp.blur(); }); fl.prepend(a); } } }
   let rzT = 0, rzR = 0; const follow = () => { check(); if (performance.now() < rzT) rzR = requestAnimationFrame(follow); else rzR = 0; };
-  inp.addEventListener("input", check); addEventListener("resize", () => { rzT = performance.now() + 700; if (!rzR) rzR = requestAnimationFrame(follow); });   // (06/12/2026) "smooth resizing": placed on every frame while the window changes, and a little after addEventListener("load", check); setInterval(check, 400); check();
+  inp.addEventListener("input", check); addEventListener("resize", () => { rzT = performance.now() + 700; if (!rzR) rzR = requestAnimationFrame(follow); }); addEventListener("load", check); setInterval(check, 400); check();   // (06/12/2026) "smooth resizing": placed on every frame while the window changes, and a little after
   try { document.fonts.ready.then(() => { check(); setTimeout(() => H.classList.add("mh-ready"), 60); }); } catch (e) {} setTimeout(() => H.classList.add("mh-ready"), 2500);   // shown once in place, at the latest after 2.5 s
 })();
 
