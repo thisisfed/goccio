@@ -76,8 +76,12 @@
         const pad = padEl ? +padEl.dataset.add || 0 : 0, up = w.dataset.room ? parseFloat(w.style.marginTop) || 0 : 0, cur = pad + up;   // what's been added so far
         if (!padEl && !w.dataset.room && gap > 150) return;   // an almost empty page (no bags yet): he stays at the foot of the screen
         const want = Math.round(Math.max(-300, Math.min(300, cur + WANT - gap))); if (Math.abs(want - cur) < 1.5) { n = 0; return; }
-        if (want >= 0) { if (w.dataset.room) { w.style.removeProperty("margin-top"); w.dataset.room = ""; }
-          if (!padEl) { padEl = prev; padEl.dataset.base = parseFloat(getComputedStyle(prev).paddingBottom) || 0; }
+        /* (06/12/2026) "This brew something good with mascot needs to ALWAYS sit at 8px from example bar": with too much room (Daily rare, one
+           coffee) he was lifted by a margin of his own and Example stayed where it was, 163 px under his line. The room above him is taken
+           from the section before his own, so the footer comes up with him; only past that section's own space does he move alone */
+        const base0 = padEl ? +padEl.dataset.base : parseFloat(getComputedStyle(prev).paddingBottom) || 0;
+        if (want >= 0 || base0 + want >= 0) { if (w.dataset.room) { w.style.removeProperty("margin-top"); w.dataset.room = ""; }
+          if (!padEl) { padEl = prev; padEl.dataset.base = base0; }
           padEl.dataset.add = want; padEl.style.setProperty("padding-bottom", (+padEl.dataset.base + want) + "px", "important"); }
         else { if (padEl) { padEl.style.removeProperty("padding-bottom"); padEl = null; } w.style.setProperty("margin-top", want + "px", "important"); w.dataset.room = "1"; }   // too much room: he moves up, his line with him
         if (++n < 5) soon(); else n = 0; };
