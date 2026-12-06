@@ -170,7 +170,13 @@
     document.querySelectorAll("#shelf > .item.it-open").forEach((x) => { if (x === card) return;
       if (x.getBoundingClientRect().top < y0) { if (x._gl) { x._gl.cancel(); x._gl = null; } x.classList.remove("it-open"); } else glide(x, false); });
     const dy = card.getBoundingClientRect().top - y0; if (dy) window.scrollBy(0, dy);
-    glide(card, !open); } catch (err) {} }, true);
+    /* (06/12/2026) first-visit pass: the first coffee sits at the foot of the first screen, so its pills (Brew, Buy, Save, Follow) opened just
+       under the edge and a first tap looked like it did nothing. When the open card would run past the foot of the screen, the page slides up
+       by just what is missing, never so far that the card's top goes under the pills stuck at the top */
+    let h1 = 0; if (!open) { card.classList.add("it-open"); h1 = card.offsetHeight; card.classList.remove("it-open"); }
+    glide(card, !open);
+    if (h1) { const bar = document.querySelector(".top-in"), tabs = $("coTabs"), floor = (bar ? bar.getBoundingClientRect().bottom : 56) + (tabs ? tabs.offsetHeight : 44) + 16;
+      const by = Math.min(y0 + h1 + 12 - innerHeight, y0 - floor); if (by > 1) window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" }); } } catch (err) {} }, true);
   /* (05/12/2026) "First coffee in the list always toggled open": whenever the list is drawn (a kind of coffee, a search, the next day), its first
      coffee comes open; the others folded. Closing it keeps it closed until the list is drawn again */
   { const sh = $("shelf"); let first = null; const openFirst = () => { const it = sh && sh.querySelector(":scope > .item"); if (!it || it === first) return; first = it;
