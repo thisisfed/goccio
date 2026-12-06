@@ -372,12 +372,25 @@
   // the shops take turns (one coffee each per round) so no single shop fills the screen, and coffees whose process isn't
   // listed go last. A coffee that's just in is dated by the day it reached the list.
   const shelfDate = (r) => (r.just_in ? r.found : r.published || r.found) || "";
+  /* (06/12/2026) "if a user clicks a coffee remember that coffee characteristics and show them similar coffee at the top. Always respect in homepage
+     order of coffees from today first and chronological order in general": a coffee you open leaves what it is on this phone only (its origin,
+     process, variety, roast and the families of its notes; the last 12 opened, nothing sent anywhere). On the next visit, inside each day, the
+     coffees close to one of those come first; the days stay in their order, today first. Read once when the page loads, so the list never
+     reshuffles under your finger. Close: at least TAP_MIN of the same weights For you uses, shared with one coffee you opened */
+  const TAP_KEY = "v60.tapped", TAP_MIN = 6;
+  const tapFeat = (r) => [...fyFeat(r)].filter((k) => /^[fpovl]:/.test(k));
+  const TAP0 = (() => { try { const v = JSON.parse(localStorage.getItem(TAP_KEY) || "[]"); return Array.isArray(v) ? v.filter((t) => t && Array.isArray(t.f)).map((t) => ({ u: t.u, f: new Set(t.f) })) : []; } catch (e) { return []; } })();
+  window.__tapCoffee = (r) => { try { if (!r) return; const f = tapFeat(r); if (f.length < 2) return; const u = r.url || [r.roaster, r.name].join(" ");
+    const v = (JSON.parse(localStorage.getItem(TAP_KEY) || "[]") || []).filter((t) => t && t.u !== u); v.unshift({ u, f }); localStorage.setItem(TAP_KEY, JSON.stringify(v.slice(0, 12))); } catch (e) {} };
+  const tapLike = (r) => { if (!TAP0.length) return false; const f = fyFeat(r), u = r.url || [r.roaster, r.name].join(" ");
+    return TAP0.some((t) => { if (t.u === u) return true; let s = 0; t.f.forEach((k) => { if (f.has(k)) s += FY_W[k[0]] || 1; }); return s >= TAP_MIN; }); };
+  if (/[?&]scantest\b/.test(location.search)) window.__tapLike = (min) => { const day = shelf.filter((r) => r.just_in); return { taps: TAP0.length, today: day.length, like: day.filter(tapLike).length, all: shelf.filter(tapLike).length }; };
   function interleave(list) {
     const out = [];
     for (const grp of [list.filter((r) => r.just_in), list.filter((r) => r.new && !r.just_in), list.filter((r) => !r.new && !r.just_in)]) {
       const days = new Map();
       [...grp].sort((a, b) => shelfDate(b).localeCompare(shelfDate(a))).forEach((r) => { const d = shelfDate(r); if (!days.has(d)) days.set(d, []); days.get(d).push(r); });
-      for (const day of days.values()) for (const part of [day.filter((r) => r.process), day.filter((r) => !r.process)]) {
+      for (const day0 of days.values()) for (const day of (TAP0.length ? [day0.filter(tapLike), day0.filter((r) => !tapLike(r))] : [day0])) for (const part of [day.filter((r) => r.process), day.filter((r) => !r.process)]) {
         const q = new Map(); part.forEach((r) => { if (!q.has(r.roaster)) q.set(r.roaster, []); q.get(r.roaster).push(r); });
         const lanes = [...q.values()];
         for (let round = 0; lanes.some((l) => l.length > round); round++) lanes.forEach((l) => { if (l[round]) out.push(l[round]); });
