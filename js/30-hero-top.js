@@ -288,3 +288,14 @@
 })();
 // (06/12/2026) "make the big mascot clickable and take it to the chat": a tap on the big Goccio over the name opens the chat, as Ask Goccio does
 document.addEventListener("click", (e) => { const d = e.target.closest && e.target.closest("#heroDrop"); if (!d) return; e.preventDefault(); e.stopPropagation(); const go = document.getElementById("wmFind"); if (go) setTimeout(() => go.click(), 0); }, true);   // capture, and after this click is done: the chat's own tap-outside close must not see it
+// (06/12/2026) "Use it as a Google of coffees": the home page is Goccio, Ask Goccio and Scan a bag, and under them one search bar. The coffees
+// are all still scanned and added daily; the list shows only once someone searches. html.mini-home is the home page with nothing searched
+(() => {
+  const H = document.documentElement, inp = document.getElementById("askIn"), hd = document.querySelector("header.top"), ctas = document.querySelector(".wm-ctas");
+  if (!inp || !hd || !ctas) return;
+  const full = (() => { try { return /[?&](list|engine)\b/.test(location.search) || localStorage.getItem("v60.fullList") === "1"; } catch (e) { return false; } })();   // ?list, or the tests: the whole list as before
+  const home = () => !full && !inp.value.trim() && !H.classList.contains("gd-open") && !/^\/(coffee|new|health)\//.test(location.pathname);
+  const place = () => { const r = ctas.getBoundingClientRect(), ld = document.querySelector(".wm-lead"), lr = ld && ld.offsetParent && ld.getBoundingClientRect(), y = Math.max(r.bottom, lr && lr.height ? lr.bottom : 0) + scrollY + 8; H.style.setProperty("--mh-top", y + "px"); H.style.setProperty("--mh-left", r.left + "px"); H.style.setProperty("--mh-w", r.width + "px"); };
+  const check = () => { const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); if (!m) H.classList.add("mini-was"); } if (m) place(); };
+  inp.addEventListener("input", check); addEventListener("resize", check); addEventListener("load", check); setInterval(check, 400); check();
+})();
