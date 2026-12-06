@@ -632,7 +632,8 @@
       else if (pin) { const i = list.findIndex((r) => r.url === pin.url); if (i > 0) list = [list[i], ...list.slice(0, i), ...list.slice(i + 1)]; } }   // first, right under the Coffees title
     let shown = list.slice(0, shelfN);
     // paid promotion: each promoted roaster's newest coffees that pass the filters, pinned first and labelled
-    const pins = !q && !shelfRo && !fy ? promosNow().flatMap((p) => list.filter((r) => r.roaster === p.roaster)
+    // (06/12/2026) a search keeps them too: a promoted roaster's coffees that match the search come first, labelled
+    const pins = !shelfRo && !fy ? promosNow().flatMap((p) => list.filter((r) => r.roaster === p.roaster)
       .sort((a, b) => shelfDate(b).localeCompare(shelfDate(a))).slice(0, Math.max(1, Math.min(3, p.coffees || 1)))) : [];
     if (pins.length) shown = [...pins, ...shown.filter((r) => !pins.includes(r))];
     /* (06/12/2026) the coffees you kept on an earlier visit come first, open, with Brew one tap away (keptFirst, js/16-bags.js): on the list as
