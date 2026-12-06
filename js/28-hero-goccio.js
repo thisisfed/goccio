@@ -898,3 +898,8 @@
     el.addEventListener("click", () => { stopNow(); if (opt.tap) opt.tap(); else if (!acting) happy(); });
     return { S, grin, stretch, busy: () => acting, free: () => { if (!solo) freeReq = true; }, betaLaugh, betaAsk, laserBeta, laserWord, laserPoke, laserDraw, hypno, meditate, doze, text, rolypoly, crossEyes, closeLook, boop, leap, look, tilt: (v) => tween("aRest", v, 320), onPhone, roll, landed: () => phase !== "fall", bored, moon, boo, think, backflip, mj: () => dance(), yawn, wink, poke, smile, happy, surprised, sleepy, curious, hmm, yes, no, jumps, dance, draw,
       bob: () => { poke(-0.7 - Math.random() * 0.6); if (Math.random() < 0.3) { jv = -90; go(); } } }; };
+/* (06/12/2026) the tabs are stuck when they sit at their pinned place with the page scrolled: html.tabs-stuck lifts them (css/14-old-look.css) */
+(() => { const t = document.getElementById("coTabs"); if (!t) return; let q = 0;
+  const set = () => { q = 0; const top = parseFloat(getComputedStyle(t).top) || 0, r = t.getBoundingClientRect();
+    document.documentElement.classList.toggle("tabs-stuck", !!r.height && scrollY > 2 && r.top <= top + 0.5); };
+  addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(set); }, { passive: true }); addEventListener("resize", set); set(); })();
