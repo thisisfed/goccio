@@ -556,3 +556,11 @@
     const st = first.getBoundingClientRect(), d = (n ? tb.bottom + 8 + n.offsetHeight + GAP : tb.bottom + GAP) - st.top; if (Math.abs(d) < .5) return;
     const y = Math.max(0, window.scrollY - d), html = document.documentElement, sb = html.style.scrollBehavior;
     html.style.scrollBehavior = "auto"; window.scrollTo(0, y); html.style.scrollBehavior = sb; };   // plain two-number scrollTo: instant in every browser
+/* (06/12/2026) "a weird alignment between the search bar and Ask Goccio / Scan a bag": once the list is scrolled, the hero's two pills slide
+   under the pinned search bar and showed through its glass, a second row of pills a pixel off the first. They now fade as the bar covers
+   them: fully there while they are on screen on their own, gone once wholly under the bar */
+(() => { const ctas = document.querySelector(".hero .wm-ctas"); if (!ctas) return; let q = 0;
+  const set = () => { q = 0; const bar = document.querySelector("#askForm .ask-box"); if (!bar) return; const b = bar.getBoundingClientRect(), r = ctas.getBoundingClientRect();
+    const o = r.height ? Math.max(0, Math.min(1, (r.bottom - b.bottom) / r.height)) : 1, v = r.top >= b.bottom || scrollY < 2 ? 1 : o;
+    const s = v >= 1 ? "" : String(Math.round(v * 100) / 100); if (ctas.style.opacity !== s) ctas.style.opacity = s; };
+  addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(set); }, { passive: true }); addEventListener("resize", set); set(); })();
