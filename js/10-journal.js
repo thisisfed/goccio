@@ -114,7 +114,9 @@
     const nailed = (picked.has("balanced") || picked.has("sweet")) && !["sour", "bitter", "flat", "harsh", "thin", "heavy"].some((k) => picked.has(k));
     // counted, anonymously, to learn which recipes work: only a coffee from Goccio's list (never a typed or scanned one), only the
     // three answers, and nothing about the person (functions/api/taste.js)
-    { const t1 = picked.has("sour") && !picked.has("bitter") ? "sour" : picked.has("bitter") && !picked.has("sour") ? "bitter" : nailed ? "balanced" : "";
+    // (07/12/2026) too weak, too strong and drying are counted too, each when it's the one thing said
+    { const one = ["sour", "bitter", "thin", "heavy", "harsh"].filter((k) => picked.has(k));
+      const t1 = one.length === 1 ? one[0] : one.length ? "" : nailed ? "balanced" : "";
       const bg = state.bag;
       if (!PREVIEW_TASTE && t1 && bg && bg.url && !r.mine) try { fetch("/api/taste", { method: "POST", keepalive: true, headers: { "content-type": "application/json" },
         body: JSON.stringify({ url: bg.url, roaster: bg.roaster || "", name: bg.name || "", brewer: r.brewer || "", taste: t1, clicks: r.clicks, temp: r.temp, ratio: r.ratio, dose: r.dose,

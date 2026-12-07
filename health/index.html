@@ -34,6 +34,8 @@ ul{list-style:none;margin:0;padding:0}li{padding:12px 18px;margin:0 0 8px;backgr
 <h2>3. Worth something to roasters</h2>
 <p class="why">Buyers you send them. This is what makes roasters link to Goccio, send their coffees and keep you in the loop. 10/10: every roaster sees sales from you.</p>
 <p class="m" id="buysN"></p><div class="g" id="buyg"></div><ul id="buys"></ul>
+<p class="m">Roasters that claimed their page (/claim/). Waiting: an email not at the shop's domain, or no email service yet. Check it's them, then send the code by hand.</p>
+<div class="g" id="claimg"></div><ul id="claims"></ul>
 
 <h2>4. Found from elsewhere</h2>
 <p class="why">Links from other sites and people sharing yours: what lifts Goccio on Google. 10/10: roasters and coffee sites linking to their Goccio pages.</p>
@@ -52,7 +54,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:12px 18px;margin:0 0 8px;backgr
 const $ = (id) => document.getElementById(id), esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const d = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1].slice(2)}` : "—"; };
 const card = (n, label, cls) => `<div class="c${cls ? " " + cls : ""}"><b>${typeof n === "number" ? n.toLocaleString("en-GB") : esc(n)}</b><span>${esc(label)}</span></div>`;
-const sum = (o) => o ? (o.sour || 0) + (o.balanced || 0) + (o.bitter || 0) : 0, pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "—";
+const sum = (o) => o ? (o.sour || 0) + (o.balanced || 0) + (o.bitter || 0) + (o.thin || 0) + (o.heavy || 0) + (o.harsh || 0) : 0, pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "—";
 const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
 // (06/12/2026) your own visits: a cookie on this device (goccio_me) and nothing on the site counts it, page reads, brews, answers, scans, links.
 // Set it once on each phone and computer you use, in each browser
@@ -72,7 +74,8 @@ meShow();
     $("taste").innerHTML = card(all, "answers, all time") + card(sum(ta.week), "answers, last 7 days")
       + card(pct(a30, brews30), "of brews answered, last 30 days", "goal") + card(ta.coffees3 || 0, "coffees with 3+ answers", "goal")
       + card(ta.coffees || 0, "coffees with any answer") + card(pct(ta.drained || 0, all), "with a drain time")
-      + card(pct((ta.all && ta.all.balanced) || 0, all), "just right") + card(pct((ta.all && ta.all.sour) || 0, all), "too sour") + card(pct((ta.all && ta.all.bitter) || 0, all), "too bitter");
+      + card(pct((ta.all && ta.all.balanced) || 0, all), "just right") + card(pct((ta.all && ta.all.sour) || 0, all), "too sour") + card(pct((ta.all && ta.all.bitter) || 0, all), "too bitter")
+      + card(pct((ta.all && ta.all.thin) || 0, all), "too weak") + card(pct((ta.all && ta.all.heavy) || 0, all), "too strong") + card(pct((ta.all && ta.all.harsh) || 0, all), "drying");
     $("top").innerHTML = (ta.top || []).map((t) => `<li>${esc(t.name)}<span class="m">${esc(t.roaster)}: ${t.n} answer${t.n === 1 ? "" : "s"}, ${t.right} just right</span></li>`).join("");
   } else $("taste").innerHTML = card("—", ta && ta.db === false ? "database not connected" : "couldn't read the answers", "bad");
   // 2. habit, 3. roasters, 4. reach (functions/api/count.js)
@@ -94,6 +97,13 @@ meShow();
     $("refs").innerHTML = R.slice(0, 15).map((x) => `<li><b>${esc(x.site)}</b><span class="m">${x.n.toLocaleString("en-GB")} visit${x.n === 1 ? "" : "s"}, last ${esc(d(x.last))}</span></li>`).join("")
       || '<li class="m">None yet.</li>';
   } else ["habit", "buyg", "reach"].forEach((k) => $(k).innerHTML = card("—", "couldn't read the counts", "bad"));
+  // 3b. claimed pages (functions/claim, /health/api/claims)
+  const cl = await get("/health/api/claims?stats=1");
+  if (cl && cl.db) {
+    $("claimg").innerHTML = card((cl.claimed || []).length, "roasters claimed their page", "goal") + card(cl.fixes || 0, "coffees checked by their roaster") + card((cl.waiting || []).length, "waiting for a code", (cl.waiting || []).length ? "bad" : "");
+    $("claims").innerHTML = (cl.waiting || []).map((x) => `<li><b>Waiting: ${esc(x.slug)}</b><span class="m">${esc(x.email)}, code ${esc(x.code)}, ${esc(d(x.day))}</span></li>`).join("")
+      + (cl.claimed || []).map((x) => `<li>${esc(x.name || x.slug)}<span class="m">${esc(x.email)}, ${esc(d(x.day))}</span></li>`).join("") || '<li class="m">None yet.</li>';
+  } else $("claimg").innerHTML = card("—", "couldn't read the claims", "bad");
   // 5. the list
   const coffees = rel ? (rel.coffees || rel.releases || []).length : 0;
   $("list").innerHTML = card(Array.isArray(ros) ? ros.length : "—", "roasters") + card(coffees || "—", "coffees on the list") + card(Array.isArray(ros) ? ros.filter((r) => !r.country).length : "—", "roasters with no country", "bad");
