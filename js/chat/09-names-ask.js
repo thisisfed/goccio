@@ -279,8 +279,8 @@
         /* (06/12/2026) "Why this recipe: the text starts where No temperature control? is, that line and the instructions go, and the pill becomes
            a red pill with an × like Brew's": the reasons take the tip's place; the × closes them and brings the lines back */
         const whyPill = (on) => { const pb = card && [...card.querySelectorAll(".gb-more button")].find((x) => x.classList.contains("gb-why-x") || /^(why this recipe|perch[eé] questa ricetta)$/i.test(x.textContent.trim()));
-          if (!pb) return; if (on) { pb.dataset.was = pb.textContent; pb.textContent = ""; pb.setAttribute("aria-label", T("Close", "Chiudi")); pb.classList.add("gb-why-x"); }
-          else { if (pb.dataset.was) pb.textContent = pb.dataset.was; pb.removeAttribute("aria-label"); pb.classList.remove("gb-why-x"); } };
+          if (!pb) return; if (on) { pb.dataset.was = pb.textContent; pb.textContent = T("Close", "Chiudi"); pb.classList.add("gb-why-x"); }   /* (07/12/2026) "X always inside a single pill or write Close instead": the pill is half the row wide, so it says Close */
+          else { if (pb.dataset.was) pb.textContent = pb.dataset.was; pb.classList.remove("gb-why-x"); } };
         if (card) { const had = card.querySelector(".gb-why"); if (had) { had.remove(); card.classList.remove("gb-why-on"); whyPill(false); return; }
           const box = document.createElement("div"); box.className = "gb-why"; W.forEach((w) => { const pEl = document.createElement("p"); pEl.textContent = w; box.appendChild(pEl); });
           const tipAt = card.querySelector(".gb-prep > .gp-tip") || card.querySelector(".gb-prep > .gp-setup"), at = card.querySelector(".gb-prep") || card.querySelector(".gb-kit");
