@@ -26,13 +26,33 @@
       /* (06/12/2026) "you click Brew and the widget expands in height to give space to brewing instructions": from the list, the brew opens
          inside the coffee's own card, under its pills; the page stays the page (no sheet, no frozen copy) */
       if (here) { const mark = (it) => { window.__brewHereEl = it; it.classList.add("it-brewing", "it-open"); const bb = it.querySelector(".r > .btn[data-i]"); if (bb && !bb.dataset.was) { bb.dataset.was = bb.textContent; bb.textContent = ""; bb.setAttribute("aria-label", T("Close", "Chiudi")); bb.classList.add("it-x"); }   /* (06/12/2026) "Close: red background and just a multiplier" */ };
+        /* (07/12/2026) "jittery": the hero above the list folded as the brew opened and the card jumped ~270 px before the glide began.
+           What is above the card keeps its height while a coffee brews; the card then glides alone */
+        const hs = document.querySelector(".hero-sec"); if (hs && !hs.dataset.brewH && hs.offsetHeight) { hs.dataset.brewH = hs.style.height || "-"; hs.style.height = hs.offsetHeight + "px";
+          const un = new MutationObserver(() => { if (document.documentElement.classList.contains("brew-here")) return; un.disconnect(); hs.style.height = hs.dataset.brewH === "-" ? "" : hs.dataset.brewH; delete hs.dataset.brewH; });
+          un.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); }
         document.documentElement.classList.add("brew-here"); mark(here);
         /* the list is drawn again while the recipe is worked out (and later, by a new day's list): the brew follows its coffee into the new card,
            which keeps its place on the screen */
         /* (06/12/2026) "when I click Brew, the coffee scrolls up to 8 px from the horizontal menu on top, then it toggles down and shows the
            recipe, all smooth and immediate": the card glides to 8 px under the pinned tabs and grows there */
         const tb = $("coTabs"), topAt = () => tb ? Math.round(parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + 8 : 8;   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
-        const glide = (it) => { const d = it.getBoundingClientRect().top - topAt(); if (Math.abs(d) > 1) scrollTo({ top: scrollY + d, behavior: "smooth" }); };
+        /* (07/12/2026) "When I click Recipe the scroll is jittery. Make it super smooth": the browser's smooth scroll was started again and again as the
+           hero folded and the recipe grew (each start aimed at an old place, then jumped). Now one spring per brew: every frame it looks again at
+           where the card is, so it never aims at an old place, starts slow, ends slow, and lets go the moment you touch or scroll */
+        let gl = 0; const glide = (it) => { if (gl) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), still = 0, off = false;
+          const stop = () => { off = true; }, evs = ["touchstart", "wheel", "pointerdown", "keydown"];
+          const end = () => { cancelAnimationFrame(gl); gl = 0; H.style.scrollBehavior = sb; evs.forEach((ev) => removeEventListener(ev, stop, true)); };
+          if (Math.abs(it.getBoundingClientRect().top - topAt()) <= 1) return;
+          H.style.scrollBehavior = "auto"; evs.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
+          const W = 11;   // a critically damped spring, about half a second end to end
+          const step = (now) => { if (off || !it.isConnected || window.__brewHereEl !== it) return end();
+            const dt = Math.min(.034, (now - last) / 1000); last = now; const d = it.getBoundingClientRect().top - topAt();
+            v += (W * W * d - 2 * W * v) * dt; let mv = v * dt; if (Math.abs(mv) > Math.abs(d)) mv = d;
+            const y0 = scrollY; scrollBy(0, mv); if (Math.abs(scrollY - y0) < .1 && Math.abs(mv) >= .5) v = 0;   // the page's end: nothing to move
+            if (Math.abs(d) < .6 && Math.abs(v) < 8) { if (++still > 4) { if (Math.abs(d) > .1) scrollBy(0, d); return end(); } } else still = 0;
+            gl = requestAnimationFrame(step); };
+          gl = requestAnimationFrame(step); };
         glide(here);
         const url = r && r.url, sh = $("shelf");
         const follow = () => { const cur = window.__brewHereEl; if (!cur || cur.isConnected) return; let it = null;
