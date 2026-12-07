@@ -69,7 +69,7 @@
   window.addEventListener("popstate", () => { if (/^#brew=/.test(location.hash) || !document.documentElement.classList.contains("brew-in")) return; const it = document.querySelector(".item.brewing"); try { brewShut(); } catch (e) {} if (it && it.isConnected) it.scrollIntoView({ block: "center" }); });
   window.addEventListener("popstate", () => { const n = roParam(); if (n !== shelfRo) { shelfRo = n; shelfAll = false; renderShelf(); if (!n && window.checkShelfWrap) checkShelfWrap(); } });
   function renderRoHead() {
-    { const tl = document.querySelector("#shelves > .sec-head .ro-tools"), rh = $("roHead"); if (tl && rh) rh.appendChild(tl); }   // Visit shop and Follow under the place line, as Brew and Buy sit under a coffee (27/11/2026)
+    { const tl = document.querySelector("#shelves > .sec-head .ro-tools"), rh = $("roHead"); if (tl && rh) rh.after(tl); }   /* (07/12/2026) "Visit shop and Follow out of the card, the whole width": under it, not in it */   // Visit shop and Follow under the place line, as Brew and Buy sit under a coffee (27/11/2026)
     const on = !!shelfRo && shelf.some((r) => r.roaster === shelfRo);
     $("roHead").hidden = !on; $("shelves").classList.toggle("ro-on", on); document.documentElement.classList.toggle("ro-page", on);   /* on a roaster's page the bottom bar is its two ways out */
     if (!on) return;
