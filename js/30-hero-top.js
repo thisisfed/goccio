@@ -325,7 +325,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   // not worked out from numbers that differ from screen to screen
   const gaps = () => { const bar = inp.getBoundingClientRect(); if (!bar.height) return;
     if (H.classList.contains("has-q") && scrollY < 2) { const sh = document.getElementById("shelves"), f = sh && [...sh.children].find((e) => !e.hidden && e.getBoundingClientRect().height > 0);
-      if (f) { const d = bar.bottom + 8 - f.getBoundingClientRect().top; if (Math.abs(d) > .5) H.style.setProperty("--q-pad", Math.max(0, (parseFloat(getComputedStyle(sh).paddingTop) || 0) + d) + "px"); } }
+      if (f) { const d = bar.bottom + 8 - f.getBoundingClientRect().top; if (Math.abs(d) > .5) { const v = Math.max(0, (parseFloat(getComputedStyle(sh).paddingTop) || 0) + d) + "px"; H.style.setProperty("--q-pad", v); try { const o = JSON.parse(localStorage.getItem("v60.qPad") || "{}"); o[innerWidth >= 700 ? "w" : "n"] = v; localStorage.setItem("v60.qPad", JSON.stringify(o)); } catch (e) {} } } }
     if (H.classList.contains("mini-home") && !H.classList.contains("mh-typing") && performance.now() - (window.__mhMove || 0) > 600) { const hs = document.querySelector(".hero-sec"), t = Math.round((bar.bottom - (hs ? hs.getBoundingClientRect().top : 0) + 16) * 2) / 2 + "px"; if (H.style.getPropertyValue("--mh-tag") !== t) H.style.setProperty("--mh-tag", t); } };
   // (07/12/2026) "the last coffee, no need to scroll this far": a page that scrolls ends with just the room the pinned links take, plus 8 px
   const linksRoom = () => { if (H.classList.contains("mini-home")) return; const l = document.querySelector("footer p.foot-links"); if (!l || !l.offsetHeight) return;
