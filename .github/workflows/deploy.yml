@@ -87,6 +87,8 @@ jobs:
           # safety net 1: every script in the page must parse, or nothing is published (the live site stays as it was)
           node scripts/check_js.js /tmp/site/index.html
           cp -r data /tmp/site/data
+          # (07/12/2026) Claim your page: what roasters checked on their own pages goes on the list, with its tick (functions/claim, /api/claimed)
+          python scripts/claimed.py /tmp/site/data/releases.json || echo "Roasters' checks not read this time"
           python scripts/hold.py /tmp/site || echo "Nothing held back this time"   # odd coffees waiting for a tick in the email stay off the site
           # (02/12/2026) the roasters' logos teach the bag scanner and live in the private repo: should a copy ever arrive here, it stays off the site, as the privacy page says
           rm -rf /tmp/site/data/logos /tmp/site/data/logos.json
