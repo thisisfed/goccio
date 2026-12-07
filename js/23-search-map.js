@@ -451,7 +451,7 @@
       if (document.documentElement.classList.contains("has-q")) { window.__keepQ = true; a.value = ""; delete a.dataset.fy; f.classList.remove("is-done"); a.focus(); sync(); return; }
       a.value = ""; delete a.dataset.fy; const q = $("shelfQ"); q.value = ""; q.dispatchEvent(new Event("input")); sync(); a.dispatchEvent(new Event("blur"));
       setTimeout(() => jumpTo($("shelves")), 60); }, true);
-    a.addEventListener("blur", () => setTimeout(() => { if (window.__keepQ && !a.value.trim() && document.activeElement !== a) { window.__keepQ = false; a.value = $("shelfQ").value; sync(); } }, 200));
+    a.addEventListener("blur", () => setTimeout(() => { if (window.__keepQ && !a.value.trim() && document.activeElement !== a) { window.__keepQ = false; a.value = $("shelfQ").value; sync(); a.dispatchEvent(new Event("blur")); } }, 200));   /* (07/12/2026) the hint hides again for the search put back (it lay over it) */
     f.addEventListener("submit", () => { window.__keepQ = false; });   // the hint comes back in the empty box; the page goes to the Coffees title, as tapping Coffees does
     f.addEventListener("submit", () => setTimeout(sync, 0)); }
   $("shelfQx").onclick = () => { const q = $("shelfQ"); q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); };
