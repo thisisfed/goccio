@@ -155,7 +155,11 @@
      turns orange. One card open at a time; the card tapped stays where it was on the screen. Styles at the end of css/14-old-look.css */
   document.addEventListener("click", (e) => { try { if (!e.target.closest) return;
     const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r, #gdTalk")) return;   /* (06/12/2026) "if I click Hario V60, C40 nothing happens": a tap in a brew inside the card is the brew's, never the card's */
+    if (e.target.closest(".c-buy")) return;   /* (07/12/2026) the price on the card is a link to the shop */
     const open = card.classList.contains("it-open") && !card._shut; if (open && e.target.closest("a, button")) return;
+    /* (07/12/2026) "when you click Recipe, open the recipe straight away": a folded card opens its recipe (Save and the price are with it there),
+       not a row of Save, Buy and Brew to tap Brew from; the roaster's name still goes to the roaster */
+    if (!open && !e.target.closest("a.rn, .rn")) { const bi0 = card.querySelector(".r > .btn[data-i]"); if (bi0) { e.preventDefault(); e.stopPropagation(); bi0.click(); return; } }
     e.preventDefault(); e.stopPropagation(); const y0 = card.getBoundingClientRect().top;
     /* (05/12/2026) "Make the opening and closing of every coffee widget smooth like footer sections": the card's height glides between
        folded and open, with the footer's own timing. Closing keeps it open until the glide ends, so nothing vanishes before it slides shut.

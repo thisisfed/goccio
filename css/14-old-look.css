@@ -1287,21 +1287,23 @@ html body :is(#askIn, #gdIn):is(#askIn, #gdIn, #n0#n0#n0) { caret-color: var(--i
 html.mini-home body .wm-screen .wm-tagline.wm-tagline { text-box: trim-both cap alphabetic; }
 /* (07/12/2026) "footer links back to 16 px" apart */
 html body footer p.foot-links.foot-links.foot-links { column-gap: 16px !important; }
-/* (07/12/2026) the phone's search mode: the bar at the top, 8 px down, the rest out of the way */
-html.mini-home body header.top.top { transition: top .22s cubic-bezier(.2, .7, .2, 1); }
-html.mini-home.mh-typing body header.top.top { top: 8px !important; }
-html.mini-home body :is(.hero-sec, footer) { transition: opacity .18s ease; }
-html.mini-home.mh-typing body :is(.hero-sec, footer) { opacity: 0 !important; pointer-events: none !important; }
-html.mini-home body .wm-screen .wm-tagline.wm-tagline { transition: opacity .18s ease; }
-html.mini-home.mh-typing body .wm-screen .wm-tagline.wm-tagline { opacity: 0 !important; }
+/* (07/12/2026) the phone's search mode, "as smooth as Google's": the bar keeps its place in the page and is slid to the top by translate
+   (drawn by the graphics layer, so every frame is cheap) on the phone keyboard's curve; Goccio, his line and the footer fade out fast and
+   return only after the bar is back */
+html.mini-home body header.top.top { translate: 0 0; transition: translate .34s cubic-bezier(.32, .72, 0, 1); will-change: translate; }
+html.mini-home.mh-typing body header.top.top { translate: 0 calc(8px - var(--mh-top)); }
+html.mini-home body :is(.hero-sec, footer) { transition: opacity .22s ease .2s; }
+html.mini-home.mh-typing body :is(.hero-sec, footer) { opacity: 0 !important; pointer-events: none !important; transition: opacity .12s ease 0s; }
+html.mini-home body .wm-screen .wm-tagline.wm-tagline { transition: opacity .22s ease .2s; }
+html.mini-home.mh-typing body .wm-screen .wm-tagline.wm-tagline { opacity: 0 !important; transition: opacity .12s ease 0s; }
 @media (prefers-reduced-motion: reduce) { html.mini-home body header.top.top { transition: none; } }
 /* (07/12/2026) "footer links 8 px to the bottom of the screen": the bottom of their words 8 px over the screen's edge */
-html.mini-home body footer:is(footer, #n0#n0) { bottom: calc(19px - (var(--pill-h, 50px) - 1em) / 2 + env(safe-area-inset-bottom, 0px)) !important; }
+html.mini-home body footer:is(footer, #n0#n0) { bottom: calc(27px - (var(--pill-h, 50px) - 1em) / 2 + env(safe-area-inset-bottom, 0px)) !important; }
 /* (07/12/2026) "links in every page the same, stuck 8 px to the bottom of the screen": on the results and inner pages too, the same row
    (Ask Goccio included), pinned where the home page has it; the page ends with room for it, and the coffees fade out under it */
 html body footer .foot-links .foot-ask.foot-ask { display: inline-flex; align-items: center; height: var(--pill-h, 50px); border: 0; font: 500 var(--fs-s, 15px)/1 var(--sans); cursor: pointer; }
 html:not(.mini-home) body footer p.foot-links:is(p, #n0#n0#n0) { position: fixed !important; left: 0 !important; right: 0 !important; z-index: 60 !important; margin: 0 !important; padding: 16px 8px 0 !important;
-  bottom: calc(19px - (var(--pill-h, 50px) - 1em) / 2 + env(safe-area-inset-bottom, 0px)) !important; width: auto !important; max-width: none !important;
+  bottom: calc(27px - (var(--pill-h, 50px) - 1em) / 2 + env(safe-area-inset-bottom, 0px)) !important; width: auto !important; max-width: none !important;
   background: linear-gradient(to bottom, transparent, var(--bg) 16px) !important; }
 html:not(.mini-home) body footer p.foot-links:is(p, #n0#n0#n0)::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 40px; background: var(--bg); }
 html:not(.mini-home) body { padding-bottom: calc(var(--pill-h, 50px) * 2 + 24px) !important; }
@@ -1314,3 +1316,30 @@ html:is(.has-q, .lv-page) body .gd-hint { display: none !important; }
    the hint not pushed aside for it, as when the real one is there */
 html.mini-home body #askForm .ask-box:has(.ask-map):has(#askIn:placeholder-shown:not(:focus))::after { left: 17px !important; translate: 0 -50% !important; width: 1px !important; height: 1.15em !important; }
 html.mini-home body #askForm .ask-box:has(.ask-map):has(#askIn:placeholder-shown:not(:focus)) #askIn#askIn#askIn::placeholder { text-indent: 0 !important; }
+/* (07/12/2026) with no band behind the results' bar, the bar itself is filled, so the coffees pass under it and never show through its words */
+html.has-q body header.top #askForm .ask-box #askIn#askIn#askIn { background: var(--bg) !important; }
+html.has-q[data-theme="light"] body header.top #askForm .ask-box #askIn#askIn#askIn { background: #fff !important; }
+/* (07/12/2026) the price on the card: the last tag, the text's own colour so it reads as the thing to tap, with an arrow out to the shop */
+html body #shelves #shelf > .item .c-top .tags .tg.c-buy { color: var(--ink) !important; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+html body #shelves #shelf > .item .c-top .tags .tg.c-buy::before { display: none !important; }
+html body #shelves #shelf > .item .c-top .tags .tg.c-buy .c-buy-a { font-size: .85em; opacity: .8; }
+html body #shelves #shelf > .item .c-top .tags .tg.c-buy .pd { font-size: inherit; vertical-align: baseline; }
+@media (hover:hover) and (pointer:fine) { html body #shelves #shelf > .item .c-top .tags .tg.c-buy:hover { text-decoration: underline; text-underline-offset: 3px; } }
+/* (07/12/2026) the page ends 8 px under its last card, over the pinned links (the links' own fade starts 16 px above their words) */
+html:not(.mini-home) body { padding-bottom: var(--links-room, 132px) !important; }
+html:is(.has-q, .lv-page) body #shelves.sec.sec, html:is(.has-q, .lv-page) body main.page { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+html.has-q body #shelves.sec.sec { margin-bottom: 0 !important; }
+/* (07/12/2026) "add the background inside the pill, no rectangle behind the top bar; the same for Goccio on the right" */
+html:not(.mini-home) body header.top.top, html:not(.mini-home) body header.top.top :is(.top-in, .ask-line, #askForm, .ask-box) { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not(.mini-home) body header.top.top :is(.top-in, .ask-line)::before, html:not(.mini-home) body header.top.top :is(.top-in, .ask-line)::after { background: none !important; box-shadow: none !important; }
+/* (07/12/2026) "no hover on the magnifier pill and no hover on the x pill", anywhere */
+html body #askForm .ask-go:is(.ask-go, #n0#n0#n0#n0#n0), html body #askForm .ask-go:is(.ask-go, #n0#n0#n0#n0#n0):is(:hover, :active, :focus, :focus-visible) { background: transparent !important; box-shadow: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
+/* (07/12/2026) "footer links 16 px from the bottom everywhere": the words 16 px over the screen edge (the 27 px above is 16 px + the gap the pill leaves under its words) */
+html:is(.has-q, .lv-page):root body main.page #shelves#shelves#shelves.sec { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+html:is(.has-q, .lv-page):root body main.page:is(main, #n0#n0#n0) { row-gap: 0 !important; padding-bottom: 0 !important; }
+html:is(.has-q, .lv-page):root body main.page > footer:is(footer, #n0#n0#n0) { margin-top: 0 !important; min-height: 0 !important; }
+/* (07/12/2026) "in the hints, show the x only on hover, grey like the clocks": with a mouse the x appears on the row under the pointer (or
+   reached by the keyboard); on a phone, which has no hover, it stays, in the same grey */
+html body #askForm .ask-hints .ah.ah-rc .ah-x.ah-x.ah-x { color: var(--muted) !important; }
+@media (hover:hover) and (pointer:fine) { html body #askForm .ask-hints .ah.ah-rc .ah-x.ah-x { opacity: 0; transition: opacity .12s ease; }
+  html body #askForm .ask-hints .ah.ah-rc:is(:hover, .on, :focus-visible) .ah-x.ah-x { opacity: 1; } }
