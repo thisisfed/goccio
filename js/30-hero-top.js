@@ -382,8 +382,13 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       const row = (r, ic, qq) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(qq)}">${ic}<span class="ah-2"><span class="ah-t">${esc(nmE(r))}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`;
       const top = (fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div>` + row(fy, IC0('<path d="M8 2.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>'), fy.roaster + " " + nmE(fy)) : "")
         + (rare ? `<div class="ah-h">${it0 ? "Raro di oggi" : "Rare today"}</div>` + row(rare, IC0('<path d="M4.5 2.5h7L14 6l-6 7.5L2 6z"/><path d="M2 6h12M6.5 2.5 5.5 6 8 13.5 10.5 6l-1-3.5"/>'), it0 ? "raro" : "rare") : "");
-      if (!rc.length && !top) { el.hidden = true; return; }
-      el.innerHTML = top + (rc.length && top ? `<div class="ah-h">${it0 ? "Recenti" : "Recent"}</div>` : "") + rc.map((t) => `<button type="button" class="ah ah-rc" data-q="${esc(t)}"><svg class="ah-clock ah-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.8V8l2.2 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ah-t">${esc(t)}</span><span class="ah-x" role="button" data-forget="${esc(t)}" aria-label="Forget this search"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>`).join("");
+      /* (07/12/2026) "like Google, a longer list, so there is every reason to search and none to tap away": searches to try fill the rest */
+      const TRY = it0 ? ["Fruttato, sotto £15", "Floreale ed etiope", "Gesha", "Naturale dall'Etiopia", "Decaffeinato", "Torrefatto a Londra", "Anaerobico", "Cioccolatoso e nocciolato", "Kenya lavato", "Novità della settimana"]
+        : ["Fruity, under £15", "Floral and Ethiopian", "Gesha", "Natural Ethiopia", "Decaf", "Roasted in London", "Anaerobic", "Chocolatey and nutty", "Washed Kenya", "New this week"];
+      const seenT = new Set(rc.map((t) => fold(t))), tries = TRY.filter((t) => !seenT.has(fold(t))).slice(0, Math.max(4, 10 - rc.length));
+      const I_TRY = IC0('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>');
+      const tryH = `<div class="ah-h">${it0 ? "Prova" : "Try"}</div>` + tries.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_TRY}<span class="ah-t">${esc(t)}</span></button>`).join("");
+      el.innerHTML = top + (rc.length && top ? `<div class="ah-h">${it0 ? "Recenti" : "Recent"}</div>` : "") + rc.map((t) => `<button type="button" class="ah ah-rc" data-q="${esc(t)}"><svg class="ah-clock ah-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.8V8l2.2 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ah-t">${esc(t)}</span><span class="ah-x" role="button" data-forget="${esc(t)}" aria-label="Forget this search"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>`).join("") + tryH;
       el.hidden = false; fitH(); return; }
     if (q.length < 2 || !all.length) { el.hidden = true; return; }
     const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -566,3 +571,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     if (sq.value.trim() === q0) return; window.__noRecent = true; inp.value = q0; inp.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit(); inp.blur(); };
   go();
 })();
+/* (07/12/2026) "add the arrow" (as Google does): while you search, a ‹ at the start of the box closes the search; tapping the page still does too */
+(() => { const b = document.getElementById("askBack"), inp = document.getElementById("askIn"); if (!b || !inp) return;
+  b.addEventListener("pointerdown", (e) => e.preventDefault());
+  b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); window.__hintPress = 0; inp.blur(); }); })();
