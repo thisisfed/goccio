@@ -161,7 +161,10 @@
     const open = card.classList.contains("it-open") && !card._shut; if (open && e.target.closest("a, button")) return;
     /* (07/12/2026) "when you click Recipe, open the recipe straight away": a folded card opens its recipe (Save and the price are with it there),
        not a row of Save, Buy and Brew to tap Brew from; the roaster's name still goes to the roaster */
-    if (!open && !e.target.closest("a.rn, .rn")) { const bi0 = card.querySelector(".r > .btn[data-i]"); if (bi0) { e.preventDefault(); e.stopPropagation(); bi0.click(); return; } }
+    /* (07/12/2026) "tapping a coffee shows its tasting notes; only Recipe opens the recipe": a tap on the word Recipe (top right of the card,
+       open or folded) opens the recipe; anywhere else the card unfolds to its notes, as before */
+    { const ct = card.querySelector(".c-top"), cr = ct && ct.getBoundingClientRect(), ir = card.getBoundingClientRect();
+      if (cr && e.clientX > ir.right - 130 && e.clientY < cr.top + 30 && !e.target.closest("a")) { const bi0 = card.querySelector(".r > .btn[data-i]"); if (bi0) { e.preventDefault(); e.stopPropagation(); bi0.click(); return; } } }
     e.preventDefault(); e.stopPropagation(); const y0 = card.getBoundingClientRect().top;
     /* (05/12/2026) "Make the opening and closing of every coffee widget smooth like footer sections": the card's height glides between
        folded and open, with the footer's own timing. Closing keeps it open until the glide ends, so nothing vanishes before it slides shut.
