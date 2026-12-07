@@ -16,6 +16,9 @@ on:
       max_try:
         description: "Most shops to try this run"
         default: "1800"
+      parts:
+        description: "Machines to share the search (1 to 20; more machines, more shops tried in the same time)"
+        default: "1"
       audit:
         description: "Instead: re-read the roasters it added before for shops selling other roasters' coffee (report, or fix to take them off)"
         default: ""
@@ -29,7 +32,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - id: p
+        run: |
+          n="${{ inputs.parts }}"; case "$n" in ''|*[!0-9]*) n=1;; esac; [ "$n" -lt 1 ] && n=1; [ "$n" -gt 20 ] && n=20
+          echo "parts=$(python3 -c "import json;print(json.dumps(list(range($n))))")" >> "$GITHUB_OUTPUT"
   world:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     runs-on: ubuntu-latest
     timeout-minutes: 300   # the map region by region (with a retry each), then twelve shops at a time, about a minute each (up to 1,800)
     steps:
@@ -43,12 +60,15 @@ jobs:
       - name: Find and check
         run: |
           cp data/roasters.json /tmp/roasters_before.json
+          sleep $(( ${{ matrix.part }} * 15 ))   # the machines start a little apart, so the map is not asked twenty times at once
           if [ "$AUDIT" = "fix" ]; then python scripts/world.py --audit --fix; elif [ -n "$AUDIT" ]; then python scripts/world.py --audit; else python scripts/world.py; fi
         env:
           PYTHONUNBUFFERED: "1"   # its progress shows in the log as it goes (28/11/2026: five silent hours, then cancelled)
           WORLD_MAX_ADD: ${{ inputs.max_add }}
           WORLD_MAX_TRY: ${{ inputs.max_try }}
           AUDIT: ${{ inputs.audit }}
+          WORLD_PART: ${{ matrix.part }}
+          WORLD_PARTS: ${{ strategy.job-total }}
       - name: Save
         run: |
           git add data/roasters.json 2>/dev/null || true
@@ -58,14 +78,14 @@ jobs:
             # the run's own copies first: if main moved meanwhile and the rebase clashes, its finds are put back on top of the newer files
             mkdir -p /tmp/world_ours && cp data/roasters.json data/world_seen.json /tmp/world_ours/ && { cp data/world_map.json /tmp/world_ours/ 2>/dev/null || true; }
             git commit -qm "New roasters worldwide $(date -u +'%d %b %Y')"
-            for i in 1 2 3 4; do
+            for i in 1 2 3 4 5 6 7 8 9 10 11 12; do   # twelve tries: up to twenty machines save one after another
               if git pull -q --rebase && git push -q; then break; fi
               git rebase --abort 2>/dev/null || true
               git fetch -q origin main && git reset -q --hard origin/main
               python3 scripts/merge_world.py /tmp/world_ours
               git add data/roasters.json 2>/dev/null || true
               git diff --cached --quiet || git commit -qm "New roasters worldwide $(date -u +'%d %b %Y')"
-              sleep 5
+              sleep $(( 5 + RANDOM % 20 ))
             done
           fi
       - name: Save the private files
@@ -76,6 +96,25 @@ jobs:
           files: "world_seen.json world_map.json"
           message: "World search: what it has seen"
       - name: Scan the new roasters now if today's scan has already gone by
+        if: strategy.job-total == 1
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh scripts/scan_new.sh /tmp/roasters_before.json
+  after:   # with several machines, the new roasters are scanned once, after all of them have saved
+    needs: [plan, world]
+    if: always() && needs.plan.outputs.parts != '[0]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - name: Scan the new roasters now if today's scan has already gone by
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git show ${{ github.sha }}:data/roasters.json > /tmp/roasters_before.json
+          sh scripts/scan_new.sh /tmp/roasters_before.json
