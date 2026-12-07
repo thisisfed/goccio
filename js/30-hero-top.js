@@ -356,6 +356,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   const el = document.createElement("div"); el.className = "ask-hints"; el.hidden = true; el.setAttribute("role", "listbox"); bx.appendChild(el);
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  /* (07/12/2026) folded words kept, so a keystroke never folds 33,000 roasters, names and notes again */
+  const foldC = new Map(); const fz = (t) => { const k = String(t || ""); let v = foldC.get(k); if (v === undefined) { v = fold(k); if (foldC.size < 200000) foldC.set(k, v); } return v; };
   const bold = (t, q) => { const f = fold(t), i = f.search(new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))); if (i < 0) return esc(t); const j = i + (f[i] === q[0] ? 0 : 1);
     return esc(t.slice(0, j)) + "<b>" + esc(t.slice(j, j + q.length)) + "</b>" + esc(t.slice(j + q.length)); };
   let cur = -1;
@@ -404,18 +406,22 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       el.hidden = false; fitH(); return; }
     if (q.length < 2 || !all.length) { el.hidden = true; return; }
     const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    const ros = new Map(); all.forEach((r) => { if (at.test(fold(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
+    /* (07/12/2026) the list folded once (roasters counted, each coffee's notes in one line), so a keystroke only runs the pattern over it */
+    if (draw.ixSrc !== all) { draw.ixSrc = all; const rc0 = new Map(); draw.nt = new Array(all.length); draw.nf = new Array(all.length); draw.nn = new Array(all.length);
+      all.forEach((r, i) => { const k = r.roaster || ""; const e = rc0.get(k); if (e) e[1]++; else rc0.set(k, [fold(k), 1]); draw.nt[i] = (Array.isArray(r.notes) ? r.notes : []).map((t) => fold(t || "")).join(" | "); }); draw.ro = [...rc0]; }
+    const ros = new Map(); for (const [name, [f, c]] of draw.ro) if (at.test(f)) ros.set(name, c);
     const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3);   // (06/12/2026) hints: 10 at most, roasters (up to 3) then coffees
     // (06/12/2026) "hints match the names that appear on the website, nothing else": a coffee's name as its card shows it (shownName), not the shop's full title
     // (06/12/2026) "type one letter and get stuck": the shown names are worked out once, a few hundred at a time when the phone is idle,
     // never 33,000 on a keystroke; until a coffee's is ready its own name stands in
     const nm = (r) => nmC.get(r) ?? r.name; nmFill(all);
     const seen = new Set(), cs = [];
-    for (const r of all) { if (rs.length + cs.length >= 10) break; const n = nm(r), k = r.roaster + "|" + n; if (seen.has(k)) continue;
-      if (at.test(fold(n)) || (ros.has(r.roaster) && rs.some((x) => x[0] === r.roaster))) { seen.add(k); cs.push(r); } }
+    const nf = (i, n) => { if (draw.nn[i] !== n) { draw.nn[i] = n; draw.nf[i] = fold(n); } return draw.nf[i]; };
+    for (let i = 0; i < all.length; i++) { if (rs.length + cs.length >= 10) break; const r = all[i], n = nm(r);
+      if (!(at.test(nf(i, n)) || (ros.has(r.roaster) && rs.some((x) => x[0] === r.roaster)))) continue; const k = r.roaster + "|" + n; if (seen.has(k)) continue; seen.add(k); cs.push(r); }
     /* (07/12/2026) "shouldn't the hints suggest a note too?": a tasting note that starts as typed comes first, with how many coffees have it */
-    const note = (() => { if (q.length < 3) return null; const nw = q.replace(/[^a-z0-9 ]/g, ""); if (!nw) return null; const rx = new RegExp("(^|[^a-z])" + nw); let n = 0, word = "";
-      for (const r of all) { const ns = Array.isArray(r.notes) ? r.notes : []; for (const t of ns) { const f = fold(t); const m = f.match(new RegExp("(?:^|[^a-z])(" + nw + "[a-z]*)")); if (m) { n++; if (!word || m[1].length < word.length) word = m[1]; break; } } }
+    const note = (() => { if (q.length < 3) return null; const nw = q.replace(/[^a-z0-9 ]/g, ""); if (!nw) return null; const rx = new RegExp("(?:^|[^a-z])(" + nw + "[a-z]*)"); let n = 0, word = "";   /* (07/12/2026) one pattern for all, not one built per note: that alone was most of a keystroke */
+      for (let i = 0; i < all.length; i++) { const m = rx.exec(draw.nt[i]); if (m) { n++; if (!word || m[1].length < word.length) word = m[1]; } }
       return n >= 3 ? { w: word, n } : null; })();
     /* (07/12/2026) "not clear which is a roastery and which a coffee": the hints in groups, each under its own small label and each kind with
        its own pictogram (all drawn alike: 16 px box, 1.8 stroke, as the clock and the magnifying glass); a coffee has its roaster under its
@@ -424,7 +430,21 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const I_CLOCK = IC('<circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.6"/>'), I_RO = IC('<path d="M2.5 7 8 2.5 13.500 7v6.500h-11z"/><path d="M6.500 13.500V10h3v3.500"/>'), I_CO = IC('<path d="M8 2c2.600 2.800 4.200 4.900 4.200 7.100a4.200 4.200 0 0 1-8.400 0C3.800 6.900 5.400 4.800 8 2z"/>'), I_NOTE = IC('<circle cx="5" cy="11" r="2.500"/><circle cx="11.200" cy="10.200" r="2.500"/><path d="M5.600 8.600C6.200 5.600 8 3.600 11 2.500c.3 2-.1 3.800.1 5.200"/>');
     const head = (t) => `<div class="ah-h">${esc(t)}</div>`;
     const rcM = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && at.test(fold(t)) && !rs.some((x) => fold(x[0]) === fold(t))).slice(0, 2);
-    if (!rs.length && !cs.length && !note && !rcM.length) { el.hidden = true; return; }
+    /* (07/12/2026) "the dead-end hint inside the hint box": when nothing matches as you type, the box says so and offers the nearest things
+       the list has (a roaster, origin, variety or note spelled close to it), Google's "did you mean", before you even search */
+    if (!rs.length && !cs.length && !note && !rcM.length) {
+      if (q.length < 3) { el.hidden = true; return; }
+      /* worked out only once typing pauses (it reads the whole list): never on each key */
+      clearTimeout(draw.nT); const q1 = inp.value; draw.nT = setTimeout(() => { if (inp.value !== q1 || document.activeElement !== inp) return; near0(); }, 280); return; }
+    function near0() { const q = fold(inp.value.trim()), all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [], it = LANG === "it", IC = (d) => `<svg class="ah-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      if (draw.tSrc !== all) { draw.tSrc = all; draw.terms = new Map(); for (const r of all) [r.roaster, ...String(r.origin || "").split(/\s*\/\s*/), r.variety && String(r.variety).split(",")[0], ...(Array.isArray(r.notes) ? r.notes.slice(0, 3) : [])].forEach((t) => { if (!t) return; const k = fold(String(t)); if (k.length >= 3 && k.length <= 28 && !draw.terms.has(k)) draw.terms.set(k, String(t).trim()); }); }
+      const lev = (a, b) => { if (Math.abs(a.length - b.length) > 3) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let pr = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, pr + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = t; } } return d[b.length]; };
+      const ws = q.split(/\s+/).filter((w) => w.length >= 3), lim = Math.max(1, Math.min(3, Math.round((ws[0] || "").length / 3))), near = [];
+      for (const [k, t] of draw.terms) { let best = 9; for (const w of ws) for (const kw of k.split(/\s+/)) { const dd = lev(w, kw.slice(0, w.length + 2)); if (dd < best) best = dd; } if (best <= lim) near.push([best, t]); }
+      near.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length); const pick = [...new Set(near.map((x) => x[1]))].slice(0, 4);
+      const I_TRY0 = IC('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>');
+      el.innerHTML = `<div class="ah-h">${it ? `Niente per “${esc(inp.value.trim())}”.` : `Nothing for “${esc(inp.value.trim())}”.`}${pick.length ? (it ? " Forse cercavi:" : " Did you mean:") : ""}</div>` + pick.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_TRY0}<span class="ah-t">${esc(t)}</span></button>`).join("");
+      el.hidden = false; fitH(); return; }
     const top = rs[0] && rs[0][0], own = top ? cs.filter((r) => r.roaster === top && !at.test(fold(nm(r)))) : [], named = cs.filter((r) => at.test(fold(nm(r))));
     let room = 8 - rcM.length - rs.length - (note ? 1 : 0); const nA = named.slice(0, Math.max(0, Math.min(5, own.length ? Math.ceil(room * .5) : room))); room -= nA.length; const oA = own.slice(0, Math.max(0, Math.min(4, room)));   /* eight rows at most: what fits over a phone's keyboard */
     el.innerHTML = (rcM.length ? head(it ? "Recenti" : "Recent") + rcM.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_CLOCK}<span class="ah-t">${bold(t, q)}</span></button>`).join("") : "")
@@ -437,10 +457,10 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   window.__coHints = (raw, max) => { const q = fold(String(raw || "").trim()), all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
     if (q.length < 2 || !all.length || /^[\d\s.,:gml°cx×-]+$/i.test(q)) return []; nmFill(all); const nm = (r) => nmC.get(r) ?? r.name;
     const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    const ros = new Map(); all.forEach((r) => { if (at.test(fold(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
+    const ros = new Map(); all.forEach((r) => { if (at.test(fz(r.roaster))) ros.set(r.roaster, (ros.get(r.roaster) || 0) + 1); });
     const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 2);
     const seen = new Set(), out = rs.map(([n, c]) => ({ t: n, s: c + (c === 1 ? " coffee" : " coffees"), q: n, html: bold(n, q), ro: true }));
-    for (const r of all) { if (out.length >= (max || 5)) break; const n = nm(r), k = r.roaster + "|" + n; if (seen.has(k) || !at.test(fold(n))) continue;
+    for (const r of all) { if (out.length >= (max || 5)) break; const n = nm(r), k = r.roaster + "|" + n; if (seen.has(k) || !at.test(fz(n))) continue;
       seen.add(k); out.push({ t: n, s: r.roaster, q: n + " " + r.roaster, html: bold(n, q) }); }
     return out; };
   window.__coHintEsc = esc;
