@@ -385,9 +385,13 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
           for (let k = 0; k < 7 && !fresh.length; k++) { const day = dd(k), seenR = new Set(); for (const r of sh) { if (fresh.length >= 3) break; if (r.found !== day || r === rare || seenR.has(r.roaster) || !r.notes || !r.notes.length) continue; seenR.add(r.roaster); fresh.push(r); } }
         } catch (e) {} }
       const row = (r, ic, qq) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(qq)}">${ic}<span class="ah-2"><span class="ah-t">${esc(nmE(r))}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`;
+      /* (07/12/2026) "Brew again": the coffee you brewed last (in the last two weeks, still on the list) is the first row; one tap opens its recipe */
+      let again = null; try { const e = (JSON.parse(localStorage.getItem("v60.log") || "[]") || []).find((x) => x && x.bag && x.bag.name); const sh = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
+        if (e && Date.now() - Date.parse(e.at || 0) < 14 * 864e5) again = sh.find((r) => (e.bag.url && r.url === e.bag.url) || (r.roaster === e.bag.roaster && r.name === e.bag.name)) || null; } catch (e) {}
+      const againH = again ? `<div class="ah-h">${it0 ? "Prepara di nuovo" : "Brew again"}</div>` + `<button type="button" class="ah ah-g ah-co" data-q="${esc(again.roaster + " " + nmE(again))}" data-brew="${esc(again.url || "")}">${IC0('<path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/>')}<span class="ah-2"><span class="ah-t">${esc(nmE(again))}</span><span class="ah-r">${esc(again.roaster)}</span></span></button>` : "";
       /* (07/12/2026) "no dead ends": before it knows your taste, For you says how it learns instead of being missing */
       const fyTeach = !fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div><div class="ah-teach">${it0 ? "Salva o prepara 3 caffè e Goccio impara i tuoi gusti." : "Save or brew 3 coffees and Goccio learns your taste."}</div>` : "";
-      const top = fyTeach + (fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div>` + row(fy, IC0('<path d="M8 2.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>'), fy.roaster + " " + nmE(fy)) : "")
+      const top = againH + fyTeach + (fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div>` + row(fy, IC0('<path d="M8 2.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>'), fy.roaster + " " + nmE(fy)) : "")
         + (rare ? `<div class="ah-h">${it0 ? "Raro di oggi" : "Rare today"}</div>` + row(rare, IC0('<path d="M4.5 2.5h7L14 6l-6 7.5L2 6z"/><path d="M2 6h12M6.5 2.5 5.5 6 8 13.5 10.5 6l-1-3.5"/>'), it0 ? "Raro di oggi" : "Rare today") : "")
         + (fresh.length ? `<div class="ah-h">${it0 ? "Nuovi oggi" : "New today"}</div>` + fresh.map((r) => row(r, IC0('<path d="M8 2v4M8 10v4M2 8h4M10 8h4"/>'), r.roaster + " " + nmE(r))).join("") : "");
       /* (07/12/2026) "like Google, a longer list, so there is every reason to search and none to tap away": searches to try fill the rest */
@@ -449,7 +453,10 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   const go = (b) => { if (b.classList.contains("ah-ro") && typeof window.openRoaster === "function") { /* (07/12/2026) "a roastery hint shows the roastery's page" */
       el.hidden = true; inp.value = ""; inp.blur(); try { const sq0 = document.getElementById("shelfQ"); if (sq0 && sq0.value) { sq0.value = ""; sq0.dispatchEvent(new Event("input")); } } catch (e) {}
       window.openRoaster(b.dataset.q); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([b.dataset.q, ...rc.filter((t) => t !== b.dataset.q)].slice(0, 10))); } catch (e) {} return; }
-    inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur(); };
+    inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur();
+    /* Brew again: once the coffee is on the page, its recipe opens */
+    if (b.dataset.brew) { const url = b.dataset.brew, t0 = Date.now(); const tryOpen = () => { const sh = typeof shelf !== "undefined" ? shelf : [], bt = [...document.querySelectorAll("#shelf > .item .r > .btn[data-i]")].find((x) => sh[+x.dataset.i] && sh[+x.dataset.i].url === url);
+        if (bt) { bt.click(); return; } if (Date.now() - t0 < 5000) setTimeout(tryOpen, 150); }; setTimeout(tryOpen, 200); } };
   inp.addEventListener("input", draw); inp.addEventListener("focus", draw); inp.addEventListener("focus", () => { setTimeout(fitH, 180); setTimeout(fitH, 420); });   /* (07/12/2026) the hints sized again once the bar has moved to the top */
   inp.addEventListener("blur", () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; el.hidden = true; }, 150));
   el.addEventListener("pointerdown", (e) => e.preventDefault());
