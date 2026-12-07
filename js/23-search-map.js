@@ -15,8 +15,9 @@
     const HINT = "Taste, origin, roaster, price…";
     const box = a.closest(".ask-box"), ph = document.createElement("span"); ph.className = "ask-ph"; ph.setAttribute("aria-hidden", "true"); box.appendChild(ph);
     a.setAttribute("aria-label", T(Q)); a.placeholder = "";
-    const show = () => { ph.hidden = !!a.value || document.activeElement === a; };
-    a.addEventListener("input", show); a.addEventListener("focus", show); a.addEventListener("blur", () => { a.placeholder = ""; show(); });
+    let gone = false;   /* once the box has been tapped and the hint went, it stays gone (07/12/2026) */
+    const show = () => { ph.hidden = gone || !!a.value || document.activeElement === a; };
+    a.addEventListener("input", show); a.addEventListener("focus", () => { gone = true; show(); }); a.addEventListener("blur", () => { a.placeholder = ""; show(); });
     let cur = null;
     const roll = (t, q) => { const el = document.createElement("span"); el.className = "ph-t" + (q ? " ph-q" : ""); el.textContent = t;
       ph.appendChild(el); const old = cur; cur = el;
@@ -36,6 +37,7 @@
       const nr = 0;   // (unused since the wordings below pick what fits; its read of the box's width made the page work out every style, each time)   // and the roasters: "Search 8,757 coffees, 732 roasters" (a very narrow phone keeps just the coffees)
       // the size of the list: "Search 9,033 coffees from 754 roasters" (the roasters are left out until their count is in)
       const r0 = wkH ? wkH.ro : window.__roN || 0, g = { useGrouping: "always" };
+      if (n && window.__phTry) return LANG === "it" ? "Prova: Natale" : "Try: Christmas";   /* (07/12/2026) after the count, a seasonal try */
       if (!n) return "";   // nothing until the count is in: a hint flashing first was one change too many
       const it = LANG === "it", N = n.toLocaleString(it ? "it-IT" : "en-GB", g), R = r0.toLocaleString(it ? "it-IT" : "en-GB", g), K = n >= 10000 ? (Math.floor(n / 100) / 10).toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" }) + "k" : N;
       // the whole line where it fits; a phone too narrow for it drops the roasters, rather than ending in "…"
@@ -65,7 +67,9 @@
     calm = true; show();
     // the hint is simply there, as soon as the list's count is known: no typing
     const put = () => { const el = document.createElement("span"); el.className = "ph-t ph-q"; el.textContent = hintText(); ph.appendChild(el); if (cur) cur.remove(); cur = el; };
-    put(); window.__searchHint = () => { const t = hintText(); if (cur && cur.textContent !== t) { if (t === "Search" || t === "Cerca" || /^(Search|Cerca)$/.test(cur.textContent)) roll(t, true); else put(); } };   /* to and from Search it rolls, like the examples */ const wait = (n) => { window.__searchHint(); if (n < 80) setTimeout(() => wait(n + 1), 250); };
+    put(); window.__searchHint = () => { const t = hintText(); if (cur && cur.textContent !== t) { if (t === "Search" || t === "Cerca" || /^(Search|Cerca)$/.test(cur.textContent) || /^(Try|Prova):/.test(t + "|" + cur.textContent) || /\|(Try|Prova):/.test(t + "|" + cur.textContent)) roll(t, true); else put(); } };
+    /* (07/12/2026) "after showing how many coffees, give a hint: Try: Christmas": the count, then the try, and back, in December only */
+    { const xm = new Date().getMonth() === 11; if (xm) { const swap = () => { if (window.__coN || (typeof shelf !== "undefined" && shelf.length)) { if (!a.value && document.activeElement !== a) { window.__phTry = !window.__phTry; window.__searchHint(); } } setTimeout(swap, window.__phTry ? 2600 : 4200); }; setTimeout(swap, 4200); } }   /* to and from Search it rolls, like the examples */ const wait = (n) => { window.__searchHint(); if (n < 80) setTimeout(() => wait(n + 1), 250); };
     wait(0); }
   // the ask line: its words go into the search (which reads them as an ask), the brewer it names becomes the brewer, and the page goes to the list
   // the brewer the ask names becomes the brewer; "6 cup" (or 3-cup, 1 cup) picks that size where the brewer has one
