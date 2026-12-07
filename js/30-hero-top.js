@@ -509,3 +509,15 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     inp.value = ""; inp.blur(); const sq = document.getElementById("shelfQ"); if (sq && sq.value) { sq.value = ""; sq.dispatchEvent(new Event("input")); }
     window.openRoaster(hit); } catch (er) {} }, true);
 })();
+// (07/12/2026) "if I searched for something and refresh, don't take me back to the home page": the search is kept in the address (?q=…), so
+// a refresh, a link or the back button lands on the same results; clearing the search takes it out again
+(() => {
+  const inp = document.getElementById("askIn"), f = document.getElementById("askForm"), sq = document.getElementById("shelfQ"); if (!inp || !f || !sq) return;
+  const write = () => { try { const u = new URL(location.href), v = sq.value.trim(); if (v) u.searchParams.set("q", v); else u.searchParams.delete("q");
+      if (u.href !== location.href) history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {} };
+  sq.addEventListener("input", () => setTimeout(write, 0)); f.addEventListener("submit", () => setTimeout(write, 50));
+  const q0 = (() => { try { return new URLSearchParams(location.search).get("q") || ""; } catch (e) { return ""; } })().trim(); if (!q0) return;
+  let tries = 0; const go = () => { tries++; if (typeof shelf === "undefined" || !Array.isArray(shelf) || !shelf.length) { if (tries < 100) setTimeout(go, 100); return; }
+    if (sq.value.trim() === q0) return; window.__noRecent = true; inp.value = q0; inp.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit(); inp.blur(); };
+  go();
+})();
