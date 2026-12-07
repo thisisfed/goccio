@@ -1389,7 +1389,7 @@ html:root body #shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open) >
 html:root body #shelves #shelf#shelf > .item.it-brewing > .r:is(.r, #n0#n0#n0#n0) { display: none !important; }
 /* (07/12/2026) "when I tap x the bar goes nearly full width and the next pill peeks out": typing, the bar is the whole row (8 px from each
    edge) and Goccio's round pill steps out of the way, not pushed half off the screen */
-html.has-q body header.top:has(#askIn:focus) #askGoccio:is(#askGoccio, #n0#n0#n0#n0) { display: none !important; }
+
 html.has-q body header.top:has(#askIn:focus) .ask-line:is(*, #n0#n0#n0) { flex: 1 1 auto !important; width: auto !important; max-width: none !important; margin-right: 0 !important; left: 0 !important; right: 0 !important; }
 html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box:is(*, #n0#n0#n0) { width: calc(100vw - 16px) !important; max-width: none !important; flex: 0 0 auto !important; }
 html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box #askIn:is(#askIn, #n0#n0#n0) { width: 100% !important; max-width: none !important; }
@@ -1435,3 +1435,11 @@ html body #shelves #shelf#shelf > .item.item.it-open:not(.bag) .c-top:is(.c-top,
 html body #shelves #shelf#shelf > .item.item:not(.bag) .c-top .tags:is(.tags, #n0#n0#n0) { display: flex !important; flex-wrap: wrap !important; column-gap: 16px; row-gap: 0; line-height: 24px !important; }
 html body #shelves #shelf#shelf > .item.item:not(.bag) .c-top .tags > .tg:not(.c-buy) { margin-right: 0 !important; }
 html body #shelves #shelf#shelf > .item.item:not(.bag) .c-top .tags .tg.c-buy:is(.tg, #n0#n0#n0#n0) { float: none !important; position: static !important; margin: 0 !important; height: 24px; line-height: 24px; }
+
+/* (07/12/2026) "when I tap x the bar doesn't slide to the right any more, make it slide like it slides back": the bar's width is set in both
+   states, so it glides between them, and Goccio's round pill slides out to the right and back as it does */
+html.has-q body header.top .ask-line .ask-box:is(*, #n0#n0#n0) { flex: 0 0 auto !important; width: calc(100vw - 16px - var(--pill-h, 50px) - 8px) !important; transition: width .32s cubic-bezier(.32, .72, 0, 1) !important; }
+html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box:is(*, #n0#n0#n0) { width: calc(100vw - 16px) !important; }
+html.has-q body header.top #askGoccio:is(#askGoccio, #n0#n0#n0#n0) { transition: translate .32s cubic-bezier(.32, .72, 0, 1), opacity .2s ease !important; }
+html.has-q body header.top:has(#askIn:focus) #askGoccio:is(#askGoccio, #n0#n0#n0#n0) { translate: calc(var(--pill-h, 50px) + 16px) 0 !important; opacity: 0 !important; pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { html.has-q body header.top .ask-line .ask-box, html.has-q body header.top #askGoccio { transition: none !important; } }
