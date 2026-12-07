@@ -326,8 +326,11 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   const gaps = () => { const bar = inp.getBoundingClientRect(); if (!bar.height) return;
     if (H.classList.contains("has-q") && scrollY < 2) { const sh = document.getElementById("shelves"), f = sh && [...sh.children].find((e) => !e.hidden && e.getBoundingClientRect().height > 0);
       if (f) { const d = bar.bottom + 8 - f.getBoundingClientRect().top; if (Math.abs(d) > .5) H.style.setProperty("--q-pad", Math.max(0, (parseFloat(getComputedStyle(sh).paddingTop) || 0) + d) + "px"); } }
-    if (H.classList.contains("mini-home") && !H.classList.contains("mh-typing")) { const hs = document.querySelector(".hero-sec"), t = Math.round((bar.bottom - (hs ? hs.getBoundingClientRect().top : 0) + 16) * 2) / 2 + "px"; if (H.style.getPropertyValue("--mh-tag") !== t) H.style.setProperty("--mh-tag", t); } };
-  const check = () => { try { gaps(); } catch (e) {} H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };
+    if (H.classList.contains("mini-home") && !H.classList.contains("mh-typing") && performance.now() - (window.__mhMove || 0) > 600) { const hs = document.querySelector(".hero-sec"), t = Math.round((bar.bottom - (hs ? hs.getBoundingClientRect().top : 0) + 16) * 2) / 2 + "px"; if (H.style.getPropertyValue("--mh-tag") !== t) H.style.setProperty("--mh-tag", t); } };
+  // (07/12/2026) "the last coffee, no need to scroll this far": a page that scrolls ends with just the room the pinned links take, plus 8 px
+  const linksRoom = () => { if (H.classList.contains("mini-home")) return; const l = document.querySelector("footer p.foot-links"); if (!l || !l.offsetHeight) return;
+    const rm = Math.round(innerHeight - l.getBoundingClientRect().top - 16 + 8) + "px"; if (H.style.getPropertyValue("--links-room") !== rm) H.style.setProperty("--links-room", rm); };
+  const check = () => { try { gaps(); linksRoom(); } catch (e) {} H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };
   { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) { const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.style.setProperty("color", "var(--hl)", "important");   /* (06/12/2026) "Ask Goccio in the accent colour" */ b.textContent = "Ask Goccio";
       b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b);
       // (06/12/2026) "New this week": the coffees the daily scan added in the last seven days, as the results page; first in the footer
@@ -357,7 +360,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 300 }) : setTimeout(step, 16)); };
   const draw = () => { const q = fold(inp.value.trim()); cur = -1;
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
-    if (!document.documentElement.classList.contains("mini-home")) { el.hidden = true; return; }
+    if (!document.documentElement.classList.contains("mini-home") && !document.documentElement.classList.contains("has-q")) { el.hidden = true; return; }   /* (07/12/2026) the hints on the results page too, typing again after x */
     // (06/12/2026) "remember what I searched": with the box empty, the last searches, each with an x to forget it
     if (!q) { const rc = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && t.trim() && !/^(?:new )?this week$|^questa settimana$/i.test(t.trim())).slice(0, 10);
       if (!rc.length) { el.hidden = true; return; }
@@ -396,7 +399,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const top = el.getBoundingClientRect().top; el.style.maxHeight = isFinite(lim) ? Math.max(86, Math.floor(lim - 8 - top)) + "px" : ""; };
   addEventListener("resize", fitH); if (window.visualViewport) visualViewport.addEventListener("resize", fitH);
   const go = (b) => { inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur(); };
-  inp.addEventListener("input", draw); inp.addEventListener("focus", draw);
+  inp.addEventListener("input", draw); inp.addEventListener("focus", draw); inp.addEventListener("focus", () => { setTimeout(fitH, 180); setTimeout(fitH, 420); });   /* (07/12/2026) the hints sized again once the bar has moved to the top */
   inp.addEventListener("blur", () => setTimeout(() => { el.hidden = true; }, 150));
   el.addEventListener("pointerdown", (e) => e.preventDefault());
   el.addEventListener("click", (e) => { const fx = e.target.closest("[data-forget]");
@@ -460,8 +463,10 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
 // Goccio, his line and the footer step aside, and the hints have the room under it; leaving the box brings the home page back
 (() => {
   const inp = document.getElementById("askIn"), H = document.documentElement; if (!inp || !matchMedia("(pointer:coarse)").matches) return;
-  const on = () => { if (!H.classList.contains("mini-home")) return; H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 350); };
-  const off = () => setTimeout(() => { if (document.activeElement !== inp) H.classList.remove("mh-typing"); }, 120);
+  // (07/12/2026) "make this move as smooth as Google's, if not better": the bar glides (moved by the graphics layer, not re-laid out each
+  // frame) on the keyboard's own curve; the rest fades out at once and comes back only when the bar has landed; nothing is measured mid-flight
+  const on = () => { if (!H.classList.contains("mini-home")) return; window.__mhMove = performance.now(); H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120); setTimeout(() => scrollTo(0, 0), 380); };
+  const off = () => setTimeout(() => { if (document.activeElement !== inp && H.classList.contains("mh-typing")) { window.__mhMove = performance.now(); H.classList.remove("mh-typing"); } }, 60);
   inp.addEventListener("focus", on); inp.addEventListener("blur", off);
   new MutationObserver(() => { if (!H.classList.contains("mini-home") && H.classList.contains("mh-typing")) H.classList.remove("mh-typing"); })   /* only when it is there: removing an absent class still counts as a change, and looped */.observe(H, { attributes: true, attributeFilter: ["class"] });
 })();
