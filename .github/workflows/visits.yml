@@ -26,6 +26,6 @@ jobs:
           q() { jq -n --arg acc "$ACC" --arg s "$S" --arg t "$T" --arg dims "$1" '{query: ("query($acc:String!,$s:Date!,$t:Date!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:200,filter:{date_geq:$s,date_lt:$t},orderBy:[count_DESC]){count sum{visits} dimensions{" + $dims + "}}}}}"), variables:{acc:$acc,s:$s,t:$t}}' \
             | curl -s https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" -d @-; }
           echo "== since $S =="
-          for d in "date" "refererHost" "countryName" "userAgentBrowser" "deviceType" "refererHost countryName userAgentBrowser"; do
+          for d in "date" "refererHost" "countryName" "userAgentBrowser" "deviceType" "refererHost countryName userAgentBrowser" "refererHost refererPath requestPath"; do   # (07/12/2026) which page each outside site sent people to
             echo "== by $d =="; q "$d" | jq -r '.errors // empty, (.data.viewer.accounts[0].rumPageloadEventsAdaptiveGroups // [] | .[] | "\(.count)\t\(.sum.visits)\t\(.dimensions | [.[]] | map(tostring) | join(" | "))")'
           done
