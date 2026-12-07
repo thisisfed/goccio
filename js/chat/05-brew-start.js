@@ -40,10 +40,15 @@
           if (!it) { /* (06/12/2026) "not sure what happened": another tab (Map, Daily rare) drew a list without the coffee; the brew hung under the footer
             and the page stayed dimmed. The coffee is gone from view, so the brew closes with it */
             try { closeTalk(); } catch (e) {} if (window.__brewHereEl === cur) { window.__brewHereEl = null; document.documentElement.classList.remove("brew-here"); try { home.appendChild(talkEl); } catch (e) {} } return; }
-          mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) scrollBy(0, d); };
+          /* (07/12/2026) "open the kit, scroll down, something pulls me back up": a list drawn again (a new day's coffees fetched when you come
+             back to the page, a tab) snapped the card back under the tabs. Once you have scrolled yourself, the card keeps the place on the screen
+             it had before the list was drawn again, so what you were reading stays under your finger */
+          mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - (mine && lastTop != null ? lastTop : top0); if (Math.abs(d) > 1) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
         /* (07/12/2026) "the recipe opens, I scroll down and something pulls me back up": the card is put back in place a few times while the recipe
            grows, but never once you have touched the page, scrolled or pressed a key: from then on where the page is, is yours */
+        let lastTop = null; const keep = () => { const it = window.__brewHereEl; if (it && it.isConnected) lastTop = it.getBoundingClientRect().top; else if (!it) removeEventListener("scroll", keep); };
+        addEventListener("scroll", keep, { passive: true });
         let mine = false; const took = () => { mine = true; ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => removeEventListener(ev, took, true)); };
         setTimeout(() => ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, took, { capture: true, passive: true })), 0);
         [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (!mine && it && it.isConnected) glide(it); }, t));
