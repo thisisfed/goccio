@@ -41,10 +41,10 @@
       // the whole line where it fits; a phone too narrow for it drops the roasters, rather than ending in "…"
       // (03/12/2026) Search in front again, then the numbers: the numbers alone read as a figure, not a box to type in.
       // a phone too narrow for the whole line drops the roasters, then shortens the number; Search always stays
-      const S0 = it ? "Cerca tra " : "Search ", S1 = it ? "Cerca" : "Search", C = (x) => it ? `${S0}${x} caffè` : `${S0}${x} coffees`;
-      const forms = !r0 ? [C(N), C(K), S1]
+      const S0 = it ? "Cerca tra " : "Search ", S1 = it ? "Cerca" : "Search", C = (x) => it ? `${S0}${x} caffè specialty` : `${S0}${x} specialty coffees`, C0 = (x) => it ? `${S0}${x} caffè` : `${S0}${x} coffees`;   /* (07/12/2026) "specialty" in the box: what sets the list apart */
+      const forms = !r0 ? [C(N), C(K), C0(K), S1]
         : wkH ? (it ? [`${N} caffè, ${R} torrefazioni questa settimana`, `${N} caffè, ${R} torrefazioni`, `${K} caffè, ${R} torrefazioni`, `${N} caffè`] : [`${N} coffees, ${R} roasters this week`, `${N} coffees, ${R} roasters`, `${K} coffees, ${R} roasters`, `${N} coffees`])
-        : [`${C(N)} ${it ? "e" : "and"} ${R} ${it ? "torrefazioni" : "roasters"}`, C(N), C(K), S1];   /* (30/11/2026) no "from" between the two numbers; (03/12/2026) "and", not a comma */
+        : [`${C(N)} ${it ? "e" : "and"} ${R} ${it ? "torrefazioni" : "roasters"}`, C(N), C(K), C0(K), S1];   /* (30/11/2026) no "from" between the two numbers; (03/12/2026) "and", not a comma */
       // the room for the words: read once, then kept up to date by an observer (28/11/2026). Asking the page for it here, every 250 ms,
       // made the phone work out the style of the whole page each time something else had just changed
       if (hintText.room == null) { hintText.room = ph.clientWidth; if ("ResizeObserver" in window) new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w !== hintText.room) { hintText.room = w; if (window.__searchHint) window.__searchHint(); } }).observe(ph); else addEventListener("resize", () => { hintText.room = ph.clientWidth; }); }
