@@ -45,6 +45,8 @@ jobs:
           python3 scripts/notes_ai.py data/releases.json | tee /tmp/ai.txt
       - name: Save
         if: always()
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # (07/12/2026) the names in other scripts are translated here, while saving: without the key every call was a 401
         run: |
           [ -f /tmp/ai_results.json ] || exit 0
           # (06/12/2026) every script, not a list of four: scan.py began to import cities.py on 05/12 and each save since stopped on "No module named 'cities'"
