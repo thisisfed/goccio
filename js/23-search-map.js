@@ -123,7 +123,7 @@
   let askLive = 0;
   $("askIn").addEventListener("input", () => { clearTimeout(askLive); const v = $("askIn").value.trim();
     if (shelfY && v !== $("askIn").dataset.fy) { shelfY = false; fyHold = null; delete $("askIn").dataset.fy; if (!v) { shelfAll = false; renderShelf(); } }   // leaving For you
-    if (!v) { askLive = setTimeout(() => { if (!$("askIn").value.trim() && $("shelfQ").value) { $("shelfQ").value = ""; $("shelfQ").dispatchEvent(new Event("input")); } }, 120); return; }   // emptied: the full list comes back a beat later, not mid-keystroke
+    if (!v) { askLive = setTimeout(() => { if (!window.__keepQ && !$("askIn").value.trim() && $("shelfQ").value) { $("shelfQ").value = ""; $("shelfQ").dispatchEvent(new Event("input")); } }, 120); return; }   // emptied: the full list comes back a beat later, not mid-keystroke
     // results as you type, from anywhere: after a short pause the list filters, and if Coffees isn't on screen the page glides
     // there once (the box keeps the keyboard; later keys just refine the list)
     if (document.documentElement.classList.contains("mini-home")) return;   // (06/12/2026) the search-first home page: hints as you type, the list only on Enter or a hint
@@ -446,8 +446,13 @@
     ["focus", "blur", "input"].forEach((ev) => a.addEventListener(ev, () => setTimeout(sync, 0)));
     $("shelfQ").addEventListener("input", () => setTimeout(sync, 0));
     go.addEventListener("click", (e) => { if (!f.classList.contains("is-done")) return; e.preventDefault(); e.stopImmediatePropagation();
+      // (07/12/2026) "when I click x, just let me type again, no need to go back home": on the results page the box empties and keeps the
+      // keyboard; the results stay until a new search is made, and leaving the box empty puts the search back in it
+      if (document.documentElement.classList.contains("has-q")) { window.__keepQ = true; a.value = ""; delete a.dataset.fy; f.classList.remove("is-done"); a.focus(); sync(); return; }
       a.value = ""; delete a.dataset.fy; const q = $("shelfQ"); q.value = ""; q.dispatchEvent(new Event("input")); sync(); a.dispatchEvent(new Event("blur"));
-      setTimeout(() => jumpTo($("shelves")), 60); }, true);   // the hint comes back in the empty box; the page goes to the Coffees title, as tapping Coffees does
+      setTimeout(() => jumpTo($("shelves")), 60); }, true);
+    a.addEventListener("blur", () => setTimeout(() => { if (window.__keepQ && !a.value.trim() && document.activeElement !== a) { window.__keepQ = false; a.value = $("shelfQ").value; sync(); } }, 200));
+    f.addEventListener("submit", () => { window.__keepQ = false; });   // the hint comes back in the empty box; the page goes to the Coffees title, as tapping Coffees does
     f.addEventListener("submit", () => setTimeout(sync, 0)); }
   $("shelfQx").onclick = () => { const q = $("shelfQ"); q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); };
   renderBags(); syncBagBtn();
