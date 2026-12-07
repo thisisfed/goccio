@@ -46,9 +46,10 @@
           if (Math.abs(it.getBoundingClientRect().top - topAt()) <= 1) return;
           H.style.scrollBehavior = "auto"; evs.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
           const W = 11;   // a critically damped spring, about half a second end to end
-          const step = (now) => { if (off || !it.isConnected || window.__brewHereEl !== it) return end();
-            const dt = Math.min(.034, (now - last) / 1000); last = now; const d = it.getBoundingClientRect().top - topAt();
-            v += (W * W * d - 2 * W * v) * dt; let mv = v * dt; if (Math.abs(mv) > Math.abs(d)) mv = d;
+          const step = (now) => { const el = window.__brewHereEl && window.__brewHereEl.isConnected ? window.__brewHereEl : null;   /* the list drawn again: the spring follows the coffee into its new card */
+            if (off || !el) return end();
+            const dt = Math.min(.034, (now - last) / 1000); last = now; const d = el.getBoundingClientRect().top - topAt();
+            v += (W * W * d - 2 * W * v) * dt; let mv = v * dt; if (Math.abs(d) >= 1 && Math.abs(mv) < 1) mv = Math.sign(d);   /* a page scrolls in whole pixels: the last few never came */ if (Math.abs(mv) > Math.abs(d)) mv = d;
             const y0 = scrollY; scrollBy(0, mv); if (Math.abs(scrollY - y0) < .1 && Math.abs(mv) >= .5) v = 0;   // the page's end: nothing to move
             if (Math.abs(d) < .6 && Math.abs(v) < 8) { if (++still > 4) { if (Math.abs(d) > .1) scrollBy(0, d); return end(); } } else still = 0;
             gl = requestAnimationFrame(step); };
