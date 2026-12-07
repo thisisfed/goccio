@@ -315,7 +315,10 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       if (wmE && bd) { const fs = parseFloat(getComputedStyle(wmE).fontSize) || 0, lt = wmE.getBoundingClientRect().top + fs * .17, off = lt - 4 - bd.getBoundingClientRect().bottom;
         // measured on his box, which does not bob (his drawing does): the room under his drawing inside the box is read once, as a share of it
         // (06/12/2026) he no longer floats on the home page, so his drawing is measured as it is: it ends 8 px over the bar
-        const g = document.querySelector("#heroDrop .ag-b") || bd; H.style.setProperty("--mh-dy", "0px"); const nat = g.getBoundingClientRect().bottom, want = Math.round(top - 8 - nat);
+        const g = document.querySelector("#heroDrop .ag-b") || bd, bx = document.getElementById("heroDrop"), sv = bx.querySelector("svg"); H.style.setProperty("--mh-dy", "0px");
+        // the room under his drawing inside his box, read once with the float stopped (the float lifts the drawing, never the box)
+        if (dropK == null) { const a0 = sv.style.animation; sv.style.animation = "none"; const br0 = bx.getBoundingClientRect(); if (br0.height) dropK = (br0.bottom - g.getBoundingClientRect().bottom) / br0.height; sv.style.animation = a0; }
+        const br = bx.getBoundingClientRect(), nat = br.bottom - (dropK || 0) * br.height, want = Math.round(top - 9.5 - nat);   // 8 px at the low point of his float (the squash adds a pixel or two)
         mhDy = Math.max(-320, Math.min(200, want)); H.style.setProperty("--mh-dy", mhDy + "px"); } }
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   const check = () => { H.classList.toggle("has-q", !full && !!sq().trim() && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; } } if (m) place(); };
