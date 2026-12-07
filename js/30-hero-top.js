@@ -457,5 +457,5 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   const on = () => { if (!H.classList.contains("mini-home")) return; H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 350); };
   const off = () => setTimeout(() => { if (document.activeElement !== inp) H.classList.remove("mh-typing"); }, 120);
   inp.addEventListener("focus", on); inp.addEventListener("blur", off);
-  new MutationObserver(() => { if (!H.classList.contains("mini-home")) H.classList.remove("mh-typing"); }).observe(H, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { if (!H.classList.contains("mini-home") && H.classList.contains("mh-typing")) H.classList.remove("mh-typing"); })   /* only when it is there: removing an absent class still counts as a change, and looped */.observe(H, { attributes: true, attributeFilter: ["class"] });
 })();
