@@ -245,9 +245,9 @@
     let q = 0; const scan = () => { q = 0; document.querySelectorAll(SEL).forEach((el) => { const o = getComputedStyle(el).overflowX; if (o !== "auto" && o !== "scroll") return; el.classList.add("hf");
       if (!el.classList.contains("hf-g") && [...el.children].some((c) => getComputedStyle(c).backdropFilter !== "none")) { el.classList.add("hf-g"); edges(el); }
       set(el); sync(el); }); };
-    const soon = () => { if (!q) q = setTimeout(scan, 150); };
+    const soon = () => { if (!q) q = requestAnimationFrame(scan); };   /* (07/12/2026) "when I click kit, the gradient to the right appears too late": the next frame, not 150 ms later */
     document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("hf")) { set(t); sync(t); } }, true);
-    addEventListener("resize", soon); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); [0, 600, 2000].forEach((t) => setTimeout(scan, t)); })();
+    addEventListener("resize", soon); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); document.addEventListener("click", () => requestAnimationFrame(() => requestAnimationFrame(soon)), true);   /* a click that only opens something (the kit) adds no nodes: look again once it has drawn */ [0, 600, 2000].forEach((t) => setTimeout(scan, t)); })();
   /* (05/12/2026) "Make the horizontal menu go when the pills meet the Load 20 pill": stuck under the search bar, the kinds row (and a
      line stuck under it) is pushed up and away by Load more as it comes up, 8 px apart, instead of lying over it */
   (() => { let q = 0; const run = () => { q = 0; const t = $("coTabs"), m = $("shelfMore"); if (!t) return;
