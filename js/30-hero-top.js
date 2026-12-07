@@ -133,17 +133,17 @@
           <radialGradient id="rs${u}"><stop offset="0" stop-color="#cc3626" stop-opacity=".22"/><stop offset=".2" stop-color="#c63424" stop-opacity=".19"/><stop offset=".4" stop-color="#bc2e20" stop-opacity=".13"/><stop offset=".6" stop-color="#b0281c" stop-opacity=".07"/><stop offset=".8" stop-color="#b0281c" stop-opacity=".025"/><stop offset="1" stop-color="#b0281c" stop-opacity="0"/></radialGradient>
           <linearGradient id="rh${u}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".95"/><stop offset=".8" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
           <filter id="rb${u}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="${n(.045)}"/></filter><filter id="rc${u}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="${n(.014)}"/></filter>
-          <radialGradient id="rk${u}"><stop offset="0" stop-color="#f2c04a" stop-opacity=".55"/><stop offset=".45" stop-color="#d9952e" stop-opacity=".22"/><stop offset="1" stop-color="#d9952e" stop-opacity="0"/></radialGradient>
+          <radialGradient id="rk${u}"><stop offset="0" stop-color="#e09468" stop-opacity=".55"/><stop offset=".45" stop-color="#c0703f" stop-opacity=".17"/><stop offset="1" stop-color="#c0703f" stop-opacity="0"/></radialGradient>
           <radialGradient id="rd${u}"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
           <radialGradient id="rv${u}"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`));   /* the side window is a soft-edged ellipse, drawn with a gradient and no blur filter: Safari cut a tall thin blur off in a straight line (29/11/2026) */
         // the shade is drawn in the drop's own outline where it has one, so it can never show as a square if Safari drops the clip (29/11/2026)
         const shade = mk(`${o.clip && o.body.getAttribute("d") ? `<path d="${o.body.getAttribute("d")}" fill="url(#re${u})"/>` : `<rect x="${X(-1.6)}" y="${Y(-1.6)}" width="${n(3.2)}" height="${n(3.2)}" fill="url(#re${u})"/>`}
           <ellipse cx="${X(.03)}" cy="${Y(.62)}" rx="${n(1.5)}" ry="${n(1.25)}" fill="url(#rs${u})"/>`);   /* (04/12/2026) the pin-point dot on his shoulder is gone again: it stayed put and blurred while his eyes moved. The sparkle he has is the glint in each eye, which moves with them */
         // (07/12/2026) "without the neon reflection on his head, still very three-dimensional": no strip light over the crown; a soft warm
-        // (gold, 07/12/2026: "a hint of yellow") light falls on his upper left, his right side turns away into shade, and the light bounced back under him stays
+        // (07/12/2026, later: "remove that yellow hint": back to the warm light he had) light falls on his upper left, his right side turns away into shade, and the light bounced back under him stays
         const spec = mk(`<ellipse cx="${X(-.36)}" cy="${Y(-.36)}" rx="${n(.72)}" ry="${n(.66)}" fill="url(#rk${u})"/>
           <ellipse cx="${X(.74)}" cy="${Y(.12)}" rx="${n(.34)}" ry="${n(.9)}" fill="url(#rd${u})"/>
-          <path d="M ${X(-.56)} ${Y(.68)} Q ${X(.05)} ${Y(1.06)} ${X(.66)} ${Y(.62)} Q ${X(.05)} ${Y(.93)} ${X(-.56)} ${Y(.68)} Z" fill="#ffc24a" opacity=".3" filter="url(#rb${u})"/>
+          <path d="M ${X(-.56)} ${Y(.68)} Q ${X(.05)} ${Y(1.06)} ${X(.66)} ${Y(.62)} Q ${X(.05)} ${Y(.93)} ${X(-.56)} ${Y(.68)} Z" fill="#ff9a86" opacity=".34" filter="url(#rb${u})"/>
 `);   /* the pin-point glint on his right shoulder is gone (29/11/2026: it sat on top of the eye when he looked that way) */
         if (o.clip) { shade.setAttribute("clip-path", `url(#${o.clip})`); spec.setAttribute("clip-path", `url(#${o.clip})`); }
         if (o.track) { shade.setAttribute("class", "re-shade"); spec.setAttribute("class", "re-spec"); }   /* (01/12/2026) the big Goccio's light rides on him: his own drawing loop moves, squashes and tilts these with his body (they were painted once where he stands still, and stayed there in the air when he hopped, leaned or squashed) */
@@ -175,8 +175,19 @@
           const look = (x, y, now) => { x = Math.max(-2.7, Math.min(2.7, x)); y = Math.max(-1.7, Math.min(2.5, y)); const dist = Math.hypot(x - gx, y - gy); if (dist < .05) return;
             fx = gx; fy = gy; tx = x; ty = y; s0 = now; sd = 150 + dist * 55;   // his eyes are on his face: to look somewhere he turns, as a head does, in a fifth to a half of a second
             if (dist > 2.4 && b0 < 0 && Math.random() < .4) { b0 = now + 40; bN = 1; } };
-          const blink = (now) => { b0 = now; bN = Math.random() < .18 ? 2 : 1; nextBlink = now + (Math.random() < .12 ? R(700, 1500) : R(2400, 6800)); };
-          const choose = (now) => { if (plan.length) { const [x, y, hold] = plan.shift(); look(x, y, now); nextFix = now + hold; return; }
+          /* (07/12/2026) "keep the blinking rhythm totally random": the wait to the next blink is drawn afresh each time from an exponential
+             spread (as unplanned events come), anything from a quarter of a second to about twelve, and a double blink now and then, at random too */
+          const blink = (now) => { b0 = now; bN = Math.random() < R(.05, .3) ? 2 : 1; nextBlink = now + Math.min(12000, 250 + -Math.log(1 - Math.random()) * R(2200, 4600)); };
+          /* (07/12/2026) "eyes that follow the search": a tap in the bar and he looks down at it; as you type he follows the caret along
+             the words, and a little after you stop he goes back to his own looking about */
+          const qi = document.getElementById("askIn"); let qAt = 0; const cv = document.createElement("canvas").getContext("2d");
+          const caret = () => { if (!qi) return null; const r = qi.getBoundingClientRect(); if (!r.width) return null; const cs = getComputedStyle(qi); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const w = cv.measureText((qi.value || "").slice(0, qi.selectionStart ?? (qi.value || "").length)).width, x = r.left + (parseFloat(cs.paddingLeft) || 0) + Math.min(w - qi.scrollLeft, r.width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+            return [qi.value ? x : r.left + r.width * .35, r.top + r.height / 2]; };
+          const onQ = () => { if (document.activeElement !== qi) return; qAt = performance.now(); const c = caret(); if (c) { ptr = c; ptrAt = qAt; } if (qAt + 80 < nextFix) nextFix = qAt + R(40, 120); };
+          if (qi) ["focus", "input", "keyup", "click", "select"].forEach((ev) => qi.addEventListener(ev, onQ)); document.addEventListener("selectionchange", onQ);
+          const choose = (now) => { if (qi && document.activeElement === qi && now - qAt < 4000) { const c = caret(); if (c) { ptr = c; ptrAt = now; } }
+            if (plan.length) { const [x, y, hold] = plan.shift(); look(x, y, now); nextFix = now + hold; return; }
             if (ptr && now - ptrAt < 1600) { const r = (!seen && d.__copySeen && d.__copyEl ? d.__copyEl : d).getBoundingClientRect(), vx = ptr[0] - (r.left + r.width / 2), vy = ptr[1] - (r.top + r.height * .5), k = 2.9 / (Math.hypot(vx, vy) + 110); look(vx * k, vy * k, now); nextFix = now + R(450, 800); return; }
             const p = Math.random();
             if (p < .42) { look(R(-.25, .25), R(-.15, .2), now); nextFix = now + R(900, 2800); }   // at you
