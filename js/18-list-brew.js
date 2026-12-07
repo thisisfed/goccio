@@ -15,6 +15,8 @@
       fits = bot - top <= innerHeight - bar - bh + innerHeight * 0.6; }   /* a list only a little longer than the screen has no real top to go back to (07/12/2026) */
     m.classList.toggle("fits", fits); }); }
   addEventListener("resize", () => fitsCheck());
+  /* (07/12/2026) "Back to top when I haven't scrolled at all": checked again whenever the list changes height (a recipe opening or shutting) */
+  { let fT = 0; const sh0 = $("shelf"); if (sh0 && "ResizeObserver" in window) new ResizeObserver(() => { clearTimeout(fT); fT = setTimeout(fitsCheck, 120); }).observe(sh0); }
   function brewRow() { if (!brewIn || !state.bag) return null;
     const b = [...$("shelf").querySelectorAll("button[data-i]")].find((x) => { const r = shelf[+x.dataset.i]; return r && (state.bag.url ? r.url === state.bag.url : r.roaster === state.bag.roaster && r.name === state.bag.name); });
     return b ? b.closest(".item") : null; }
