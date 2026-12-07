@@ -31,8 +31,8 @@
            which keeps its place on the screen */
         /* (06/12/2026) "when I click Brew, the coffee scrolls up to 8 px from the horizontal menu on top, then it toggles down and shows the
            recipe, all smooth and immediate": the card glides to 8 px under the pinned tabs and grows there */
-        const tb = $("coTabs"), top0 = tb ? Math.round(parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + 8 : 8;
-        const glide = (it) => { const d = it.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) scrollTo({ top: scrollY + d, behavior: "smooth" }); };
+        const tb = $("coTabs"), topAt = () => tb ? Math.round(parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + 8 : 8;   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
+        const glide = (it) => { const d = it.getBoundingClientRect().top - topAt(); if (Math.abs(d) > 1) scrollTo({ top: scrollY + d, behavior: "smooth" }); };
         glide(here);
         const url = r && r.url, sh = $("shelf");
         const follow = () => { const cur = window.__brewHereEl; if (!cur || cur.isConnected) return; let it = null;
@@ -43,19 +43,20 @@
           /* (07/12/2026) "open the kit, scroll down, something pulls me back up": a list drawn again (a new day's coffees fetched when you come
              back to the page, a tab) snapped the card back under the tabs. Once you have scrolled yourself, the card keeps the place on the screen
              it had before the list was drawn again, so what you were reading stays under your finger */
-          mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__brewTop : top0); if (Math.abs(d) > 1) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
+          mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__brewTop : topAt()); if (Math.abs(d) > 1) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
         /* (07/12/2026) "the recipe opens, I scroll down and something pulls me back up": the card is put back in place a few times while the recipe
            grows, but never once you have touched the page, scrolled or pressed a key: from then on where the page is, is yours */
         /* (07/12/2026) "if I click roast level or any brewer or grinder, do not scroll up to the coffee name": a pick draws the list again, and the
            card used to be put back under the tabs. Where the card sits on the screen is kept as you go (one watcher for every brew), and a list
            drawn again puts it back exactly there */
-        window.__brewTop = null;
+        window.__brewTop = null; window.__brewUser = 0;   /* (07/12/2026) the page's own glide is not you: only once you touch, scroll or press a key is the card's place kept */
         if (!window.__brewKeep) { window.__brewKeep = 1; const keep = () => { const it = window.__brewHereEl; window.__brewTop = it && it.isConnected ? it.getBoundingClientRect().top : window.__brewTop; };
-          addEventListener("scroll", keep, { passive: true }); addEventListener("pointerdown", keep, { capture: true, passive: true }); addEventListener("touchstart", keep, { capture: true, passive: true }); }
+          const you = () => { window.__brewUser = 1; keep(); };
+          addEventListener("scroll", () => { if (window.__brewUser) keep(); }, { passive: true }); ["pointerdown", "touchstart", "wheel", "keydown"].forEach((ev) => addEventListener(ev, you, { capture: true, passive: true })); }
         let mine = false; const took = () => { mine = true; ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => removeEventListener(ev, took, true)); };
         setTimeout(() => ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, took, { capture: true, passive: true })), 0);
-        [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (!mine && it && it.isConnected) glide(it); }, t));
+        [150, 400, 700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (!mine && it && it.isConnected) glide(it); }, t));   /* (07/12/2026) 150 and 400: the hero above folds as the brew opens, so the first glide aims short */
         /* (06/12/2026) "if I click Start it should show the timer, now I see a different coffee": Start folds the recipe away and the card
            shrinks under the screen's top, so the page showed the next coffees. The card glides back to its place under the tabs */
         /* (06/12/2026) another tab (Map, Daily rare, a search) is another page of the list: the brew closes first, so it never hangs under the
@@ -63,7 +64,7 @@
         if (!document.__tabClose) { document.__tabClose = 1; document.addEventListener("click", (e) => { if (!window.__brewHereEl || !e.target.closest) return;
           if (e.target.closest("#coTabs button, .mp-city, .mp-list button, header.top .ask-go")) { try { closeTalk(); } catch (er) {} } }, true); }
         if (!talkEl.__startGlide) { talkEl.__startGlide = 1; talkEl.addEventListener("click", (e) => { if (!e.target.closest(".gb-pause")) return;
-          [60, 350, 800].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected && it.getBoundingClientRect().top < top0 - 1) glide(it); }, t)); }); } }
+          [60, 350, 800].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected && it.getBoundingClientRect().top < topAt() - 1) glide(it); }, t)); }); } }
       try { if (!here && !window.__brewUnder) { window.__brewUnder = { y: scrollY, pin: window.__pinCo || null, hash: location.hash, q: ($("shelfQ") || {}).value || "" };
         /* the page as it was, frozen under the chat: the recipe is still worked out on the real page, out of sight behind it */
         const y = scrollY, doc = document.documentElement.cloneNode(true);
