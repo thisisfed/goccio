@@ -435,7 +435,9 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     if (!rs.length && !cs.length && !note && !rcM.length) {
       if (q.length < 3) { el.hidden = true; return; }
       /* worked out only once typing pauses (it reads the whole list): never on each key */
-      clearTimeout(draw.nT); const q1 = inp.value; draw.nT = setTimeout(() => { if (inp.value !== q1 || document.activeElement !== inp) return; near0(); }, 280); return; }
+      clearTimeout(draw.nT); const q1 = inp.value; draw.nT = setTimeout(() => { if (inp.value !== q1 || document.activeElement !== inp) return;
+        /* (07/12/2026) a coffee no longer sold, from the archive, before "did you mean" */
+        if (window.__archiveFind) window.__archiveFind(q1).then((old) => { if (inp.value !== q1 || document.activeElement !== inp) return; if (old.length) { el.innerHTML = oldH(old, q); el.hidden = false; fitH(); } else near0(); }).catch(near0); else near0(); }, 280); return; }
     function near0() { const q = fold(inp.value.trim()), all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [], it = LANG === "it", IC = (d) => `<svg class="ah-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
       if (draw.tSrc !== all) { draw.tSrc = all; draw.terms = new Map(); for (const r of all) [r.roaster, ...String(r.origin || "").split(/\s*\/\s*/), r.variety && String(r.variety).split(",")[0], ...(Array.isArray(r.notes) ? r.notes.slice(0, 3) : [])].forEach((t) => { if (!t) return; const k = fold(String(t)); if (k.length >= 3 && k.length <= 28 && !draw.terms.has(k)) draw.terms.set(k, String(t).trim()); }); }
       const lev = (a, b) => { if (Math.abs(a.length - b.length) > 3) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let pr = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, pr + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = t; } } return d[b.length]; };
@@ -452,7 +454,17 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       + (note ? head(it ? "Sa di" : "Tastes like") + `<button type="button" class="ah ah-g ah-note" data-q="${esc(note.w)} notes">${I_NOTE}<span class="ah-t">${bold(note.w.charAt(0).toUpperCase() + note.w.slice(1), q)}</span><span class="ah-s">${note.n.toLocaleString("en-GB")} ${it ? "caffè" : "coffees"}</span></button>` : "")
       + (nA.length ? head(it ? "Caffè" : "Coffees") + nA.map((r) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(r.roaster + " " + nm(r))}">${I_CO}<span class="ah-2"><span class="ah-t">${bold(nm(r), q)}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`).join("") : "")
       + (oA.length ? head((it ? "Caffè di " : "Coffees from ") + top) + oA.map((r) => `<button type="button" class="ah ah-g" data-q="${esc(r.roaster + " " + nm(r))}">${I_CO}<span class="ah-t">${esc(nm(r))}</span></button>`).join("") : "");
-    el.hidden = false; fitH(); };
+    el.hidden = false; fitH();
+    /* (07/12/2026) "people type a coffee they have that isn't online any more": with few coffees on sale by that name, the archive's under them */
+    if (nA.length < 3 && q.length >= 3 && window.__archiveFind) { const q1 = inp.value; clearTimeout(draw.oT); draw.oT = setTimeout(() => window.__archiveFind(q1).then((old) => {
+      if (inp.value !== q1 || el.hidden) return; const seenO = new Set(cs.map((r) => (r.roaster + "|" + nm(r)).toLowerCase())); old = old.filter((x) => !seenO.has((x.roaster + "|" + x.name).toLowerCase()));
+      if (old.length) { el.insertAdjacentHTML("beforeend", oldH(old.slice(0, Math.max(2, 8 - el.querySelectorAll(".ah").length)), q)); fitH(); } }).catch(() => {}), 160); } };
+  /* the archive's coffees in the hints: name, then its roaster and the day it was last sold. A tap opens its recipe */
+  let OLD = [];
+  const oldH = (list, q) => { const it = LANG === "it"; OLD = list; const I_OLD = `<svg class="ah-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11v2h-11z"/><path d="M3.5 6.5v7h9v-7M6.5 9h3"/></svg>`;
+    return `<div class="ah-h">${it ? "Non più in vendita" : "No longer sold"}</div>` + list.map((x, i) => { const d = window.__archiveUntil ? window.__archiveUntil(x) : "";
+      const sub = x.roaster + (d ? (it ? `, in vendita fino al ${d}` : `, sold until ${d}`) : "") + (x.earlier ? (it ? " (lotto precedente)" : " (an earlier lot)") : "");
+      return `<button type="button" class="ah ah-g ah-co ah-old" data-arch="${i}">${I_OLD}<span class="ah-2"><span class="ah-t">${bold(x.name, q)}</span><span class="ah-r">${esc(sub)}</span></span></button>`; }).join(""); };
   // (06/12/2026) "hints in the chat while I type, like on the home page": the same finder, for the chat's box
   window.__coHints = (raw, max) => { const q = fold(String(raw || "").trim()), all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
     if (q.length < 2 || !all.length || /^[\d\s.,:gml°cx×-]+$/i.test(q)) return []; nmFill(all); const nm = (r) => nmC.get(r) ?? r.name;
@@ -470,7 +482,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const vv = window.visualViewport, kb = vv ? vv.offsetTop + vv.height : Infinity, lim = Math.min(ft, kb);
     const top = el.getBoundingClientRect().top; el.style.maxHeight = isFinite(lim) ? Math.max(86, Math.floor(lim - 8 - top)) + "px" : ""; };
   addEventListener("resize", fitH); if (window.visualViewport) visualViewport.addEventListener("resize", fitH);
-  const go = (b) => { if (b.classList.contains("ah-ro") && typeof window.openRoaster === "function") { /* (07/12/2026) "a roastery hint shows the roastery's page" */
+  const go = (b) => { if (b.dataset.arch != null && OLD[+b.dataset.arch] && window.__archiveOpen) { const x = OLD[+b.dataset.arch]; el.hidden = true; inp.blur(); window.__archiveOpen(x); return; }   /* (07/12/2026) a coffee no longer sold: its recipe */
+    if (b.classList.contains("ah-ro") && typeof window.openRoaster === "function") { /* (07/12/2026) "a roastery hint shows the roastery's page" */
       el.hidden = true; inp.value = ""; inp.blur(); try { const sq0 = document.getElementById("shelfQ"); if (sq0 && sq0.value) { sq0.value = ""; sq0.dispatchEvent(new Event("input")); } } catch (e) {}
       window.openRoaster(b.dataset.q); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([b.dataset.q, ...rc.filter((t) => t !== b.dataset.q)].slice(0, 10))); } catch (e) {} return; }
     inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur();

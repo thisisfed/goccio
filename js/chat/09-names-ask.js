@@ -42,6 +42,13 @@
       const qn = norm(q.replace(/\b(today'?s|this|the|latest|new|fresh) drops?\b/gi, " ")),   /* "today's drop" means the new coffees, not Drop Coffee */ ro = findRoaster(qn); if (!ro && /^(how (do|can|should) i|how to|why)\b/i.test(q)) return false; const brewName = (BREW_ASK.test(q) && !/^(how|why|what|which|can i|should i)\b/i.test(q) && !/\b(latte|espresso|cappuccino|flat white|mocha|cortado|americano|macchiato|lungo|ristretto|iced|cold brew|tea|matcha|chai|something|anything|a coffee|some coffee|a cup|a drink|a cocktail)\b/i.test(q)) || (ctx && ctx.t === "brewwhich"); if (!ro && !brewName && !/\b(taste|tastes|tasting|flavou?rs?|notes|like|price|cost|costs|how much is|sa di|sapore|gusto|note|costa|prezzo)\b/i.test(q)) return false;
       const cs = findCoffees(qn, ro);
       const mine = ro ? cs.filter((r) => r.roaster === ro.name) : cs;
+      /* (07/12/2026) nothing on sale by that name, but the archive has it: say so, and it brews as it was */
+      if (!mine.length && window.__archiveCached && !/\b(where|based|located|dove|sede)\b/i.test(q)) { const old = window.__archiveCached(q).filter((x) => !ro || x.roaster === ro.name);
+        if (old.length) { const r = old[0], d = window.__archiveUntil ? window.__archiveUntil(r) : ""; lastCo = { r, at: Date.now() };
+          if (BREW_ASK.test(q) && !/^(how|what|which|best|recipe|ricetta|come)\b/i.test(q.trim())) { ctx = null; gbStart(r, null, q); return true; }
+          say(T(`${shownName(r)} from ${roasteryName(r.roaster)} isn't sold any more${d ? " (last on their shop " + d + ")" : ""}, but I kept its details${[r.origin, r.process].filter(Boolean).length ? ": " + andList([r.origin, r.process].filter(Boolean).map(String)) : ""}.`,
+            `${shownName(r)} di ${roasteryName(r.roaster)} non è più in vendita${d ? " (l'ultima volta sul loro sito il " + d + ")" : ""}, ma ho tenuto i suoi dati${[r.origin, r.process].filter(Boolean).length ? ": " + andList([r.origin, r.process].filter(Boolean).map(String)) : ""}.`),
+            [{ t: T("Brew it", "Preparalo"), f: () => { ctx = null; gbStart(r, null, q); } }], happy); return true; } }
       const asksWhere = /\b(where|based|located|from where|which city|dove|sede|si trova)\b/i.test(q) && !mine.length;
       { const og = ro && !asksWhere ? ORIGINS.find(([re]) => re.test(q)) : null;   // a roaster and an origin: "Any Kenyans from La Cabra?" (27/11/2026)
         if (og) { const hit = ro.list.filter((r) => og[0].test(String(r.origin || ""))).sort((a, b) => notesOf(b).length - notesOf(a).length), n = ro.list.length;
