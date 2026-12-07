@@ -339,7 +339,7 @@
         const hands = () => { const x = $("gT").textContent.trim(), h = /h$/.test(x) ? parseFloat(x) * 3600 : x.split(":").reduce((a, v) => a * 60 + Number(v), 0);
           const svg = el.querySelector(".doodle"); if (!svg || !isFinite(h)) return;
           hs = fwd(hs, h * 6); hm = fwd(hm, h / 10); svg.style.setProperty("--s", hs + "deg"); svg.style.setProperty("--m", hm + "deg"); };
-        const LAP = [["AeroPress", "3:00"], ["Origami", "2:40"], ["Kalita Wave", "3:30"], ["Clever Dripper", "4:00"], ["Chemex", "4:30"], ["Bialetti Moka Express", "5:00"], ["French Press", "12:00"], ["Cold brew", "18 h"]];
+        const LAP = [["AeroPress", "3:00"], ["Origami", "2:40"], ["Kalita Wave", "3:30"], ["Clever Dripper", "4:00"], ["Chemex", "4:30"], ["Bialetti Moka Express", "5:00"], ["French Press", "12:00"], ["Cold Brew", "18 h"]];
         const step = (t) => { const b = Math.min(1, Math.max(0, (t - t0 - 250) / 1300)), e = 1 - Math.pow(1 - b, 3);
           if (!el.classList.contains("on")) return;
           if (b < 1) { $("gT").textContent = mm(Math.round(T * e)); hands(); requestAnimationFrame(step); return; }

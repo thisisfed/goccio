@@ -36,7 +36,7 @@
     const r = recipe; if (!r) return;
     const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const now = new Date(), a = new Date(now.getTime() + 12 * 3600e3), b = new Date(now.getTime() + 18 * 3600e3);
-    const title = tr("Strain the cold brew"), what = coffeeTitle(state, r);
+    const title = tr("Strain the Cold Brew"), what = coffeeTitle(state, r);
     const esc2 = (t) => String(t).replace(/[\\;,]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Goccio//Cold brew//EN", "BEGIN:VEVENT",
       `UID:${now.getTime()}-cold@goccio.co.uk`, `DTSTAMP:${z(now)}`, `DTSTART:${z(a)}`, `DTEND:${z(b)}`,
