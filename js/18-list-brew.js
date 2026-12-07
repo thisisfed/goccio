@@ -156,6 +156,8 @@
   document.addEventListener("click", (e) => { try { if (!e.target.closest) return;
     const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r, #gdTalk")) return;   /* (06/12/2026) "if I click Hario V60, C40 nothing happens": a tap in a brew inside the card is the brew's, never the card's */
     if (e.target.closest(".c-buy")) return;   /* (07/12/2026) the price on the card is a link to the shop */
+    /* (07/12/2026) with no Close pill under an open coffee, a tap on its top (the arrow, the tags, the name) closes its recipe */
+    if (card.classList.contains("it-brewing") && !e.target.closest("a")) { const x = card.querySelector(".r > .btn.it-x, .r > .btn[data-i]"); if (x) { e.preventDefault(); e.stopPropagation(); x.click(); /* (07/12/2026) "closing a recipe doesn't really close it": the card folds back too */ const fold = () => { if (!card.classList.contains("it-brewing")) card.classList.remove("it-open"); }; fold(); setTimeout(fold, 60); setTimeout(fold, 400); return; } }
     const open = card.classList.contains("it-open") && !card._shut; if (open && e.target.closest("a, button")) return;
     /* (07/12/2026) "when you click Recipe, open the recipe straight away": a folded card opens its recipe (Save and the price are with it there),
        not a row of Save, Buy and Brew to tap Brew from; the roaster's name still goes to the roaster */
@@ -248,3 +250,8 @@
         const r = t.getBoundingClientRect(), y = r.top + (t._push || 0); if (y <= top0 + 1) push = Math.min(low + 8, Math.max(0, low - m.getBoundingClientRect().top)); }   /* (05/12/2026) "goes too far: make it go when exactly on top of Load more": it moves from the moment they touch, no sooner, no further than out of sight */
       if (push !== (t._push || 0)) { t._push = push; stuck.forEach((x) => { x.style.translate = push ? `0 ${-push}px` : ""; }); } };
     /* (06/12/2026) the browser does this now, fluidly (css/14-old-look.css: the shelf ends at Load more) */ void run; })();
+
+/* (07/12/2026) a coffee whose recipe closes for any reason (Stop, Done, another coffee opened) folds back to its card */
+(() => { const sh = document.getElementById("shelf"); if (!sh) return;
+  new MutationObserver((ms) => { for (const m of ms) { const el = m.target; if (m.attributeName === "class" && el.matches && el.matches("#shelf > .item") && m.oldValue && /\bit-brewing\b/.test(m.oldValue) && !el.classList.contains("it-brewing")) el.classList.remove("it-open"); } })
+    .observe(sh, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true }); })();
