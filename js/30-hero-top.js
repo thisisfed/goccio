@@ -323,7 +323,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
         const g = bd, bx = document.getElementById("heroDrop"), sv = bx.querySelector("svg"); H.style.setProperty("--mh-dy", "0px");
         // the room under his drawing inside his box (his body outline, not the group: the light around him reaches past it), read once with the float stopped (the float lifts the drawing, never the box)
         if (dropK == null) { const a0 = sv.style.animation; sv.style.animation = "none"; const br0 = bx.getBoundingClientRect(); if (br0.height) dropK = (br0.bottom - g.getBoundingClientRect().bottom) / br0.height; sv.style.animation = a0; }
-        const br = bx.getBoundingClientRect(), nat = br.bottom - (dropK || 0) * br.height, want = Math.round(top - 9.5 - nat);   // 8 px at the low point of his float (the squash adds a pixel or two)
+        const br = bx.getBoundingClientRect(), nat = br.bottom - (dropK || 0) * br.height, want = Math.round(top - 9.5 - nat - ((document.querySelector(".wm-tagline") || {}).offsetHeight || 0) - 8);   /* (07/12/2026) the line now sits between him and the bar, 8 px each side */   // 8 px at the low point of his float (the squash adds a pixel or two)
         mhDy = Math.max(-320, Math.min(200, want)); H.style.setProperty("--mh-dy", mhDy + "px"); } }
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   // (07/12/2026) "search results 8 px from the top bar" and "the line 8 px from the bar's bottom line": both measured from the bar as drawn,
@@ -575,3 +575,14 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
 (() => { const b = document.getElementById("askBack"), inp = document.getElementById("askIn"); if (!b || !inp) return;
   b.addEventListener("pointerdown", (e) => e.preventDefault());
   b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); window.__hintPress = 0; inp.blur(); }); })();
+/* (07/12/2026) "show the living catalogue on the home page": under the bar, how many coffees came in on the last day the scan ran and from how
+   many roasters ("212 new today from 96 roasters"); a tap opens New this week */
+(() => { const el = document.getElementById("wmToday"); if (!el) return; const it = () => LANG === "it";
+  const put = () => { const sh = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : []; if (sh.length < 1000) return false;
+    const d = (k) => { const c = new Date(); c.setDate(c.getDate() - k); return `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, "0")}-${String(c.getDate()).padStart(2, "0")}`; };
+    let day = null, k = 0; for (; k < 7; k++) { if (sh.some((r) => r.found === d(k))) { day = d(k); break; } } if (!day) return true;
+    const rs = sh.filter((r) => r.found === day), ro = new Set(rs.map((r) => r.roaster)).size, n = rs.length.toLocaleString(it() ? "it-IT" : "en-GB", { useGrouping: "always" });
+    const when = k === 0 ? (it() ? "oggi" : "today") : k === 1 ? (it() ? "ieri" : "yesterday") : `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(2, 4)}`;
+    el.textContent = it() ? `${n} nuovi ${when} da ${ro} torrefazioni` : `${n} new ${k > 1 ? "on " : ""}${when} from ${ro} roasters`; el.hidden = false; return true; };
+  const wait = (n) => { if (!put() && n < 60) setTimeout(() => wait(n + 1), 500); }; wait(0);
+  el.addEventListener("click", (e) => { e.preventDefault(); const w = document.getElementById("footWeek"); if (w) w.click(); }); })();
