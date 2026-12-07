@@ -195,7 +195,7 @@
      origin named, scored on what makes a coffee worth trying (a rare variety or process, the roaster's own recipe, a fair price, concrete notes).
      The same pick all day for everyone, changing with the date */
   const SEASON_Q = /^(?:christmas|xmas|natale|natalizi[oe])$/i, SEASON_NAME = XMAS_RX;
-  const DROP_Q = /^(?:rare find|rarit[aà]|daily rare|raro del giorno|rare|rari|raro|reserve™?|riserva™?|assaggio™?|goccio'?s drop|drop|goccia|la goccia di goccio)$/i;   /* the daily pick, the rarest coffee on the list: Rare (Rari in Italian) since 04/12/2026, Reserve™ before; the old words still find it */
+  const DROP_Q = /^(?:rare today|raro di oggi|rare find|rarit[aà]|daily rare|raro del giorno|rare|rari|raro|reserve™?|riserva™?|assaggio™?|goccio'?s drop|drop|goccia|la goccia di goccio)$/i;   /* the daily pick, the rarest coffee on the list: Rare (Rari in Italian) since 04/12/2026, Reserve™ before; the old words still find it */
   let dropCache = null;
   const goccioDrop = () => { const t = new Date(), day = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     if (dropCache && dropCache.day === day && dropCache.n === shelf.length) return dropCache;

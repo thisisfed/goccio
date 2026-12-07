@@ -381,7 +381,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       if (rare && fy && rare === fy) fy = null;
       const row = (r, ic, qq) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(qq)}">${ic}<span class="ah-2"><span class="ah-t">${esc(nmE(r))}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`;
       const top = (fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div>` + row(fy, IC0('<path d="M8 2.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>'), fy.roaster + " " + nmE(fy)) : "")
-        + (rare ? `<div class="ah-h">${it0 ? "Raro di oggi" : "Rare today"}</div>` + row(rare, IC0('<path d="M4.5 2.5h7L14 6l-6 7.5L2 6z"/><path d="M2 6h12M6.5 2.5 5.5 6 8 13.5 10.5 6l-1-3.5"/>'), it0 ? "raro" : "rare") : "");
+        + (rare ? `<div class="ah-h">${it0 ? "Raro di oggi" : "Rare today"}</div>` + row(rare, IC0('<path d="M4.5 2.5h7L14 6l-6 7.5L2 6z"/><path d="M2 6h12M6.5 2.5 5.5 6 8 13.5 10.5 6l-1-3.5"/>'), it0 ? "Raro di oggi" : "Rare today") : "");
       /* (07/12/2026) "like Google, a longer list, so there is every reason to search and none to tap away": searches to try fill the rest */
       const TRY = it0 ? ["Fruttato, sotto £15", "Floreale ed etiope", "Gesha", "Naturale dall'Etiopia", "Decaffeinato", "Torrefatto a Londra", "Anaerobico", "Cioccolatoso e nocciolato", "Kenya lavato", "Novità della settimana"]
         : ["Fruity, under £15", "Floral and Ethiopian", "Gesha", "Natural Ethiopia", "Decaf", "Roasted in London", "Anaerobic", "Chocolatey and nutty", "Washed Kenya", "New this week"];
