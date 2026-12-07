@@ -42,3 +42,8 @@
     const put = () => { document.querySelectorAll("#shelf .gd-brew .gp-setup").forEach((s) => { const t = line(); let p = s.previousElementSibling && s.previousElementSibling.classList.contains("gp-why") ? s.previousElementSibling : null;
         if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement("div"); p.className = "gp-r gp-why"; s.before(p); } if (p.textContent !== t) p.textContent = t; }); };
     new MutationObserver(() => { clearTimeout(put.t); put.t = setTimeout(put, 60); }).observe(document.getElementById("shelves") || document.body, { childList: true, subtree: true }); }
+  // (07/12/2026) "is the pinch zoom fixable, else block it": the home page is pinned pieces (the bar, the lines, the links) round Goccio, and a pinch
+  // grew them apart. On the home page only, a pinch does nothing; the results and every other page still zoom, for anyone who needs it
+  { const H = document.documentElement, home = () => H.classList.contains("mini-home") && !H.classList.contains("gd-open");
+    ["gesturestart", "gesturechange"].forEach((ev) => document.addEventListener(ev, (e) => { if (home()) e.preventDefault(); }, { passive: false }));
+    document.addEventListener("touchmove", (e) => { if (home() && e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false }); }
