@@ -194,10 +194,6 @@
     const gn = sc[6] && sc[6].querySelector(".stat-n"); if (gn && gn.firstChild) gn.firstChild.textContent = "Hai ";
     if (sc[7]) sc[7].innerHTML = W(["Versa.", "Assaggia.", "Correggi.", "Ci"]) + ` <span class="w hw" style="--i:4">sei.&nbsp;${hDone}</span>`;
     const h1 = document.getElementById("h1"); if (h1) h1.innerHTML = `Caffè nuovi. <span class="serif">La ricetta per ogni busta.</span>`;
-    const li = document.getElementById("litext");
-    if (li) {
-      li.innerHTML = `<span class="outro-end on">Prepara qualcosa di buono.</span>`;
-    }
     const ATTRS = ["placeholder", "aria-label", "title"];
     const trAttrs = (el) => ATTRS.forEach((a) => { const v = el.getAttribute && el.getAttribute(a); if (v) { const x = tr(v); if (x !== v) el.setAttribute(a, x); } });
     /* (03/12/2026) a note in a list that is otherwise left as written (the sources' titles and authors) is translated when marked .i18n:
