@@ -1,0 +1,51 @@
+name: Learn shop cues
+
+# (07/12/2026) Federico: "Pass all the knowledge to free scanner". Where each shop writes its notes, learned from the pages Claude read
+# (scripts/learn_cues.py, data/notes_cues.json in the private repo), measured before and after on the half of the pages it did not learn from
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * 1"   # Mondays: new shops, and shops whose pages changed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learn-cues
+  cancel-in-progress: false
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Before (the free scanner as it is, on the pages the cues are not learned from)
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          mkdir -p /tmp/keep && cp data/scan_vs_ai.json /tmp/keep/ 2>/dev/null || true
+          mv data/notes_cues.json /tmp/keep/notes_cues.json 2>/dev/null || true
+          HOLDOUT=1 SEED=341 python3 scripts/scan_vs_ai.py 300 | head -n 20
+      - name: Learn
+        run: |
+          [ -f /tmp/keep/notes_cues.json ] && cp /tmp/keep/notes_cues.json data/ || true
+          python3 scripts/learn_cues.py
+      - name: After (same pages)
+        run: |
+          HOLDOUT=1 SEED=341 python3 scripts/scan_vs_ai.py 300 | head -n 20
+          cp /tmp/keep/scan_vs_ai.json data/ 2>/dev/null || true   # the daily measure keeps its own history
+      - name: Save the private files
+        if: success()
+        uses: ./.github/actions/private-save
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          files: "notes_cues.json"
+          message: "Shop cues learned from Claude"
