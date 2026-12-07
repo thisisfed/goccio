@@ -23,7 +23,10 @@ runs:
         rm -rf .psave && git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/thisisfed/goccio-private.git" .psave
         cd .psave && git config user.name "v60-scan-bot" && git config user.email "v60-scan-bot@users.noreply.github.com" && mkdir -p data
         for i in 1 2 3 4 5 6; do
-          for f in $FILES; do [ -f "../data/$f" ] && cp "../data/$f" "data/$f"; done
+          # (07/12/2026) a *_seen.json list from several machines at once is joined, not overwritten (each keeps the later date per shop)
+          for f in $FILES; do [ -f "../data/$f" ] || continue
+            case "$f" in *_seen.json) if [ -f "data/$f" ]; then python3 -c "import json,sys;a=json.load(open(sys.argv[1]));b=json.load(open(sys.argv[2]));[a.__setitem__(k,max(v,a.get(k,v))) for k,v in b.items()];open(sys.argv[1],'w').write(json.dumps(dict(sorted(a.items())),indent=0)+chr(10))" "data/$f" "../data/$f"; else cp "../data/$f" "data/$f"; fi;;
+              *) cp "../data/$f" "data/$f";; esac; done
           git add data
           if git diff --cached --quiet; then echo "Private data: nothing new"; break; fi
           git commit -qm "$MSG"
