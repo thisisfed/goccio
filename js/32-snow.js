@@ -31,3 +31,14 @@
       if (on && j.nextElementSibling !== g) { if (!home) home = { p: j.parentNode, n: j.nextSibling }; g.parentNode.insertBefore(j, g); }
       else if (!on && home && j.parentNode !== home.p) { home.p.insertBefore(j, home.n && home.n.parentNode === home.p ? home.n : null); } };
     setInterval(place, 300); place(); }
+  // (07/12/2026) "a one-line reason on each recipe": over the kettle note, why these numbers in a line, from the reasons the recipe was built on
+  // ("Washed coffee: 98 °C and a medium grind, to come out sweet, not sour."); the full story stays behind Why this recipe
+  { const line = () => { const w = window.__gbWhy; if (!Array.isArray(w) || !w.length) return "";
+      const it = LANG === "it", fit = w.find((x) => /best fit for an? (\w[\w -]*?) coffee|adatt[ao] a un caffè (\w+)/i.test(x)), g = w.find((x) => /^(Grind|Macinatura):/i.test(x)), h = w.find((x) => /^(Water at|Acqua a) \d+/i.test(x));
+      const kind = fit && (fit.match(/best fit for an? ([\w -]+?) coffee/i) || [])[1], gw = g && (g.match(/\((\w+)[,)]/) || [])[1], deg = h && (h.match(/(\d+)\s*°C/) || [])[1];
+      if (!deg || !gw) return ""; const aim = h && (h.match(/to come out ([^;.,]+(?:, not [^;.,]+)?)/i) || [])[1];
+      const K = kind ? kind.charAt(0).toUpperCase() + kind.slice(1) + " coffee" : "This coffee";
+      return it ? "" : `${K}: ${deg} °C and a ${gw} grind${aim ? `, to come out ${aim}` : ""}.`; };
+    const put = () => { document.querySelectorAll("#shelf .gd-brew .gp-setup").forEach((s) => { const t = line(); let p = s.previousElementSibling && s.previousElementSibling.classList.contains("gp-why") ? s.previousElementSibling : null;
+        if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement("div"); p.className = "gp-r gp-why"; s.before(p); } if (p.textContent !== t) p.textContent = t; }); };
+    new MutationObserver(() => { clearTimeout(put.t); put.t = setTimeout(put, 60); }).observe(document.getElementById("shelves") || document.body, { childList: true, subtree: true }); }
