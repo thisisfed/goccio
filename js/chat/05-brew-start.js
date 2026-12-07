@@ -42,7 +42,11 @@
             try { closeTalk(); } catch (e) {} if (window.__brewHereEl === cur) { window.__brewHereEl = null; document.documentElement.classList.remove("brew-here"); try { home.appendChild(talkEl); } catch (e) {} } return; }
           mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) scrollBy(0, d); };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
-        [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected) glide(it); }, t));
+        /* (07/12/2026) "the recipe opens, I scroll down and something pulls me back up": the card is put back in place a few times while the recipe
+           grows, but never once you have touched the page, scrolled or pressed a key: from then on where the page is, is yours */
+        let mine = false; const took = () => { mine = true; ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => removeEventListener(ev, took, true)); };
+        setTimeout(() => ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, took, { capture: true, passive: true })), 0);
+        [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (!mine && it && it.isConnected) glide(it); }, t));
         /* (06/12/2026) "if I click Start it should show the timer, now I see a different coffee": Start folds the recipe away and the card
            shrinks under the screen's top, so the page showed the next coffees. The card glides back to its place under the tabs */
         /* (06/12/2026) another tab (Map, Daily rare, a search) is another page of the list: the brew closes first, so it never hangs under the
