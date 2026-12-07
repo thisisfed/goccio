@@ -121,6 +121,8 @@ jobs:
           COFFEE_AUDIT_OUT=/tmp/coffee_audit.json python scripts/coffee_audit.py /tmp/site || { echo "::error::A coffee's recipe is broken (see above): not publishing"; exit 1; }
           # safety net 2: the folder about to go live must hold the whole site (page, Italian page, data, coffee pages, sitemap)
           python scripts/check_build.py /tmp/site
+          # (07/12/2026) IndexNow: which addresses are new, changed or gone against the live sitemaps, sent once the site is live
+          python scripts/indexnow.py /tmp/site || echo "IndexNow list skipped this time"
           node scripts/check_js.js /tmp/site/index.html /tmp/site/it/index.html
           for f in /tmp/site/assets/*.js /tmp/site/lib/*.js; do [ -f "$f" ] && node --check "$f"; done   # the page's code, split out into files
           # the listing form files requests as issues with this token (Settings > Secrets > Actions). It's checked first: it makes the
@@ -135,6 +137,7 @@ jobs:
           if [ -n "$LISTING_TOKEN" ]; then printf 'goccio-scanfix:%s' "$LISTING_TOKEN" | sha256sum | cut -c1-40 | tr -d '\n' | npx --yes wrangler@4 pages secret put SCANFIX_KEY --project-name=v60 >/dev/null 2>&1 && echo "Scan corrections key set" || echo "Couldn't set the scan corrections key"; fi
           cd /tmp/site
           npx --yes wrangler@4 pages deploy . --project-name=v60 --branch=main --commit-dirty=true
+          cd "$GITHUB_WORKSPACE" && python scripts/indexnow.py --send || echo "IndexNow not sent this time"   # never fails a publish
       # (03/12/2026) each shop's roaster page addresses, kept so a renamed roaster's old address still leads to its page
       # (scripts/pages.py writes data/roaster_slugs.json and pd/_moved.json; the history lives in the private repo, never on the site)
       - uses: ./.github/actions/private-save
