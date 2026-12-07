@@ -1,0 +1,24 @@
+  // (07/12/2026) "If I search Christmas make it snow on the results, from the bottom of the search bar to the bottom of the screen"
+  { const H = document.documentElement, RX = /\b(christmas|xmas|natale|natalizi[oa]?|jul(e|ekaffe)?|noel|navidad|weihnacht\w*)\b/i;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cv = null, ctx = null, flakes = [], raf = 0, on = false, top = 0;
+    const q = () => ((document.getElementById("shelfQ") || {}).value || "").trim();
+    const dark = () => H.dataset.theme === "dark" || (H.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    const size = () => { const b = document.getElementById("askIn"), r = b && b.getBoundingClientRect(); top = r && r.height ? Math.max(0, Math.round(r.bottom)) : 0;
+      const d = devicePixelRatio || 1, w = innerWidth, h = Math.max(0, innerHeight - top);
+      cv.style.top = top + "px"; cv.style.height = h + "px"; cv.style.width = w + "px"; cv.width = Math.round(w * d); cv.height = Math.round(h * d); ctx.setTransform(d, 0, 0, d, 0, 0); return [w, h]; };
+    const make = (w, h, y) => ({ x: Math.random() * w, y: y == null ? Math.random() * h : y, r: .8 + Math.random() * 2.2, v: 18 + Math.random() * 34, s: Math.random() * 6.28, a: .35 + Math.random() * .55 });
+    let last = 0, W = 0, Hh = 0;
+    const tick = (t) => { if (!on) return; const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+      const b = document.getElementById("askIn"), r = b && b.getBoundingClientRect(); if (r && Math.abs(Math.round(r.bottom) - top) > 1) [W, Hh] = size();
+      ctx.clearRect(0, 0, W, Hh); const col = dark() ? "255,255,255" : "150,143,132";
+      for (const f of flakes) { f.y += f.v * dt; f.s += dt * .9; f.x += Math.sin(f.s) * .35;
+        if (f.y > Hh + 4) Object.assign(f, make(W, Hh, -4)); ctx.beginPath(); ctx.fillStyle = `rgba(${col},${f.a})`; ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); }
+      raf = requestAnimationFrame(tick); };
+    const start = () => { if (on) return; on = true; if (!cv) { cv = document.createElement("canvas"); cv.className = "xmas-snow"; cv.setAttribute("aria-hidden", "true");
+        cv.style.cssText = "position:fixed;left:0;z-index:900;pointer-events:none;opacity:0;transition:opacity .6s ease"; document.body.appendChild(cv); ctx = cv.getContext("2d"); }
+      [W, Hh] = size(); const n = Math.round(Math.min(140, W * Hh / 5200) * (still ? .4 : 1)); flakes = Array.from({ length: n }, () => make(W, Hh));
+      if (still) flakes.forEach((f) => { f.v *= .25; }); requestAnimationFrame(() => { cv.style.opacity = "1"; }); last = 0; raf = requestAnimationFrame(tick); };
+    const stop = () => { if (!on) return; on = false; cancelAnimationFrame(raf); if (cv) { cv.style.opacity = "0"; setTimeout(() => { if (!on && ctx) ctx.clearRect(0, 0, cv.width, cv.height); }, 650); } };
+    const check = () => { const want = H.classList.contains("has-q") && !H.classList.contains("mini-home") && RX.test(q()); if (want) start(); else stop(); };
+    setInterval(check, 400); addEventListener("resize", () => { if (on) [W, Hh] = size(); }); }
