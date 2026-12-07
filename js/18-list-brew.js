@@ -12,7 +12,7 @@
     let fits = false;
     if (end) { const sec = $("shelf").closest("section") || $("shelf"), top = sec.getBoundingClientRect().top, bot = $("shelf").getBoundingClientRect().bottom;
       const bar = (document.querySelector(".top") || {}).offsetHeight || 49, bn = document.querySelector(".botnav"), bh = bn && !document.documentElement.classList.contains("nav-off") ? bn.offsetHeight : 0;
-      fits = bot - top <= innerHeight - bar - bh; }
+      fits = bot - top <= innerHeight - bar - bh + innerHeight * 0.6; }   /* a list only a little longer than the screen has no real top to go back to (07/12/2026) */
     m.classList.toggle("fits", fits); }); }
   addEventListener("resize", () => fitsCheck());
   function brewRow() { if (!brewIn || !state.bag) return null;

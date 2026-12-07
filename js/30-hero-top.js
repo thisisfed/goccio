@@ -482,11 +482,15 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   document.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest(".ask-hints")) window.__hintPress = Date.now(); }, { passive: true, capture: true });
   // (07/12/2026) "the way up is perfect, the way down not": the bar slid down while the phone's keyboard was still closing (the screen still
   // short, the page nudged), so it overshot and came back. Now it waits at the top until the keyboard has gone, then glides down once
-  const down = () => { if (document.activeElement === inp || !H.classList.contains("mh-typing")) return; scrollTo(0, 0); window.__mhMove = performance.now(); H.classList.remove("mh-typing"); };
+  // (07/12/2026) "an annoying delay in the box going back": it waited for the keyboard to finish closing, and on a phone that was only known
+  // late (most of a second). Now, when the page has not been nudged (the usual case, the box being at the top), it glides down at once,
+  // alongside the keyboard, as it does on the way up; the page is held still while it glides. Only a nudged page still waits, and briefly
+  const down = () => { if (document.activeElement === inp || !H.classList.contains("mh-typing")) return; scrollTo(0, 0); window.__mhMove = performance.now(); H.classList.remove("mh-typing");
+    const t0 = performance.now(), hold = () => { if (H.classList.contains("mh-typing") || !H.classList.contains("mini-home")) return; if (scrollY) scrollTo(0, 0); if (performance.now() - t0 < 700) requestAnimationFrame(hold); }; requestAnimationFrame(hold); };
   const off = () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; if (document.activeElement === inp || !H.classList.contains("mh-typing")) return;
-    const vv = window.visualViewport; if (!vv) return down(); const t0 = performance.now();
-    const wait = () => { if (document.activeElement === inp) return; const shut = vv.height >= innerHeight - 2 && !vv.offsetTop; if (shut || performance.now() - t0 > 650) { requestAnimationFrame(down); return; } requestAnimationFrame(wait); };
-    wait(); }, 60);
+    const vv = window.visualViewport; if (!vv || (!vv.offsetTop && !scrollY)) return down(); const t0 = performance.now();
+    const wait = () => { if (document.activeElement === inp) return; if (!vv.offsetTop || performance.now() - t0 > 300) { requestAnimationFrame(down); return; } requestAnimationFrame(wait); };
+    wait(); }, 30);
   inp.addEventListener("focus", on); inp.addEventListener("blur", off);
   // (07/12/2026) "the move to the top is still not right": the phone scrolled the page to keep the box above its keyboard while the bar was
   // also gliding up, two moves at once. Now the glide starts at the touch itself, before the keyboard, so the box is already on its way to
