@@ -320,8 +320,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       if (wmE && bd) { const fs = parseFloat(getComputedStyle(wmE).fontSize) || 0, lt = wmE.getBoundingClientRect().top + fs * .17, off = lt - 4 - bd.getBoundingClientRect().bottom;
         // measured on his box, which does not bob (his drawing does): the room under his drawing inside the box is read once, as a share of it
         // (06/12/2026) he no longer floats on the home page, so his drawing is measured as it is: it ends 8 px over the bar
-        const g = document.querySelector("#heroDrop .ag-b") || bd, bx = document.getElementById("heroDrop"), sv = bx.querySelector("svg"); H.style.setProperty("--mh-dy", "0px");
-        // the room under his drawing inside his box, read once with the float stopped (the float lifts the drawing, never the box)
+        const g = bd, bx = document.getElementById("heroDrop"), sv = bx.querySelector("svg"); H.style.setProperty("--mh-dy", "0px");
+        // the room under his drawing inside his box (his body outline, not the group: the light around him reaches past it), read once with the float stopped (the float lifts the drawing, never the box)
         if (dropK == null) { const a0 = sv.style.animation; sv.style.animation = "none"; const br0 = bx.getBoundingClientRect(); if (br0.height) dropK = (br0.bottom - g.getBoundingClientRect().bottom) / br0.height; sv.style.animation = a0; }
         const br = bx.getBoundingClientRect(), nat = br.bottom - (dropK || 0) * br.height, want = Math.round(top - 9.5 - nat);   // 8 px at the low point of his float (the squash adds a pixel or two)
         mhDy = Math.max(-320, Math.min(200, want)); H.style.setProperty("--mh-dy", mhDy + "px"); } }
@@ -370,9 +370,20 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
     if (!document.documentElement.classList.contains("mini-home") && !document.documentElement.classList.contains("has-q")) { el.hidden = true; return; }   /* (07/12/2026) the hints on the results page too, typing again after x */
     // (06/12/2026) "remember what I searched": with the box empty, the last searches, each with an x to forget it
-    if (!q) { const rc = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && t.trim() && !/^(?:new )?this week$|^questa settimana$/i.test(t.trim())).slice(0, 10);
-      if (!rc.length) { el.hidden = true; return; }
-      el.innerHTML = rc.map((t) => `<button type="button" class="ah ah-rc" data-q="${esc(t)}"><svg class="ah-clock ah-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.8V8l2.2 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ah-t">${esc(t)}</span><span class="ah-x" role="button" data-forget="${esc(t)}" aria-label="Forget this search"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>`).join("");
+    if (!q) { const rc = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && t.trim() && !/^(?:new )?this week$|^questa settimana$/i.test(t.trim())).slice(0, 6);
+      /* (07/12/2026) "add For you and Rare": with the box empty, today's rare pick and (once it knows your taste) your top pick sit over your
+         searches, each a coffee with its roaster under it, in the same rows and pictograms as the typed hints */
+      const it0 = LANG === "it", IC0 = (d) => `<svg class="ah-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      const nmE = (r) => { try { return (typeof shownName === "function" && shownName(r)) || r.name; } catch (e) { return r.name; } };
+      let fy = null, rare = null;
+      try { if (typeof fyReady === "function" && fyReady() && typeof forYou === "function") { const m = forYou(); if (m && m.size) fy = [...m.keys()][0]; } } catch (e) {}
+      try { if (typeof goccioDrop === "function") { const d = goccioDrop(); rare = d && d.r; } } catch (e) {}
+      if (rare && fy && rare === fy) fy = null;
+      const row = (r, ic, qq) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(qq)}">${ic}<span class="ah-2"><span class="ah-t">${esc(nmE(r))}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`;
+      const top = (fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div>` + row(fy, IC0('<path d="M8 2.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>'), fy.roaster + " " + nmE(fy)) : "")
+        + (rare ? `<div class="ah-h">${it0 ? "Raro di oggi" : "Rare today"}</div>` + row(rare, IC0('<path d="M4.5 2.5h7L14 6l-6 7.5L2 6z"/><path d="M2 6h12M6.5 2.5 5.5 6 8 13.5 10.5 6l-1-3.5"/>'), it0 ? "raro" : "rare") : "");
+      if (!rc.length && !top) { el.hidden = true; return; }
+      el.innerHTML = top + (rc.length && top ? `<div class="ah-h">${it0 ? "Recenti" : "Recent"}</div>` : "") + rc.map((t) => `<button type="button" class="ah ah-rc" data-q="${esc(t)}"><svg class="ah-clock ah-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.8V8l2.2 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ah-t">${esc(t)}</span><span class="ah-x" role="button" data-forget="${esc(t)}" aria-label="Forget this search"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>`).join("");
       el.hidden = false; fitH(); return; }
     if (q.length < 2 || !all.length) { el.hidden = true; return; }
     const at = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
