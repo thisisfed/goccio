@@ -762,6 +762,10 @@
     $("shelfMore").hidden = false; $("shelfMore").removeAttribute("aria-hidden");
     $("shelfMore").textContent = left > 0 ? (() => { const whole = !q && !wk && !qActive() && !shelfRo;   /* a roaster's page counts its own coffees, not the whole list (27/11/2026) */ const more = Math.max(left, (shelfPart && whole ? shelfPart : list.length) - Math.min(shelfN, list.length)); const total = whole ? (window.__coN || shelfPart || list.length) : list.length; return `Load ${Math.min(20, more)} more (${total.toLocaleString("en-GB")})`; /* in brackets: the same total as everywhere else */ })() : !list.length && q ? "Clear search" : !list.length && qActive() && !shelfRo ? "Clear the filters" : "Back to top";   // the end of the list: a way back up
     $("shelfMore").dataset.top = left > 0 ? "" : "1"; $("shelfMore").dataset.clear = !list.length && q ? "1" : ""; $("shelfMore").dataset.unfilter = !list.length && !q && qActive() && !shelfRo ? "1" : "";
+    /* (07/12/2026) "specialty only": under the list, its size and that it is specialty only, in one grey line ("1,783 coffees. Specialty only.") */
+    { let sp = document.getElementById("shelfSpec"); if (!sp) { sp = document.createElement("p"); sp.id = "shelfSpec"; sp.className = "shelf-spec"; $("shelfMore").before(sp); }
+      const it = LANG === "it", whole = !q && !wk && !qActive() && !shelfRo, tot = whole ? (window.__coN || shelfPart || list.length) : list.length;
+      sp.hidden = !list.length; sp.textContent = it ? `${tot.toLocaleString("it-IT", { useGrouping: "always" })} ${tot === 1 ? "caffè" : "caffè"}. Solo specialty.` : `${tot.toLocaleString("en-GB")} ${tot === 1 ? "coffee" : "coffees"}. Specialty only.`; }
     fitsCheck();
     $("shelf").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.i]; window.__fromBags = false;
       if (brewIn && b.closest(".item.brewing")) { brewShut(); brewBack(); return; }   // Close on the open coffee: it folds, and the page is where it was
