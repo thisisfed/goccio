@@ -481,7 +481,11 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   inp.addEventListener("blur", () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; el.hidden = true; }, 150));
   el.addEventListener("pointerdown", (e) => e.preventDefault());
   el.addEventListener("click", (e) => { const fx = e.target.closest("[data-forget]");
-    if (fx) { e.preventDefault(); e.stopPropagation(); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify(rc.filter((t) => t !== fx.dataset.forget))); } catch (err) {} draw(); inp.focus(); return; }
+    if (fx) { e.preventDefault(); e.stopPropagation(); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify(rc.filter((t) => t !== fx.dataset.forget))); } catch (err) {} draw(); inp.focus();
+      /* (07/12/2026) "when I remove a recent search, don't highlight the one that moves up under my finger": no hover look until the pointer really moves */
+      el.classList.add("ah-still"); const x0 = e.clientX, y0 = e.clientY; if (el.__still) el.removeEventListener("pointermove", el.__still);
+      el.__still = (ev) => { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 6) return; el.classList.remove("ah-still"); el.removeEventListener("pointermove", el.__still); el.__still = null; };
+      el.addEventListener("pointermove", el.__still); return; }
     const b = e.target.closest(".ah"); if (b) go(b); });
   inp.addEventListener("click", draw);
   inp.addEventListener("keydown", (e) => { if (el.hidden) return; const bs = [...el.querySelectorAll(".ah")];
