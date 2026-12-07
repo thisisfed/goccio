@@ -40,18 +40,19 @@
         /* (07/12/2026) "When I click Recipe the scroll is jittery. Make it super smooth": the browser's smooth scroll was started again and again as the
            hero folded and the recipe grew (each start aimed at an old place, then jumped). Now one spring per brew: every frame it looks again at
            where the card is, so it never aims at an old place, starts slow, ends slow, and lets go the moment you touch or scroll */
-        let gl = 0; const glide = (it) => { if (gl) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), still = 0, off = false;
+        let gl = 0; const glide = (it) => { if (gl) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), still = 0, off = false; const t00 = performance.now();
           const stop = () => { off = true; }, evs = ["touchstart", "wheel", "pointerdown", "keydown"];
           const end = () => { cancelAnimationFrame(gl); gl = 0; H.style.scrollBehavior = sb; evs.forEach((ev) => removeEventListener(ev, stop, true)); };
-          if (Math.abs(it.getBoundingClientRect().top - topAt()) <= 1) return;
+          if (Math.abs(it.getBoundingClientRect().top - topAt()) <= 2) return;   /* (07/12/2026) "micro vibrations once it has scrolled up": a pixel off is close enough; chasing it (the phone scrolls in thirds of a pixel) shook the page */
           H.style.scrollBehavior = "auto"; evs.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
           const W = 11;   // a critically damped spring, about half a second end to end
           const step = (now) => { const el = window.__brewHereEl && window.__brewHereEl.isConnected ? window.__brewHereEl : null;   /* the list drawn again: the spring follows the coffee into its new card */
             if (off || !el) return end();
             const dt = Math.min(.034, (now - last) / 1000); last = now; const d = el.getBoundingClientRect().top - topAt();
-            v += (W * W * d - 2 * W * v) * dt; let mv = v * dt; if (Math.abs(d) >= 1 && Math.abs(mv) < 1) mv = Math.sign(d);   /* a page scrolls in whole pixels: the last few never came */ if (Math.abs(mv) > Math.abs(d)) mv = d;
+            v += (W * W * d - 2 * W * v) * dt; let mv = v * dt; if (Math.abs(d) >= 2 && Math.abs(mv) < 1) mv = Math.sign(d);   /* a page scrolls in whole pixels: the last few never came */ if (Math.abs(mv) > Math.abs(d)) mv = d;
             const y0 = scrollY; scrollBy(0, mv); if (Math.abs(scrollY - y0) < .1 && Math.abs(mv) >= .5) v = 0;   // the page's end: nothing to move
-            if (Math.abs(d) < .6 && Math.abs(v) < 8) { if (++still > 4) { if (Math.abs(d) > .1) scrollBy(0, d); return end(); } } else still = 0;
+            if (Math.abs(d) < 2 && Math.abs(v) < 30) return end();   /* settled: no last nudge (a nudge each way was the shake) */
+            if (now - t00 > 1800) return end();
             gl = requestAnimationFrame(step); };
           gl = requestAnimationFrame(step); };
         glide(here);
@@ -64,7 +65,7 @@
           /* (07/12/2026) "open the kit, scroll down, something pulls me back up": a list drawn again (a new day's coffees fetched when you come
              back to the page, a tab) snapped the card back under the tabs. Once you have scrolled yourself, the card keeps the place on the screen
              it had before the list was drawn again, so what you were reading stays under your finger */
-          mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__brewTop : topAt()); if (Math.abs(d) > 1) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
+          mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__brewTop : topAt()); if (Math.abs(d) > 2) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
         /* (07/12/2026) "the recipe opens, I scroll down and something pulls me back up": the card is put back in place a few times while the recipe
            grows, but never once you have touched the page, scrolled or pressed a key: from then on where the page is, is yours */
