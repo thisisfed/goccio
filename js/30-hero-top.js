@@ -133,12 +133,16 @@
           <radialGradient id="rs${u}"><stop offset="0" stop-color="#e0402c" stop-opacity=".42"/><stop offset=".55" stop-color="#b0281c" stop-opacity=".18"/><stop offset="1" stop-color="#b0281c" stop-opacity="0"/></radialGradient>
           <linearGradient id="rh${u}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".95"/><stop offset=".8" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
           <filter id="rb${u}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="${n(.045)}"/></filter><filter id="rc${u}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="${n(.014)}"/></filter>
+          <radialGradient id="rk${u}"><stop offset="0" stop-color="#e09468" stop-opacity=".55"/><stop offset=".45" stop-color="#c0703f" stop-opacity=".17"/><stop offset="1" stop-color="#c0703f" stop-opacity="0"/></radialGradient>
+          <radialGradient id="rd${u}"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
           <radialGradient id="rv${u}"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`));   /* the side window is a soft-edged ellipse, drawn with a gradient and no blur filter: Safari cut a tall thin blur off in a straight line (29/11/2026) */
         // the shade is drawn in the drop's own outline where it has one, so it can never show as a square if Safari drops the clip (29/11/2026)
         const shade = mk(`${o.clip && o.body.getAttribute("d") ? `<path d="${o.body.getAttribute("d")}" fill="url(#re${u})"/>` : `<rect x="${X(-1.6)}" y="${Y(-1.6)}" width="${n(3.2)}" height="${n(3.2)}" fill="url(#re${u})"/>`}
           <ellipse cx="${X(.1)}" cy="${Y(.56)}" rx="${n(.82)}" ry="${n(.5)}" fill="url(#rs${u})"/>`);   /* (04/12/2026) the pin-point dot on his shoulder is gone again: it stayed put and blurred while his eyes moved. The sparkle he has is the glint in each eye, which moves with them */
-        const spec = mk(`<path d="M ${X(-.64)} ${Y(-.44)} Q ${X(0)} ${Y(-1.0)} ${X(.64)} ${Y(-.44)} Q ${X(0)} ${Y(-.7)} ${X(-.64)} ${Y(-.44)} Z" fill="url(#rh${u})" opacity=".42" filter="url(#rb${u})"/>
-          <path d="M ${X(-.5)} ${Y(-.55)} Q ${X(0)} ${Y(-.93)} ${X(.5)} ${Y(-.55)} Q ${X(0)} ${Y(-.79)} ${X(-.5)} ${Y(-.55)} Z" fill="url(#rh${u})" opacity=".9" filter="url(#rc${u})"/>
+        // (07/12/2026) "without the neon reflection on his head, still very three-dimensional": no strip light over the crown; a soft warm
+        // light falls on his upper left, his right side turns away into shade, and the light bounced back under him stays
+        const spec = mk(`<ellipse cx="${X(-.36)}" cy="${Y(-.36)}" rx="${n(.72)}" ry="${n(.66)}" fill="url(#rk${u})"/>
+          <ellipse cx="${X(.74)}" cy="${Y(.12)}" rx="${n(.34)}" ry="${n(.9)}" fill="url(#rd${u})"/>
           <path d="M ${X(-.56)} ${Y(.68)} Q ${X(.05)} ${Y(1.06)} ${X(.66)} ${Y(.62)} Q ${X(.05)} ${Y(.93)} ${X(-.56)} ${Y(.68)} Z" fill="#ff9a86" opacity=".34" filter="url(#rb${u})"/>
 `);   /* the pin-point glint on his right shoulder is gone (29/11/2026: it sat on top of the eye when he looked that way) */
         if (o.clip) { shade.setAttribute("clip-path", `url(#${o.clip})`); spec.setAttribute("clip-path", `url(#${o.clip})`); }
