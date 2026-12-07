@@ -609,7 +609,14 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
 /* (07/12/2026) "add the arrow" (as Google does): while you search, a ‹ at the start of the box closes the search; tapping the page still does too */
 (() => { const b = document.getElementById("askBack"), inp = document.getElementById("askIn"); if (!b || !inp) return;
   b.addEventListener("pointerdown", (e) => e.preventDefault());
-  b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); window.__hintPress = 0; inp.blur(); }); })();
+  /* (07/12/2026) "the back arrow should take me back to the home page": on the results (or a roaster's page) it clears the search and goes home;
+     on the home page it just closes the search */
+  const back = (e) => { e.preventDefault(); e.stopPropagation(); window.__hintPress = 0; const H = document.documentElement;
+    if (H.classList.contains("ro-page") && document.getElementById("roBack")) { inp.blur(); document.getElementById("roBack").click(); }
+    if (H.classList.contains("has-q") || H.classList.contains("ro-page")) { window.__keepQ = false; inp.value = ""; const sq = document.getElementById("shelfQ"); if (sq) { sq.value = ""; sq.dispatchEvent(new Event("input", { bubbles: true })); }
+      try { const u = new URL(location.href); u.searchParams.delete("q"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (er) {} }
+    inp.blur(); requestAnimationFrame(() => scrollTo(0, 0)); };
+  b.addEventListener("click", back); b.addEventListener("touchend", (e) => { if (e.cancelable) back(e); }, { passive: false }); })();
 /* (07/12/2026) "show the living catalogue on the home page": under the bar, how many coffees came in on the last day the scan ran and from how
    many roasters ("212 new today from 96 roasters"); a tap opens New this week */
 (() => { const el = document.getElementById("wmToday"); if (!el) return; const it = () => LANG === "it";
@@ -619,7 +626,10 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     let day = null, k = 0; for (; k < 7; k++) { if (sh.some((r) => fd(r) === d(k))) { day = d(k); break; } } if (!day) return true;
     const rs = sh.filter((r) => fd(r) === day), ro = new Set(rs.map((r) => r.roaster)).size, n = rs.length.toLocaleString(it() ? "it-IT" : "en-GB", { useGrouping: "always" });
     const when = k === 0 ? (it() ? "oggi" : "today") : k === 1 ? (it() ? "ieri" : "yesterday") : `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(2, 4)}`;
-    el.innerHTML = (it() ? `${n} nuovi ${when} da ${ro} torrefazioni` : `${n} new ${k > 1 ? "on " : ""}${when} from ${ro} roasters`) + ' <span class="wt-go" aria-hidden="true">›</span>';   /* the › says it is a link */ el.hidden = false; return true; };
+    el.innerHTML = (it() ? `${n} nuovi ${when} da ${ro} torrefazioni` : `${n} new ${k > 1 ? "on " : ""}${when} from ${ro} roasters`) + ' <span class="wt-go" aria-hidden="true">›</span>';   /* the › says it is a link */
+    try { localStorage.setItem("v60.todayLine", JSON.stringify({ d: d(0), l: LANG, h: el.innerHTML })); } catch (e) {} el.hidden = false; return true; };
+  /* (07/12/2026) "everything lands at the same time on load": today's line as it was last worked out is there from the first paint, then updated */
+  try { const c = JSON.parse(localStorage.getItem("v60.todayLine") || "null"), t = new Date(), td = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; if (c && c.d === td && c.l === LANG && c.h) { el.innerHTML = c.h; el.hidden = false; } } catch (e) {}
   const wait = (n) => { if (!put() && n < 60) setTimeout(() => wait(n + 1), 500); }; wait(0);
   /* (07/12/2026) "show me New today, not this week": the line opens the day's arrivals */
   el.addEventListener("click", (e) => { e.preventDefault(); const a = document.getElementById("askIn"); if (!a) return; window.__noRecent = true; a.value = LANG === "it" ? "Nuovi oggi" : "New today"; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); setTimeout(() => { window.__noRecent = false; }, 800); }); })();
