@@ -22,3 +22,12 @@
     const stop = () => { if (!on) return; on = false; cancelAnimationFrame(raf); if (cv) { cv.style.opacity = "0"; setTimeout(() => { if (!on && ctx) ctx.clearRect(0, 0, cv.width, cv.height); }, 650); } };
     const check = () => { const want = H.classList.contains("has-q") && !H.classList.contains("mini-home") && RX.test(q()); if (want) start(); else stop(); };
     setInterval(check, 400); addEventListener("resize", () => { if (on) [W, Hh] = size(); }); }
+  // (07/12/2026) "the journal pill like small Goccio, next to it": on results the Journal pill joins the bar's own row, just before Goccio's
+  // round pill, so it lines up with it and slides with it; anywhere else it goes back to its place in the top bar
+  { const H = document.documentElement; let home = null;
+    const place = () => { const j = document.getElementById("journalTop"), g = document.getElementById("askGoccio"); if (!j || !g) return;
+      const on = j.classList.contains("on") && H.classList.contains("has-q") && !H.classList.contains("lv-page");
+      if (H.classList.contains("jr-on") !== on) H.classList.toggle("jr-on", on);
+      if (on && j.nextElementSibling !== g) { if (!home) home = { p: j.parentNode, n: j.nextSibling }; g.parentNode.insertBefore(j, g); }
+      else if (!on && home && j.parentNode !== home.p) { home.p.insertBefore(j, home.n && home.n.parentNode === home.p ? home.n : null); } };
+    setInterval(place, 300); place(); }
