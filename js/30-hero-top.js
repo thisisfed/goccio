@@ -385,7 +385,9 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
           for (let k = 0; k < 7 && !fresh.length; k++) { const day = dd(k), seenR = new Set(); for (const r of sh) { if (fresh.length >= 3) break; if (r.found !== day || r === rare || seenR.has(r.roaster) || !r.notes || !r.notes.length) continue; seenR.add(r.roaster); fresh.push(r); } }
         } catch (e) {} }
       const row = (r, ic, qq) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(qq)}">${ic}<span class="ah-2"><span class="ah-t">${esc(nmE(r))}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`;
-      const top = (fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div>` + row(fy, IC0('<path d="M8 2.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>'), fy.roaster + " " + nmE(fy)) : "")
+      /* (07/12/2026) "no dead ends": before it knows your taste, For you says how it learns instead of being missing */
+      const fyTeach = !fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div><div class="ah-teach">${it0 ? "Salva o prepara 3 caffè e Goccio impara i tuoi gusti." : "Save or brew 3 coffees and Goccio learns your taste."}</div>` : "";
+      const top = fyTeach + (fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div>` + row(fy, IC0('<path d="M8 2.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>'), fy.roaster + " " + nmE(fy)) : "")
         + (rare ? `<div class="ah-h">${it0 ? "Raro di oggi" : "Rare today"}</div>` + row(rare, IC0('<path d="M4.5 2.5h7L14 6l-6 7.5L2 6z"/><path d="M2 6h12M6.5 2.5 5.5 6 8 13.5 10.5 6l-1-3.5"/>'), it0 ? "Raro di oggi" : "Rare today") : "")
         + (fresh.length ? `<div class="ah-h">${it0 ? "Nuovi oggi" : "New today"}</div>` + fresh.map((r) => row(r, IC0('<path d="M8 2v4M8 10v4M2 8h4M10 8h4"/>'), r.roaster + " " + nmE(r))).join("") : "");
       /* (07/12/2026) "like Google, a longer list, so there is every reason to search and none to tap away": searches to try fill the rest */
@@ -586,9 +588,11 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
 (() => { const el = document.getElementById("wmToday"); if (!el) return; const it = () => LANG === "it";
   const put = () => { const sh = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : []; if (sh.length < 1000) return false;
     const d = (k) => { const c = new Date(); c.setDate(c.getDate() - k); return `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, "0")}-${String(c.getDate()).padStart(2, "0")}`; };
-    let day = null, k = 0; for (; k < 7; k++) { if (sh.some((r) => r.found === d(k))) { day = d(k); break; } } if (!day) return true;
-    const rs = sh.filter((r) => r.found === day), ro = new Set(rs.map((r) => r.roaster)).size, n = rs.length.toLocaleString(it() ? "it-IT" : "en-GB", { useGrouping: "always" });
+    const fd = (r) => { try { return typeof shelfDate === "function" ? String(shelfDate(r) || "").slice(0, 10) : r.found; } catch (e) { return r.found; } };   /* the same date the New today list goes by */
+    let day = null, k = 0; for (; k < 7; k++) { if (sh.some((r) => fd(r) === d(k))) { day = d(k); break; } } if (!day) return true;
+    const rs = sh.filter((r) => fd(r) === day), ro = new Set(rs.map((r) => r.roaster)).size, n = rs.length.toLocaleString(it() ? "it-IT" : "en-GB", { useGrouping: "always" });
     const when = k === 0 ? (it() ? "oggi" : "today") : k === 1 ? (it() ? "ieri" : "yesterday") : `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(2, 4)}`;
-    el.textContent = it() ? `${n} nuovi ${when} da ${ro} torrefazioni` : `${n} new ${k > 1 ? "on " : ""}${when} from ${ro} roasters`; el.hidden = false; return true; };
+    el.innerHTML = (it() ? `${n} nuovi ${when} da ${ro} torrefazioni` : `${n} new ${k > 1 ? "on " : ""}${when} from ${ro} roasters`) + ' <span class="wt-go" aria-hidden="true">›</span>';   /* the › says it is a link */ el.hidden = false; return true; };
   const wait = (n) => { if (!put() && n < 60) setTimeout(() => wait(n + 1), 500); }; wait(0);
-  el.addEventListener("click", (e) => { e.preventDefault(); const w = document.getElementById("footWeek"); if (w) w.click(); }); })();
+  /* (07/12/2026) "show me New today, not this week": the line opens the day's arrivals */
+  el.addEventListener("click", (e) => { e.preventDefault(); const a = document.getElementById("askIn"); if (!a) return; window.__noRecent = true; a.value = LANG === "it" ? "Nuovi oggi" : "New today"; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); setTimeout(() => { window.__noRecent = false; }, 800); }); })();

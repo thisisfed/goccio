@@ -535,7 +535,7 @@
   function renderShelf() { try { carryOn(); } catch (e) {} try { const fp = $("fyPill"); if (fp) fp.hidden = !!shelfRo; } catch (e) {}   /* For you shows once it has something to go on: three coffees saved or brewed */
     const t0 = performance.now();
     // "This week" (27/11/2026): New this week as a page in the page, the list itself cut to the last seven days, in its day bands
-    const q0 = $("shelfQ").value.trim().toLowerCase(), wk = /^(?:new )?this week$|^questa settimana$/.test(q0), q = wk ? "" : q0; startFirst = null;
+    const q0 = $("shelfQ").value.trim().toLowerCase(), td = /^new (?:today|yesterday)$|^nuovi (?:oggi|ieri)$/.test(q0), wk = td || /^(?:new )?this week$|^questa settimana$/.test(q0), q = wk ? "" : q0;   /* (07/12/2026) "New today": the last day's arrivals only */ startFirst = null;
     let list = shelf.filter((r) => inRegion(r) && (shelfF === "all" || bucket(r.process) === shelfF));
     renderRoHead();
     if (shelfRo) { list = shelf.filter((r) => r.roaster === shelfRo);   // a roaster's page: all its coffees, whatever the filters say
@@ -590,7 +590,8 @@
     paintQuick();
     renderCurfew();   // the list always shows everything: the late nudge lives at the recipe, where you brew
     if (wk) { const d0 = new Date(); d0.setDate(d0.getDate() - 6); const since = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}-${String(d0.getDate()).padStart(2, "0")}`;
-      list = list.filter((r) => String(shelfDate(r) || "").slice(0, 10) >= since); }
+      list = list.filter((r) => String(shelfDate(r) || "").slice(0, 10) >= since);
+      if (td) { const last = list.reduce((m, r) => { const d = String(shelfDate(r) || "").slice(0, 10); return d > m ? d : m; }, ""); list = list.filter((r) => String(shelfDate(r) || "").slice(0, 10) === last); } }
     }
     const fy = shelfY && !shelfRo ? (fyHold = fyHold || forYou()) : (fyHold = null);   // picked once when For you goes on: saving one doesn't reshuffle them
     if (fy) list = list.filter((r) => fy.has(r)).sort((a, b) => fy.get(b) - fy.get(a));   // For you: best match first
@@ -765,7 +766,19 @@
     /* (07/12/2026) "specialty only": under the list, its size and that it is specialty only, in one grey line ("1,783 coffees. Specialty only.") */
     { let sp = document.getElementById("shelfSpec"); if (!sp) { sp = document.createElement("p"); sp.id = "shelfSpec"; sp.className = "shelf-spec"; $("shelfMore").before(sp); }
       const it = LANG === "it", whole = !q && !wk && !qActive() && !shelfRo, tot = whole ? (window.__coN || shelfPart || list.length) : list.length;
-      sp.hidden = !list.length; sp.textContent = it ? `${tot.toLocaleString("it-IT", { useGrouping: "always" })} ${tot === 1 ? "caffè" : "caffè"}. Solo specialty.` : `${tot.toLocaleString("en-GB")} ${tot === 1 ? "coffee" : "coffees"}. Specialty only.`; }
+      /* (07/12/2026) "no dead ends": a search that finds nothing says so and offers the three nearest things the list does have
+         (a roaster, an origin, a note or a variety spelled close to it), else three searches to try */
+      if (!list.length && q) { const fd0 = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), words = fd0(q).split(/\s+/).filter((w) => w.length >= 3), lev = (a, b) => { if (Math.abs(a.length - b.length) > 3) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let pr = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, pr + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = t; } } return d[b.length]; };
+        const terms = new Map(); for (const r of shelf) { [r.roaster, ...String(r.origin || "").split(/\s*\/\s*/), r.variety && String(r.variety).split(",")[0], ...(Array.isArray(r.notes) ? r.notes.slice(0, 3) : [])].forEach((t) => { if (!t) return; const k = fd0(String(t)); if (k.length >= 3 && k.length <= 28 && !terms.has(k)) terms.set(k, String(t).trim()); }); }
+        const near = []; for (const [k, t] of terms) { let best = 9; for (const w of words) for (const kw of k.split(/\s+/)) { const d = lev(w, kw); if (d < best) best = d; } const lim = Math.max(1, Math.min(3, Math.round((words[0] || "").length / 3))); if (best <= lim) near.push([best, t]); }
+        near.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length); const pick = [...new Set(near.map((x) => x[1]))].slice(0, 3);
+        const alt = pick.length ? pick : (it ? ["Gesha", "Naturale dall'Etiopia", "Fruttato, sotto £15"] : ["Gesha", "Natural Ethiopia", "Fruity, under £15"]);
+        const esc0 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+        sp.hidden = false; sp.classList.add("sp-none");
+        sp.innerHTML = `<span class="sp-h">${it ? `Niente per “${esc0(q)}”.` : `Nothing for “${esc0(q)}”.`} ${pick.length ? (it ? "Forse cercavi:" : "Did you mean:") : (it ? "Prova:" : "Try:")}</span>` + alt.map((t) => `<button type="button" class="sp-q" data-q="${esc0(t)}">${esc0(t)}</button>`).join("");
+        sp.querySelectorAll(".sp-q").forEach((b) => b.onclick = () => { const a = document.getElementById("askIn"); a.value = b.dataset.q; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); });
+      } else { sp.classList.remove("sp-none");
+      sp.hidden = !list.length; sp.textContent = it ? `${tot.toLocaleString("it-IT", { useGrouping: "always" })} ${tot === 1 ? "caffè" : "caffè"}. Solo specialty.` : `${tot.toLocaleString("en-GB")} ${tot === 1 ? "coffee" : "coffees"}. Specialty only.`; } }
     fitsCheck();
     $("shelf").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.i]; window.__fromBags = false;
       if (brewIn && b.closest(".item.brewing")) { brewShut(); brewBack(); return; }   // Close on the open coffee: it folds, and the page is where it was
