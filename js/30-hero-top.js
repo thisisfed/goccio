@@ -491,8 +491,19 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   // (07/12/2026) "the move to the top is still not right": the phone scrolled the page to keep the box above its keyboard while the bar was
   // also gliding up, two moves at once. Now the glide starts at the touch itself, before the keyboard, so the box is already on its way to
   // the top when the phone looks for it and the page itself never scrolls; the keyboard is opened without a scroll of its own
-  inp.addEventListener("touchstart", () => { if (!H.classList.contains("mini-home") || document.activeElement === inp) return; window.__mhMove = performance.now(); H.classList.add("mh-typing"); }, { passive: true });
-  inp.addEventListener("touchend", (e) => { if (!H.classList.contains("mh-typing") || document.activeElement === inp) return; e.preventDefault(); try { inp.focus({ preventScroll: true }); } catch (er) { inp.focus(); } }, { passive: false });
+  // (07/12/2026) "sometimes it scrolls up but the keyboard doesn't come": a touch that turns into a scroll, or a focus the phone refuses, left
+  // the bar at the top with no keyboard. Now the touch is checked: moved, it is not a tap and the bar comes back; at its end the box is
+  // focused in the same touch (the only way a phone opens its keyboard from a script), and if that fails the phone's own tap is let through;
+  // if no keyboard has come a moment later, the bar goes back down
+  let tStart = null;
+  inp.addEventListener("touchstart", (e) => { if (!H.classList.contains("mini-home") || document.activeElement === inp) return; const t = e.touches[0]; tStart = { x: t.clientX, y: t.clientY };
+    window.__mhMove = performance.now(); H.classList.add("mh-typing"); }, { passive: true });
+  inp.addEventListener("touchmove", (e) => { if (!tStart) return; const t = e.touches[0]; if (Math.abs(t.clientX - tStart.x) > 10 || Math.abs(t.clientY - tStart.y) > 10) { tStart = null; if (document.activeElement !== inp) H.classList.remove("mh-typing"); } }, { passive: true });
+  inp.addEventListener("touchcancel", () => { tStart = null; if (document.activeElement !== inp) H.classList.remove("mh-typing"); }, { passive: true });
+  inp.addEventListener("touchend", (e) => { if (!tStart) return; tStart = null; if (document.activeElement === inp) return;
+    try { inp.focus({ preventScroll: true }); } catch (er) { try { inp.focus(); } catch (er2) {} }
+    if (document.activeElement === inp) { e.preventDefault(); try { const n = inp.value.length; inp.setSelectionRange(n, n); } catch (er) {} }
+    setTimeout(() => { if (document.activeElement !== inp && H.classList.contains("mh-typing") && Date.now() - (window.__hintPress || 0) > 700) H.classList.remove("mh-typing"); }, 450); }, { passive: false });
   if (window.visualViewport) visualViewport.addEventListener("scroll", () => { if (H.classList.contains("mh-typing") && (scrollY || visualViewport.offsetTop)) scrollTo(0, 0); });
   new MutationObserver(() => { if (!H.classList.contains("mini-home") && H.classList.contains("mh-typing")) H.classList.remove("mh-typing"); })   /* only when it is there: removing an absent class still counts as a change, and looped */.observe(H, { attributes: true, attributeFilter: ["class"] });
 })();
