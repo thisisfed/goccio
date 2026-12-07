@@ -92,6 +92,8 @@ jobs:
           rm -rf /tmp/site/data/logos /tmp/site/data/logos.json
           # (01/12/2026) the scanner's working files never go on the site: they live in the private repo
           (cd /tmp/site/data && rm -f approved.json banned.json banned_coffees.json held.json notes_learned.json notes_misses.json removed.json research.json roaster_slugs.json research.md seen.json weak.json world_map.json world_seen.json)
+          # (07/12/2026) every lot that has left the shops, as small files a search fetches one at a time (/archive/q/, /archive/r/); data/archive stays off the site
+          python scripts/archive_site.py /tmp/site || { echo "Archive not published this time"; rm -rf /tmp/site/data/archive; }
           python scripts/latest.py /tmp/site || echo "No small first file this time"
           python scripts/build.py /tmp/site || echo "Page not split this time: it goes out whole"   # code and styles into minified files kept for a year, a lighter coffee list, cache times (_headers)
           # (04/12/2026) Cloudflare refuses files over 25 MiB: should build.py stop before it shrinks releases.json, it is written without its spaces here
