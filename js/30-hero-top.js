@@ -480,7 +480,13 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   // (07/12/2026) "can't tap the hints in the phone app": tapping a hint takes the focus off the box first, and the bar glided back down under
   // the finger before the tap landed; a tap that starts on the hints keeps search mode until it has done its work
   document.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest(".ask-hints")) window.__hintPress = Date.now(); }, { passive: true, capture: true });
-  const off = () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; if (document.activeElement !== inp && H.classList.contains("mh-typing")) { window.__mhMove = performance.now(); H.classList.remove("mh-typing"); } }, 60);
+  // (07/12/2026) "the way up is perfect, the way down not": the bar slid down while the phone's keyboard was still closing (the screen still
+  // short, the page nudged), so it overshot and came back. Now it waits at the top until the keyboard has gone, then glides down once
+  const down = () => { if (document.activeElement === inp || !H.classList.contains("mh-typing")) return; scrollTo(0, 0); window.__mhMove = performance.now(); H.classList.remove("mh-typing"); };
+  const off = () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; if (document.activeElement === inp || !H.classList.contains("mh-typing")) return;
+    const vv = window.visualViewport; if (!vv) return down(); const t0 = performance.now();
+    const wait = () => { if (document.activeElement === inp) return; const shut = vv.height >= innerHeight - 2 && !vv.offsetTop; if (shut || performance.now() - t0 > 650) { requestAnimationFrame(down); return; } requestAnimationFrame(wait); };
+    wait(); }, 60);
   inp.addEventListener("focus", on); inp.addEventListener("blur", off);
   // (07/12/2026) "the move to the top is still not right": the phone scrolled the page to keep the box above its keyboard while the bar was
   // also gliding up, two moves at once. Now the glide starts at the touch itself, before the keyboard, so the box is already on its way to
