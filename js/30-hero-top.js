@@ -450,3 +450,12 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   const set = () => document.documentElement.classList.toggle("ab-on", location.hash === "#about");
   set(); addEventListener("hashchange", set); addEventListener("popstate", set);
 })();
+// (07/12/2026) "when I tap the search bar on mobile, go to the top like Google does": on a phone the bar slides to the top of the screen,
+// Goccio, his line and the footer step aside, and the hints have the room under it; leaving the box brings the home page back
+(() => {
+  const inp = document.getElementById("askIn"), H = document.documentElement; if (!inp || !matchMedia("(pointer:coarse)").matches) return;
+  const on = () => { if (!H.classList.contains("mini-home")) return; H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 350); };
+  const off = () => setTimeout(() => { if (document.activeElement !== inp) H.classList.remove("mh-typing"); }, 120);
+  inp.addEventListener("focus", on); inp.addEventListener("blur", off);
+  new MutationObserver(() => { if (!H.classList.contains("mini-home")) H.classList.remove("mh-typing"); }).observe(H, { attributes: true, attributeFilter: ["class"] });
+})();
