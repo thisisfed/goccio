@@ -468,5 +468,11 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   const on = () => { if (!H.classList.contains("mini-home")) return; window.__mhMove = performance.now(); H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120); setTimeout(() => scrollTo(0, 0), 380); };
   const off = () => setTimeout(() => { if (document.activeElement !== inp && H.classList.contains("mh-typing")) { window.__mhMove = performance.now(); H.classList.remove("mh-typing"); } }, 60);
   inp.addEventListener("focus", on); inp.addEventListener("blur", off);
+  // (07/12/2026) "the move to the top is still not right": the phone scrolled the page to keep the box above its keyboard while the bar was
+  // also gliding up, two moves at once. Now the glide starts at the touch itself, before the keyboard, so the box is already on its way to
+  // the top when the phone looks for it and the page itself never scrolls; the keyboard is opened without a scroll of its own
+  inp.addEventListener("touchstart", () => { if (!H.classList.contains("mini-home") || document.activeElement === inp) return; window.__mhMove = performance.now(); H.classList.add("mh-typing"); }, { passive: true });
+  inp.addEventListener("touchend", (e) => { if (!H.classList.contains("mh-typing") || document.activeElement === inp) return; e.preventDefault(); try { inp.focus({ preventScroll: true }); } catch (er) { inp.focus(); } }, { passive: false });
+  if (window.visualViewport) visualViewport.addEventListener("scroll", () => { if (H.classList.contains("mh-typing") && (scrollY || visualViewport.offsetTop)) scrollTo(0, 0); });
   new MutationObserver(() => { if (!H.classList.contains("mini-home") && H.classList.contains("mh-typing")) H.classList.remove("mh-typing"); })   /* only when it is there: removing an absent class still counts as a change, and looped */.observe(H, { attributes: true, attributeFilter: ["class"] });
 })();
