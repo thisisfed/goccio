@@ -43,12 +43,16 @@
           /* (07/12/2026) "open the kit, scroll down, something pulls me back up": a list drawn again (a new day's coffees fetched when you come
              back to the page, a tab) snapped the card back under the tabs. Once you have scrolled yourself, the card keeps the place on the screen
              it had before the list was drawn again, so what you were reading stays under your finger */
-          mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - (mine && lastTop != null ? lastTop : top0); if (Math.abs(d) > 1) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
+          mark(it); it.appendChild(talkEl); const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__brewTop : top0); if (Math.abs(d) > 1) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
         /* (07/12/2026) "the recipe opens, I scroll down and something pulls me back up": the card is put back in place a few times while the recipe
            grows, but never once you have touched the page, scrolled or pressed a key: from then on where the page is, is yours */
-        let lastTop = null; const keep = () => { const it = window.__brewHereEl; if (it && it.isConnected) lastTop = it.getBoundingClientRect().top; else if (!it) removeEventListener("scroll", keep); };
-        addEventListener("scroll", keep, { passive: true });
+        /* (07/12/2026) "if I click roast level or any brewer or grinder, do not scroll up to the coffee name": a pick draws the list again, and the
+           card used to be put back under the tabs. Where the card sits on the screen is kept as you go (one watcher for every brew), and a list
+           drawn again puts it back exactly there */
+        window.__brewTop = null;
+        if (!window.__brewKeep) { window.__brewKeep = 1; const keep = () => { const it = window.__brewHereEl; window.__brewTop = it && it.isConnected ? it.getBoundingClientRect().top : window.__brewTop; };
+          addEventListener("scroll", keep, { passive: true }); addEventListener("pointerdown", keep, { capture: true, passive: true }); addEventListener("touchstart", keep, { capture: true, passive: true }); }
         let mine = false; const took = () => { mine = true; ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => removeEventListener(ev, took, true)); };
         setTimeout(() => ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, took, { capture: true, passive: true })), 0);
         [700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (!mine && it && it.isConnected) glide(it); }, t));
