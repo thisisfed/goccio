@@ -101,12 +101,23 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 <p class="r-read">For roasters listed on Goccio. Put a small link on your site and your customers get a brew recipe for each of your coffees, for their own brewer and grinder. It's free. The badge is a plain picture and a link: no script, no tracking.</p>
 </section>
 <section>
+<div class="sec-head"><span>The badges.</span></div>
+<p class="r-read">For a roastery's page, "Listed on Goccio". For one coffee, "Brew this on Goccio". Each in black, and in white for dark sites. Paste your page below to get the code.</p>
+<div class="snip"><span class="k">Listed on Goccio</span><div class="show on-white"><img src="/badge/listed-on-goccio.svg" alt="Listed on Goccio" width="140" height="32"></div><div class="show on-black"><img src="/badge/listed-on-goccio-white.svg" alt="Listed on Goccio" width="140" height="32"></div></div>
+<div class="snip"><span class="k">Brew this on Goccio</span><div class="show on-white"><img src="/badge/brew-on-goccio.svg" alt="Brew this on Goccio" width="160" height="32"></div><div class="show on-black"><img src="/badge/brew-on-goccio-white.svg" alt="Brew this on Goccio" width="160" height="32"></div></div>
+</section>
+<section>
 <div class="sec-head"><span>Your page on Goccio.</span></div>
 <form class="form" id="f" novalidate>
 <label>Paste your roastery's page, or one coffee's page<input type="url" id="u" placeholder="https://www.goccio.co.uk/coffee/" inputmode="url"></label>
 <p class="msg" id="m" role="status"></p>
 </form>
 <div id="out"></div>
+</section>
+<section id="claim">
+<div class="sec-head"><span>Claim your page.</span></div>
+<p class="r-read">Is it your roastery? Claim its page: prove it's you with an email at your shop's own address, then check your coffees' tasting notes, roast and process. Your corrections show on Goccio with a "Checked by the roaster" tick. It's free. You'll find "Claim this page" at the bottom of your roastery's page on Goccio, or paste your page above.</p>
+<p class="r-read" id="cl" hidden></p>
 </section>
 </main>
 <footer><p><a href="/">Goccio</a>: a recipe for any coffee, for your brewer and your grinder. <a href="/privacy/">Privacy</a>. <a class="mail" href="#" data-m="ku.oc.oiccog@nu">Email us</a>.</p></footer>
@@ -127,8 +138,10 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
   }
   function draw() {
     var p = path(u.value); out.innerHTML = ""; m.className = "msg"; m.textContent = "";
+    { const cl = document.getElementById("cl"); if (cl) cl.hidden = true; }
     if (p === null) return;
     if (p === false) { m.className = "msg bad"; m.textContent = "That isn't a Goccio coffee or roastery page. It starts with www.goccio.co.uk/coffee/."; return; }
+    var ro = p.split("/").filter(Boolean)[1], cl = document.getElementById("cl"); cl.hidden = false; cl.innerHTML = '<a href="/claim/' + ro + '/" rel="nofollow">Claim this page</a>';   /* (08/12/2026) "where is claim your page?": once the page is known, the claim is one tap away */
     var href = S + p, coffee = p.split("/").filter(Boolean).length === 3,
         word = coffee ? "Brew this on Goccio" : "Listed on Goccio", file = coffee ? "brew-on-goccio" : "listed-on-goccio", w = coffee ? 160 : 140;
     var a = '<a href="' + href + '">';
