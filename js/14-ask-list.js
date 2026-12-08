@@ -794,7 +794,9 @@
           if (!it.querySelector(".brew-skel")) { const sk = document.createElement("div"); sk.className = "brew-skel"; sk.setAttribute("aria-hidden", "true");
             sk.innerHTML = '<i class="bs-pill"></i>' + [72, 84, 60].map((w) => `<i class="bs-lab"></i><i class="bs-big" style="width:${w}%"></i>`).join("");
             it.appendChild(sk);
-            const drop = () => { try { sk.remove(); } catch (x) {} };
+            /* (08/12/2026) "make everything appear with ease, not all of a sudden": the placeholder goes as the card comes, and the card fades
+               and rises into its place, once, when it opens (not on each choice picked after) */
+            const drop = () => { try { sk.remove(); it.classList.add("brew-ease"); setTimeout(() => it.classList.remove("brew-ease"), 600); } catch (x) {} };
             const mo = new MutationObserver(() => { if (!sk.isConnected) { mo.disconnect(); return; } if (it.querySelector("#gdTalk .gd-brew") || !it.classList.contains("it-brewing") && !window.__brewHere && !window.__brewHereEl) { mo.disconnect(); drop(); } });
             mo.observe(it, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); setTimeout(() => { mo.disconnect(); drop(); }, 4000); } } }
       if (window.__brewChat && !window.__pageBrew) { try { window.__brewChat(r); return; } catch (e) {} }   /* (01/12/2026) the list's Brew goes to the chat: Goccio sets it up and counts you through it */
