@@ -297,12 +297,20 @@
       const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       // every roaster, A to Z, with its town and how many coffees: a tap opens its coffees in the page
       const fillRo = () => { const ul = $("roAz"); if (!ul || typeof shelf === "undefined" || !shelf.length) return false; const by = new Map();
-        for (const r of shelf) { if (r.sponsored) continue; const o = by.get(r.roaster) || { n: 0, c: r.roaster_city || "" }; o.n++; by.set(r.roaster, o); }
+        for (const r of shelf) { if (r.sponsored) continue; const o = by.get(r.roaster) || { n: 0, c: r.roaster_city || "", k: [r.roaster, r.roaster_city, r.roaster_country, r.roaster_nation].filter(Boolean).join(" ") }; o.n++; by.set(r.roaster, o); }
         const names = [...by.keys()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })); let L = "", html = "";
         for (const nm of names) { const o = by.get(nm), l0 = (nm.normalize("NFD").replace(/[^A-Za-z0-9]/g, "")[0] || "#").toUpperCase(), l = /[0-9]/.test(l0) ? "#" : l0;
           if (l !== L) html += `${L ? "</ul></li>" : ""}<li class="ro-g" id="ro-${l === "#" ? "0" : l}"><span class="L" aria-hidden="true">${l}</span><ul>`;   /* (06/12/2026) each letter a card of its own: the letter on top, its roasters under it */   /* a new letter: its own rule and big letter, as the page's section titles */
-          html += `<li><a href="#roaster=${encodeURIComponent(nm)}" data-ro="${esc(nm)}"><span class="n">${esc(nm)}</span><span class="w">${o.c ? ", " + esc(o.c) : ""} (${o.n})</span></a></li>`; L = l; }   /* one roaster a line, big: the name in black, its town and how many coffees in grey */
-        ul.innerHTML = html + (L ? "</ul></li>" : ""); ul.dataset.n = names.length; roRail(); roLetter();   /* the count in the pinned title, no lead under it */ return true; };
+          html += `<li data-k="${esc(roFold(o.k))}"><a href="#roaster=${encodeURIComponent(nm)}" data-ro="${esc(nm)}"><span class="n">${esc(nm)}</span><span class="w">${o.c ? ", " + esc(o.c) : ""} (${o.n})</span></a></li>`; L = l; }   /* one roaster a line, big: the name in black, its town and how many coffees in grey */
+        const fv = ($("roF") || {}).value || "";
+        /* (08/12/2026) "A/Z roasters: would a search make sense?" "Yep": a box on top of the list that narrows it as you type, by name, town or
+           country, accents and & aside; the letters and the A to Z order stay, and clearing it brings the whole list back */
+        ul.innerHTML = `<li class="ro-f"><label class="ro-fl"><input id="roF" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="${LANG === "it" ? `Cerca tra ${names.length.toLocaleString("it-IT")} torrefazioni` : `Search ${names.length.toLocaleString("en-GB")} roasters`}" aria-label="${LANG === "it" ? "Cerca una torrefazione per nome, città o paese" : "Search the roasters by name, town or country"}"><svg class="ask-lens" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4l3.6 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></label><p class="ro-none" hidden>${LANG === "it" ? "Nessuna torrefazione con questo nome." : "No roaster by that name."}</p></li>` + html + (L ? "</ul></li>" : ""); ul.dataset.n = names.length;
+        const fi = $("roF"); fi.value = fv; fi.addEventListener("input", roFilter); if (fv) roFilter(); roRail(); roLetter();   /* the count in the pinned title, no lead under it */ return true; };
+      const roFold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+      const roFilter = () => { const ul = $("roAz"), f = roFold(($("roF") || {}).value); if (!ul) return; let any = 0;
+        for (const g of ul.querySelectorAll(":scope > .ro-g")) { let k = 0; for (const li of g.querySelectorAll("li[data-k]")) { const on = !f || (" " + li.dataset.k).includes(" " + f); li.hidden = !on; k += on; } g.hidden = !k; any += k; }
+        const no = ul.querySelector(".ro-none"); if (no) no.hidden = !!any || !f; roRail(); };
       /* (08/12/2026) "the only way to get to a letter is to scroll, which is insane": a tall pill down the right, under the round pill at the top
          and as wide, with # and A to Z one under the other; a tap slides the page to that letter. A letter with no roaster is there, greyed */
       const roRail = () => { const v = $("roView"); if (!v) return; let nav = $("roRail");
@@ -313,7 +321,7 @@
             /* (08/12/2026) "still a little bouncy, just use a scroll to": one plain scrollTo, straight onto the letter (its card 8 px under the
                bar), as the big sites' A to Z lists do. Nothing is animated, so nothing can bounce or land short */
             const d = aim(g); if (Math.abs(d) >= 1) scrollTo({ top: Math.max(0, Math.round(scrollY + d)), behavior: "instant" }); }); }
-        const have = new Set([...document.querySelectorAll("#roAz > .ro-g")].map((g) => g.id.slice(3)));
+        const have = new Set([...document.querySelectorAll("#roAz > .ro-g:not([hidden])")].map((g) => g.id.slice(3)));
         nav.innerHTML = ["0", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((l) => have.has(l) ? `<a href="#ro-${l}" data-l="${l}">${l === "0" ? "#" : l}</a>` : `<span aria-hidden="true">${l === "0" ? "#" : l}</span>`).join("");
         railTop(); [100, 400, 1200].forEach((ms) => setTimeout(railTop, ms)); };
       /* (08/12/2026) "the gap between title and alphabet pill is wrong": it was measured once, while the bar was still settling (17 px on an
