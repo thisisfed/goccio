@@ -157,7 +157,7 @@
      turns orange. One card open at a time; the card tapped stays where it was on the screen. Styles at the end of css/14-old-look.css */
   document.addEventListener("click", (e) => { try { if (!e.target.closest) return;
     const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r, #gdTalk")) return;   /* (06/12/2026) "if I click Hario V60, C40 nothing happens": a tap in a brew inside the card is the brew's, never the card's */
-    if (e.target.closest(".c-buy")) return;   /* (07/12/2026) the price on the card is a link to the shop */
+    if (e.target.closest(".c-buy, .c-pr")) return;   /* (07/12/2026) the price on the card is a link to the shop (08/12: on its last line, .c-pr) */
     /* (07/12/2026) with no Close pill under an open coffee, a tap on its top (the arrow, the tags, the name) closes its recipe */
     if (card.classList.contains("it-brewing") && !e.target.closest("a")) { const x = card.querySelector(".r > .btn.it-x, .r > .btn[data-i]"); if (x) { e.preventDefault(); e.stopPropagation(); x.click(); /* (07/12/2026) "closing a recipe doesn't really close it": the card folds back too */ const fold = () => { if (!card.classList.contains("it-brewing")) card.classList.remove("it-open"); }; fold(); setTimeout(fold, 60); setTimeout(fold, 400); return; } }
     const open = card.classList.contains("it-open") && !card._shut; if (open && e.target.closest("a, button")) return;
