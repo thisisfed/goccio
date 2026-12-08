@@ -48,6 +48,16 @@ jobs:
           name: bench-pages
           path: /tmp/pages
           retention-days: 7
+      - name: The day's misses for /health/ (08/12/2026)
+        if: inputs.save == ''
+        run: |
+          [ -f data/scan_misses.json ] || exit 0
+          git config user.name "v60-scan-bot" && git config user.email "v60-scan-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            cp data/scan_misses.json /tmp/scan_misses.json; git fetch -q origin main && git reset -q --hard origin/main && cp /tmp/scan_misses.json data/
+            git add data/scan_misses.json; git diff --cached --quiet && break
+            git commit -qm "Scanner misses for review" && git push -q origin HEAD:main && break; sleep $((i * 5))
+          done
       - name: Save the private files
         if: always() && inputs.save == ''
         uses: ./.github/actions/private-save
