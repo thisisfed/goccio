@@ -226,8 +226,13 @@
     const sync = (el) => { if (!el.classList.contains("hf-g")) return; const p = el.parentElement, r = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
       p.style.setProperty("--fl", el.style.getPropertyValue("--fl")); p.style.setProperty("--fr", el.style.getPropertyValue("--fr"));
       p.style.setProperty("--hfl", (r.left - pr.left) + "px"); p.style.setProperty("--hfr", (pr.right - r.right) + "px"); };
-    let q = 0; const scan = () => { q = 0; document.querySelectorAll(SEL).forEach((el) => { const o = getComputedStyle(el).overflowX; if (o !== "auto" && o !== "scroll") return; el.classList.add("hf");
-      if (!el.classList.contains("hf-g") && [...el.children].some((c) => getComputedStyle(c).backdropFilter !== "none")) { el.classList.add("hf-g"); edges(el); }
+    /* (08/12/2026) each row is looked at once (does it scroll? are its pills glass?): every pick redrew the recipe card and every row on the
+       page was looked at again, a fifth of the work of a pick. Rows not on screen (the old page) are left alone */
+    const seenRow = new WeakMap();
+    let q = 0; const scan = () => { q = 0; document.querySelectorAll(SEL).forEach((el) => { let ok = seenRow.get(el);
+      if (ok === undefined) { if (!el.offsetParent) return; const o = getComputedStyle(el).overflowX; ok = o === "auto" || o === "scroll"; seenRow.set(el, ok);
+        if (ok) { el.classList.add("hf"); if (!el.classList.contains("hf-g") && [...el.children].some((c) => getComputedStyle(c).backdropFilter !== "none")) { el.classList.add("hf-g"); edges(el); } } }
+      if (!ok) return;
       set(el); sync(el); }); };
     const soon = () => { if (!q) q = requestAnimationFrame(scan); };   /* (07/12/2026) "when I click kit, the gradient to the right appears too late": the next frame, not 150 ms later */
     document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("hf")) { set(t); sync(t); } }, true);
