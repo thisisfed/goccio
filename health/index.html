@@ -104,9 +104,10 @@ meShow();
   // 7. scanner misses (08/12/2026): data/scan_misses.json, written by the daily Scanner vs AI check
   const MS = await get("/data/scan_misses.json"), JL = { ai: "Claude right", scan: "Scanner right", both: "Both fine", neither: "Neither right", "": "Not judged" };
   if (MS && MS.misses) {
+    const byUrl = {}; RL.forEach((r) => { byUrl[r.url] = r; });   // what the site shows, in English: the lists below are the page's own words
     const L = MS.misses, cnt = (j) => L.filter((m) => m.judged === j).length;
     $("missN").textContent = `Checked ${MS.day}: ${L.length} disagreements. Claude right ${cnt("ai")}, scanner right ${cnt("scan")}, both fine ${cnt("both")}, neither ${cnt("neither")}.`;
-    $("miss").innerHTML = L.slice(0, 120).map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><span class="m">${esc(m.roaster)}. ${esc(JL[m.judged] || m.judged)}. Claude: ${esc((m.claude || []).join(", ") || "none")}. Scanner: ${esc((m.scanner || []).join(", ") || "none")}</span></li>`).join("") || '<li class="m">None.</li>';
+    $("miss").innerHTML = L.slice(0, 120).map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><span class="m">${esc(m.roaster)}. ${esc(JL[m.judged] || m.judged)}. On Goccio: ${esc(((byUrl[m.url] || {}).notes || []).join(", ") || "none")}. On the page, Claude read: ${esc((m.claude || []).join(", ") || "none")}; the scanner: ${esc((m.scanner || []).join(", ") || "none")}</span></li>`).join("") || '<li class="m">None.</li>';
   } else $("missN").textContent = "No check read yet.";
   // 2. habit, 3. roasters, 4. reach (functions/api/count.js)
   if (u && u.db) {
