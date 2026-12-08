@@ -36,6 +36,8 @@ ul{list-style:none;margin:0;padding:0}li{padding:12px 18px;margin:0 0 8px;backgr
 <p class="m" id="buysN"></p><div class="g" id="buyg"></div><ul id="buys"></ul>
 <p class="m">Roasters that claimed their page (/claim/). Waiting: an email not at the shop's domain, or no email service yet. Check it's them, then send the code by hand.</p>
 <div class="g" id="claimg"></div><ul id="claims"></ul>
+<p class="m">Logos (08/12/2026): what roasters sent from their claimed page. Nothing shows on the site until you approve it, or put up your own version.</p>
+<ul id="logos"></ul>
 
 <h2>4. Found from elsewhere</h2>
 <p class="why">Links from other sites and people sharing yours: what lifts Goccio on Google. 10/10: roasters and coffee sites linking to their Goccio pages.</p>
@@ -108,6 +110,15 @@ meShow();
       b.disabled = true; const fd = new FormData(); fd.append("slug", b.dataset.slug);
       try { const r = await fetch("/health/api/revoke", { method: "POST", body: fd }); b.textContent = r.ok ? "Revoked" : "Couldn't revoke"; } catch (er) { b.textContent = "Couldn't revoke"; b.disabled = false; } };
   } else $("claimg").innerHTML = card("—", "couldn't read the claims", "bad");
+  // 3c. roasters' logos (functions/health/api/[name].js): approve theirs, reject it, or upload your own (live at once)
+  try { const lg = await get("/health/api/logos");
+    $("logos").innerHTML = (lg || []).map((x) => `<li><img src="/health/api/logos?img=${encodeURIComponent(x.slug)}&t=${Date.now()}" alt="" style="height:40px;max-width:200px;object-fit:contain;background:#fff;padding:6px;border-radius:8px;vertical-align:middle"> <b>${esc(x.slug)}</b><span class="m">${x.status === "live" ? "live" : "waiting"}, ${x.by === "federico" ? "your version" : "theirs"}, ${esc(d(x.day))}</span>
+      ${x.status !== "live" ? `<button type="button" data-lg="approve" data-slug="${esc(x.slug)}">Approve</button>` : ""} <button type="button" data-lg="reject" data-slug="${esc(x.slug)}">Remove</button>
+      <label style="cursor:pointer;text-decoration:underline">Upload yours<input type="file" accept="image/png,image/svg+xml,image/webp" data-slug="${esc(x.slug)}" hidden></label></li>`).join("") || '<li class="m">None yet.</li>';
+    const post = async (fd, el) => { el.disabled = true; try { const r = await fetch("/health/api/logo", { method: "POST", body: fd }); el.textContent = r.ok ? "Done: reload" : "Didn't work"; } catch (e) { el.textContent = "Didn't work"; } };
+    $("logos").onclick = (e) => { const b = e.target.closest("button[data-lg]"); if (!b) return; if (b.dataset.lg === "reject" && !confirm(`Remove ${b.dataset.slug}'s logo?`)) return; const fd = new FormData(); fd.append("slug", b.dataset.slug); fd.append("do", b.dataset.lg); post(fd, b); };
+    $("logos").onchange = (e) => { const i = e.target; if (!i.files || !i.files[0]) return; const fd = new FormData(); fd.append("slug", i.dataset.slug); fd.append("file", i.files[0]); post(fd, i.parentElement); };
+  } catch (e) { $("logos").innerHTML = '<li class="m">Couldn\'t read the logos.</li>'; }
   // 5. the list
   const coffees = rel ? (rel.coffees || rel.releases || []).length : 0;
   $("list").innerHTML = card(Array.isArray(ros) ? ros.length : "—", "roasters") + card(coffees || "—", "coffees on the list") + card(Array.isArray(ros) ? ros.filter((r) => !r.country).length : "—", "roasters with no country", "bad");
