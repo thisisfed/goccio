@@ -312,10 +312,15 @@
           /* the slide is drawn here, frame by frame, aimed at the letter as it is in each frame: it lands on it even if the list moves meanwhile */
           let run = 0; const aim = (g) => g.getBoundingClientRect().top - ((document.querySelector(".top") || $("roH")).getBoundingClientRect().bottom + 8);
           nav.addEventListener("click", (ev) => { const a = ev.target.closest("a[data-l]"); if (!a) return; ev.preventDefault(); const g = $("ro-" + a.dataset.l); if (!g) return;
-            const me = ++run, far = innerHeight * 1.5; let d = aim(g); if (Math.abs(d) > far) { scrollTo({ top: Math.max(0, scrollY + d - Math.sign(d) * far), behavior: "instant" }); d = aim(g); }   /* a long way (Z from A is 100,000 px): straight to a screen and a half before it, then the slide */
-            const y0 = scrollY, t0 = performance.now(), T = 420, ease = (x) => 1 - Math.pow(1 - x, 3);
-            const step = (now) => { if (me !== run) return; const k = Math.min(1, (now - t0) / T), target = scrollY + aim(g); scrollTo({ top: Math.max(0, y0 + (target - y0) * ease(k)), behavior: "instant" });
-              if (k < 1) requestAnimationFrame(step); else setTimeout(() => { if (me === run && Math.abs(aim(g)) > 2) scrollTo({ top: Math.max(0, scrollY + aim(g)), behavior: "instant" }); }, 300); };
+            /* (08/12/2026) "this scroll is so bad, so indecisive. Make it smooth and make it stop where it's supposed to": the page goes straight
+               to 96 px short of the letter, whatever the distance, and glides those 96 px in 0.26 s, easing out, onto the exact place (the letter's
+               card 8 px under the bar). One short move, always the same, and no second nudge afterwards */
+            const me = ++run, lead = 96; let d = aim(g); if (Math.abs(d) < 2) return;
+            if (Math.abs(d) > lead) { scrollTo({ top: Math.max(0, scrollY + d - Math.sign(d) * lead), behavior: "instant" }); d = aim(g); }
+            const t0 = performance.now(), T = 260, ease = (x) => 1 - Math.pow(1 - x, 3); let left = d;
+            const step = (now) => { if (me !== run) return; const k = Math.min(1, (now - t0) / T), want = d * (1 - ease(k)), cur = aim(g);   /* how far from the letter it should be now, and is */
+              if (Math.abs(cur - want) >= .5) scrollTo({ top: Math.max(0, scrollY + cur - want), behavior: "instant" });
+              if (k < 1) requestAnimationFrame(step); };
             requestAnimationFrame(step); addEventListener("wheel", () => { run++; }, { once: true, passive: true }); addEventListener("touchstart", () => { run++; }, { once: true, passive: true }); }); }   /* a finger or a wheel stops the slide */
         const have = new Set([...document.querySelectorAll("#roAz > .ro-g")].map((g) => g.id.slice(3)));
         nav.innerHTML = ["0", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((l) => have.has(l) ? `<a href="#ro-${l}" data-l="${l}">${l === "0" ? "#" : l}</a>` : `<span aria-hidden="true">${l === "0" ? "#" : l}</span>`).join("");
