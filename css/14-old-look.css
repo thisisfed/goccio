@@ -1831,3 +1831,12 @@ html body #gdSay#gdSay .gd-brew .gb-bo.gb-scaled > button.on:is(*, #n0#n0#n0)::a
 /* (08/12/2026) "Why is 'and custard' not fitting in one line?": the notes kept 84 px at their end for Recipe (it sat on their line); Recipe
    has its own line with the price now, so the notes use the whole width, folded or opened, in either language */
 html[lang]:root body #shelves #shelf#shelf > .item.item:not(.bag) > .l > .name.sent > .ss-t.ss-t.ss-t::after { width: 0 !important; display: none !important; }
+/* (08/12/2026) "Show placeholders with that animation most websites use, and make everything appear with ease": while a coffee's recipe is
+   worked out, its outline shimmers (a soft light passing left to right); the outline fades in, and the recipe fades and rises into its place */
+@keyframes gc-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes gc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes gc-fade { from { opacity: 0; } }
+html body #shelf > .item > .brew-skel { animation: gc-fade .2s ease-out both; }
+html body #shelf > .item > .brew-skel > i { background-color: var(--pill); background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--bg, #fff) 55%, transparent) 50%, transparent 70%) !important; background-size: 200% 100% !important; background-repeat: no-repeat; animation: gc-shimmer 1.2s ease-in-out infinite; }
+html body #shelf > .item.brew-ease #gdTalk { animation: gc-in .32s cubic-bezier(.2, .7, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { html body #shelf > .item > .brew-skel > i { animation: none; } html body #shelf > .item.brew-ease #gdTalk { animation: gc-fade .2s ease-out both; } }
