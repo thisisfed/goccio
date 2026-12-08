@@ -722,8 +722,7 @@ html body #shelf > .item > .brew-skel > i { display: block; border-radius: calc(
 html body #shelf > .item > .brew-skel > .bs-pill { height: var(--pill-h, 50px); width: 100%; }
 html body #shelf > .item > .brew-skel > .bs-lab { height: 12px; width: 88px; margin-top: 6px; border-radius: 6px; opacity: .5; }
 html body #shelf > .item > .brew-skel > .bs-big { height: 38px; border-radius: 12px; opacity: .45; }
-@keyframes gc-in { from { opacity: 0; } to { opacity: 1; } }
-html.brew-here body #shelf .item.it-brewing > #gdTalk .gd-brew { animation: gc-in .2s ease both; }
+
 @media (prefers-reduced-motion: reduce) { html.brew-here body #shelf .item.it-brewing > #gdTalk .gd-brew { animation: none; } }
 
 /* (06/12/2026) "Brew something good try 28px" */
@@ -1834,9 +1833,23 @@ html[lang]:root body #shelves #shelf#shelf > .item.item:not(.bag) > .l > .name.s
 /* (08/12/2026) "Show placeholders with that animation most websites use, and make everything appear with ease": while a coffee's recipe is
    worked out, its outline shimmers (a soft light passing left to right); the outline fades in, and the recipe fades and rises into its place */
 @keyframes gc-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
-@keyframes gc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes gc-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes gc-fade { from { opacity: 0; } }
 html body #shelf > .item > .brew-skel { animation: gc-fade .2s ease-out both; }
 html body #shelf > .item > .brew-skel > i { background-color: var(--pill); background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--bg, #fff) 55%, transparent) 50%, transparent 70%) !important; background-size: 200% 100% !important; background-repeat: no-repeat; animation: gc-shimmer 1.2s ease-in-out infinite; }
-html body #shelf > .item.brew-ease #gdTalk { animation: gc-in .32s cubic-bezier(.2, .7, .2, 1) both; }
+
 @media (prefers-reduced-motion: reduce) { html body #shelf > .item > .brew-skel > i { animation: none; } html body #shelf > .item.brew-ease #gdTalk { animation: gc-fade .2s ease-out both; } }
+
+/* (08/12/2026) "When this appears: pills in position but grey, with the animation; then only the content eases in, no 8 px move, just 0 to 100
+   opacity": the outline is the card's pills (kit, recipe, the two buttons) where they will be; the recipe fades in over it, nothing moves */
+html body #shelf > .item > .brew-skel > .bs-card { width: 100%; border-radius: 25px; }
+html body #shelf > .item > .brew-skel > .bs-acts { display: flex; gap: 8px; }
+html body #shelf > .item > .brew-skel > .bs-acts > i { flex: 1 1 0; border-radius: calc(var(--pill-h, 50px) / 2); background-color: var(--pill); }
+html body #shelf > .item > .brew-skel :is(.bs-card, .bs-acts > i) { background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--bg, #fff) 55%, transparent) 50%, transparent 70%); background-size: 200% 100%; background-repeat: no-repeat; animation: gc-shimmer 1.2s ease-in-out infinite; }
+html body #shelf > .item > .brew-skel i { opacity: 1 !important; }
+html body #shelf > .item.brew-ease { position: relative; isolation: isolate; }
+html body #shelf > .item > .brew-skel.bs-under { position: absolute; left: 0; right: 0; margin: 0; z-index: -1; pointer-events: none; animation: none; }
+html body #shelf > .item > .brew-skel.bs-under i { animation: none; background-image: none !important; }
+html body #shelf > .item.brew-ease > #gdTalk > #gdSay { animation: gc-in .36s ease-out both; }   /* #gdTalk keeps its opacity fixed (here) */
+@media (prefers-reduced-motion: reduce) { html body #shelf > .item > .brew-skel :is(.bs-card, .bs-acts > i) { animation: none; } }
+html body #shelf > .item:has(> .brew-skel:not(.bs-under)) > #gdTalk { visibility: hidden !important; }   /* nothing of the card shows under the outline until it is ready */
