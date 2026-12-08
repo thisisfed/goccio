@@ -688,7 +688,9 @@
         r.variety && !/^\s*\d+\s?(?:g|gr|kg|oz|lb)\b/i.test(r.variety) ? (() => { const vs = String(r.variety).split(/\s*,\s*|\s*\/\s*|\s+(?:and|&|e|y|und)\s+/).filter(Boolean); const t = varietyTag(vs[0] || r.variety); return vs.length > 1 && t ? t.replace(/<\/span>$/, ` +${vs.length - 1}</span>`).replace('class="tg vdot"', 'class="tg vdot v-short"') + t.replace(/>[^<]*<\/span>$/, `>${esc(vs.map(titleCase).join(", "))}</span>`).replace('class="tg vdot"', 'class="tg vdot v-full"') : t; })() : "",   /* opened, the card names them all */   // a bag size read as the variety ("250g") is not shown; unknown says so, as the process does (27/11/2026)
         roastTag(r),   /* (03/12/2026) back in the list, only where the roaster states the roast; an unstated roast shows nothing */
       ];
-      const origins = originTag(r.origin, r.region);
+      /* (08/12/2026) "multiple locations: the first and +3": folded, the first country and how many more; opened, all of them */
+      const origins = (() => { const os = String(r.origin || "").split(" / ").filter(Boolean), t = originTag(r.origin, r.region); if (os.length < 2 || !t) return t;
+        return t.replace('class="tg oc"', 'class="tg oc v-full"') + t.replace('class="tg oc"', 'class="tg oc v-short"').replace(/>[^<]*<\/span>$/, `>${esc(os[0])} +${os.length - 1}</span>`); })();
       const place = origins;
       const day = (() => { const iso = String(shelfDate(r) || "").slice(0, 10), ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
         const d0 = isoDm(shelfDate(r));
