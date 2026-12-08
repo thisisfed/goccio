@@ -1,35 +1,5 @@
-  // the film reaches from the top of the screen to the foot of the hero, and steps behind the top bar once the page scrolls
-  // the film is a video, as sharp as it was. A phone that refuses to start one by itself (Low Power Mode) would leave a still or show a
-  // play button, so there the same film is drawn frame by frame on a canvas instead, from eight small sheets of stills (95 frames, 12 a
-  // second) that nothing can block. Either way it plays once when the page shows and rests on its last frame
-  let filmOnCanvas = false;
-  const canvasFilm = () => { if (filmOnCanvas) return; filmOnCanvas = true; const c = $("wmFilm"), v = $("wmVideo"), g = c && c.getContext && c.getContext("2d"); if (!g) return;
-    const N = 96, LOOP = 71, FPS = 12, COLS = 4, PER = 12, W = 640, H = 360, sheets = [];   /* frames 0-70 the whole drop, the second drop included, until the surface settles; 71-95 the ripples, looped */
-    const draw = (k) => { const im = sheets[Math.floor(k / PER)]; if (!im || !im.ok) return false; const n = k % PER; g.drawImage(im, (n % COLS) * W, Math.floor(n / COLS) * H, W, H, 0, 0, W, H);
-      const old = Math.floor(k / PER) - 1; if (n === 0 && old >= 0 && (old + 1) * PER <= LOOP && sheets[old]) { sheets[old] = null; }   // a sheet that has played is let go
-      return true; };
-    const load = (i) => { const im = new Image(); im.decoding = "async"; im.onload = () => { im.ok = true; if (i === 0) { draw(0); c.hidden = false; c.style.height = v ? v.style.height : ""; if (v) v.style.display = "none"; } if (i < 7) load(i + 1); }; im.src = `/img/goccio-film${i + 1}.jpg?v=7`; sheets[i] = im; };
-    load(0); let k = 0, last = 0;
-    const tick = (t) => { if (document.documentElement.classList.contains("wait")) return requestAnimationFrame(tick);
-      if (window.__heroOff) { last = t; return requestAnimationFrame(tick); }   // off screen: the ripples wait
-      if (t - last >= 1000 / FPS - 2) { if (draw(k)) { k++; last = t; if (k < LOOP) window.__filmT = k / FPS; else if (window.__filmT != null) { window.__filmT = null; dispatchEvent(new Event("goccio-film-end")); } if (k >= N) k = LOOP; } }   // where the drop is, for the little Goccio watching it   // a sheet still on its way: hold the frame, don't skip
-      requestAnimationFrame(tick); };
-    requestAnimationFrame(tick); };
-  { const v = $("wmVideo"), h = document.querySelector(".wm-screen"); if (v && h) { const fit = () => {
-        // the film reaches down to the first rule under the hero (the line over Coffees.), not just to the foot of the first screen.
-        // It is pulled up by a share of its own height, so its foot is found by measuring once and scaling
-        // measured on the page's own layout (offsets), never against the screen: on an iPhone the screen resizes while you scroll
-        // (the address bar folds away) and a measure taken mid-scroll stretched the film down after you, zoomed in (Nov 2026)
-        const docTop = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
-        const rule = document.querySelector(".hero-sec ~ .sec .sec-head, .sec-head"), want = rule ? docTop(rule) : docTop(h) + h.offsetHeight;
-        let H = Math.round(docTop(h) + h.offsetHeight); v.style.height = H + "px";
-        const foot = docTop(v) + v.offsetHeight; if (foot > 0 && want > 0) { H = Math.round(H * want / foot); v.style.height = H + "px"; } const lp = $("wmLoop"); if (lp) lp.style.height = v.style.height; const c = $("wmFilm"); if (c) c.style.height = v.style.height; };
-      window.__filmFit = fit; let fw = innerWidth; fit(); addEventListener("resize", () => { if (innerWidth !== fw) { fw = innerWidth; fit(); } });   // only a new width re-fits: a phone's address bar folding away is not one
-      setTimeout(fit, 400); setTimeout(fit, 2000); if (document.fonts) document.fonts.ready.then(fit);
-      const sc = () => document.documentElement.classList.toggle("scrolled", scrollY > 2); sc(); addEventListener("scroll", sc, { passive: true });
-      // while the drop is in the air it stays in front of the bar, scrolled or not (on a phone the film often starts with the first scroll)
-      const air = () => document.documentElement.classList.toggle("dropping", !v.paused && !v.ended && v.currentTime < 1.5);
-      ["playing", "timeupdate", "ended", "pause"].forEach((ev) => v.addEventListener(ev, air)); } }
+  // (08/12/2026) the hero film is gone (it played only with ?film): what stays is the page's "scrolled" mark
+  { const sc = () => document.documentElement.classList.toggle("scrolled", scrollY > 2); sc(); addEventListener("scroll", sc, { passive: true }); }
   // ---- the drop over Brew something good. ----
   // Physics, slowed to be seen (see the droplet research): a pill-sized drop really rings at ~28 Hz; here its shape mode rings with
   // a 240 ms period and damping 0.3 (2 to 3 visible swings), its volume is kept (taller is narrower), it falls as a round drop

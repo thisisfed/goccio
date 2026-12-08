@@ -1,4 +1,3 @@
-  // the hero film: silent, looping, and still (its first frame) for anyone who asks for less motion
   // Goccio over the name (29/11/2026): a copy of the top bar's drop, hovering in the space above "Goccio"; tap it to talk
   { const tb = $("askGoccio"), scr = document.querySelector(".wm-screen"), wm = document.querySelector(".wordmark");
     if (tb && scr && wm && tb.querySelector("svg")) { const d = $("heroDrop") || document.createElement("button"); d.type = "button"; d.id = "heroDrop"; d.className = "hero-drop"; d.tabIndex = -1; d.setAttribute("aria-hidden", "true");   /* part of the logo (02/12/2026) */
@@ -232,40 +231,6 @@
           const s = document.documentElement.classList.contains("mini-home") ? r.bottom > 0 && r.top < innerHeight : r.bottom > t.getBoundingClientRect().bottom + 1; if (s !== seen) { seen = s; upd(); if (s && d.__eyes) d.__eyes(); } };
         d.__agChk = chk; addEventListener("scroll", () => { if (!qd) qd = requestAnimationFrame(chk); }, { passive: true }); addEventListener("resize", () => { if (!qd) qd = requestAnimationFrame(chk); }, { passive: true }); }
       new MutationObserver(upd).observe(H, { attributes: true, attributeFilter: ["class"] }); upd(); } }
-  { const v = $("wmVideo"); if (v) { v.muted = true; v.defaultMuted = true; v.playsInline = true;
-      const saveData = !!(navigator.connection && navigator.connection.saveData) || matchMedia("(prefers-reduced-data: reduce)").matches;   // Low Data mode: the still, not the film (half a megabyte saved)
-      if (!document.documentElement.classList.contains("film-off")) v.poster = "/img/goccio-drop2.jpg?v=3";   /* (01/12/2026) the film's first frame only when the film plays (?film): nothing is fetched otherwise */
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches || saveData || document.documentElement.classList.contains("film-off")) { v.removeAttribute("autoplay"); v.pause(); }
-      else {
-        // phones are fussy about films that start by themselves: ask again when it has loaded, when the page is shown, and on the
-        // first touch or scroll (a touch always lets a silent film start, Low Power Mode included)
-        let played = false; v.loop = false;
-        // the drop falls once; then the ripples, a film of their own that starts on the drop's last frame, go round for as long as the hero shows
-        const lp = $("wmLoop"), h0 = document.querySelector(".wm-screen");
-        const loadLoop = () => { if (lp && !lp.src) { lp.src = lp.dataset.src; lp.preload = "auto"; lp.load(); } };
-        v.addEventListener("playing", loadLoop, { once: true });
-        v.addEventListener("playing", () => { try { const d = new Date(); localStorage.setItem("v60.filmDay", d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate()); } catch (e) {} }, { once: true });   // seen today
-        const toBlack = () => { v.style.transition = "opacity .9s ease"; v.style.opacity = "0"; };
-        const CROWN = 2.0, still = () => document.documentElement.classList.contains("hero-still");
-        if (still() && document.documentElement.classList.contains("film-off")) { v.poster = "/img/goccio-crown.jpg?v=1"; v.preload = "none"; }   // seen today: the crown, no film
-        v.addEventListener("ended", () => { if (!still()) return; played = true; v.style.transition = "opacity .5s ease"; v.style.opacity = "0";   // the film is over: back to the crown, and it stays
-          setTimeout(() => { try { v.currentTime = CROWN; v.pause(); } catch (e) {} v.poster = "/img/goccio-crown.jpg?v=1"; v.style.opacity = ""; }, 520); });
-        v.addEventListener("ended", () => document.documentElement.classList.add("hero-done"));   // light mode: the header turns light once the film is over   // the film is over and nothing plays after it: the frame fades to the plain black
-        v.addEventListener("ended", () => { if (still()) return; played = true; if (!lp) return toBlack(); loadLoop(); lp.muted = true;
-          const go = () => { try { const p = lp.play(); if (p && p.then) p.then(() => { lp.style.visibility = ""; v.style.visibility = "hidden"; }).catch(toBlack); else toBlack(); } catch (e) { toBlack(); } };
-          if (lp.readyState >= 2) go(); else lp.addEventListener("canplay", go, { once: true }); });
-        if (h0 && "IntersectionObserver" in window) new IntersectionObserver((es) => { const off = !es[0].isIntersecting; window.__heroOff = off;
-            if (lp && played && lp.src) { if (off) lp.pause(); else { const p = lp.play(); if (p && p.catch) p.catch(() => {}); } } }).observe(h0);
-        const kick = () => { if (played || filmOnCanvas || v.ended || !v.paused || document.documentElement.classList.contains("wait")) return; v.muted = true; try { const p = v.play(); if (p && p.catch) p.catch((e) => { if (e && e.name === "NotAllowedError") { played = true; canvasFilm(); } }); } catch (e) {} };
-        ["loadeddata", "canplay"].forEach((ev) => v.addEventListener(ev, kick));
-        ["pageshow", "touchstart", "pointerdown", "scroll"].forEach((ev) => addEventListener(ev, kick, { passive: true }));
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
-        kick(); setTimeout(kick, 800); setTimeout(kick, 2500); { const iv = setInterval(() => { if (!document.documentElement.classList.contains("wait")) { clearInterval(iv); setTimeout(kick, 350); } }, 120); }
-        // nothing loaded after four seconds (Safari gives up when a server answers its part-requests oddly): fetch the whole
-        // film, 0.6 MB, and play it from memory
-        setTimeout(async function late() { if (document.documentElement.classList.contains("wait")) return setTimeout(late, 1000);   /* the film only starts loading once the page shows */ if (filmOnCanvas || (v.readyState >= 2 && !v.error)) return; try { const r = await fetch("/img/goccio-drop2.mp4?v=7"); if (!r.ok) return; fetch("/img/goccio-ripples.mp4?v=4").then((x) => x.ok && x.blob()).then((b) => { const lp = $("wmLoop"); if (b && lp) { lp.dataset.src = URL.createObjectURL(b); } }).catch(() => {});
-            v.src = URL.createObjectURL(await r.blob()); v.load(); kick(); } catch (e) {} }, 4000);
-      } } }
   { const ai = $("askIn"), top = document.querySelector(".top"); let offT = 0, raf = 0;
     // the necks: the box's round end to the little Goccio's pill, and that pill to the +, drawn with the same metaball bridge as the + uses
     const NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg"); sv.setAttribute("class", "drop-br ask-br"); sv.setAttribute("aria-hidden", "true");

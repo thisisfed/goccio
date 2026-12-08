@@ -23,18 +23,15 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden && theme === "auto") applyTheme("auto"); });
   function applyTheme(t) {
     const root = document.documentElement;
-    // (01/12/2026) while the first film plays the page stays dark, whatever Auto says (the town's daylight came back mid-film and turned
-    // the page light behind it); it goes to Auto the moment the film ends and Goccio comes in over the name. A look picked by hand still wins
-    const filmOn = !root.classList.contains("film-off") && !root.classList.contains("hero-done");
     // Auto sets the same light/dark mark as picking it by hand (from the phone's setting, and again when that changes), so every rule for one look applies
-    const dark = t === "auto" ? (filmOn || autoDark()) : t !== "light";
+    const dark = t === "auto" ? autoDark() : t !== "light";
     // (01/12/2026) a swap of look is one instant for the whole page: no fade anywhere for two frames, so the hero (and anything else
-    // with a colour transition: Safari kept one on the hero) never trails behind. The film's own end keeps its slow fade
+    // with a colour transition: Safari kept one on the hero) never trails behind
     const want = dark ? "dark" : "light", change = root.getAttribute("data-theme") !== want;
     /* (02/12/2026) "Can the switch from dark to light and light to dark happen in realtime real slow real beautifully?": once the page is
        up, a change of look (sunset or sunrise where you are, the phone's own setting, a tap) is one slow cross-fade of the whole screen,
        the old look dissolving into the new over 2.4 s, as one picture so nothing trails. Reduce Motion, or a browser without it: at once */
-    if (change && !root.classList.contains("hero-fade") && document.startViewTransition && !document.hidden && (root.classList.contains("hero-done") || root.classList.contains("film-off")) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (change && !root.classList.contains("hero-fade") && document.startViewTransition && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       root.classList.add("theme-slow");
       try { const vt = document.startViewTransition(() => { root.setAttribute("data-theme", want); });
         vt.finished.finally(() => root.classList.remove("theme-slow")); } catch (e) { root.setAttribute("data-theme", want); root.classList.remove("theme-slow"); }
@@ -46,11 +43,7 @@
     const nx = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
     if ($("themeBtn")) { $("themeBtn").innerHTML = THEME_IC[t] || THEME_IC.dark; $("themeBtn").setAttribute("aria-label", `Appearance: ${THEME_LBL[t]}. Tap for ${THEME_LBL[nx]}.`); }
   }
-  // (30/11/2026) the page opens dark while the film plays, then goes to Auto (the phone's setting, or day and night where you are), every visit
   let theme = "auto";
-  { const H = document.documentElement, over = () => H.classList.contains("film-off") || H.classList.contains("hero-done");
-    if (!over()) { requestAnimationFrame(() => applyTheme("dark")); const mo = new MutationObserver(() => { if (!over()) return; mo.disconnect(); H.classList.add("hero-fade"); setTimeout(() => H.classList.remove("hero-fade"), 1000); if (theme === "auto") { applyTheme("auto"); sunFetch(); sunWatch(); } }); mo.observe(H, { attributes: true, attributeFilter: ["class"] });
-      setTimeout(() => { if (!over()) H.classList.add("hero-done"); }, 20000); } }   /* a film that never ends (blocked, stalled) still lets the page go to Auto */
   try { sysDark.addEventListener("change", () => { if (theme === "auto") applyTheme("auto"); }); } catch (e) {}   // the device switches (by hand, or its own sunset schedule): the page follows at once
   window.__theme = { get: () => theme, set: (t) => { theme = t; try { localStorage.setItem("v60.theme", t); } catch (e) {} applyTheme(t); } };   // Goccio's laser flips the look and puts it back
   // IT / EN: kept on this device, and the page reloads in the other language
@@ -120,7 +113,7 @@
       if (tag && tag !== loadedTag && $("bv").hidden) location.reload();
     }).catch(() => {});
   });
-  applyTheme(document.documentElement.classList.contains("film-off") || document.documentElement.classList.contains("hero-done") ? theme : "dark");
+  applyTheme(theme);
 
   // a Remove or Delete waiting for its Sure?: scrolling the page instead of confirming puts it back as it was
   { const disarm = () => document.querySelectorAll("[data-armed]").forEach((x) => { delete x.dataset.armed; x.classList.remove("armed"); if (x.dataset.was) { x.textContent = x.dataset.was; delete x.dataset.was; } });
