@@ -40,14 +40,17 @@
         /* (07/12/2026) "When I click Recipe the scroll is jittery. Make it super smooth": the browser's smooth scroll was started again and again as the
            hero folded and the recipe grew (each start aimed at an old place, then jumped). Now one spring per brew: every frame it looks again at
            where the card is, so it never aims at an old place, starts slow, ends slow, and lets go the moment you touch or scroll */
-        let gl = 0; const glide = (it) => { if (gl) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), still = 0, off = false; const t00 = performance.now();
+        /* (08/12/2026) "when I select on the menu do not scroll up to the coffee name and tags": a choice picked in the card (kit, cup, water,
+           roast, grams) never moves the page: no glide starts, and one under way stops, for 4 s after a pick */
+        const picked = () => performance.now() - (window.__gbPickAt || -1e9) < 4000;
+        let gl = 0; const glide = (it) => { if (gl || picked()) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), still = 0, off = false; const t00 = performance.now();
           const stop = () => { off = true; }, evs = ["touchstart", "wheel", "pointerdown", "keydown"];
           const end = () => { cancelAnimationFrame(gl); gl = 0; H.style.scrollBehavior = sb; evs.forEach((ev) => removeEventListener(ev, stop, true)); };
           if (Math.abs(it.getBoundingClientRect().top - topAt()) <= 2) return;   /* (07/12/2026) "micro vibrations once it has scrolled up": a pixel off is close enough; chasing it (the phone scrolls in thirds of a pixel) shook the page */
           H.style.scrollBehavior = "auto"; evs.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
           const W = 11;   // a critically damped spring, about half a second end to end
           const step = (now) => { const el = window.__brewHereEl && window.__brewHereEl.isConnected ? window.__brewHereEl : null;   /* the list drawn again: the spring follows the coffee into its new card */
-            if (off || !el) return end();
+            if (off || !el || picked()) return end();
             const dt = Math.min(.034, (now - last) / 1000); last = now; const d = el.getBoundingClientRect().top - topAt();
             v += (W * W * d - 2 * W * v) * dt; let mv = v * dt; if (Math.abs(d) >= 2 && Math.abs(mv) < 1) mv = Math.sign(d);   /* a page scrolls in whole pixels: the last few never came */ if (Math.abs(mv) > Math.abs(d)) mv = d;
             const y0 = scrollY; scrollBy(0, mv); if (Math.abs(scrollY - y0) < .1 && Math.abs(mv) >= .5) v = 0;   // the page's end: nothing to move
@@ -72,13 +75,13 @@
         /* (07/12/2026) "if I click roast level or any brewer or grinder, do not scroll up to the coffee name": a pick draws the list again, and the
            card used to be put back under the tabs. Where the card sits on the screen is kept as you go (one watcher for every brew), and a list
            drawn again puts it back exactly there */
-        window.__brewTop = null; window.__brewUser = 0;   /* (07/12/2026) the page's own glide is not you: only once you touch, scroll or press a key is the card's place kept */
+        if (!picked()) { window.__brewTop = null; window.__brewUser = 0; }   /* (07/12/2026) the page's own glide is not you: only once you touch, scroll or press a key is the card's place kept */
         if (!window.__brewKeep) { window.__brewKeep = 1; const keep = () => { const it = window.__brewHereEl; window.__brewTop = it && it.isConnected ? it.getBoundingClientRect().top : window.__brewTop; };
           const you = () => { window.__brewUser = 1; keep(); };
           addEventListener("scroll", () => { if (window.__brewUser) keep(); }, { passive: true }); ["pointerdown", "touchstart", "wheel", "keydown"].forEach((ev) => addEventListener(ev, you, { capture: true, passive: true })); }
         let mine = false; const took = () => { mine = true; ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => removeEventListener(ev, took, true)); };
         setTimeout(() => ["touchstart", "wheel", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, took, { capture: true, passive: true })), 0);
-        [150, 400, 700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (!mine && it && it.isConnected) glide(it); }, t));   /* (07/12/2026) 150 and 400: the hero above folds as the brew opens, so the first glide aims short */
+        [150, 400, 700, 1500, 2600].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (!mine && !window.__brewUser && it && it.isConnected) glide(it); }, t));   /* (07/12/2026) 150 and 400: the hero above folds as the brew opens, so the first glide aims short */
         /* (06/12/2026) "if I click Start it should show the timer, now I see a different coffee": Start folds the recipe away and the card
            shrinks under the screen's top, so the page showed the next coffees. The card glides back to its place under the tabs */
         /* (06/12/2026) another tab (Map, Daily rare, a search) is another page of the list: the brew closes first, so it never hangs under the
