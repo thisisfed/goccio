@@ -388,11 +388,16 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     return esc(t.slice(0, j)) + "<b>" + esc(t.slice(j, j + q.length)) + "</b>" + esc(t.slice(j + q.length)); };
   let cur = -1;
   const nmC = new WeakMap(); let nmSrc = null, nmI = 0;
-  const nmFill = (all) => { if (nmSrc === all) return; nmSrc = all; nmI = 0;
-    const step = (dl) => { if (nmSrc !== all) return; const end = performance.now() + 8;
-      while (nmI < all.length && ((dl && dl.timeRemaining() > 1) || (!dl && performance.now() < end))) { const r = all[nmI++];
+  /* (08/12/2026) "the menu feels not smooth at all": this ran without end. Working out 33,000 shown names takes a slow computer the best
+     part of a minute, in slices of up to 50 ms, and it started over each time the list was read again, so the page was busy two thirds of
+     the time, whatever you were doing. The names are only for the search bar's hints, so they are worked out only while the bar is in use,
+     in slices of 6 ms at most, picked up where they were left */
+  let nmOn = false;
+  const nmFill = (all) => { if (nmSrc !== all) { nmSrc = all; nmI = 0; } if (nmOn || nmI >= all.length) return; nmOn = true;
+    const step = (dl) => { if (nmSrc !== all || document.activeElement !== inp) { nmOn = false; return; } const end = performance.now() + 6;
+      while (nmI < all.length && performance.now() < end && (!dl || dl.timeRemaining() > 1)) { const r = all[nmI++];
         if (!nmC.has(r)) { let n = null; try { n = typeof shownName === "function" ? shownName(r) : null; } catch (e) {} nmC.set(r, n || r.name); } }
-      if (nmI < all.length) (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 300 }) : setTimeout(step, 16)); };
+      if (nmI < all.length) (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 300 }) : setTimeout(step, 16)); else nmOn = false; };
     (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 300 }) : setTimeout(step, 16)); };
   const draw = () => { const q = fold(inp.value.trim()); cur = -1;
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
