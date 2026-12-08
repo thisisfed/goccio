@@ -283,7 +283,11 @@
             try { localStorage.setItem("v60.tabNudge", "1"); } catch (e) {}
             setTimeout(() => { try { row.animate([{ transform: "none" }, { transform: "translateX(-46px)", offset: .45 }, { transform: "translateX(-40px)", offset: .6 }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(.4,0,.2,1)" }); ar.animate([{ transform: "none" }, { transform: "translateX(4px)", offset: .3 }, { transform: "none", offset: .55 }, { transform: "translateX(4px)", offset: .75 }, { transform: "none" }], { duration: 1100 }); } catch (e) {} }, 700); }, { threshold: 1 });
           io.observe(nav); } } }
-    { const rb = $("rbody"), all = () => document.querySelectorAll("#specs .big-row, #specs .dose-row, #detected .w-row, #cupPick .w-row, #methodPick .w-row, #servePick .w-row, #rbody .w-row").forEach(fade); if (rb) new MutationObserver(all).observe(rb, { childList: true, subtree: true }); all(); }
+    /* (08/12/2026) "make this fluider and faster": the old recipe page is never shown (04/12) but was still dressed on every change while a
+       coffee opened in its card; once a frame now, and not while it's hidden */
+    { const rb = $("rbody"), all0 = () => document.querySelectorAll("#specs .big-row, #specs .dose-row, #detected .w-row, #cupPick .w-row, #methodPick .w-row, #servePick .w-row, #rbody .w-row").forEach(fade);
+      let q = 0; const all = () => { if (!q) q = requestAnimationFrame(() => { q = 0; const rc = $("recipe"); if (rc && getComputedStyle(rc).display === "none") return; all0(); }); };
+      if (rb) new MutationObserver(all).observe(rb, { childList: true, subtree: true }); all0(); }
     const n = $("askNote"); if (n) { const wrap = () => { if (n.firstChild && n.firstChild.nodeType === 1 && n.firstChild.classList.contains("nb-in") && n.childNodes.length === 1) { n.firstChild.__sxf && n.firstChild.__sxf(); return; }
         if (!n.textContent.trim()) return; const sp = document.createElement("span"); sp.className = "nb-in"; while (n.firstChild) sp.appendChild(n.firstChild); n.appendChild(sp); fade(sp); };
       new MutationObserver(wrap).observe(n, { childList: true }); wrap(); } }

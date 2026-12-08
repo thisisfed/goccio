@@ -58,7 +58,9 @@
     sync(); addEventListener("scroll", sync, { passive: true }); addEventListener("resize", sync); }
   // the bottom bar: always four. My bags with nothing saved shows the list, where Save is; Journal before any brew shows What's brewing
   // the Brew pill turns into Start brewing while there's a timed recipe (the brew bar would show); a tap opens brew mode
-  const syncBrewPill = () => { const b = document.querySelector('.botnav [data-bn="coffee"]'); if (!b) return; const go0 = !$("dock").hidden && !$("dockGo").disabled;
+  /* (08/12/2026) "make this fluider and faster": the bottom bar's pill was worked out (and measured) on every change while a coffee opened; once a frame now */
+  let sbpQ = 0; const syncBrewPill = () => { if (!sbpQ) sbpQ = requestAnimationFrame(() => { sbpQ = 0; syncBrewPill0(); }); };
+  const syncBrewPill0 = () => { const b = document.querySelector('.botnav [data-bn="coffee"]'); if (!b) return; const go0 = !$("dock").hidden && !$("dockGo").disabled;
     // a recipe of steps (moka, cold brew) has no timer, but the next thing to do is still the orange pill: it goes to the steps (28/11/2026)
     let steps = false; try { steps = !go0 && document.documentElement.classList.contains("brew-in") && !$("recipe").hidden && !!$("pourRows") && $("pourRows").offsetHeight > 0; } catch (e) {}
     const go = go0 || steps; b.classList.toggle("bn-steps", steps);
