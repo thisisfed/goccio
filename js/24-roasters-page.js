@@ -310,7 +310,7 @@
       const roRail = () => { const v = $("roView"); if (!v) return; let nav = $("roRail");
         if (!nav) { nav = document.createElement("nav"); nav.id = "roRail"; nav.className = "ro-rail"; nav.setAttribute("aria-label", LANG === "it" ? "Vai alla lettera" : "Jump to a letter"); v.appendChild(nav);
           /* the slide is drawn here, frame by frame, aimed at the letter as it is in each frame: it lands on it even if the list moves meanwhile */
-          let run = 0; const aim = (g) => g.getBoundingClientRect().top - ((document.querySelector(".top") || $("roH")).getBoundingClientRect().bottom + 8);
+          let run = 0; const aim = (g) => g.getBoundingClientRect().top - (barB() + 8);
           nav.addEventListener("click", (ev) => { const a = ev.target.closest("a[data-l]"); if (!a) return; ev.preventDefault(); const g = $("ro-" + a.dataset.l); if (!g) return;
             /* (08/12/2026) "still a little bouncy, just use a scroll to": one plain scrollTo, straight onto the letter (its card 8 px under the
                bar), as the big sites' A to Z lists do. Nothing is animated, so nothing can bounce or land short */
@@ -320,7 +320,13 @@
         railTop(); [100, 400, 1200].forEach((ms) => setTimeout(railTop, ms)); };
       /* (08/12/2026) "the gap between title and alphabet pill is wrong": it was measured once, while the bar was still settling (17 px on an
          iPhone). Measured again as the page settles and scrolls: always 8 px under the bar */
-      const railTop = () => { const nav = $("roRail"), t = document.querySelector(".top"); if (!nav || !t) return; const v = Math.round(t.getBoundingClientRect().bottom + 8) + "px"; if (nav.style.top !== v) nav.style.top = v; };
+      /* (08/12/2026) "space at top is still not 8 px": it was measured from the top band (8 px under the bar already), so it came out 16, and
+         the first card sat 22 px down. Both are measured from the bar itself, the pill you see: the rail and the first letter's card start
+         8 px under it, and a letter jumped to lands there too */
+      const barB = () => { const f = $("askForm") || document.querySelector(".top"); return f ? f.getBoundingClientRect().bottom : 0; };
+      const railTop = () => { const nav = $("roRail"), ul = $("roAz"); if (!nav) return; const want = barB() + 8, v = Math.round(want) + "px"; if (nav.style.top !== v) nav.style.top = v;
+        if (ul && ul.offsetHeight) { const now = ul.getBoundingClientRect().top + scrollY, mt = parseFloat(ul.style.marginTop) || parseFloat(getComputedStyle(ul).marginTop) || 0, d = want - now;
+          if (Math.abs(d) > .5) ul.style.setProperty("margin-top", (mt + d) + "px", "important"); } };
       // "#–Z, 826 roasters", then "A–Z, 826 roasters", "B–Z"… as each letter's section goes up past the pinned title (27/11/2026)
       const roLetter = () => { const ul = $("roAz"), tt = $("roH"); if (!ul || !tt || !ul.dataset.n) return; const lim = (document.querySelector(".top") || tt).getBoundingClientRect().bottom + 1;
         let L = "#"; for (const g of ul.querySelectorAll(":scope > .ro-g")) { if (g.getBoundingClientRect().top <= lim + 20) L = g.querySelector(".L").textContent; else break; }   /* (08/12/2026) the letter whose card has reached the top, as the rail marks it: a jump to M reads M–Z */   /* once the big letter has gone up under the title, not as it reaches it */
