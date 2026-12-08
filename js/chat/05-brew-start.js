@@ -69,11 +69,7 @@
              back to the page, a tab) snapped the card back under the tabs. Once you have scrolled yourself, the card keeps the place on the screen
              it had before the list was drawn again, so what you were reading stays under your finger */
           mark(it); it.appendChild(talkEl);
-          /* (08/12/2026) "MUST be smooth and perfect, no flashing": moving the recipe into the card drawn again put every line of choices back at
-             its start (the grams sat off their place for up to half a second, until the recipe was drawn again). Each line remembers where it
-             was (.__x) and is put back there at once, before anything is painted */
-          try { talkEl.querySelectorAll(".gb-bo").forEach((l) => { if (l.__x) l.scrollLeft = l.__x; }); } catch (e) {}
-          const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__brewTop : topAt()); if (Math.abs(d) > 2) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
+const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__brewTop : topAt()); if (Math.abs(d) > 2) { const H0 = document.documentElement, sb0 = H0.style.scrollBehavior; H0.style.scrollBehavior = "auto"; scrollBy(0, d); H0.style.scrollBehavior = sb0; } };
         try { const mo = new MutationObserver(() => { if (!window.__brewHereEl) { mo.disconnect(); return; } follow(); }); mo.observe(sh, { childList: true }); } catch (e) {}
         /* (07/12/2026) "the recipe opens, I scroll down and something pulls me back up": the card is put back in place a few times while the recipe
            grows, but never once you have touched the page, scrolled or pressed a key: from then on where the page is, is yours */
