@@ -415,7 +415,19 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       const top = againH + fyTeach + (fy ? `<div class="ah-h">${it0 ? "Per te" : "For you"}</div>` + row(fy, IC0('<path d="M8 2.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L8 11l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/>'), fy.roaster + " " + nmE(fy)) : "")
         + (rare ? `<div class="ah-h">${it0 ? "Raro di oggi" : "Rare today"}</div>` + row(rare, IC0('<path d="M4.5 2.5h7L14 6l-6 7.5L2 6z"/><path d="M2 6h12M6.5 2.5 5.5 6 8 13.5 10.5 6l-1-3.5"/>'), it0 ? "Raro di oggi" : "Rare today") : "")
         + (fresh.length ? `<div class="ah-h">${it0 ? "Nuovi oggi" : "New today"}</div>` + fresh.map((r) => row(r, IC0('<path d="M8 2v4M8 10v4M2 8h4M10 8h4"/>'), r.roaster + " " + nmE(r))).join("") : "");
-      /* (07/12/2026) "like Google, a longer list, so there is every reason to search and none to tap away": searches to try fill the rest */
+      /* (08/12/2026) "when I am in the roaster page make hints relative to that roaster": on a roaster's page the box shows that roaster's
+         coffees, then searches made of its own words (its most used notes, its origins, its processes), each of which finds something there */
+      if (typeof shelfRo !== "undefined" && shelfRo && typeof shelf !== "undefined" && Array.isArray(shelf)) {
+        const mine = shelf.filter((r) => r.roaster === shelfRo);
+        if (mine.length) {
+          const cnt = (arr) => { const m = new Map(); arr.forEach((x) => { const k = String(x || "").trim(); if (k && k.length < 28) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]); };
+          const VAGUE = /^(fruity|fruit|sweet|floral|nutty|chocolatey|chocolaty|spicy|juicy|clean|balanced|bright|smooth|complex|rich|round|delicate|vibrant|silky|creamy|light|medium|dark)$/i;
+          const tr = [...cnt(mine.flatMap((r) => (r.notes || []).slice(0, 3))).filter((n) => !VAGUE.test(n)).slice(0, 4), ...cnt(mine.map((r) => String(r.origin || "").split(/,|\//)[0])).slice(0, 2), ...cnt(mine.map((r) => r.process)).slice(0, 2)]
+            .filter((t, i, A) => t && A.findIndex((x) => fold(x) === fold(t)) === i).slice(0, 8);
+          const I_TRY0 = IC0('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>'), I_BEAN = IC0('<ellipse cx="8" cy="8" rx="4.2" ry="6" transform="rotate(35 8 8)"/><path d="M6 12.5c1.5-2 1-4.5 2-6s2-2.5 2.2-3.5"/>');
+          el.innerHTML = `<div class="ah-h">${it0 ? `Caffè di ${esc(shelfRo)}` : `${esc(shelfRo)} coffees`}</div>` + mine.slice(0, 5).map((r) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(nmE(r))}">${I_BEAN}<span class="ah-2"><span class="ah-t">${esc(nmE(r))}</span><span class="ah-r">${esc([String(r.origin || "").split(/,|\//)[0].trim(), r.process].filter(Boolean).join(", "))}</span></span></button>`).join("")   /* under each, where it is from and how it was processed: the roaster is already the page */
+            + (tr.length ? `<div class="ah-h">${it0 ? "Prova" : "Try"}</div>` + tr.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_TRY0}<span class="ah-t">${esc(t)}</span></button>`).join("") : "");
+          el.hidden = false; fitH(); return; } }
       const TRY = it0 ? ["Fruttato, sotto £15", "Floreale ed etiope", "Gesha", "Naturale dall'Etiopia", "Decaffeinato", "Torrefatto a Londra", "Anaerobico", "Cioccolatoso e nocciolato", "Kenya lavato", "Novità della settimana"]
         : ["Fruity, under £15", "Floral and Ethiopian", "Gesha", "Natural Ethiopia", "Decaf", "Roasted in London", "Anaerobic", "Chocolatey and nutty", "Washed Kenya", "New this week"];
       const TRY1 = new Date().getMonth() === 11 ? [it0 ? "Natale" : "Christmas", ...TRY] : TRY;   /* (07/12/2026) the seasonal try moved here from the bar, first in December */
