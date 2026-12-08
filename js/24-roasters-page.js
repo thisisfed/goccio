@@ -264,23 +264,6 @@
     const fade = (el) => { if (!el || el.__sx) return; keyRow(el); el.__sx = true; const f = () => { const m = el.scrollWidth - el.clientWidth; el.classList.toggle("sx-l", m > 2 && el.scrollLeft > 2); const last = el.matches(".big-row, .dose-row") ? el.lastElementChild : null;   /* these end with room after the last name: "more" until that name is the one at the start */
       el.classList.toggle("sx-r", m > 2 && (last ? last.offsetLeft - el.offsetLeft - (parseFloat(getComputedStyle(el).paddingLeft) || 0) - el.scrollLeft > 4 : m - el.scrollLeft > 2)); more(el); };
       el.addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); if ("ResizeObserver" in window) new ResizeObserver(f).observe(el); f(); el.__sxf = f; };
-    fade(document.querySelector(".co-tabs .co-in"));
-    // the tabs row says there's more (28/11/2026): a small arrow at its right end while more tabs wait off screen (a tap slides
-    // them in), and once per device, the first time the row is seen, a little nudge to the left and back
-    { const nav = $("coTabs"), row = nav && nav.querySelector(".co-in");
-      if (nav && row) { const ar = document.createElement("button"); ar.type = "button"; ar.className = "co-more"; ar.setAttribute("aria-label", LANG === "it" ? "Altre categorie" : "More kinds of coffee"); ar.tabIndex = -1;
-        ar.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>'; nav.appendChild(ar);
-        const bk = document.createElement("button"); bk.type = "button"; bk.className = "co-more co-less"; bk.tabIndex = -1; bk.setAttribute("aria-hidden", "true"); bk.innerHTML = ar.innerHTML; nav.appendChild(bk);
-        bk.addEventListener("click", () => row.scrollBy({ left: -row.clientWidth * 0.6, behavior: "smooth" }));
-        const upd = () => { nav.classList.toggle("co-r", row.classList.contains("sx-r")); nav.classList.toggle("co-l", row.classList.contains("sx-l")); }; new MutationObserver(upd).observe(row, { attributes: true, attributeFilter: ["class"] }); upd();
-        ar.addEventListener("click", () => row.scrollBy({ left: row.clientWidth * 0.6, behavior: "smooth" }));
-        let seen = false; try { seen = localStorage.getItem("v60.tabNudge") === "1"; } catch (e) {}
-        seen = true;   /* (01/12/2026) no nudge: the tabs row never slides by itself (the › says there is more) */
-        if (!seen && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          const io = new IntersectionObserver((es) => { if (!es.some((x) => x.isIntersecting) || !row.classList.contains("sx-r") || row.scrollLeft > 2) return; io.disconnect();
-            try { localStorage.setItem("v60.tabNudge", "1"); } catch (e) {}
-            setTimeout(() => { try { row.animate([{ transform: "none" }, { transform: "translateX(-46px)", offset: .45 }, { transform: "translateX(-40px)", offset: .6 }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(.4,0,.2,1)" }); ar.animate([{ transform: "none" }, { transform: "translateX(4px)", offset: .3 }, { transform: "none", offset: .55 }, { transform: "translateX(4px)", offset: .75 }, { transform: "none" }], { duration: 1100 }); } catch (e) {} }, 700); }, { threshold: 1 });
-          io.observe(nav); } } }
     /* (08/12/2026) "make this fluider and faster": the old recipe page is never shown (04/12) but was still dressed on every change while a
        coffee opened in its card; once a frame now, and not while it's hidden */
     { const rb = $("rbody"), all0 = () => document.querySelectorAll("#specs .big-row, #specs .dose-row, #detected .w-row, #cupPick .w-row, #methodPick .w-row, #servePick .w-row, #rbody .w-row").forEach(fade);
