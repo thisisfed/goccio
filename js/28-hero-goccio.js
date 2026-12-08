@@ -59,8 +59,3 @@
   }
   const makeBuddy = (el, opt = {}) => { if (!el) return null; el.addEventListener("click", () => { if (opt.tap) opt.tap(); });   /* a tap still opens the chat (the tests use it) */ const noop = () => {}, fixed = { busy: () => false, landed: () => true, S: {} }, cache = {};
     return new Proxy({}, { get: (t, k) => (k in fixed ? fixed[k] : typeof k === "string" && k !== "then" ? (cache[k] = cache[k] || noop) : undefined), has: () => true }); };
-/* (06/12/2026) the tabs are stuck when they sit at their pinned place with the page scrolled: html.tabs-stuck lifts them (css/14-old-look.css) */
-(() => { const t = document.getElementById("coTabs"); if (!t) return; let q = 0;
-  const set = () => { q = 0; const top = parseFloat(getComputedStyle(t).top) || 0, r = t.getBoundingClientRect();
-    document.documentElement.classList.toggle("tabs-stuck", !!r.height && scrollY > 2 && r.top <= top + 0.5); };
-  addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(set); }, { passive: true }); addEventListener("resize", set); set(); })();

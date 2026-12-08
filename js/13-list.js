@@ -161,17 +161,6 @@
   }
   const FY_KEY = "v60.foryou";   // For you has no switch while the filter rows are hidden: off, whatever an earlier visit left   // For you stays ticked until you untick it, visit after visit
   const fySave = () => { try { localStorage.setItem(FY_KEY, shelfY ? "1" : ""); } catch (e) {} };
-  // For you's switch: a pill beside the Coffees title. On, the list is the coffees closest to what you've saved and brewed, best match
-  // first, and a line under the title says why; with fewer than three coffees to learn from, the line says so and the pill lets go
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#fyPill"); if (!b) return;
-    /* (06/12/2026) "When I click For you from New today the latest stays active too long. They are active together": the other tabs were only
-       put out by a timer every 1.2 s. They go out on the tap's own frame now, as For you lights */
-    try { document.querySelectorAll('#coTabs button[data-q][aria-pressed="true"]').forEach((t) => t.setAttribute("aria-pressed", "false")); } catch (er) {}
-    try { if (b.classList.contains("fy-new")) { localStorage.setItem("v60.fySeen", "1"); b.classList.remove("fy-new"); } } catch (e) {}
-    shelfY = !shelfY; fyHold = null; fySave(); try { shelfAll = false; } catch (er) {}
-    if (shelfY && b.classList.contains("fy-tab")) { const sq = $("shelfQ"); if (sq && sq.value) { sq.value = ""; try { $("shelfQx").hidden = true; } catch (er) {} } try { b.scrollIntoView({ block: "nearest", inline: "nearest" }); jumpTo($("shelves")); } catch (er) {} }   /* a tab in the row (30/11/2026): the whole list, yours first */
-    try { const a = $("askIn"); if (a && a.dataset.fy) { delete a.dataset.fy; a.value = ""; } } catch (er) {}
-    try { renderShelfO(); } catch (er) {} renderShelf(); });
   // the search reads tasting notes too: a word for a family (fruity, floral, chocolatey…) finds every note in it
   const TASTE_FAM = [
     [/^(fruit|fruity|fruits|fruttat[oa]|frutta)$/, "berr currant cherr plum peach apricot nectarin mango pineapple papaya guava passion lychee melon kiwi banana apple pear grape fig raisin date prune jam tropical citrus lemon lime orange grapefruit mandarin tangerine clementine fruit"],
