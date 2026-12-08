@@ -91,7 +91,8 @@ meShow();
   const RL = (rel && rel.releases) || [], by = (f) => RL.filter((r) => (r.notes || []).length && r.notes_from === f).length;
   const SH = RL.filter((r) => r.notes_shared), DF = RL.filter((r) => r.notes_page && r.notes_from === "ai"), none = RL.filter((r) => !(r.notes || []).length).length;
   $("notesG").innerHTML = card(by("page"), "notes from the page, free scanner") + card(by("image") + by("photo"), "notes from the label photo")
-    + card(by("ai"), "notes from Claude") + card(none, "coffees with no notes") + card(SH.length, "cleared: shop banner", SH.length ? "bad" : "") + card(DF.length, "Claude and the page disagree", DF.length ? "bad" : "");
+    + card(RL.filter((r) => (r.notes || []).length && r.notes_from === "ai" && r.notes_ok).length, "Claude's notes the free scanner agrees with", "goal")
+    + card(RL.filter((r) => (r.notes || []).length && r.notes_from === "ai" && !r.notes_ok).length, "Claude's notes, not checked yet") + card(none, "coffees with no notes") + card(SH.length, "cleared: shop banner", SH.length ? "bad" : "") + card(DF.length, "Claude and the page disagree", DF.length ? "bad" : "");
   const sl = (r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`;
   const grp = {}; SH.forEach((r) => { (grp[r.roaster] = grp[r.roaster] || []).push(r); });
   $("shared").innerHTML = Object.entries(grp).sort((a, b) => b[1].length - a[1].length).map(([ro, L]) => `<li><b>${esc(ro)}</b><span class="m">${L.length} coffee${L.length === 1 ? "" : "s"}: ${esc((L[0].notes_shared || []).join(", "))}${(L[0].notes || []).length ? "" : ". No notes yet"}</span></li>`).join("") || '<li class="m">None.</li>';
