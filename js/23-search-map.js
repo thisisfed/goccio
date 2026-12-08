@@ -27,7 +27,7 @@
     let calm = false, i = -1; const t0 = Date.now();
     // what the box is for, with the size of the list in it: "Search 8,705 coffees" (the plain hint until the list is in)
     const hintText = () => { if (typeof shelfRo !== "undefined" && shelfRo) { const k0 = shelf.filter((r) => r.roaster === shelfRo).length, bx = document.getElementById("askIn"), narrow = bx && bx.clientWidth && bx.clientWidth < 330;
-        return LANG === "it" ? `Caffè di ${shelfRo}` : `Coffees from ${shelfRo}`; }   /* on a roaster's page the box says whose coffees it holds (no "Search": asked 25/11/2026) */
+        return LANG === "it" ? `Cerca tra i caffè di ${shelfRo}` : `Search ${shelfRo} coffees`; }   /* on a roaster's page the box says whose coffees it searches: (08/12/2026) "it used to say Search <roaster> coffees, show it: it can be confusing" */
       // the day's count is pinned under the bar ("208 coffees added today"): two numbers at once is one too many, so the box just says Search
       // first the size of the list ("10,108 coffees from 826 roasters"); once the day's band is pinned under the bar it says Search,
       // and stays Search from then on: one change, never back and forth (27/11/2026)
