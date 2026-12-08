@@ -312,26 +312,22 @@
           /* the slide is drawn here, frame by frame, aimed at the letter as it is in each frame: it lands on it even if the list moves meanwhile */
           let run = 0; const aim = (g) => g.getBoundingClientRect().top - ((document.querySelector(".top") || $("roH")).getBoundingClientRect().bottom + 8);
           nav.addEventListener("click", (ev) => { const a = ev.target.closest("a[data-l]"); if (!a) return; ev.preventDefault(); const g = $("ro-" + a.dataset.l); if (!g) return;
-            /* (08/12/2026) "this scroll is so bad, so indecisive. Make it smooth and make it stop where it's supposed to": the page goes straight
-               to 96 px short of the letter, whatever the distance, and glides those 96 px in 0.26 s, easing out, onto the exact place (the letter's
-               card 8 px under the bar). One short move, always the same, and no second nudge afterwards */
-            const me = ++run, lead = 96; let d = aim(g); if (Math.abs(d) < 2) return;
-            if (Math.abs(d) > lead) { scrollTo({ top: Math.max(0, scrollY + d - Math.sign(d) * lead), behavior: "instant" }); d = aim(g); }
-            const t0 = performance.now(), T = 260, ease = (x) => 1 - Math.pow(1 - x, 3); let left = d;
-            const step = (now) => { if (me !== run) return; const k = Math.min(1, (now - t0) / T), want = d * (1 - ease(k)), cur = aim(g);   /* how far from the letter it should be now, and is */
-              if (Math.abs(cur - want) >= .5) scrollTo({ top: Math.max(0, scrollY + cur - want), behavior: "instant" });
-              if (k < 1) requestAnimationFrame(step); };
-            requestAnimationFrame(step); addEventListener("wheel", () => { run++; }, { once: true, passive: true }); addEventListener("touchstart", () => { run++; }, { once: true, passive: true }); }); }   /* a finger or a wheel stops the slide */
+            /* (08/12/2026) "still a little bouncy, just use a scroll to": one plain scrollTo, straight onto the letter (its card 8 px under the
+               bar), as the big sites' A to Z lists do. Nothing is animated, so nothing can bounce or land short */
+            const d = aim(g); if (Math.abs(d) >= 1) scrollTo({ top: Math.max(0, Math.round(scrollY + d)), behavior: "instant" }); }); }
         const have = new Set([...document.querySelectorAll("#roAz > .ro-g")].map((g) => g.id.slice(3)));
         nav.innerHTML = ["0", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((l) => have.has(l) ? `<a href="#ro-${l}" data-l="${l}">${l === "0" ? "#" : l}</a>` : `<span aria-hidden="true">${l === "0" ? "#" : l}</span>`).join("");
-        const t = document.querySelector(".top"); if (t) nav.style.top = Math.round(t.getBoundingClientRect().bottom + 8) + "px"; };
+        railTop(); [100, 400, 1200].forEach((ms) => setTimeout(railTop, ms)); };
+      /* (08/12/2026) "the gap between title and alphabet pill is wrong": it was measured once, while the bar was still settling (17 px on an
+         iPhone). Measured again as the page settles and scrolls: always 8 px under the bar */
+      const railTop = () => { const nav = $("roRail"), t = document.querySelector(".top"); if (!nav || !t) return; const v = Math.round(t.getBoundingClientRect().bottom + 8) + "px"; if (nav.style.top !== v) nav.style.top = v; };
       // "#–Z, 826 roasters", then "A–Z, 826 roasters", "B–Z"… as each letter's section goes up past the pinned title (27/11/2026)
       const roLetter = () => { const ul = $("roAz"), tt = $("roH"); if (!ul || !tt || !ul.dataset.n) return; const lim = (document.querySelector(".top") || tt).getBoundingClientRect().bottom + 1;
         let L = "#"; for (const g of ul.querySelectorAll(":scope > .ro-g")) { if (g.getBoundingClientRect().top <= lim + 20) L = g.querySelector(".L").textContent; else break; }   /* (08/12/2026) the letter whose card has reached the top, as the rail marks it: a jump to M reads M–Z */   /* once the big letter has gone up under the title, not as it reaches it */
         const t = `${L === "#" ? "A" : L}–Z, ${(+ul.dataset.n).toLocaleString("en-GB")} roasters`;   /* (05/12/2026) the numbers before A read "# / Z": it is A–Z until A goes up */ if (tt.textContent !== t) tt.textContent = t;
         const rl = $("roRail"); if (rl) { let k = "0"; for (const g of ul.querySelectorAll(":scope > .ro-g")) { if (g.getBoundingClientRect().top <= lim + 20) k = g.id.slice(3); else break; }   /* the rail marks the letter whose card has reached the top */
           rl.querySelectorAll("a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.l === k)); } };
-      addEventListener("scroll", () => { if (H.classList.contains("lv-page") && !$("roView").hidden) roLetter(); }, { passive: true });
+      addEventListener("scroll", () => { if (H.classList.contains("lv-page") && !$("roView").hidden) { roLetter(); railTop(); } }, { passive: true }); addEventListener("resize", () => railTop());
       const open = (id, at) => { if (!H.classList.contains("lv-page")) yBack = scrollY;
         VIEWS.forEach((x) => { const on = x.id === id; x.hidden = !on; x.classList.toggle("lv-on", on); }); H.classList.add("lv-page");
         requestAnimationFrame(() => window.__setTop && window.__setTop());
