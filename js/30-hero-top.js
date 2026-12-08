@@ -85,8 +85,11 @@
       const x = Math.max(0, Math.round(row.scrollLeft + o.getBoundingClientRect().left - row.getBoundingClientRect().left - pad)); const k = keyOf(row);
       if (smooth && last.has(k) && Math.abs(last.get(k) - x) > 1) { row.scrollLeft = last.get(k); row.scrollTo({ left: x, behavior: "smooth" }); } else row.scrollLeft = x; last.set(k, x); };
     let tap = 0; document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(ROWS)) tap = performance.now(); }, true);
-    const all = () => document.querySelectorAll(ROWS).forEach((r) => { if (!r.clientWidth) return; if (r.__sel0 && r.__sel0 === (sel(r) || {}).textContent) return; r.__sel0 = (sel(r) || {}).textContent; go(r, performance.now() - tap < 800); });
-    new MutationObserver(all).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected", "aria-pressed", "class", "hidden"] }); all(); }
+    /* (08/12/2026) "make this fluider and faster": this ran on every change anywhere in the page (dozens while a coffee opens), measuring
+       every row each time; now at most once a frame */
+    let allQ = 0; const all = () => { if (!allQ) allQ = requestAnimationFrame(() => { allQ = 0; all0(); }); };
+    const all0 = () => document.querySelectorAll(ROWS).forEach((r) => { if (!r.clientWidth) return; if (r.__sel0 && r.__sel0 === (sel(r) || {}).textContent) return; r.__sel0 = (sel(r) || {}).textContent; go(r, performance.now() - tap < 800); });
+    new MutationObserver(all).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected", "aria-pressed", "class", "hidden"] }); all0(); }
   /* (01/12/2026) a roast row pulled past its last level stops there: Dark, the last, sits at the row's start and no further (the k of Dark was cut at the screen's edge) */
   document.addEventListener("scroll", (e) => { const row = e.target; if (!row || !row.matches || !row.matches("#detected .roast-ask.ro-levels, .bag-rorow.rl .rl-row") || !row.clientWidth) return;
     const os = row.querySelectorAll(":scope > .w-opt, :scope > button"), last = os[os.length - 1]; if (!last) return;
