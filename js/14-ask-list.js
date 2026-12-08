@@ -782,7 +782,9 @@
         sp.innerHTML = `<span class="sp-h">${it ? `Niente per “${esc0(q)}”.` : `Nothing for “${esc0(q)}”.`} ${pick.length ? (it ? "Forse cercavi:" : "Did you mean:") : (it ? "Prova:" : "Try:")}</span>` + alt.map((t) => `<button type="button" class="sp-q" data-q="${esc0(t)}">${esc0(t)}</button>`).join("");
         sp.querySelectorAll(".sp-q").forEach((b) => b.onclick = () => { const a = document.getElementById("askIn"); a.value = b.dataset.q; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); });
       } else { sp.classList.remove("sp-none");
-      sp.hidden = !list.length; sp.textContent = it ? `${tot.toLocaleString("it-IT", { useGrouping: "always" })} ${tot === 1 ? "caffè" : "caffè"}. Solo specialty.` : `${tot.toLocaleString("en-GB")} ${tot === 1 ? "coffee" : "coffees"}. Specialty only.`; } }
+      /* (08/12/2026) "Remove that line at the end of the coffee list from everywhere": no "1,783 coffees. Specialty only." under a list;
+         the line is kept only for a search that finds nothing, above */
+      sp.hidden = true; sp.textContent = ""; } }
     fitsCheck();
     $("shelf").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.i]; window.__fromBags = false;
       if (brewIn && b.closest(".item.brewing")) { brewShut(); brewBack(); return; }   // Close on the open coffee: it folds, and the page is where it was
