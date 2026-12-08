@@ -36,7 +36,7 @@
            which keeps its place on the screen */
         /* (06/12/2026) "when I click Brew, the coffee scrolls up to 8 px from the horizontal menu on top, then it toggles down and shows the
            recipe, all smooth and immediate": the card glides to 8 px under the pinned tabs and grows there */
-        const tb = $("coTabs"), topAt = () => tb ? Math.round(parseFloat(getComputedStyle(tb).top) || 0) + tb.offsetHeight + 8 : 8;   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
+        const topAt = () => { const f = $("askForm"); return Math.round(f ? f.getBoundingClientRect().bottom : 59) + 8; };   /* (08/12/2026) 8 px under the search bar (the kinds row that sat there is gone) */   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
         /* (07/12/2026) "When I click Recipe the scroll is jittery. Make it super smooth": the browser's smooth scroll was started again and again as the
            hero folded and the recipe grew (each start aimed at an old place, then jumped). Now one spring per brew: every frame it looks again at
            where the card is, so it never aims at an old place, starts slow, ends slow, and lets go the moment you touch or scroll */
@@ -88,7 +88,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         /* (06/12/2026) another tab (Map, Daily rare, a search) is another page of the list: the brew closes first, so it never hangs under the
            footer or keeps the coffees dimmed */
         if (!document.__tabClose) { document.__tabClose = 1; document.addEventListener("click", (e) => { if (!window.__brewHereEl || !e.target.closest) return;
-          if (e.target.closest("#coTabs button, .mp-city, .mp-list button, header.top .ask-go")) { try { closeTalk(); } catch (er) {} } }, true); }
+          if (e.target.closest("header.top .ask-go")) { try { closeTalk(); } catch (er) {} } }, true); }
         if (!talkEl.__startGlide) { talkEl.__startGlide = 1; talkEl.addEventListener("click", (e) => { if (!e.target.closest(".gb-pause")) return;
           [60, 350, 800].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected && it.getBoundingClientRect().top < topAt() - 1) glide(it); }, t)); }); } }
       try { if (!here && !window.__brewUnder) { window.__brewUnder = { y: scrollY, pin: window.__pinCo || null, hash: location.hash, q: ($("shelfQ") || {}).value || "" };

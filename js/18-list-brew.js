@@ -188,29 +188,13 @@
     let h1 = 0; if (!open) { card.classList.add("it-open"); h1 = card.offsetHeight; card.classList.remove("it-open"); }
     glide(card, !open);
     if (!open) try { const bi = card.querySelector(".r > .btn[data-i]"); if (bi && window.__tapCoffee) window.__tapCoffee(shelf[+bi.dataset.i]); } catch (er) {}   /* (06/12/2026) an opened coffee is remembered for what it is: see interleave (js/13-list.js) */
-    if (h1) { const bar = document.querySelector(".top-in"), tabs = $("coTabs"), floor = (bar ? bar.getBoundingClientRect().bottom : 56) + (tabs ? tabs.offsetHeight : 44) + 16;
+    if (h1) { const bar = document.querySelector(".top-in"), floor = (bar ? bar.getBoundingClientRect().bottom : 56) + 16;
       const by = Math.min(y0 + h1 + 12 - innerHeight, y0 - floor); if (by > 1) window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" }); } } catch (err) {} }, true);
   /* (05/12/2026) "First coffee in the list always toggled open": whenever the list is drawn (a kind of coffee, a search, the next day), its first
      coffee comes open; the others folded. Closing it keeps it closed until the list is drawn again */
   { const sh = $("shelf"); let first = null; const openFirst = () => { const it = sh && sh.querySelector(":scope > .item"); if (!it || it === first) return; first = it;
       if (!sh.querySelector(":scope > .item.it-open")) it.classList.add("it-open"); };
     if (sh && false) { new MutationObserver(openFirst).observe(sh, { childList: true }); openFirst(); } }   /* (06/12/2026) "Do not show this on first coffee": the first coffee comes folded like the rest, its pills only once tapped */
-/* (05/12/2026) "Don't show the cut pill in the row below Ask Goccio and Scan a bag, so you can actually see the arrow; as soon as I scroll
-   or tap the arrow, that pill appears at the right distance from For you": until the row is first moved, a pill that would run under the
-   arrow is left out (its room kept, so nothing shifts when it comes back) */
-(() => { const nav = document.getElementById("coTabs"), row = nav && nav.querySelector(".co-in"); if (!row) return;
-  /* (05/12/2026) "When I click the arrow or scroll right, the arrow disappears: after that people know the row scrolls". For good: remembered */
-  let known = false; try { known = localStorage.getItem("goccio.rowKnown2") === "1"; } catch (e) {}
-  if (known) nav.classList.add("co-known");
-  let fresh = !known;
-  const fit = () => { if (!fresh) return; const ar = nav.querySelector(".co-more:not(.co-less)"), sv = ar && ar.querySelector("svg"), lim = (sv && ar.offsetParent !== null ? sv.getBoundingClientRect().left - 4 : nav.getBoundingClientRect().right);
-    for (const b of row.children) b.classList.toggle("co-hid", b.getBoundingClientRect().right > lim + .5); };
-  const wake = () => { setTimeout(() => nav.classList.add("co-known"), 450);   /* after the tap has moved the row */ try { localStorage.setItem("goccio.rowKnown2", "1"); } catch (e) {} if (!fresh) return; fresh = false; for (const b of row.querySelectorAll(".co-hid")) b.classList.remove("co-hid"); };
-  row.addEventListener("scroll", () => { if (row.scrollLeft > 2) wake(); }, { passive: true });
-  /* (05/12/2026) not on any touch: a finger scrolling the page up or down over the row made the arrow go before the row was ever moved */
-  nav.addEventListener("pointerdown", (e) => { if (e.target.closest(".co-more")) wake(); }, true);
-  addEventListener("resize", fit); new MutationObserver(fit).observe(row, { childList: true, subtree: true, characterData: true });
-  fit(); requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(fit); })();
 /* (05/12/2026) "The top of the phone is pure black behind the brew page: can it look like the blurred page carries on?" While the chat sheet
    is open the page names no colour for the browser's bar (theme-color), so Safari tints it from what is under it, the blurred page, not black */
 (() => { const H = document.documentElement; let kept = null;
@@ -248,14 +232,6 @@
     const soon = () => { if (!q) q = requestAnimationFrame(scan); };   /* (07/12/2026) "when I click kit, the gradient to the right appears too late": the next frame, not 150 ms later */
     document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("hf")) { set(t); sync(t); } }, true);
     addEventListener("resize", soon); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); document.addEventListener("click", () => requestAnimationFrame(() => requestAnimationFrame(soon)), true);   /* a click that only opens something (the kit) adds no nodes: look again once it has drawn */ [0, 600, 2000].forEach((t) => setTimeout(scan, t)); })();
-  /* (05/12/2026) "Make the horizontal menu go when the pills meet the Load 20 pill": stuck under the search bar, the kinds row (and a
-     line stuck under it) is pushed up and away by Load more as it comes up, 8 px apart, instead of lying over it */
-  (() => { let q = 0; const run = () => { q = 0; const t = $("coTabs"), m = $("shelfMore"); if (!t) return;
-      const stuck = [t, ...["askNote", "fyNote", "followNote"].map($).filter((x) => x && !x.hidden && x.offsetHeight && getComputedStyle(x).position === "sticky")];
-      let push = 0; if (m && m.offsetHeight && !m.hidden) { const top0 = parseFloat(getComputedStyle(t).top) || 0, low = Math.max(...stuck.map((x) => (parseFloat(getComputedStyle(x).top) || 0) + x.offsetHeight));
-        const r = t.getBoundingClientRect(), y = r.top + (t._push || 0); if (y <= top0 + 1) push = Math.min(low + 8, Math.max(0, low - m.getBoundingClientRect().top)); }   /* (05/12/2026) "goes too far: make it go when exactly on top of Load more": it moves from the moment they touch, no sooner, no further than out of sight */
-      if (push !== (t._push || 0)) { t._push = push; stuck.forEach((x) => { x.style.translate = push ? `0 ${-push}px` : ""; }); } };
-    /* (06/12/2026) the browser does this now, fluidly (css/14-old-look.css: the shelf ends at Load more) */ void run; })();
 
 /* (07/12/2026) a coffee whose recipe closes for any reason (Stop, Done, another coffee opened) folds back to its card */
 (() => { const sh = document.getElementById("shelf"); if (!sh) return;
