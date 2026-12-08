@@ -298,13 +298,30 @@
         for (const r of shelf) { if (r.sponsored) continue; const o = by.get(r.roaster) || { n: 0, c: r.roaster_city || "" }; o.n++; by.set(r.roaster, o); }
         const names = [...by.keys()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })); let L = "", html = "";
         for (const nm of names) { const o = by.get(nm), l0 = (nm.normalize("NFD").replace(/[^A-Za-z0-9]/g, "")[0] || "#").toUpperCase(), l = /[0-9]/.test(l0) ? "#" : l0;
-          if (l !== L) html += `${L ? "</ul></li>" : ""}<li class="ro-g"><span class="L" aria-hidden="true">${l}</span><ul>`;   /* (06/12/2026) each letter a card of its own: the letter on top, its roasters under it */   /* a new letter: its own rule and big letter, as the page's section titles */
+          if (l !== L) html += `${L ? "</ul></li>" : ""}<li class="ro-g" id="ro-${l === "#" ? "0" : l}"><span class="L" aria-hidden="true">${l}</span><ul>`;   /* (06/12/2026) each letter a card of its own: the letter on top, its roasters under it */   /* a new letter: its own rule and big letter, as the page's section titles */
           html += `<li><a href="#roaster=${encodeURIComponent(nm)}" data-ro="${esc(nm)}"><span class="n">${esc(nm)}</span><span class="w">${o.c ? ", " + esc(o.c) : ""} (${o.n})</span></a></li>`; L = l; }   /* one roaster a line, big: the name in black, its town and how many coffees in grey */
-        ul.innerHTML = html + (L ? "</ul></li>" : ""); ul.dataset.n = names.length; roLetter();   /* the count in the pinned title, no lead under it */ return true; };
+        ul.innerHTML = html + (L ? "</ul></li>" : ""); ul.dataset.n = names.length; roRail(); roLetter();   /* the count in the pinned title, no lead under it */ return true; };
+      /* (08/12/2026) "the only way to get to a letter is to scroll, which is insane": a tall pill down the right, under the round pill at the top
+         and as wide, with # and A to Z one under the other; a tap slides the page to that letter. A letter with no roaster is there, greyed */
+      const roRail = () => { const v = $("roView"); if (!v) return; let nav = $("roRail");
+        if (!nav) { nav = document.createElement("nav"); nav.id = "roRail"; nav.className = "ro-rail"; nav.setAttribute("aria-label", LANG === "it" ? "Vai alla lettera" : "Jump to a letter"); v.appendChild(nav);
+          /* the slide is drawn here, frame by frame, aimed at the letter as it is in each frame: it lands on it even if the list moves meanwhile */
+          let run = 0; const aim = (g) => g.getBoundingClientRect().top - ((document.querySelector(".top") || $("roH")).getBoundingClientRect().bottom + 8);
+          nav.addEventListener("click", (ev) => { const a = ev.target.closest("a[data-l]"); if (!a) return; ev.preventDefault(); const g = $("ro-" + a.dataset.l); if (!g) return;
+            const me = ++run, far = innerHeight * 1.5; let d = aim(g); if (Math.abs(d) > far) { scrollTo({ top: Math.max(0, scrollY + d - Math.sign(d) * far), behavior: "instant" }); d = aim(g); }   /* a long way (Z from A is 100,000 px): straight to a screen and a half before it, then the slide */
+            const y0 = scrollY, t0 = performance.now(), T = 420, ease = (x) => 1 - Math.pow(1 - x, 3);
+            const step = (now) => { if (me !== run) return; const k = Math.min(1, (now - t0) / T), target = scrollY + aim(g); scrollTo({ top: Math.max(0, y0 + (target - y0) * ease(k)), behavior: "instant" });
+              if (k < 1) requestAnimationFrame(step); else setTimeout(() => { if (me === run && Math.abs(aim(g)) > 2) scrollTo({ top: Math.max(0, scrollY + aim(g)), behavior: "instant" }); }, 300); };
+            requestAnimationFrame(step); addEventListener("wheel", () => { run++; }, { once: true, passive: true }); addEventListener("touchstart", () => { run++; }, { once: true, passive: true }); }); }   /* a finger or a wheel stops the slide */
+        const have = new Set([...document.querySelectorAll("#roAz > .ro-g")].map((g) => g.id.slice(3)));
+        nav.innerHTML = ["0", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((l) => have.has(l) ? `<a href="#ro-${l}" data-l="${l}">${l === "0" ? "#" : l}</a>` : `<span aria-hidden="true">${l === "0" ? "#" : l}</span>`).join("");
+        const t = document.querySelector(".top"); if (t) nav.style.top = Math.round(t.getBoundingClientRect().bottom + 8) + "px"; };
       // "#–Z, 826 roasters", then "A–Z, 826 roasters", "B–Z"… as each letter's section goes up past the pinned title (27/11/2026)
       const roLetter = () => { const ul = $("roAz"), tt = $("roH"); if (!ul || !tt || !ul.dataset.n) return; const lim = (document.querySelector(".top") || tt).getBoundingClientRect().bottom + 1;
-        let L = "#"; for (const li of ul.querySelectorAll(".L")) { if (li.getBoundingClientRect().bottom <= lim) L = li.textContent; else break; }   /* once the big letter has gone up under the title, not as it reaches it */
-        const t = `${L === "#" ? "A" : L}–Z, ${(+ul.dataset.n).toLocaleString("en-GB")} roasters`;   /* (05/12/2026) the numbers before A read "# / Z": it is A–Z until A goes up */ if (tt.textContent !== t) tt.textContent = t; };
+        let L = "#"; for (const g of ul.querySelectorAll(":scope > .ro-g")) { if (g.getBoundingClientRect().top <= lim + 20) L = g.querySelector(".L").textContent; else break; }   /* (08/12/2026) the letter whose card has reached the top, as the rail marks it: a jump to M reads M–Z */   /* once the big letter has gone up under the title, not as it reaches it */
+        const t = `${L === "#" ? "A" : L}–Z, ${(+ul.dataset.n).toLocaleString("en-GB")} roasters`;   /* (05/12/2026) the numbers before A read "# / Z": it is A–Z until A goes up */ if (tt.textContent !== t) tt.textContent = t;
+        const rl = $("roRail"); if (rl) { let k = "0"; for (const g of ul.querySelectorAll(":scope > .ro-g")) { if (g.getBoundingClientRect().top <= lim + 20) k = g.id.slice(3); else break; }   /* the rail marks the letter whose card has reached the top */
+          rl.querySelectorAll("a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.l === k)); } };
       addEventListener("scroll", () => { if (H.classList.contains("lv-page") && !$("roView").hidden) roLetter(); }, { passive: true });
       const open = (id, at) => { if (!H.classList.contains("lv-page")) yBack = scrollY;
         VIEWS.forEach((x) => { const on = x.id === id; x.hidden = !on; x.classList.toggle("lv-on", on); }); H.classList.add("lv-page");
