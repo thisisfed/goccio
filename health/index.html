@@ -102,7 +102,11 @@ meShow();
   if (cl && cl.db) {
     $("claimg").innerHTML = card((cl.claimed || []).length, "roasters claimed their page", "goal") + card(cl.fixes || 0, "coffees checked by their roaster") + card((cl.waiting || []).length, "waiting for a code", (cl.waiting || []).length ? "bad" : "");
     $("claims").innerHTML = (cl.waiting || []).map((x) => `<li><b>Waiting: ${esc(x.slug)}</b><span class="m">${esc(x.email)}, code ${esc(x.code)}, ${esc(d(x.day))}</span></li>`).join("")
-      + (cl.claimed || []).map((x) => `<li>${esc(x.name || x.slug)}<span class="m">${esc(x.email)}, ${esc(d(x.day))}</span></li>`).join("") || '<li class="m">None yet.</li>';
+      + (cl.claimed || []).map((x) => `<li>${esc(x.name || x.slug)}<span class="m">${esc(x.email)}, ${esc(d(x.day))}</span> <button type="button" class="rv" data-slug="${esc(x.slug)}">Revoke</button></li>`).join("") || '<li class="m">None yet.</li>';
+    /* (08/12/2026) "do 1 and 2": take a claim back. Its corrections go too; the coffees are read as before at the next publish */
+    $("claims").onclick = async (e) => { const b = e.target.closest("button.rv"); if (!b) return; if (!confirm(`Revoke ${b.dataset.slug}'s claim and undo its corrections?`)) return;
+      b.disabled = true; const fd = new FormData(); fd.append("slug", b.dataset.slug);
+      try { const r = await fetch("/health/api/revoke", { method: "POST", body: fd }); b.textContent = r.ok ? "Revoked" : "Couldn't revoke"; } catch (er) { b.textContent = "Couldn't revoke"; b.disabled = false; } };
   } else $("claimg").innerHTML = card("—", "couldn't read the claims", "bad");
   // 5. the list
   const coffees = rel ? (rel.coffees || rel.releases || []).length : 0;
