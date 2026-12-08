@@ -419,6 +419,16 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     if (draw.ixSrc !== all) { draw.ixSrc = all; const rc0 = new Map(); draw.nt = new Array(all.length); draw.nf = new Array(all.length); draw.nn = new Array(all.length);
       all.forEach((r, i) => { const k = r.roaster || ""; const e = rc0.get(k); if (e) e[1]++; else rc0.set(k, [fold(k), 1]); draw.nt[i] = (Array.isArray(r.notes) ? r.notes : []).map((t) => fold(t || "")).join(" | "); }); draw.ro = [...rc0]; }
     const ros = new Map(); for (const [name, [f, c]] of draw.ro) if (at.test(f)) ros.set(name, c);
+    /* (08/12/2026) "add these research features to the homepage search bar and delete the A/Z page": a town or a country typed shows the
+       roasters there, A to Z as the old list had them, and a last row for every coffee roasted there */
+    if (draw.plSrc !== all) { draw.plSrc = all; const pm = new Map();
+      let dnL = null, dnE = null; try { dnL = new Intl.DisplayNames([LANG === "it" ? "it" : "en"], { type: "region" }); dnE = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) {}
+      const cn = new Map(), ccName = (cc) => { if (!cn.has(cc)) { let a = [], d = ""; try { d = dnL ? dnL.of(cc) : ""; a = [d, dnE ? dnE.of(cc) : ""]; } catch (e) {} if (cc === "GB") a.push("UK"); if (cc === "US") a.push("USA"); cn.set(cc, [d || cc, a.filter(Boolean)]); } return cn.get(cc); };
+      for (const r of all) { if (r.sponsored) continue; const cc = /^[A-Z]{2}$/.test(String(r.roaster_country || "")) ? ccName(r.roaster_country) : null;
+        const pls = [[r.roaster_city, r.roaster_city], [r.roaster_nation, r.roaster_nation], ...(cc ? cc[1].map((x) => [x, cc[0]]) : [])];
+        const sk = new Set(); for (const [key, pl] of pls) { if (!key) continue; const k = fold(key); if (sk.has(k)) continue; sk.add(k); let e = pm.get(k); if (!e) pm.set(k, e = { n: String(pl), ro: new Map() }); if (!e.ro.has(r.roaster)) e.ro.set(r.roaster, 0); e.ro.set(r.roaster, e.ro.get(r.roaster) + 1); } }
+      draw.pl = pm; }
+    const plc = (() => { if (q.length < 3) return null; let best = null; for (const [k, e] of draw.pl) { if (!(k === q || k.startsWith(q))) continue; if (!best || (k === q) > (best.k === q) || ((k === q) === (best.k === q) && e.ro.size > best.e.ro.size)) best = { k, e }; } return best && best.e; })();
     const rs = [...ros].sort((a, b) => (fold(a[0]).startsWith(q) ? 0 : 1) - (fold(b[0]).startsWith(q) ? 0 : 1) || b[1] - a[1]).slice(0, 3);   // (06/12/2026) hints: 10 at most, roasters (up to 3) then coffees
     // (06/12/2026) "hints match the names that appear on the website, nothing else": a coffee's name as its card shows it (shownName), not the shop's full title
     // (06/12/2026) "type one letter and get stuck": the shown names are worked out once, a few hundred at a time when the phone is idle,
@@ -441,7 +451,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     const rcM = (() => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } })().filter((t) => t && at.test(fold(t)) && !rs.some((x) => fold(x[0]) === fold(t))).slice(0, 2);
     /* (07/12/2026) "the dead-end hint inside the hint box": when nothing matches as you type, the box says so and offers the nearest things
        the list has (a roaster, origin, variety or note spelled close to it), Google's "did you mean", before you even search */
-    if (!rs.length && !cs.length && !note && !rcM.length) {
+    if (!rs.length && !cs.length && !note && !rcM.length && !plc) {
       if (q.length < 3) { el.hidden = true; return; }
       /* worked out only once typing pauses (it reads the whole list): never on each key */
       clearTimeout(draw.nT); const q1 = inp.value; draw.nT = setTimeout(() => { if (inp.value !== q1 || document.activeElement !== inp) return;
@@ -457,9 +467,12 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       el.innerHTML = `<div class="ah-h">${it ? `Niente per “${esc(inp.value.trim())}”.` : `Nothing for “${esc(inp.value.trim())}”.`}${pick.length ? (it ? " Forse cercavi:" : " Did you mean:") : ""}</div>` + pick.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_TRY0}<span class="ah-t">${esc(t)}</span></button>`).join("");
       el.hidden = false; fitH(); return; }
     const top = rs[0] && rs[0][0], own = top ? cs.filter((r) => r.roaster === top && !at.test(fold(nm(r)))) : [], named = cs.filter((r) => at.test(fold(nm(r))));
-    let room = 8 - rcM.length - rs.length - (note ? 1 : 0); const nA = named.slice(0, Math.max(0, Math.min(5, own.length ? Math.ceil(room * .5) : room))); room -= nA.length; const oA = own.slice(0, Math.max(0, Math.min(4, room)));   /* eight rows at most: what fits over a phone's keyboard */
+    const plR = plc ? [...plc.ro.keys()].filter((n) => !rs.some((x) => x[0] === n)).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })).slice(0, 4) : [];
+    let room = 8 - rcM.length - rs.length - (note ? 1 : 0) - (plc ? plR.length + 1 : 0); const nA = named.slice(0, Math.max(0, Math.min(5, own.length ? Math.ceil(room * .5) : room))); room -= nA.length; const oA = own.slice(0, Math.max(0, Math.min(4, room)));   /* eight rows at most: what fits over a phone's keyboard */
     el.innerHTML = (rcM.length ? head(it ? "Recenti" : "Recent") + rcM.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_CLOCK}<span class="ah-t">${bold(t, q)}</span></button>`).join("") : "")
       + (rs.length ? head(it ? (rs.length > 1 ? "Torrefazioni" : "Torrefazione") : rs.length > 1 ? "Roasters" : "Roaster") + rs.map(([n, c]) => `<button type="button" class="ah ah-g ah-ro" data-q="${esc(n)}">${I_RO}<span class="ah-t">${bold(n, q)}</span><span class="ah-s">${c} ${it ? "caffè" : c === 1 ? "coffee" : "coffees"} ›</span></button>`).join("") : "")
+      + (plc ? head(it ? `Torrefazioni a ${plc.n}` : `Roasters in ${plc.n}`) + plR.map((n) => `<button type="button" class="ah ah-g ah-ro" data-q="${esc(n)}">${I_RO}<span class="ah-t">${esc(n)}</span><span class="ah-s">${plc.ro.get(n)} ${it ? "caffè" : plc.ro.get(n) === 1 ? "coffee" : "coffees"}</span></button>`).join("")
+        + `<button type="button" class="ah ah-g" data-q="${esc((it ? "Torrefatto a " : "Roasted in ") + plc.n)}">${I_CO}<span class="ah-t">${it ? `Tutti i caffè torrefatti a ${esc(plc.n)}` : `Every coffee roasted in ${esc(plc.n)}`}</span><span class="ah-s">${plc.ro.size} ${it ? "torrefazioni" : plc.ro.size === 1 ? "roaster" : "roasters"}</span></button>` : "")
       + (note ? head(it ? "Sa di" : "Tastes like") + `<button type="button" class="ah ah-g ah-note" data-q="${esc(note.w)} notes">${I_NOTE}<span class="ah-t">${bold(note.w.charAt(0).toUpperCase() + note.w.slice(1), q)}</span><span class="ah-s">${note.n.toLocaleString("en-GB")} ${it ? "caffè" : "coffees"}</span></button>` : "")
       + (nA.length ? head(it ? "Caffè" : "Coffees") + nA.map((r) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(r.roaster + " " + nm(r))}">${I_CO}<span class="ah-2"><span class="ah-t">${bold(nm(r), q)}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`).join("") : "")
       + (oA.length ? head((it ? "Caffè di " : "Coffees from ") + top) + oA.map((r) => `<button type="button" class="ah ah-g" data-q="${esc(r.roaster + " " + nm(r))}">${I_CO}<span class="ah-t">${esc(nm(r))}</span></button>`).join("") : "");

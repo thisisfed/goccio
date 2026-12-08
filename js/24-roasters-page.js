@@ -275,7 +275,7 @@
   { const v = $("listView"), H = document.documentElement;
     if (v) {
       // the pages in the page (27/11/2026): roasters (#list, #remove), Privacy (#privacy) and Roasters A–Z (#roasters)
-      const VIEWS = [...document.querySelectorAll("main > .sec.lv")], ROUTES = { "#list": ["listView"], "#remove": ["listView", "lvRemove"], "#privacy": ["pvView"], "#about": ["abView"], "#roasters": ["roView"], "#bags": ["bags"], "#journal": ["journal"] };
+      const VIEWS = [...document.querySelectorAll("main > .sec.lv")], ROUTES = { "#list": ["listView"], "#remove": ["listView", "lvRemove"], "#privacy": ["pvView"], "#about": ["abView"], "#bags": ["bags"], "#journal": ["journal"] };
       let yBack = 0;
       const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       // every roaster, A to Z, with its town and how many coffees: a tap opens its coffees in the page
@@ -333,7 +333,9 @@
       const close = () => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); }); requestAnimationFrame(() => window.__setTop && window.__setTop());
         if (ROUTES[location.hash]) history.replaceState(null, "", location.pathname + location.search); requestAnimationFrame(() => scrollTo(0, yBack)); };
       /* (02/12/2026) "If I click the top pill that shows my bags open chat. Hide my bags page from everywhere": #bags opens the chat on your bags */
-      const route = () => { if (location.hash === "#bags") { history.replaceState(null, "", location.pathname + location.search); close(); setTimeout(() => { try { window.__bagsChat && window.__bagsChat(); } catch (e) {} }, 60); return; } const r = ROUTES[location.hash]; if (r) open(r[0], r[1]); else close(); };
+      /* (08/12/2026) "add these research features to the homepage search bar and delete the A/Z page": an old /#roasters link lands on the
+         homepage, whose search finds a roaster by name, town or country */
+      const route = () => { if (location.hash === "#roasters") { history.replaceState(null, "", location.pathname + location.search); close(); return; } if (location.hash === "#bags") { history.replaceState(null, "", location.pathname + location.search); close(); setTimeout(() => { try { window.__bagsChat && window.__bagsChat(); } catch (e) {} }, 60); return; } const r = ROUTES[location.hash]; if (r) open(r[0], r[1]); else close(); };
       // (30/11/2026) shut from the page itself (Brew on My bags): the address loses its #bags without waiting for the browser
       window.__lvClose = (stay) => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); });
         if (ROUTES[location.hash]) history.replaceState(null, "", location.pathname + location.search); requestAnimationFrame(() => window.__setTop && window.__setTop()); if (!stay) requestAnimationFrame(() => scrollTo(0, yBack)); };
