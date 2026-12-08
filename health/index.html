@@ -53,6 +53,10 @@ ul{list-style:none;margin:0;padding:0}li{padding:12px 18px;margin:0 0 8px;backgr
 <p class="m" id="sharedN">Cleared: the same notes from Claude on three or more of a roaster's coffees, read again from the page and photos.</p><ul id="shared"></ul>
 <p class="m" id="diffN">Claude's notes against the free scanner's reading of the same page:</p><ul id="diff"></ul>
 
+<h2>7. Scanner misses to review</h2>
+<p class="why">The day's check: pages where the free scanner and Claude read different notes. "Claude right" first: those are the scanner's to fix. 10/10: none.</p>
+<p class="m" id="missN"></p><ul id="miss"></ul>
+
 <h2>Not collected yet</h2>
 <ul class="todo"><li>Scan corrections: when the scan picks the wrong coffee and you choose the right one</li><li>Bags saved: which coffees people keep at home</li></ul>
 
@@ -97,6 +101,13 @@ meShow();
   const grp = {}; SH.forEach((r) => { (grp[r.roaster] = grp[r.roaster] || []).push(r); });
   $("shared").innerHTML = Object.entries(grp).sort((a, b) => b[1].length - a[1].length).map(([ro, L]) => `<li><b>${esc(ro)}</b><span class="m">${L.length} coffee${L.length === 1 ? "" : "s"}: ${esc((L[0].notes_shared || []).join(", "))}${(L[0].notes || []).length ? "" : ". No notes yet"}</span></li>`).join("") || '<li class="m">None.</li>';
   $("diff").innerHTML = DF.slice(0, 40).map((r) => `<li>${sl(r)}<span class="m">${esc(r.roaster)}: Claude ${esc(r.notes.join(", "))}; page ${esc(r.notes_page.join(", "))}</span></li>`).join("") || '<li class="m">None.</li>';
+  // 7. scanner misses (08/12/2026): data/scan_misses.json, written by the daily Scanner vs AI check
+  const MS = await get("/data/scan_misses.json"), JL = { ai: "Claude right", scan: "Scanner right", both: "Both fine", neither: "Neither right", "": "Not judged" };
+  if (MS && MS.misses) {
+    const L = MS.misses, cnt = (j) => L.filter((m) => m.judged === j).length;
+    $("missN").textContent = `Checked ${MS.day}: ${L.length} disagreements. Claude right ${cnt("ai")}, scanner right ${cnt("scan")}, both fine ${cnt("both")}, neither ${cnt("neither")}.`;
+    $("miss").innerHTML = L.slice(0, 120).map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><span class="m">${esc(m.roaster)}. ${esc(JL[m.judged] || m.judged)}. Claude: ${esc((m.claude || []).join(", ") || "none")}. Scanner: ${esc((m.scanner || []).join(", ") || "none")}</span></li>`).join("") || '<li class="m">None.</li>';
+  } else $("missN").textContent = "No check read yet.";
   // 2. habit, 3. roasters, 4. reach (functions/api/count.js)
   if (u && u.db) {
     const o30 = tot(u.month, "open");
