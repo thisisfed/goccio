@@ -86,7 +86,6 @@
           if ($("wmLive")) $("wmLive").hidden = true; } }
       renderShelfV();
       renderShelf();
-      if (window.__filmFit) try { window.__filmFit(); } catch (e) {}   // the film measured against the list as it shows, not as it was before it came in
       document.documentElement.classList.remove("wait");
       // ?howwasit: a look at the end of a brew without brewing. Opens the newest coffee and goes straight to its "How was it?"
       // (answers given here are kept on this device only, never counted)
@@ -171,7 +170,6 @@
       // kept for the next visit, so the wordmark starts where it ends up and never jumps on a refresh (28/11/2026)
       try { if (bad) localStorage.removeItem("v60.wmY"); else if (document.fonts && document.fonts.status === "loaded") localStorage.setItem("v60.wmY", JSON.stringify({ w: innerWidth, h: innerHeight, y: yy })); } catch (e) {} };
     if (document.fonts) document.fonts.ready.then(wmFit); [600, 1500, 4000].forEach((ms) => setTimeout(wmFit, ms));
-    new MutationObserver((m, o) => { if (!document.documentElement.classList.contains("hero-done")) return; o.disconnect(); setTimeout(wmFit, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     // a window made wider or narrower: fitted again once the page has settled into its new width, not mid-resize (28/11/2026:
     // the wordmark kept the old width's place, too high on a phone width, over the tagline when made wide again)
     { let rt2 = 0; addEventListener("resize", () => { clearTimeout(rt2); requestAnimationFrame(wmFit); rt2 = setTimeout(wmFit, 700); }); } }   /* (01/12/2026) fitted on the frame itself, not 120 ms later: the name jumped after every drag */

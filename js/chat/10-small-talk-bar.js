@@ -295,7 +295,7 @@
             let t = 0; pat.forEach((sp) => { setTimeout(() => blinkOnce(sp), t); t += sp.C + sp.H + sp.O + sp.gap; }); }, 1500 + Math.random() * 7500 + pat.ms); })();
         tb.grin = () => { grTo = 1; go(); setTimeout(() => { grTo = 0; go(); }, 2000); }; tb.stretch = () => tb.grin();
         // nobody about: look this way and that, then back to you
-        let filmOn = () => false;
+        const filmOn = () => false;   /* (08/12/2026) no hero film any more */
         // (28/11/2026) only for a minute after the last touch, scroll or key: a page left open no longer keeps him moving (and the phone awake) for hours. He still blinks
         let used = performance.now(); ["pointerdown", "keydown", "wheel", "touchstart"].forEach((t) => addEventListener(t, () => { used = performance.now(); }, { passive: true })); addEventListener("scroll", () => { used = performance.now(); }, { passive: true });
         setInterval(() => { if (document.hidden || performance.now() - idle < 4000 || performance.now() - used > 60000 || filmOn()) return; const a = Math.random() * Math.PI * 2; tx = Math.cos(a) * 2.6; ty = Math.sin(a) * 1.8; go(); setTimeout(() => { if (performance.now() - idle >= 4000) { tx = 0; ty = 0; go(); } }, 1400); }, 3500);
@@ -314,31 +314,6 @@
           if (!pickd) { let r = Math.random() * MOVES.reduce((a, x) => a + x[2], 0); pickd = MOVES.find((x) => (r -= x[2]) < 0) || MOVES[0]; }
           if (pickd[0] === "ag-wink") { blink = 0.1; go(); setTimeout(() => { blink = 1; go(); }, 260); return; }
           svg.classList.add(pickd[0]); setTimeout(() => svg.classList.remove(pickd[0]), pickd[1]); };
-        // the film at the top: while the drop falls, the little one watches it; when it lands, wide eyes and a jump of surprise
-        { const film = $("wmVideo"), cv = $("wmFilm"); if (film || cv) {
-            // where the drop is in the film, second by second (as a share of the 16:9 frame): it appears at the top, falls, splashes into a crown,
-            // a column rises with a drop on top, that drop falls back, splashes again, and the ripples settle in the middle
-            const PATH = [[0, .5, .2], [.75, .5, .17], [1, .5, .53], [1.9, .5, .47], [2.3, .5, .3], [3, .5, .28], [3.6, .5, .54], [3.8, .5, .27], [4.2, .5, .48], [6, .5, .55]];
-            const dropAt = (t) => { let i = 0; while (i < PATH.length - 2 && t > PATH[i + 1][0]) i++; const [t0, x0, y0] = PATH[i], [t1, x1, y1] = PATH[i + 1], k = Math.max(0, Math.min(1, (t - t0) / (t1 - t0))); return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k]; };
-            // the film playing now: the video, or the same film drawn frame by frame on a canvas (phones that won't play it by themselves)
-            const now = () => { if (film && !film.paused && !film.ended && film.style.display !== "none") return { el: film, t: film.currentTime };
-              if (cv && !cv.hidden && window.__filmT != null) return { el: cv, t: window.__filmT }; return null; };
-            filmOn = () => { const f = now(); if (!f) return false; const fr = f.el.getBoundingClientRect(); return fr.bottom > 0 && fr.width > 0; };
-            let wRun = false;
-            const watch = () => { wRun = false; const f = now(); if (!f || tb.classList.contains("ag-gone")) return; if (performance.now() - idle < 2500) { wRun = true; setTimeout(() => requestAnimationFrame(watch), 300); return; }
-              const fr = f.el.getBoundingClientRect(), r = tb.getBoundingClientRect(); if (fr.bottom < 0 || !r.width || !fr.width) return;
-              // the film covers its box (object-fit: cover): find where that point of the frame is on screen
-              const s0 = Math.max(fr.width / 16, fr.height / 9), op = (getComputedStyle(f.el).objectPosition || "50% 50%").split(" ").map((v) => /%/.test(v) ? parseFloat(v) / 100 : /top|left/.test(v) ? 0 : /bottom|right/.test(v) ? 1 : 0.5), [fx, fy] = dropAt(f.t);
-              const px = fr.left + (fr.width - 16 * s0) * op[0] + fx * 16 * s0, py = fr.top + (fr.height - 9 * s0) * (op[1] != null ? op[1] : 0.5) + fy * 9 * s0;
-              const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 60) * 3.4; tx = dx / d * m; ty = dy / d * m; go(); wRun = true; requestAnimationFrame(watch); };
-            const startW = () => { if (!wRun) { wRun = true; requestAnimationFrame(watch); } };
-            if (film) { film.addEventListener("play", () => { wideTo = 1; startW(); }); film.addEventListener("timeupdate", startW); }
-            setInterval(() => { if (!wRun && now()) startW(); }, 400);   // the canvas film has no events: look in now and then
-            // the end of the film: over the moon. Eyes huge, three hops and a spin
-            const wow = () => { return; /* kept simple */ if (tb.classList.contains("ag-gone")) return; tx = 0; ty = -1.2; wideTo = 1.45; lidTo = 1; go(); tb.hop(); setTimeout(() => tb.hop(), 560); setTimeout(() => tb.hop(), 1120);
-              setTimeout(() => tb.move && tb.move("ag-spin"), 1700); setTimeout(() => { wideTo = 1; ty = 0; go(); }, 2800); };
-            if (film) film.addEventListener("ended", wow); addEventListener("goccio-film-end", wow);
-            startW(); } }
         // kept simple (26/11/2026): no moves of his own, he only blinks
         let tg0 = null; addEventListener("deviceorientation", (e) => { if (e.gamma == null || performance.now() - idle < 2500 || filmOn()) return; if (tg0 === null) tg0 = e.gamma; tg0 += (e.gamma - tg0) * 0.003;
           const dx = e.gamma - tg0, db = (e.beta || 0) - 45; if (Math.abs(dx) < 4) return; const k = Math.max(-1, Math.min(1, dx / 30)); tx = k * 3.2; ty = Math.max(-1, Math.min(1, db / 40)) * 1.2; go(); }, { passive: true });
