@@ -331,7 +331,12 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); fl.append(b);
       // (06/12/2026) "New this week": the coffees the daily scan added in the last seven days, as the results page; first in the footer
       if (!document.getElementById("footWeek")) { const it = (document.documentElement.lang || "").startsWith("it"), a = document.createElement("a"); a.href = "#"; a.id = "footWeek"; a.textContent = it ? "Nuovi questa settimana" : "New this week";
-        a.addEventListener("click", (e) => { e.preventDefault(); window.__noRecent = true; inp.value = it ? "Questa settimana" : "New this week"; inp.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); inp.blur(); }); fl.prepend(a); } } }
+        a.addEventListener("click", (e) => { e.preventDefault(); window.__noRecent = true; inp.value = it ? "Questa settimana" : "New this week"; inp.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); inp.blur(); }); fl.prepend(a); }
+      /* (09/12/2026) "Journal still needs to be visible somewhere": off the home page's bar, it is a link in the footer, after New this week,
+         once there is a brew in it */
+      if (!document.getElementById("footJr")) { const it = (document.documentElement.lang || "").startsWith("it"), j = document.createElement("a"); j.href = "#journal"; j.id = "footJr"; j.textContent = it ? "Diario" : "Journal";
+        const wk = document.getElementById("footWeek"); if (wk) wk.after(j); else fl.prepend(j);
+        const show = () => { let n = 0; try { n = typeof journal !== "undefined" && Array.isArray(journal) ? journal.length : 0; } catch (e) {} if (j.hidden !== !n) j.hidden = !n; }; show(); setInterval(show, 1000); } } }
   let rzT = 0, rzR = 0; const follow = () => { check(); if (performance.now() < rzT) rzR = requestAnimationFrame(follow); else rzR = 0; };
   // (07/12/2026) the first coffee lands 8 px under the bar from the first frame, not a beat later: the gap is set as the results are drawn
   { const now = () => { check(); requestAnimationFrame(() => { check(); requestAnimationFrame(check); }); }; document.getElementById("askForm").addEventListener("submit", () => setTimeout(now, 0));
