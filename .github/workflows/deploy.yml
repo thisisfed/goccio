@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Daily roaster scan", "Promote a roaster", "New roasters worldwide", "Listing requests", "Find new roasters", "Scan learning", "Notes by Claude", "Cities", "Odd coffees", "Gear prices"]   # every bot that pushes to main: a bot's push doesn't publish by itself (29/11/2026)
+    workflows: ["Daily roaster scan", "Promote a roaster", "New roasters worldwide", "Listing requests", "Find new roasters", "Scan learning", "Notes by Claude", "Cities", "Odd coffees", "Gear prices", "Consent"]   # every bot that pushes to main: a bot's push doesn't publish by itself (29/11/2026)
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -90,10 +90,13 @@ jobs:
           # (07/12/2026) Claim your page: what roasters checked on their own pages goes on the list, with its tick (functions/claim, /api/claimed)
           python scripts/claimed.py /tmp/site/data/releases.json || echo "Roasters' checks not read this time"
           python scripts/hold.py /tmp/site || echo "Nothing held back this time"   # odd coffees waiting for a tick in the email stay off the site
+          # (09/12/2026) a removed shop leaves the site now, not at the next scan; with the consent-only switch on, so does every shop
+          # without a yes (scripts/consent.py). If this fails nothing is published: the live site stays as it was
+          python scripts/consent.py site /tmp/site || { echo "::error::Consent filter failed: not publishing"; exit 1; }
           # (02/12/2026) the roasters' logos teach the bag scanner and live in the private repo: should a copy ever arrive here, it stays off the site, as the privacy page says
           rm -rf /tmp/site/data/logos /tmp/site/data/logos.json
           # (01/12/2026) the scanner's working files never go on the site: they live in the private repo
-          (cd /tmp/site/data && rm -f approved.json banned.json banned_coffees.json held.json notes_learned.json notes_misses.json removed.json research.json roaster_slugs.json research.md seen.json weak.json world_map.json world_seen.json)
+          (cd /tmp/site/data && rm -f approved.json banned.json banned_coffees.json consent.json held.json notes_learned.json notes_misses.json removed.json research.json roaster_slugs.json research.md seen.json weak.json world_map.json world_seen.json)
           # (07/12/2026) every lot that has left the shops, as small files a search fetches one at a time (/archive/q/, /archive/r/); data/archive stays off the site
           python scripts/archive_site.py /tmp/site || { echo "Archive not published this time"; rm -rf /tmp/site/data/archive; }
           python scripts/latest.py /tmp/site || echo "No small first file this time"
