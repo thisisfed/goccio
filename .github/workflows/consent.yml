@@ -1,0 +1,70 @@
+name: Consent
+
+# (09/12/2026) Which roasters said yes to being on Goccio (data/consent.json in the private repo, scripts/consent.py), run by hand
+# from the Actions tab:
+#   remove    a shop comes off the list for good (data/roasters.json here, data/removed.json there) and off the site at the
+#             publish that follows, within minutes. Use it the day a roaster, Shopify or anyone with a right asks
+#   yes       a roaster said yes by email: it counts as consent
+#   only-on   consent-only: only roasters that said yes are scanned, shown and kept in the archive. The rest stay on the list,
+#             untouched, and come back with only-off
+#   only-off  back to every listed roaster
+#   status    who said yes (in the run's log)
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options: [remove, "yes", only-on, only-off, status]
+        default: status
+      shop:
+        description: "The shop's address (for remove and yes), e.g. https://example-roasters.com"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  consent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run
+        env:
+          ACTION: ${{ inputs.action }}
+          SHOP: ${{ inputs.shop }}
+        run: |
+          case "$ACTION" in
+            remove) [ -n "$SHOP" ] || { echo "::error::Give the shop's address"; exit 1; }; python scripts/consent.py remove "$SHOP";;
+            yes) [ -n "$SHOP" ] || { echo "::error::Give the shop's address"; exit 1; }; python scripts/consent.py add "$SHOP" email;;
+            only-on) python scripts/consent.py only on;;
+            only-off) python scripts/consent.py only off;;
+          esac
+          python scripts/consent.py status
+      - name: Save the roaster list
+        if: inputs.action == 'remove'
+        run: |
+          if ! git diff --quiet data/roasters.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add data/roasters.json && git commit -qm "Removed a shop $(date -u +'%d/%m/%y')"
+            for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+          fi
+      - name: Save the consent list
+        if: inputs.action != 'status'
+        uses: ./.github/actions/private-save
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          files: "consent.json removed.json"
+          message: "Consent: ${{ inputs.action }} ${{ inputs.shop }}"
