@@ -83,11 +83,12 @@
     const T = (t) => (LANG === "it" && typeof IT !== "undefined" && IT[t]) || t, box = $("askSug"), a = $("askIn");
     const recent = () => { try { return JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); } catch (e) { return []; } };
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    // For you leads the suggestions: one pill once it knows your taste (three bags saved or brews logged), and until then a line saying how it learns
+    // For you leads the suggestions: one pill once it knows your taste (three coffees bought, brewed, saved or opened again), and until then a line saying how it learns
     const fyRow = () => { const ok = typeof fyReady === "function" && fyReady(), it = LANG === "it";
       return `<div class="sug-row sug-fy"><span class="sug-h">${it ? "Per te" : "For you"}</span><span class="sug-xs">${ok
         ? `<button type="button" class="chip fy-pill" data-fy="1">${it ? "Scelti per te" : "Picked for you"}</button>`
-        : `<span class="sug-fy-t">${it ? "Salva 3 caffè o registra 3 preparazioni e scelgo io." : "Save 3 coffees or log 3 brews and I’ll pick for you."}</span>`}</span></div>`; };
+        : `<span class="sug-fy-t">${(() => { const n = Math.min(2, ((window.__fyInfo && window.__fyInfo()) || {}).n || 0);
+          return it ? `Compra, prepara o riapri 3 caffè e scelgo io${n ? ` (${n} su 3)` : ""}.` : `Buy, brew or come back to 3 coffees and I’ll pick for you${n ? ` (${n} of 3)` : ""}.`; })()}</span>`}</span></div>`; };
     const draw = () => { const r = recent().slice(0, 3);
       box.innerHTML = fyRow() + (r.length ? [[T("Recent"), r, true]] : []).concat(SUG.map(([h, xs]) => [h === "Taste" && LANG === "it" ? "Gusto" : T(h), xs.map(T)])).map(([h, xs]) =>
         `<div class="sug-row${h === T("Recent") ? " sug-rec" : ""}"><span class="sug-h">${esc(h)}</span><span class="sug-xs">${xs.map((x) => `<button type="button" class="chip" data-q="${esc(x)}"><span class="sug-t">${esc(x)}</span>${h === T("Recent") ? `<span class="sug-x" role="button" data-forget="${esc(x)}" aria-label="${LANG === "it" ? "Dimentica questa ricerca" : "Forget this search"}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>` : ""}</button>`).join("")}</span></div>`).join(""); };

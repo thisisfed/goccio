@@ -242,18 +242,42 @@
     try { Object.defineProperty(r, "__fy", { value: f, enumerable: false, configurable: true }); } catch (e) {}
     return f;
   }
-  function fyProfile() {
-    const byUrl = new Map(shelf.filter((r) => r.url).map((r) => [r.url, r])), seen = new Map();
-    const at = (key, r) => { let o = seen.get(key); if (!o) { o = { r, saved: 0, brews: 0, good: 0 }; seen.set(key, o); } return o; };
+  /* (09/12/2026) "No more save coffee to bag, so how is For you learning?": it also learns from what you do, on this device only, like the
+     rest: a Buy tap (the clearest sign of taste: counts as a save), a recipe you started the timer on (counts as a save) and a coffee you
+     opened (light: a quarter each, half at most). window.__fySig(kind, coffee) is called by the list's Buy and Brew and by the timer */
+  const FYS_KEY = "v60.fysig";
+  const fySig = () => { try { return JSON.parse(localStorage.getItem(FYS_KEY) || "{}") || {}; } catch (e) { return {}; } };
+  window.__fySig = (kind, r) => { try { if (!r || !(r.name || r.url) || !/^(buy|start|open)$/.test(kind)) return;
+      const k = r.url || norm([r.roaster, r.name].join(" ")), o = fySig(), e = o[k] || (o[k] = { r: { roaster: r.roaster || "", name: r.name || "", url: r.url || null, origin: r.origin || "", variety: r.variety || "",
+        process: r.process || "", roast: r.roast || null, roast_level: r.roast_level || null, notes: Array.isArray(r.notes) ? r.notes.slice(0, 8) : [] }, buy: 0, start: 0, open: 0 });
+      e[kind] = Math.min(9, (e[kind] || 0) + 1); e.at = Date.now();
+      const ks = Object.keys(o); if (ks.length > 200) ks.sort((a, b) => (o[a].at || 0) - (o[b].at || 0)).slice(0, ks.length - 200).forEach((x) => delete o[x]);
+      localStorage.setItem(FYS_KEY, JSON.stringify(o)); fyHoldReset(); } catch (e) {} };
+  function fyHoldReset() { try { if (typeof fyHold !== "undefined" && !shelfY) fyHold = null; } catch (e) {} }
+  // how far For you is from starting: the weight of what it has (a save, a Buy or a started brew 1, a logged brew 1.5, an open a quarter), of 3
+  function fyProgress() { try { const byUrl = new Map(shelf.filter((r) => r.url).map((r) => [r.url, r])); return fyCollect(byUrl).size; } catch (e) { return 0; } }
+  function fyCollect(byUrl) {
+    const seen = new Map();
+    const at = (key, r) => { let o = seen.get(key); if (!o) { o = { r, saved: 0, brews: 0, good: 0, act: 0 }; seen.set(key, o); } return o; };
     bags.forEach((b) => { const k = b.url || norm([b.roaster, b.name].join(" ")); if (k) at(k, b.url && byUrl.get(b.url) || b).saved = 1; });
-    const nBags = seen.size;
     journal.forEach((e) => { const g = e.bag; if (!g || !(g.name || g.url)) return;
       const r = (g.url && byUrl.get(g.url)) || { ...g, process: (parseCoffee(e.text || "").process) || "" };
       const o = at(g.url || norm([g.roaster, g.name].join(" ")), r); o.brews++; if ((e.tastes || []).some((t) => t === "balanced" || t === "sweet")) o.good = 1; });
+    Object.entries(fySig()).forEach(([k, e]) => { if (!e || !e.r) return; const o = at(k, (e.r.url && byUrl.get(e.r.url)) || e.r);
+      o.act = Math.max(o.act, (e.buy || e.start) ? 1 : Math.min(0.5, 0.25 * (e.open || 0))); });
+    // a coffee only opened once is not yet something you chose: it needs a second look, a Buy, a brew or a save to count towards the three
+    [...seen].forEach(([k, o]) => { if (!o.saved && !o.brews && o.act < 0.5) seen.delete(k); });
+    return seen;
+  }
+  window.__fyInfo = () => { try { return { n: fyProgress(), ready: !!fyProfile() }; } catch (e) { return null; } };
+  function fyProfile() {
+    const byUrl = new Map(shelf.filter((r) => r.url).map((r) => [r.url, r]));
+    const seen = fyCollect(byUrl);
+    const nBags = [...seen.values()].filter((o) => o.saved).length;
     if (seen.size < 3) return null;
     // what you did with it: saved 1; brewed 1.5, each brew again 0.75 more (two at most); a brew you nailed 2 more
     const P = new Map(), C = new Map(); let total = 0, dec = 0;
-    seen.forEach((o) => { const w = o.saved + (o.brews ? 1.5 + 0.75 * Math.min(2, o.brews - 1) : 0) + 2 * o.good; total += w; const fs = fyFeat(o.r); if (fs.has("d:1")) dec += w;
+    seen.forEach((o) => { const w = Math.max(o.saved, o.act) + (o.brews ? 1.5 + 0.75 * Math.min(2, o.brews - 1) : 0) + 2 * o.good; total += w; const fs = fyFeat(o.r); if (fs.has("d:1")) dec += w;
       fs.forEach((k) => { P.set(k, (P.get(k) || 0) + w * (FY_W[k[0]] || 1)); C.set(k, (C.get(k) || 0) + 1); }); });
     return { P, C, total, decaf: dec / total, have: new Set(seen.keys()), nBags, nBrews: seen.size - nBags };
   }
@@ -313,8 +337,9 @@
   const fyReady = () => { try { return !!fyProfile(); } catch (e) { return false; } };
   // under the menu: what For you went for, from the features that weigh most in your profile
   function fyWhy() {
-    const pr = fyProfile(); if (!pr) return LANG === "it" ? "Salva tre caffè, o registra tre preparazioni, e Per te inizia a imparare cosa ti piace e mette in cima i caffè di oggi più vicini ai tuoi gusti."
-      : "Save three coffees, or log three brews, and For you starts learning what you like and puts today's coffees closest to your taste first.";
+    const pr = fyProfile(); if (!pr) { const n = Math.min(2, fyProgress());   /* (09/12/2026) what teaches it now, and how far along it is */
+      return LANG === "it" ? `Per te impara dai caffè che compri, prepari o riapri, solo su questo dispositivo. Dopo tre caffè mette in cima quelli di oggi più vicini ai tuoi gusti${n ? ` (${n} su 3 finora)` : ""}.`
+        : `For you learns from the coffees you buy, brew or come back to, on this device only. After three, it puts today's coffees closest to your taste first${n ? ` (${n} of 3 so far)` : ""}.`; }
     const top = (t, n, min = 0.25) => { const xs = [...pr.P].filter(([k]) => k[0] === t).sort((a, b) => b[1] - a[1]); const hi = xs.length ? xs[0][1] : 0;
       return xs.filter(([, v]) => v >= hi * min).slice(0, n).map(([k]) => k.slice(2)); };
     const it = LANG === "it", tc0 = (x) => x.replace(/\b\w/g, (c) => c.toUpperCase());
