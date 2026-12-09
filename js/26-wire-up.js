@@ -109,34 +109,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('[data-roast], [data-proc], [id^="o-roast-"], [id^="o-process-"], #roastSkip')) window.__specFlash = performance.now() + 1500; }, true);
   /* the brew is finished: Start brewing has done its work and leaves the bottom bar; what was Cancel reads Done. A new coffee, a reset or a saved entry brings it back */
   { const c0 = document.querySelector('.botnav [data-bn="cancel"]'); if (c0 && LANG === "it") c0.textContent = "Chiudi"; }   /* (01/12/2026) Close, as the pill on the coffee says */   // Back, not Cancel: nothing is undone (28/11/2026)
-  // "Recipe for …" two lines of the coffee's notes under them, baseline to baseline, and as much room again under it to the rule (28/11/2026)
-  window.recGrid = () => { const t = $("recTitle"), head = t && t.closest(".sec-head"); if (!head || !t.offsetWidth) return;
-    // the coffee's last line: the list row being brewed, or the scanned bag's card (30/11/2026: after a scan "Recipe" sat off the grid)
-    const it = document.querySelector(".item.brewing"), bc = !it && $("bagCard"), ns = it ? [...it.querySelectorAll(".s-line")].filter((e) => e.offsetHeight) : bc && bc.offsetHeight ? [...bc.querySelectorAll(".name.sent .s-line, .name.sent .s-n")].filter((e) => e.offsetHeight) : [], n = ns[ns.length - 1];
-    if (!n || !(n.compareDocumentPosition(head) & Node.DOCUMENT_POSITION_FOLLOWING)) { head.style.marginTop = head.style.paddingTop = head.style.paddingBottom = head.style.marginBottom = ""; return; }   // no coffee over it: as it was
-    const probe = (el, atEnd) => { const p = document.createElement("span"); p.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline"; atEnd ? el.append(p) : el.prepend(p); const y = p.getBoundingClientRect().bottom; p.remove(); return y; };
-    const lh = parseFloat(getComputedStyle(n).lineHeight) || n.getBoundingClientRect().height, nb = probe(n, true);
-    head.style.paddingTop = "0px"; const mt = parseFloat(head.style.marginTop) || 0;   // a margin, so it can also pull the title up
-    // the recipe may still be sliding up as it opens (brew-up): measured where it will land, so it never jumps once it's there (28/11/2026)
-    const host = t.closest(".brew-host"), tf = host ? getComputedStyle(host).transform : "none", ty = tf && tf !== "none" ? new DOMMatrixReadOnly(tf).m42 : 0;
-    // a few rounds: a margin that collapses with its parents' doesn't move the title one for one (28/11/2026: it settled 6 px later)
-    // (01/12/2026) and clear of the coffee's Brew / Buy / Save row, back under it on every screen: the title's capitals 16 px under the row
-    const cst = getComputedStyle(t), cvt = recGrid.cv || (recGrid.cv = document.createElement("canvas").getContext("2d")); cvt.font = `${cst.fontWeight} ${cst.fontSize} ${cst.fontFamily}`; const capT = cvt.measureText("H").actualBoundingBoxAscent || parseFloat(cst.fontSize) * 0.7;   /* the title's capitals 16 px under the row */
-    const rw = it && it.querySelector(":scope > .r"), rb = rw && rw.offsetHeight && getComputedStyle(rw).position !== "absolute" ? () => rw.getBoundingClientRect().bottom : null;
-    for (let k = 0, m = mt; k < 4; k++) { const want = Math.max(probe(n, true) + 2 * lh, rb ? rb() + 24 + capT : -Infinity); const d = want - (probe(t, false) - ty); if (Math.abs(d) < 0.5) break; m += d; head.style.marginTop = m + "px"; }
-    // under it: from the title's last baseline to the rule, the room there is between the notes' baseline and the title's capitals
-    const cs = getComputedStyle(t), cv = recGrid.cv || (recGrid.cv = document.createElement("canvas").getContext("2d")); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const cap = cv.measureText("H").actualBoundingBoxAscent || parseFloat(cs.fontSize) * 0.7;
-    // (01/12/2026) under a row of pills: as much room from the title's baseline down to the rule as from the pills down to its capitals
-    const gap = rb ? Math.max(16, probe(t, false) - cap - rb()) : 2 * lh - cap;
-    const tb = t.getBoundingClientRect().bottom; let r = null;   // the first rule under the title, wherever it lives (now #consTop's)
-    for (const e of [$("consTop"), $("specs"), ...head.parentElement.children]) { if (e && e.offsetHeight && parseFloat(getComputedStyle(e).borderTopWidth) > 0 && e.getBoundingClientRect().top >= tb - 1) { r = e; break; } } if (!r) return;
-    const pb = parseFloat(head.style.paddingBottom) || parseFloat(getComputedStyle(head).paddingBottom) || 0;
-    const mb = parseFloat(head.style.marginBottom) || 0, need = pb + mb + gap - (r.getBoundingClientRect().top - probe(t, true));
-    head.style.paddingBottom = Math.max(0, need) + "px"; head.style.marginBottom = rb && need < 0 ? need + "px" : "";   /* (01/12/2026) a margin pulls the rule up when there is more room than wanted */ };
-  { let q = 0; const rg = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; try { recGrid(); } catch (e) {} }); };
-    addEventListener("resize", rg); document.addEventListener("transitionend", rg); document.addEventListener("animationend", rg); }
-  try { document.fonts && document.fonts.ready.then(() => { try { recGrid(); } catch (e) {} }); } catch (e) {}
+  window.recGrid = () => {};   /* (09/12/2026) the old recipe page's title grid went: that page is never on screen, and it measured it on every pick, transition and animation */
   // the Buy row ends where Back does below it (28/11/2026): Buy takes the width the two icons leave
   { const fitBuy = () => { const c = document.querySelector('.botnav [data-bn="cancel"]'), bb = $("buyBtn"); if (!c || !bb || bb.hidden || !c.offsetWidth) return;
       const os = [$("copyBtn"), $("linkBtn")].filter((x) => x && x.offsetWidth), g = parseFloat(getComputedStyle(bb.parentNode).columnGap) || 4, ic = os.reduce((t, x) => t + x.getBoundingClientRect().width, 0) + g * os.length;

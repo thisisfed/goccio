@@ -66,7 +66,8 @@
     calm = true; show();
     // the hint is simply there, as soon as the list's count is known: no typing
     const put = () => { const el = document.createElement("span"); el.className = "ph-t ph-q"; el.textContent = hintText(); ph.appendChild(el); if (cur) cur.remove(); cur = el; };
-    put(); window.__searchHint = () => { const t = hintText(); if (cur && cur.textContent !== t) { if (t === "Search" || t === "Cerca" || /^(Search|Cerca)$/.test(cur.textContent) || /^(Try|Prova):/.test(t + "|" + cur.textContent) || /\|(Try|Prova):/.test(t + "|" + cur.textContent)) roll(t, true); else put(); } };
+    let hintQ = 0; put(); window.__searchHint = () => { if (!hintQ) hintQ = requestAnimationFrame(() => { hintQ = 0; hint0(); }); };   /* (09/12/2026) once a frame: it was asked 28 times a pick */
+    const hint0 = () => { const t = hintText(); if (cur && cur.textContent !== t) { if (t === "Search" || t === "Cerca" || /^(Search|Cerca)$/.test(cur.textContent) || /^(Try|Prova):/.test(t + "|" + cur.textContent) || /\|(Try|Prova):/.test(t + "|" + cur.textContent)) roll(t, true); else put(); } };
     /* (07/12/2026) "remove that Try: Christmas in the search bar: all the hints open in the hint box": the bar keeps the count; tries live in the box */   /* to and from Search it rolls, like the examples */ const wait = (n) => { window.__searchHint(); if (n < 80) setTimeout(() => wait(n + 1), 250); };
     wait(0); }
   // the ask line: its words go into the search (which reads them as an ask), the brewer it names becomes the brewer, and the page goes to the list
