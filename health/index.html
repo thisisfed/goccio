@@ -61,6 +61,9 @@ ul{list-style:none;margin:0;padding:0}li{padding:12px 18px;margin:0 0 8px;backgr
 <p class="why">Would people pay £3 a month for drop alerts? Goal: 50 sign-ups, at least 40% "Yes", within 4 weeks of the first.</p>
 <p class="m" id="alN">Loading…</p><div class="g" id="alG"></div><div class="g" id="alW"></div><div class="g" id="alT"></div>
 
+<h2>9. Gear</h2>
+<p class="m" id="grN">Loading…</p><div id="grF"></div><div class="g" id="grC"></div>
+
 <h2>Not collected yet</h2>
 <ul class="todo"><li>Scan corrections: when the scan picks the wrong coffee and you choose the right one</li><li>Bags saved: which coffees people keep at home</li></ul>
 
@@ -166,6 +169,11 @@ meShow();
         + card(r.from.feed || 0, "from the feed") + card(r.from.chat || 0, "from the chat") + card(r.from.card || 0, "from a card");
       $("alW").innerHTML = Object.entries(r.weeks).map(([w, k]) => card(k, "week of " + d(w))).join("");
       $("alT").innerHTML = r.tags.map(([k, v]) => card(v, k === "gesha" ? "Gesha and competition lots" : k.slice(2).replace(/^./, (c) => c.toUpperCase()))).join(""); } }
+  // (09/12/2026) gear: the day's price run (what couldn't be read or was held, never published) and the Buy clicks per item and shop
+  { const h = await get("/health/gear.json"), c = await get("/health/api/gear"), esc = (x) => String(x).replace(/[&<>"]/g, (k) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[k]);
+    $("grN").textContent = !h || !h.date ? "No price run yet." : `${h.date.replace(/ /g, "/")}: ${h.read} prices recorded, ${(h.flags || []).length} held or not read.`;
+    $("grF").innerHTML = ((h && h.flags) || []).map((f) => `<p class="m bad"><b>${esc(f.item)} at ${esc(f.shop)}: ${esc(f.why)}</b></p>`).join("");
+    $("grC").innerHTML = !c || c.db === false ? "" : (c.clicks || []).length ? c.clicks.map((r) => card(r.n, `${r.item} at ${r.shop}`)).join("") : card(0, "Buy clicks, last 90 days"); }
 })();
 </script>
 </body></html>
