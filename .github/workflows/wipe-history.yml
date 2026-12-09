@@ -1,0 +1,69 @@
+name: Wipe from history
+
+# (09/12/2026) Takes files out of this repo's whole history, run by hand from the Actions tab. Made to remove data/archive/ and
+# data/past.json (the archive and the sold-out list, private since goccio-private#412), which old commits still hold.
+#
+# It can't be undone: every commit gets a new id, open pull requests and other chats' branches stop matching, and every chat must
+# clone again afterwards. Run it when no scan or publish is running. GitHub keeps copies under old pull requests: ask GitHub Support
+# ("Remove sensitive data") to purge those afterwards.
+#
+# It pushes with the WIPE_TOKEN secret (a token with repo and workflow access, added by Federico), because the workflow's own token
+# can't rewrite commits that touch .github/workflows.
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "Paths to wipe, separated by spaces"
+        default: "data/archive data/past.json"
+        required: true
+      confirm:
+        description: "Type WIPE to confirm (it can't be undone)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  wipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          WIPE_TOKEN: ${{ secrets.WIPE_TOKEN }}
+        run: |
+          [ "$CONFIRM" = "WIPE" ] || { echo "::error::Type WIPE in the confirm box to run it"; exit 1; }
+          [ -n "$WIPE_TOKEN" ] || { echo "::error::Add a WIPE_TOKEN secret first (a token with repo and workflow access)"; exit 1; }
+      - name: The private repo holds the files first
+        env:
+          TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          PATHS: ${{ inputs.paths }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/thisisfed/goccio-private.git" /tmp/priv
+          for p in $PATHS; do
+            case "$p" in data/*) [ -e "/tmp/priv/$p" ] || { echo "::error::$p is not in goccio-private: not wiping it"; exit 1; };; esac
+          done
+          echo "goccio-private has: $PATHS"
+      - name: Rewrite the history
+        env:
+          TOKEN: ${{ secrets.WIPE_TOKEN }}
+          PATHS: ${{ inputs.paths }}
+        run: |
+          pip install -q git-filter-repo
+          git clone -q --mirror "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" /tmp/repo.git
+          cd /tmp/repo.git
+          ARGS=""; for p in $PATHS; do ARGS="$ARGS --path $p"; done
+          git filter-repo --force $ARGS --invert-paths
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" 2>/dev/null || true
+          # branches and tags only: GitHub's refs/pull/* can't be pushed
+          git push --force origin 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+          for p in $PATHS; do
+            n=$(git log --all --oneline -- "$p" | wc -l); echo "$p: in $n commits now"
+            [ "$n" = "0" ] || { echo "::error::$p is still in the history"; exit 1; }
+          done
+          echo "Done. Every chat must clone the repo again."
