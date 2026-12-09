@@ -66,7 +66,7 @@
     // the feed's entry: one card above the list on New today and New this week (js/14-ask-list.js says when)
     window.__alBand = (show) => { const sh = $("shelf"); if (!sh) return; let b = $("alBand");
       if (!show) { if (b) b.hidden = true; return; }
-      if (!b) { b = el("div", "al-band"); b.id = "alBand"; b.append(el("p", "al-m", L("Drop alerts: an email when a new coffee matches your taste.", "Avvisi novità: un'email quando arriva un caffè nuovo per te.")));
+      if (!b) { b = el("div", "al-band"); b.id = "alBand"; b.append(el("p", "al-m", L("Your kind of coffee, by email.", "Il tuo caffè, via email.")));
         const a = el("button", "al-p", L("Alert me", "Avvisami")); a.type = "button"; a.onclick = () => window.__alerts("feed"); b.appendChild(a); sh.before(b); }
       b.hidden = false; };
   })();
