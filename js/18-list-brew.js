@@ -159,6 +159,10 @@
     const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r, #gdTalk")) return;   /* (06/12/2026) "if I click Hario V60, C40 nothing happens": a tap in a brew inside the card is the brew's, never the card's */
     if (e.target.closest(".c-buy, .c-pr")) return;   /* (07/12/2026) the price on the card is a link to the shop (08/12: on its last line, .c-pr) */
     /* (07/12/2026) with no Close pill under an open coffee, a tap on its top (the arrow, the tags, the name) closes its recipe */
+    /* (09/12/2026) "if I click on another coffee close the current opened recipe": with a recipe open the other coffees are dimmed; a tap on one
+       closes the recipe (and opens nothing: the dimmed coffee was not what was being read) */
+    { const cur = !card.classList.contains("it-brewing") && document.documentElement.classList.contains("brew-here") && document.querySelector("#shelf > .item.it-brewing");
+      if (cur) { const x = cur.querySelector(".r > .btn.it-x, .r > .btn[data-i]"); if (x) { e.preventDefault(); e.stopPropagation(); x.click(); const fold = () => { if (!cur.classList.contains("it-brewing")) cur.classList.remove("it-open"); }; fold(); setTimeout(fold, 60); setTimeout(fold, 400); return; } } }
     if (card.classList.contains("it-brewing") && !e.target.closest("a")) { const x = card.querySelector(".r > .btn.it-x, .r > .btn[data-i]"); if (x) { e.preventDefault(); e.stopPropagation(); x.click(); /* (07/12/2026) "closing a recipe doesn't really close it": the card folds back too */ const fold = () => { if (!card.classList.contains("it-brewing")) card.classList.remove("it-open"); }; fold(); setTimeout(fold, 60); setTimeout(fold, 400); return; } }
     const open = card.classList.contains("it-open") && !card._shut; if (open && e.target.closest("a, button")) return;
     /* (07/12/2026) "when you click Recipe, open the recipe straight away": a folded card opens its recipe (Save and the price are with it there),
