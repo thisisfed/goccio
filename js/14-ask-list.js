@@ -808,19 +808,12 @@
             /* (09/12/2026) "this black widget I see on loading recipe": the colours were saved in the theme of that moment, so a recipe last drawn in
                dark mode left black blocks in light mode. They are used only in the same theme (the page colour they were saved with) */
             const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), same = g.bg === bg;
-            const px = (v, d) => (typeof v === "number" && v >= 0 && v < 2000 ? v : d), col = (v) => (same && typeof v === "string" && /^(rgb|color|#)[\w\s(),.\/#-]*$/.test(v) ? `" data-c="${v}` : "");   /* (09/12/2026) the colour is put on in step 3, below */
+            const px = (v, d) => (typeof v === "number" && v >= 0 && v < 2000 ? v : d), col = (v) => (same && typeof v === "string" && /^(rgb|color|#)[\w\s(),.\/#-]*$/.test(v) ? `background-color:${v}` : "");
             sk.innerHTML = `<i class="bs-pill" style="height:${px(g.p, 50)}px;${col(g.pc)}"></i>` + (px(g.c, 380) ? `<i class="bs-card" style="height:${px(g.c, 380)}px;${col(g.cc)}"></i>` : "")
               + `<span class="bs-acts" style="height:${px(g.a, 50)}px"><i style="${col(g.bc)}"></i><i style="${col(g.bc)}"></i></span>`;
             it.appendChild(sk);
             /* (09/12/2026) "the placeholder pills a little longer, then the text appears, no other weird moves": the outline shows for at least
                0.7 s, the other coffees fade at once (not when the card lands), and it goes only once the card is in its place in the list */
-            /* (09/12/2026) "click Recipe, push the coffees under down, show the pills with the loading animation, the pills become their colour,
-               the text appears": 1, the outline grows from nothing (0.35 s), pushing the list down; 2, grey pills shimmer; 3, at 0.85 s they take
-               the card's own colours (0.3 s); 4, at 1.2 s the recipe's words fade in over them */
-            { const h = sk.offsetHeight; sk.style.height = "0px"; sk.style.overflow = "hidden"; void sk.offsetHeight;
-              sk.style.transition = "height .35s cubic-bezier(.2,.7,.2,1)"; sk.style.height = h + "px";
-              setTimeout(() => { if (sk.isConnected && !sk.classList.contains("bs-under")) { sk.style.height = ""; sk.style.overflow = ""; sk.style.transition = ""; } }, 400); }
-            setTimeout(() => { try { sk.classList.add("bs-colour"); sk.querySelectorAll("i[data-c]").forEach((i) => { i.style.backgroundColor = i.dataset.c; }); } catch (x) {} }, 850);
             const t0 = performance.now(); document.documentElement.classList.add("brew-opening"); setTimeout(() => document.documentElement.classList.remove("brew-opening"), 4500);   // never left on
             /* (08/12/2026) "make everything appear with ease, not all of a sudden": the placeholder goes as the card comes, and the card fades
                and rises into its place, once, when it opens (not on each choice picked after) */
@@ -831,17 +824,14 @@
                 if (!(tk && sum)) { sk.remove(); document.documentElement.classList.remove("brew-opening"); return; }
                 /* the outline stays where it is, still shimmering, with the card laid out (hidden) under it, so nothing below moves; after 0.7 s in
                    all, the recipe fades in over it (backgrounds match, so only the words appear) */
-                const h0 = it.offsetHeight; sk.style.height = ""; sk.style.overflow = ""; sk.style.transition = ""; sk.style.top = sk.offsetTop + "px"; sk.classList.add("bs-under", "bs-hold");
-                { const h1 = it.offsetHeight; if (Math.abs(h1 - h0) > 4) {   // a card taller or shorter than its outline: the list below glides, it doesn't jump
-                    it.style.setProperty("transition", "none", "important"); it.style.height = h0 + "px"; it.style.overflow = "hidden"; void it.offsetHeight; it.style.setProperty("transition", "height .35s cubic-bezier(.2,.7,.2,1)", "important"); it.style.height = h1 + "px";
-                    setTimeout(() => { it.style.height = ""; it.style.overflow = ""; it.style.removeProperty("transition"); }, 400); } }
+                sk.style.top = sk.offsetTop + "px"; sk.classList.add("bs-under", "bs-hold");
                 const reveal = () => { try { sk.classList.remove("bs-hold"); document.documentElement.classList.remove("brew-opening"); it.classList.add("brew-ease");
                   setTimeout(() => { try { sk.remove(); it.classList.remove("brew-ease");
                     const S = sum.getBoundingClientRect(), bn = tk.querySelector(".gb-more > button"), A = (bn || acts) && (bn || acts).getBoundingClientRect(), crd = tk.querySelector(".gd-brew");
                     const cc = crd ? getComputedStyle(crd, "::before").backgroundColor : "";
                     localStorage.setItem("v60.skel", JSON.stringify({ bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), p: Math.round(S.height), pc: getComputedStyle(sum).backgroundColor, c: A && A.height ? Math.max(0, Math.round(A.top - S.bottom - 16)) : 0, cc, a: A && A.height ? Math.round(A.height) : 50, bc: bn ? getComputedStyle(bn).backgroundColor : "" })); } catch (x) {} }, 420);
                   } catch (x) {} };
-                const wait = 1200 - (performance.now() - t0); if (wait > 0 && !late) setTimeout(reveal, wait); else reveal();
+                const wait = 700 - (performance.now() - t0); if (wait > 0 && !late) setTimeout(reveal, wait); else reveal();
               } catch (x) { document.documentElement.classList.remove("brew-opening"); } };
             const mo = new MutationObserver(() => { if (!sk.isConnected) { mo.disconnect(); return; } if (it.querySelector("#gdTalk .gd-brew .gb-sum") || !it.classList.contains("it-brewing") && !window.__brewHere && !window.__brewHereEl) { mo.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => drop())); } });   /* two frames: the card's lines are laid out in them, so nothing shifts once it shows */
             mo.observe(it, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); setTimeout(() => { mo.disconnect(); drop(true); }, 4000); } } }
