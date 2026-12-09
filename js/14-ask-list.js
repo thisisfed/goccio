@@ -626,6 +626,7 @@
       if (/§WHY§/.test(n.textContent)) { const it = LANG === "it", base = n.textContent.replace(/\s*§WHY§/, ""); n.textContent = base + " ";
         const a = document.createElement("a"); a.href = "#"; a.className = "rv-why"; a.textContent = it ? "Perché questo" : "Why this one"; n.appendChild(a);
         a.onclick = (e) => { e.preventDefault(); n.textContent = (window.__rvWhy || "") + (it ? " Rarità è un caffè al giorno, il più raro di tutta la lista." : " Rare find is one coffee a day, the rarest on the whole list."); }; }
+      try { window.__alBand(wk && !shelfRo); } catch (e) {}   /* (09/12/2026) the drop alerts waitlist, above New today and New this week (js/34-alerts.js) */
       if (wk && !shelfRo) { const it = LANG === "it", k = list.length, ro = new Set(list.map((r) => r.roaster)).size;   /* This week says what it holds */
         /* (06/12/2026) "New this week: not all the coffees, the new ones": on the search-first page it says what it holds, like a search */
         if (document.documentElement.classList.contains("has-q")) { n.hidden = false; n.textContent = it ? `${k.toLocaleString("it-IT")} ${k === 1 ? "caffè nuovo" : "caffè nuovi"} questa settimana, da ${ro} ${ro === 1 ? "torrefazione" : "torrefazioni"}` : `${k.toLocaleString("en-GB")} new ${k === 1 ? "coffee" : "coffees"} this week, from ${ro} ${ro === 1 ? "roaster" : "roasters"}`; }
