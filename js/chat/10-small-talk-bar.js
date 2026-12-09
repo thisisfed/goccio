@@ -94,6 +94,8 @@
     const dunnoRules = () => { missAt = Date.now(); learn(lastQ, "dunno"); if (thinkNext) thinkNext.pre = "";   /* "Good question!" then "no idea" reads wrong: just say it doesn't know */ if (Math.random() < 0.3 && !(lastMine && lastMine._vibed)) react("❓", 900);   /* now and then, not every time */ let i; do { i = Math.floor(Math.random() * DUNNO.length); } while (i === dunnoLast && DUNNO.length > 1); dunnoLast = i; const hook = !/\?\s*$/.test(T(DUNNO[i][0], DUNNO[i][1])) && Math.random() < 0.6 && typeof shelf !== "undefined" && shelf.some((r) => r.just_in);
       say(T(DUNNO[i][0], DUNNO[i][1]), hook ? [{ t: T("Pick one", "Scegline uno"), ask: (new Date().getHours() >= 21 || new Date().getHours() < 4) ? T("Shall I pick you one for tomorrow morning instead?", "Vuoi che te ne scelga uno per domattina?") : T("Shall I pick you one of today's new coffees instead?", "Vuoi che ti scelga uno dei caffè nuovi di oggi?"), f: () => pickNew(false) }] : null, Math.random() < 0.5 ? hmm : curious); };
     $("gdGo").onclick = () => ask(inEl.value);
+    /* (09/12/2026) type first: the home search hands Goccio what a bag says, and he starts the brew with it */
+    window.__askGoccio = (q) => { openTalk(true); setTimeout(() => ask(q), 0); };
     { const mic = $("gdMic"), Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (mic && Rec) { mic.hidden = false; let rec = null;
         /* (05/12/2026) "On the iPhone it types what I say twice, and the second time it doesn't hear me": Safari's continuous listening hands
