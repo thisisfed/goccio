@@ -809,21 +809,32 @@
                dark mode left black blocks in light mode. They are used only in the same theme (the page colour they were saved with) */
             const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), same = g.bg === bg;
             const px = (v, d) => (typeof v === "number" && v >= 0 && v < 2000 ? v : d), col = (v) => (same && typeof v === "string" && /^(rgb|color|#)[\w\s(),.\/#-]*$/.test(v) ? `background-color:${v}` : "");
-            sk.innerHTML = `<i class="bs-pill" style="height:${px(g.p, 50)}px;${col(g.pc)}"></i>` + (px(g.c, 250) ? `<i class="bs-card" style="height:${px(g.c, 250)}px;${col(g.cc)}"></i>` : "")
+            sk.innerHTML = `<i class="bs-pill" style="height:${px(g.p, 50)}px;${col(g.pc)}"></i>` + (px(g.c, 380) ? `<i class="bs-card" style="height:${px(g.c, 380)}px;${col(g.cc)}"></i>` : "")
               + `<span class="bs-acts" style="height:${px(g.a, 50)}px"><i style="${col(g.bc)}"></i><i style="${col(g.bc)}"></i></span>`;
             it.appendChild(sk);
+            /* (09/12/2026) "the placeholder pills a little longer, then the text appears, no other weird moves": the outline shows for at least
+               0.7 s, the other coffees fade at once (not when the card lands), and it goes only once the card is in its place in the list */
+            const t0 = performance.now(); document.documentElement.classList.add("brew-opening");
             /* (08/12/2026) "make everything appear with ease, not all of a sudden": the placeholder goes as the card comes, and the card fades
                and rises into its place, once, when it opens (not on each choice picked after) */
-            const drop = () => { try { if (!sk.isConnected) return; const tk = it.querySelector("#gdTalk"), sum = tk && tk.querySelector(".gb-sum"), acts = tk && tk.querySelector(".gb-wait .gb-acts, .gb-acts");
-                /* the outline stays behind, where it is, while the recipe fades in over it (backgrounds match, so only the words appear) */
-                if (tk && sum) { sk.style.top = sk.offsetTop + "px"; sk.classList.add("bs-under"); it.classList.add("brew-ease");
+            const placed = () => { const tk = it.querySelector("#gdTalk"); return !!(tk && it.classList.contains("it-brewing") && document.documentElement.classList.contains("brew-here") && tk.offsetHeight > 0); };
+            const drop = (late) => { try { if (!sk.isConnected) return;
+                if (!late && !placed()) { setTimeout(() => drop(performance.now() - t0 > 3500), 50); return; }   // the card is in its place in the list first
+                const tk = it.querySelector("#gdTalk"), sum = tk && tk.querySelector(".gb-sum"), acts = tk && tk.querySelector(".gb-wait .gb-acts, .gb-acts");
+                if (!(tk && sum)) { sk.remove(); document.documentElement.classList.remove("brew-opening"); return; }
+                /* the outline stays where it is, still shimmering, with the card laid out (hidden) under it, so nothing below moves; after 0.7 s in
+                   all, the recipe fades in over it (backgrounds match, so only the words appear) */
+                sk.style.top = sk.offsetTop + "px"; sk.classList.add("bs-under", "bs-hold");
+                const reveal = () => { try { sk.classList.remove("bs-hold"); document.documentElement.classList.remove("brew-opening"); it.classList.add("brew-ease");
                   setTimeout(() => { try { sk.remove(); it.classList.remove("brew-ease");
                     const S = sum.getBoundingClientRect(), bn = tk.querySelector(".gb-more > button"), A = (bn || acts) && (bn || acts).getBoundingClientRect(), crd = tk.querySelector(".gd-brew");
                     const cc = crd ? getComputedStyle(crd, "::before").backgroundColor : "";
-                    localStorage.setItem("v60.skel", JSON.stringify({ bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), p: Math.round(S.height), pc: getComputedStyle(sum).backgroundColor, c: A && A.height ? Math.max(0, Math.round(A.top - S.bottom - 16)) : 0, cc, a: A && A.height ? Math.round(A.height) : 50, bc: bn ? getComputedStyle(bn).backgroundColor : "" })); } catch (x) {} }, 420); }
-                else sk.remove(); } catch (x) {} };
-            const mo = new MutationObserver(() => { if (!sk.isConnected) { mo.disconnect(); return; } if (it.querySelector("#gdTalk .gd-brew .gb-sum") || !it.classList.contains("it-brewing") && !window.__brewHere && !window.__brewHereEl) { mo.disconnect(); requestAnimationFrame(() => requestAnimationFrame(drop)); } });   /* two frames: the card's lines are laid out in them, so nothing shifts once it shows */
-            mo.observe(it, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); setTimeout(() => { mo.disconnect(); drop(); }, 4000); } } }
+                    localStorage.setItem("v60.skel", JSON.stringify({ bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), p: Math.round(S.height), pc: getComputedStyle(sum).backgroundColor, c: A && A.height ? Math.max(0, Math.round(A.top - S.bottom - 16)) : 0, cc, a: A && A.height ? Math.round(A.height) : 50, bc: bn ? getComputedStyle(bn).backgroundColor : "" })); } catch (x) {} }, 420);
+                  } catch (x) {} };
+                const wait = 700 - (performance.now() - t0); if (wait > 0 && !late) setTimeout(reveal, wait); else reveal();
+              } catch (x) { document.documentElement.classList.remove("brew-opening"); } };
+            const mo = new MutationObserver(() => { if (!sk.isConnected) { mo.disconnect(); return; } if (it.querySelector("#gdTalk .gd-brew .gb-sum") || !it.classList.contains("it-brewing") && !window.__brewHere && !window.__brewHereEl) { mo.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => drop())); } });   /* two frames: the card's lines are laid out in them, so nothing shifts once it shows */
+            mo.observe(it, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); setTimeout(() => { mo.disconnect(); drop(true); }, 4000); } } }
       if (window.__brewChat && !window.__pageBrew) { try { window.__brewChat(r); return; } catch (e) {} }   /* (01/12/2026) the list's Brew goes to the chat: Goccio sets it up and counts you through it */
       brewThis(r, true, true); });
     placeBrew();
