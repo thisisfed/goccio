@@ -374,6 +374,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
   const KIND = /^(?:new (?:today|yesterday)|(?:new )?this week|for you|nuovi (?:oggi|ieri)|questa settimana|per te)$/i;
   inp.addEventListener("focus", () => { if (KIND.test(inp.value.trim())) setTimeout(() => { try { if (document.activeElement === inp) inp.select(); } catch (e) {} }, 0); });
   const draw = () => { const q = KIND.test(inp.value.trim()) ? "" : fold(inp.value.trim()); cur = -1;
+    /* (09/12/2026) type first: what a bag says ("Natural Ethiopia, light roast") goes to Goccio on Enter, so no coffee hints pull it to the list */
+    if (window.__bagLike && window.__bagLike(inp.value.trim())) { el.hidden = true; return; }
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
     if (!document.documentElement.classList.contains("mini-home") && !document.documentElement.classList.contains("has-q")) { el.hidden = true; return; }   /* (07/12/2026) the hints on the results page too, typing again after x */
     // (06/12/2026) "remember what I searched": with the box empty, the last searches, each with an x to forget it
