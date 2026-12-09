@@ -364,7 +364,11 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
         if (!nmC.has(r)) { let n = null; try { n = typeof shownName === "function" ? shownName(r) : null; } catch (e) {} nmC.set(r, n || r.name); } }
       if (nmI < all.length) (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 300 }) : setTimeout(step, 16)); else nmOn = false; };
     (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 300 }) : setTimeout(step, 16)); };
-  const draw = () => { const q = fold(inp.value.trim()); cur = -1;
+  /* (09/12/2026) "if I click the search bar in New today the text disappears and it works like it's virgin": New today, This week and For you
+     are a view, not a search. Tapped, the words stay, selected, so typing replaces them; the hints are the box's own, never "Nothing for New today" */
+  const KIND = /^(?:new (?:today|yesterday)|(?:new )?this week|for you|nuovi (?:oggi|ieri)|questa settimana|per te)$/i;
+  inp.addEventListener("focus", () => { if (KIND.test(inp.value.trim())) setTimeout(() => { try { if (document.activeElement === inp) inp.select(); } catch (e) {} }, 0); });
+  const draw = () => { const q = KIND.test(inp.value.trim()) ? "" : fold(inp.value.trim()); cur = -1;
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
     if (!document.documentElement.classList.contains("mini-home") && !document.documentElement.classList.contains("has-q")) { el.hidden = true; return; }   /* (07/12/2026) the hints on the results page too, typing again after x */
     // (06/12/2026) "remember what I searched": with the box empty, the last searches, each with an x to forget it
