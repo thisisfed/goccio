@@ -805,7 +805,10 @@
             /* (08/12/2026) "pills in position but grey, with the animation; then only the content eases in, no move": the outline is the card's own
                pills (kit, recipe, the two buttons), sized and coloured as the last recipe drawn on this phone */
             let g = {}; try { g = JSON.parse(localStorage.getItem("v60.skel") || "{}") || {}; } catch (x) {}
-            const px = (v, d) => (typeof v === "number" && v >= 0 && v < 2000 ? v : d), col = (v) => (typeof v === "string" && /^(rgb|color|#)[\w\s(),.\/#-]*$/.test(v) ? `background-color:${v}` : "");
+            /* (09/12/2026) "this black widget I see on loading recipe": the colours were saved in the theme of that moment, so a recipe last drawn in
+               dark mode left black blocks in light mode. They are used only in the same theme (the page colour they were saved with) */
+            const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), same = g.bg === bg;
+            const px = (v, d) => (typeof v === "number" && v >= 0 && v < 2000 ? v : d), col = (v) => (same && typeof v === "string" && /^(rgb|color|#)[\w\s(),.\/#-]*$/.test(v) ? `background-color:${v}` : "");
             sk.innerHTML = `<i class="bs-pill" style="height:${px(g.p, 50)}px;${col(g.pc)}"></i>` + (px(g.c, 250) ? `<i class="bs-card" style="height:${px(g.c, 250)}px;${col(g.cc)}"></i>` : "")
               + `<span class="bs-acts" style="height:${px(g.a, 50)}px"><i style="${col(g.bc)}"></i><i style="${col(g.bc)}"></i></span>`;
             it.appendChild(sk);
@@ -817,7 +820,7 @@
                   setTimeout(() => { try { sk.remove(); it.classList.remove("brew-ease");
                     const S = sum.getBoundingClientRect(), bn = tk.querySelector(".gb-more > button"), A = (bn || acts) && (bn || acts).getBoundingClientRect(), crd = tk.querySelector(".gd-brew");
                     const cc = crd ? getComputedStyle(crd, "::before").backgroundColor : "";
-                    localStorage.setItem("v60.skel", JSON.stringify({ p: Math.round(S.height), pc: getComputedStyle(sum).backgroundColor, c: A && A.height ? Math.max(0, Math.round(A.top - S.bottom - 16)) : 0, cc, a: A && A.height ? Math.round(A.height) : 50, bc: bn ? getComputedStyle(bn).backgroundColor : "" })); } catch (x) {} }, 420); }
+                    localStorage.setItem("v60.skel", JSON.stringify({ bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), p: Math.round(S.height), pc: getComputedStyle(sum).backgroundColor, c: A && A.height ? Math.max(0, Math.round(A.top - S.bottom - 16)) : 0, cc, a: A && A.height ? Math.round(A.height) : 50, bc: bn ? getComputedStyle(bn).backgroundColor : "" })); } catch (x) {} }, 420); }
                 else sk.remove(); } catch (x) {} };
             const mo = new MutationObserver(() => { if (!sk.isConnected) { mo.disconnect(); return; } if (it.querySelector("#gdTalk .gd-brew .gb-sum") || !it.classList.contains("it-brewing") && !window.__brewHere && !window.__brewHereEl) { mo.disconnect(); requestAnimationFrame(() => requestAnimationFrame(drop)); } });   /* two frames: the card's lines are laid out in them, so nothing shifts once it shows */
             mo.observe(it, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); setTimeout(() => { mo.disconnect(); drop(); }, 4000); } } }
