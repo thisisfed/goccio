@@ -806,10 +806,10 @@
                pills (kit, recipe, the two buttons), sized and coloured as the last recipe drawn on this phone */
             let g = {}; try { g = JSON.parse(localStorage.getItem("v60.skel") || "{}") || {}; } catch (x) {}
             /* (09/12/2026) "this black widget I see on loading recipe": the colours were saved in the theme of that moment, so a recipe last drawn in
-               dark mode left black blocks in light mode. They are used only in the same theme (the page colour they were saved with) */
+               dark mode left black blocks in light mode. They are used only in the same theme (the page colour they were saved with). A see-through colour (a pill drawn by its ::before) or an unknown card height is never used: the outline went invisible */
             const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), same = g.bg === bg;
-            const px = (v, d) => (typeof v === "number" && v >= 0 && v < 2000 ? v : d), col = (v) => (same && typeof v === "string" && /^(rgb|color|#)[\w\s(),.\/#-]*$/.test(v) ? `background-color:${v}` : "");
-            sk.innerHTML = `<i class="bs-pill" style="height:${px(g.p, 50)}px;${col(g.pc)}"></i>` + (px(g.c, 380) ? `<i class="bs-card" style="height:${px(g.c, 380)}px;${col(g.cc)}"></i>` : "")
+            const px = (v, d) => (typeof v === "number" && v >= 0 && v < 2000 ? v : d), col = (v) => (same && typeof v === "string" && /^(rgb|color|#)[\w\s(),.\/#-]*$/.test(v) && !/[,\/]\s*0\)$/.test(v) ? `background-color:${v}` : "");
+            sk.innerHTML = `<i class="bs-pill" style="height:${px(g.p, 50)}px;${col(g.pc)}"></i>` + `<i class="bs-card" style="height:${px(g.c, 0) || 380}px;${col(g.cc)}"></i>`
               + `<span class="bs-acts" style="height:${px(g.a, 50)}px"><i style="${col(g.bc)}"></i><i style="${col(g.bc)}"></i></span>`;
             it.appendChild(sk);
             /* (09/12/2026) "the placeholder pills a little longer, then the text appears, no other weird moves": the outline shows for at least
