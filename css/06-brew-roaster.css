@@ -18,15 +18,12 @@ html body #journal #logBox{margin-top:0!important;padding-top:0!important}
 #journalList .entry .e-act{display:flex!important;flex-wrap:wrap;gap:4px!important;margin-top:8px;justify-content:flex-start!important;grid-column:1!important}
 [data-jump="recipe"][hidden]{display:none!important}
 /* nothing to brew yet: only "What are you brewing?" and Scan the bag. Brewer, grinder, water and the rest appear once it's filled */
-#coffee.empty .kit > :not(.scan-opt):not(#scanReview), #coffee.empty #opts-main, #coffee.empty #moreOpts, #coffee.empty #adjOpts{display:none!important}
+#coffee.empty .kit > :not(.scan-opt):not(#scanReview){display:none!important}
 /* Adjust: a row like the others, the grey title on the left, what's set on the right, folding open to its rows */
 :is(#adjOpts,#moreOpts){margin-top:2px}
 :is(#adjOpts,#moreOpts) > summary{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;list-style:none;min-height:var(--pill-h)}
 :is(#adjOpts,#moreOpts) > summary::-webkit-details-marker{display:none}
-:is(#adjOpts,#moreOpts) > summary .adj-l{color:var(--muted);font-size:var(--fs-s)}
-:is(#adjOpts,#moreOpts) > summary .adj-s{font-size:var(--fs-s);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#adjOpts,#moreOpts) > summary::after{border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;color:var(--muted);margin-right:4px}
-:is(#adjOpts,#moreOpts)[open] > summary .adj-s{color:var(--muted)}
 :is(#adjOpts,#moreOpts) > .opt, :is(#adjOpts,#moreOpts) > .opts{margin-top:12px}
 @media (max-width:640px){ :is(#adjOpts,#moreOpts) > summary{grid-template-columns:72px minmax(0,1fr) auto;gap:10px} :is(#adjOpts,#moreOpts) > .opt, :is(#adjOpts,#moreOpts) > .opts{margin-top:10px} }
 /* footer: Methods and Sources fold away; the heading is the handle, with a small chevron */
@@ -93,7 +90,7 @@ section.sec{scroll-margin-top:calc(var(--top-h, 49px) - 3px)!important}   /* 3 p
 .shelf-tools.compact .opt > span{padding-top:0!important}
 @supports (-webkit-touch-callout: none){ .shelf-tools select.shelf-sel{font-size:var(--fs-s);line-height:1.3!important} }   /* a line height of 1 cuts the g and y on iPhone */
 /* phones: Adjust clicks keeps a short stepper, its right end level with the end of the grinder pill */
-@media (max-width: 640px) { .kit-mill .zr-ctl { justify-content: space-between; } .kit-mill .zr-ctl .step { flex: 0 0 auto !important; justify-content: flex-start !important; } .kit-mill #zVal { flex: 0 0 auto !important; } }
+@media (max-width: 640px) { .kit-mill .zr-ctl { justify-content: space-between; } .kit-mill .zr-ctl .step { flex: 0 0 auto !important; justify-content: flex-start !important; }  }
 /* footer: Credits sits under Sources, always open, in the footer's own size */
 footer .foot-credits{margin-top:14px!important}
 footer #credit a, footer .foot-all a{color:var(--ink)}
@@ -125,7 +122,7 @@ html { background: var(--bg); }
 body { animation: pageIn .45s cubic-bezier(.2,.7,.2,1) backwards; }
 @media (prefers-reduced-motion: reduce) { body { animation: none; } }
 /* Start brewing, in the recipe and in the bar at the bottom: the same height as every other pill */
-.go-big, .dock .btn { height: var(--pill-h) !important; min-height: 0 !important; }
+ .dock .btn { height: var(--pill-h) !important; min-height: 0 !important; }
 .who .rn{color:var(--ink)}   /* the roaster stands out; the city stays grey */
 /* footer from 760 px: everything flows through three balanced columns, so they end level whatever is open or closed */
 @media (min-width:760px){
@@ -139,8 +136,6 @@ body { animation: pageIn .45s cubic-bezier(.2,.7,.2,1) backwards; }
 }
 footer .fcol > p + .foot-x{margin-top:14px}
 #o-goal-tea .beta{margin-left:12px}
-#cupPick [data-cup="tea"] .beta, #methodPick .beta{margin-left:8px;color:var(--muted)}
-#opts-main .chip .beta{margin-left:12px}
 /* on a computer, Scan the bag and Scan the beans open a big QR code in the middle of the screen: scan it and carry on on the phone */
 .qr-ov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:color-mix(in srgb, var(--bg) 88%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .2s ease;cursor:pointer}
 .qr-ov.on{opacity:1}
@@ -168,7 +163,7 @@ footer .fcol > p + .foot-x{margin-top:14px}
    The big roaster names on the pale page take the same #ff5f00 (3:1, enough for type this size); small accent words keep the deeper #c94700 so they stay readable */
 :root[data-theme="dark"], .cam{--hl-t:#2f8cff}   /* (05/12/2026) "keep accent same in light and dark mode": one #ff5f00 in both (5.7:1 on the dark page, black on it 6.9:1). Only small orange words on the pale page keep the deeper #b03e00 of the same hue: #ff5f00 there is 2.8:1, too faint to read */
 html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f.s-f, html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f.s-f a, html:not([data-theme="dark"]) body .bag-card .name.sent .s-f, html:not([data-theme="dark"]) body .bag-card .name.sent .s-f a{color:#2f8cff!important}
-.go-big, .dock .btn{background:var(--hl)!important;color:var(--on-hl)!important}          /* Start brewing: the one main action */
+ .dock .btn{background:var(--hl)!important;color:var(--on-hl)!important}          /* Start brewing: the one main action */
 .bv .bv-drain{background:var(--go)!important;color:#000!important}                 /* Drained: green */
 .bv #bvClose{background:var(--pill)!important;color:var(--ink)!important}   /* Close: a square ×, same grey as the pills beside it */
 .bv-bar .seg.on{background:var(--hl)!important}                                          /* the pour you're on */
@@ -178,28 +173,18 @@ html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f.s-f, html:not([d
 /* no accent ring on focus: a field you type in shows its cursor, nothing round it; keys still get the plain ring on buttons */
 input:focus, input:focus-visible, textarea:focus, textarea:focus-visible, select:focus, select:focus-visible{outline:none!important}
 /* grinder: a pill like the old dropdown; a tap unfolds every grinder as pills in its place */
-#millSel{display:none!important}
-#millBtn{display:block;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;color:var(--ink)}
-.mill-cell{min-width:0}
-#millOpt.open .kit-mill{display:none!important}
-#millChips{display:flex;flex-wrap:wrap;gap:4px}
 /* two or more grinders in My equipment: each one a pill to pick, like the Brewer row, in place of the dropdown */
-#millOwn{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%}
-#millOwn[hidden], #millOpt.own #millBtn{display:none!important}
-#millOpt.own .kit-mill{display:flex!important;flex-wrap:wrap!important;width:100%}
-#millOwn .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#millChips[hidden]{display:none}
 /* What’s brewing?: the text sits as far from the edges as the text in a pill (10 px across, 6 px down) */
 .field{padding:0!important}
-.field textarea, #coffeeIn{padding:6px 10px!important}
+.field textarea{padding:6px 10px!important}
 /* brew screen: Start, Reset, Close, Drained and the two toggles are the same size as every other pill */
 .bv-ctrls button, .bv-ctrls .bv-x, .bv-x, .bv-drain{height:var(--pill-h)!important;min-height:0!important;padding:0 14px!important;font:500 var(--fs-s)/1 var(--sans)!important}
 .bv-opts button{height:var(--pill-h)!important;min-height:0!important}
 .shelf .item > .r > .bag-add.in{background:var(--go)!important;color:#000!important}   /* Saved: the green */
-.go-big .num, .dock .num, .go-big > span, .dock .btn > span{font:inherit!important;opacity:1!important;letter-spacing:inherit}   /* Start brewing: one font in the pill */
+ .dock .num, .dock .btn > span{font:inherit!important;opacity:1!important;letter-spacing:inherit}   /* Start brewing: one font in the pill */
 .bv-pill{height:var(--pill-h);display:inline-flex;align-items:center;padding:0 10px!important;font:500 var(--fs-s)/1 var(--sans)!important;box-sizing:border-box}   /* Ready / Pour 1 of 5: a normal pill */
 /* an unfolded menu row, and the grinder: the label sits level with the first line of pills */
-.shelf-tools.compact .opt.open > span, #millOpt.open > span{align-self:start;height:var(--pill-h);display:flex;align-items:center;padding-top:0!important}
+.shelf-tools.compact .opt.open > span{align-self:start;height:var(--pill-h);display:flex;align-items:center;padding-top:0!important}
 /* grind said in words ("Medium-coarse") needs the full width, like the brewer; and no spec ever spills into its neighbour */
 .specs .spec.wide{grid-column:1 / -1!important}
 .specs .spec.wide ~ .spec.temp{grid-column:1 / -1!important}   /* then the kettle on its own line too, so coffee and water stay a pair */
@@ -260,17 +245,12 @@ html[lang="it"] .bag-d.empty::before{content:"Aggiungi"}
 footer .refs a, footer #credit a, footer .foot-all a, .item .who a.rn{text-decoration:underline;text-decoration-color:color-mix(in srgb, currentColor 40%, transparent);text-underline-offset:2px;transition:text-decoration-color .15s ease}
 footer .refs a:hover, footer #credit a:hover, footer .foot-all a:hover, .item .who a.rn:hover{text-decoration-color:transparent}
 /* every grey pill darkens a touch on hover, the same as the chips: Brew, Save, Buy, the price, Remove, Buy again, grams left, freezer, grinder, theme */
-.theme-btn:hover, #millBtn:hover, .shelf .item > .r > .btn:hover, :is(#bagList .item, .shelf .item .bag-x) > .r > .btn:hover, .shelf .item > .r > .buy-pill:not(.armed):hover,
+.theme-btn:hover, .shelf .item > .r > .btn:hover, :is(#bagList .item, .shelf .item .bag-x) > .r > .btn:hover, .shelf .item > .r > .buy-pill:not(.armed):hover,
 .shelf .item > .r > .bag-add:not(.in):not(.armed):hover, .bag-f .bag-g:hover, .bag-buy:hover, :is(#bagList .item, .shelf .item .bag-x) .bag-rm:not(.armed):hover{
   opacity:.88!important;filter:none!important}
 .grp.bare{padding:0!important;min-height:0!important;height:0;margin-top:-13px}
 /* desktop recipe in two columns: the numbers on the left, staying in view, the pours and the notes on the right (Start brewing is already a bar at the foot) */
-@media (min-width:1100px){
-  html body #recipe #rbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
-  html body #recipe #rbody > *{grid-column:2;min-width:0}
-  html body #recipe #rbody > #specs{grid-column:1;grid-row:1 / span 30;position:sticky;top:calc(var(--top-h,49px) + 16px)}
-  html body #recipe #rbody > #techLbl{margin-top:0}
-}
+
 /* the day the coffees below it were added, said once */
 html body .shelf .grp.day-g{position:sticky;z-index:4;display:flex;align-items:center;gap:10px;margin:0 0 0;padding:0 0 11px;border:0;background:var(--bg);font:500 var(--fs-s,var(--fs-s))/1.3 var(--sans);color:var(--ink);letter-spacing:0}   /* the size of the search box's words */   /* the day stands out from the names under it, and stays pinned under the top bar while you scroll that day's coffees */
 html body .shelf .grp.day-g:not(:first-child){margin-top:40px}
@@ -292,17 +272,7 @@ html body #shelf > .grp.day-g:first-child, html body #shelf > .grp.bare:first-ch
 html.wait body{opacity:0}
 body{transition:opacity .3s ease}
 /* My equipment: tick what you own, in the filters' label | value rows; Surprise me picks from it and from your bags */
-.gear-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0 0}
-.gear-tools .opt > span{font:500 var(--fs-s)/1.2 var(--sans);color:var(--muted);margin:0}
-.gear-tools .opt{align-items:start!important}
-.gear-tools .opt > span{height:var(--pill-h);display:flex;align-items:center;padding-top:0!important}
-#kit .opt{align-items:start!important}
-#kit .opt > span{height:var(--pill-h);display:flex;align-items:center;padding-top:0!important}   /* Brewer, Method…: level with the first row of pills */   /* the label sits level with the first row of pills */
-.gear-tools .chips{display:flex;flex-wrap:wrap;gap:4px;justify-self:start}
 
-#expBox .ro-pill{display:inline-flex;align-items:center;height:var(--pill-h);padding:0 12px;border-radius:var(--r);background:var(--pill);color:var(--ink);
-  font:500 var(--fs-s)/1 var(--sans);text-decoration:none}
-#expBox .ro-pill:hover{opacity:.88}
 .ro-head .ro-pill:hover{opacity:.88}   /* the grey pills' hover */
 .gear-tools .chip.armed{background:var(--hl)!important;color:var(--on-hl)!important}   /* Remove?: the accent, as on a saved bag */
    /* the same grey pill as Brew and Save */
@@ -335,7 +305,6 @@ html[lang="it"] .shelf-tools .opt{grid-template-columns:118px minmax(0,1fr)!impo
 
 .shelf-tools .ticks{display:flex;align-items:center;min-width:0}
    /* Top lots: a second tick on the Light roast row */
-
 
 /* roaster page: the roaster's name takes the place of "Coffees.", where it's based and how many coffees on the two lines under it,
    then its buttons and a black rule, as under a group's name; the coffees follow newest first */
@@ -381,8 +350,6 @@ html[lang="it"] .shelf-tools .opt{grid-template-columns:118px minmax(0,1fr)!impo
 .scene.two { flex-direction: column; align-items: flex-start; }
 .scene.two .ln { display: block; width: 100%; }
 /* footer: credit on one line, then Enjoying it? / Buy me a coffee. */
-
-
 
    /* the two lines never wrap or spill on small phones */
 @media (max-width: 360px) { .top-in { padding-left: 12px !important; padding-right: 12px !important; gap: 8px !important; } .nav { gap: 4px !important; } .nav button, .nav .theme-btn { padding: 0 7px !important; } }
