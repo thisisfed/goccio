@@ -25,6 +25,7 @@ runs:
         for i in 1 2 3 4 5 6; do
           # (07/12/2026) a *_seen.json list from several machines at once is joined, not overwritten (each keeps the later date per shop)
           for f in $FILES; do [ -f "../data/$f" ] || continue
+            mkdir -p "$(dirname "data/$f")"   # (09/12/2026) a file in a folder, such as archive/2026.json
             case "$f" in *_seen.json) if [ -f "data/$f" ]; then python3 -c "import json,sys;a=json.load(open(sys.argv[1]));b=json.load(open(sys.argv[2]));[a.__setitem__(k,max(v,a.get(k,v))) for k,v in b.items()];open(sys.argv[1],'w').write(json.dumps(dict(sorted(a.items())),indent=0)+chr(10))" "data/$f" "../data/$f"; else cp "../data/$f" "data/$f"; fi;;
               *) cp "../data/$f" "data/$f";; esac; done
           git add data
