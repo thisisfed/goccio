@@ -532,6 +532,12 @@
   /* (01/12/2026) the swipe hint is the info line from the first paint (a phone that has never swiped), then gives way to the day's count */
   window.__swHintT = LANG === "it" ? "Scorri un caffè a sinistra per prepararlo, comprarlo o salvarlo." : "Swipe a coffee left to brew, buy or save it.";
   window.__swHintOn = () => false;   /* (01/12/2026) no swipe now: the buttons show under every coffee */
+  /* (09/12/2026) a Buy tap on a coffee in the list or its open recipe teaches For you (js/13-list.js): the coffee is the card's own */
+  document.addEventListener("click", (e) => { try { const a = e.target.closest && e.target.closest("#shelf .item a[href^='http']"); if (!a) return;
+    const it = a.closest(".item"), b = it && it.querySelector("button[data-i]"), r = b && shelf[+b.dataset.i]; if (r && r.url && a.href.split("#")[0] === r.url.split("#")[0] || (r && a.classList.contains("buy-p"))) window.__fySig("buy", r); } catch (x) {} }, true);
+  /* (09/12/2026) Start on an open coffee's recipe: a brew started teaches For you as much as a save */
+  document.addEventListener("click", (e) => { try { const p = e.target.closest && e.target.closest("#gdSay .gb-pause"); if (!p || !/^(Start|Via)$/.test(p.textContent.trim())) return;
+    const it = document.querySelector("#shelf .item.it-brewing"), b = it && it.querySelector("button[data-i]"), r = b && shelf[+b.dataset.i]; if (r) window.__fySig("start", r); } catch (x) {} }, true);
   function renderShelf() { try { carryOn(); } catch (e) {} try { const fp = $("fyPill"); if (fp) fp.hidden = !!shelfRo; } catch (e) {}   /* For you shows once it has something to go on: three coffees saved or brewed */
     const t0 = performance.now();
     // "This week" (27/11/2026): New this week as a page in the page, the list itself cut to the last seven days, in its day bands
@@ -788,6 +794,7 @@
       sp.hidden = true; sp.textContent = ""; } }
     fitsCheck();
     $("shelf").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.i]; window.__fromBags = false;
+      try { if (!b.closest(".item.brewing, .item.it-brewing, .item.it-open")) window.__fySig("open", r); } catch (e) {}   // (09/12/2026) a coffee opened teaches For you a little
       if (brewIn && b.closest(".item.brewing")) { brewShut(); brewBack(); return; }   // Close on the open coffee: it folds, and the page is where it was
       if (!(window.__pageBrew && window.__brewFrom)) { const it = b.closest(".item"); window.__brewFrom = { key: rowKey(r), top: it ? it.getBoundingClientRect().top : null, y: scrollY }; }   /* (01/12/2026) where the coffee sat on the screen, for Close; the chat's own click keeps the first one */
       { const it = b.closest(".item"); if (it && it.classList.contains("it-brewing") && !window.__pageBrew) { try { $("gdX").click(); } catch (e) {} return; }   /* (06/12/2026) Close on a coffee being brewed in its card */
