@@ -35,6 +35,9 @@ jobs:
           GH_TOKEN: ${{ secrets.LISTING_TOKEN }}   # it reaches the private requests repo; the workflow's own token can't
           REQUESTS_REPO: thisisfed/goccio-requests
         run: cp data/roasters.json /tmp/roasters_before.json && python scripts/discover.py --listings
+      - name: Count claimed pages as a yes
+        # (09/12/2026) a roaster that claimed its page proved the shop is theirs: data/consent.json (scripts/consent.py)
+        run: python scripts/consent.py claims || echo "Claims not read this time"
       - name: Save new roasters
         run: |
           if ! git diff --quiet data/roasters.json; then
@@ -48,8 +51,8 @@ jobs:
         uses: ./.github/actions/private-save
         with:
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-          files: "removed.json"
-          message: "Removal requests"
+          files: "removed.json consent.json"
+          message: "Removal requests and consent"
       - name: Scan the new roasters now if today's scan has already gone by
         env:
           GH_TOKEN: ${{ github.token }}
