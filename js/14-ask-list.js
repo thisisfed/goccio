@@ -831,7 +831,7 @@
                     const cc = crd ? getComputedStyle(crd, "::before").backgroundColor : "";
                     localStorage.setItem("v60.skel", JSON.stringify({ bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), p: Math.round(S.height), pc: getComputedStyle(sum).backgroundColor, c: A && A.height ? Math.max(0, Math.round(A.top - S.bottom - 16)) : 0, cc, a: A && A.height ? Math.round(A.height) : 50, bc: bn ? getComputedStyle(bn).backgroundColor : "" })); } catch (x) {} }, 420);
                   } catch (x) {} };
-                const wait = 2000 - (performance.now() - t0); if (wait > 0 && !late) setTimeout(reveal, wait); else reveal();
+                const wait = 1000 - (performance.now() - t0);   /* (09/12/2026) "make the font appear quicker": 1 s, was 2 */ if (wait > 0 && !late) setTimeout(reveal, wait); else reveal();
               } catch (x) { document.documentElement.classList.remove("brew-opening"); } };
             const mo = new MutationObserver(() => { if (!sk.isConnected) { mo.disconnect(); return; } if (it.querySelector("#gdTalk .gd-brew .gb-sum") || !it.classList.contains("it-brewing") && !window.__brewHere && !window.__brewHereEl) { mo.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => drop())); } });   /* two frames: the card's lines are laid out in them, so nothing shifts once it shows */
             mo.observe(it, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); setTimeout(() => { mo.disconnect(); drop(true); }, 4000); } } }
