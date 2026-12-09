@@ -814,11 +814,11 @@
             it.appendChild(sk);
             /* (09/12/2026) "the placeholder pills a little longer, then the text appears, no other weird moves": the outline shows for at least
                0.7 s, the other coffees fade at once (not when the card lands), and it goes only once the card is in its place in the list */
-            const t0 = performance.now(); document.documentElement.classList.add("brew-opening");
+            const t0 = performance.now(); document.documentElement.classList.add("brew-opening"); setTimeout(() => document.documentElement.classList.remove("brew-opening"), 4500);   // never left on
             /* (08/12/2026) "make everything appear with ease, not all of a sudden": the placeholder goes as the card comes, and the card fades
                and rises into its place, once, when it opens (not on each choice picked after) */
             const placed = () => { const tk = it.querySelector("#gdTalk"); return !!(tk && it.classList.contains("it-brewing") && document.documentElement.classList.contains("brew-here") && tk.offsetHeight > 0); };
-            const drop = (late) => { try { if (!sk.isConnected) return;
+            const drop = (late) => { try { if (!sk.isConnected) { document.documentElement.classList.remove("brew-opening"); return; }
                 if (!late && !placed()) { setTimeout(() => drop(performance.now() - t0 > 3500), 50); return; }   // the card is in its place in the list first
                 const tk = it.querySelector("#gdTalk"), sum = tk && tk.querySelector(".gb-sum"), acts = tk && tk.querySelector(".gb-wait .gb-acts, .gb-acts");
                 if (!(tk && sum)) { sk.remove(); document.documentElement.classList.remove("brew-opening"); return; }
