@@ -37,13 +37,18 @@
       const nr = 0;   // (unused since the wordings below pick what fits; its read of the box's width made the page work out every style, each time)   // and the roasters: "Search 8,757 coffees, 732 roasters" (a very narrow phone keeps just the coffees)
       // the size of the list: "Search 9,033 coffees from 754 roasters" (the roasters are left out until their count is in)
       const r0 = wkH ? wkH.ro : window.__roN || 0, g = { useGrouping: "always" };
-      if (!n) return "";   // nothing until the count is in: a hint flashing first was one change too many
+      if (!n && wkH) return "";   // nothing until the count is in: a hint flashing first was one change too many
       const it = LANG === "it", N = n.toLocaleString(it ? "it-IT" : "en-GB", g), R = r0.toLocaleString(it ? "it-IT" : "en-GB", g), K = n >= 10000 ? (Math.floor(n / 100) / 10).toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" }) + "k" : N;
       // the whole line where it fits; a phone too narrow for it drops the roasters, rather than ending in "…"
       // (03/12/2026) Search in front again, then the numbers: the numbers alone read as a figure, not a box to type in.
       // a phone too narrow for the whole line drops the roasters, then shortens the number; Search always stays
       const S0 = it ? "Cerca tra " : "Search ", S1 = it ? "Cerca" : "Search", C = (x) => it ? `${S0}${x} caffè specialty` : `${S0}${x} specialty coffees`, C0 = (x) => it ? `${S0}${x} caffè` : `${S0}${x} coffees`;   /* (07/12/2026) "specialty" in the box: what sets the list apart */
-      const forms = !r0 ? [C(N), C(K), C0(K), S1]
+      /* (09/12/2026) type first: the box asks for the coffee in front of you, with no counts of the list (Shopify Support: the catalogue
+         may have to shrink to roasters that said yes). The longest wording that fits, down to two words on the narrowest phone */
+      const BAG = it ? ["Cosa c’è nel tuo sacchetto? Etiopia naturale, chiara", "Cosa c’è nel tuo sacchetto?", "Il tuo caffè"]
+        : ["What’s in your bag? Natural Ethiopia, light roast", "What’s in your bag?", "Your coffee"];
+      const forms = !wkH ? BAG
+        : !r0 ? [C(N), C(K), C0(K), S1]
         : wkH ? (it ? [`${N} caffè, ${R} torrefazioni questa settimana`, `${N} caffè, ${R} torrefazioni`, `${K} caffè, ${R} torrefazioni`, `${N} caffè`] : [`${N} coffees, ${R} roasters this week`, `${N} coffees, ${R} roasters`, `${K} coffees, ${R} roasters`, `${N} coffees`])
         : [`${C(N)} ${it ? "e" : "and"} ${R} ${it ? "torrefazioni" : "roasters"}`, C(N), C(K), C0(K), S1];   /* (30/11/2026) no "from" between the two numbers; (03/12/2026) "and", not a comma */
       // the room for the words: read once, then kept up to date by an observer (28/11/2026). Asking the page for it here, every 250 ms,
