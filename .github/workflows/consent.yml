@@ -8,6 +8,8 @@ name: Consent
 #   only-on   consent-only: only roasters that said yes are scanned, shown and kept in the archive. The rest stay on the list,
 #             untouched, and come back with only-off
 #   only-off  back to every listed roaster
+#   archive-yes-only  (the default) coffees that left a shop (the archive, sold-out pages) only for roasters that said yes
+#   archive-all       sold-out coffees for every roaster again
 #   status    who said yes (in the run's log)
 on:
   workflow_dispatch:
@@ -15,7 +17,7 @@ on:
       action:
         description: "What to do"
         type: choice
-        options: [remove, "yes", only-on, only-off, status]
+        options: [remove, "yes", only-on, only-off, archive-yes-only, archive-all, status]
         default: status
       shop:
         description: "The shop's address (for remove and yes), e.g. https://example-roasters.com"
@@ -50,6 +52,8 @@ jobs:
             yes) [ -n "$SHOP" ] || { echo "::error::Give the shop's address"; exit 1; }; python scripts/consent.py add "$SHOP" email;;
             only-on) python scripts/consent.py only on;;
             only-off) python scripts/consent.py only off;;
+            archive-yes-only) python scripts/consent.py archive yes;;
+            archive-all) python scripts/consent.py archive all;;
           esac
           python scripts/consent.py status
       - name: Save the roaster list
