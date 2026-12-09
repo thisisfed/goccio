@@ -14,7 +14,7 @@
     const build = () => {
       const s = el("div", "al-sheet"); s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-labelledby", "alH");
       const f = el("form", "al-in"); f.noValidate = true;
-      const x = el("button", "al-x", "×"); x.type = "button"; x.setAttribute("aria-label", L("Close", "Chiudi")); x.onclick = () => close();
+      const x = el("button", "al-x"); x.type = "button"; x.innerHTML = '<svg class="x45" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>'; x.setAttribute("aria-label", L("Close", "Chiudi")); x.onclick = () => close();
       const h = el("h2", "al-h", L("Drop alerts.", "Avvisi novità.")); h.id = "alH";
       const lead = el("p", "al-m", L("Get an email within hours when a new coffee matching your taste is listed. £3 a month, launching soon. Join the waitlist (free, no card).",
         "Ricevi un'email entro poche ore quando arriva un caffè nuovo adatto ai tuoi gusti. £3 al mese, in arrivo. Iscriviti alla lista d'attesa (gratis, senza carta)."));
@@ -50,9 +50,9 @@
         go.disabled = false;
         if (!r.ok) { err.textContent = r.why === "email" ? L("That email doesn't look right.", "Quell'email non sembra giusta.") : r.why === "busy" ? L("Too many tries today. Try again tomorrow.", "Troppi tentativi oggi. Riprova domani.") : L("Something went wrong. Try again.", "Qualcosa è andato storto. Riprova."); err.hidden = false; return; }
         const done = el("div", "al-in"), dx = x.cloneNode(true); dx.onclick = () => close();
-        done.append(dx, el("h2", "al-h", r.again ? L("Already on the list.", "Sei già in lista.") : L("You're on the list.", "Sei in lista.")),
-          el("p", "al-m", L("We'll email you when drop alerts launch.", "Ti scriveremo quando partono gli avvisi novità.")));
-        if (r.del) { const d = el("a", "al-m", L("Changed your mind? Delete your sign-up", "Hai cambiato idea? Cancella l'iscrizione")); d.href = r.del; done.append(d); }
+        const t = el("p", "al-m", L("We'll email you when drop alerts launch.", "Ti scriveremo quando partono gli avvisi novità."));
+        if (r.del) { const d = el("a", "", L("Delete your sign-up", "Cancella l'iscrizione")); d.href = r.del; t.append(el("br"), L("Changed your mind? ", "Hai cambiato idea? "), d, "."); }
+        done.append(dx, el("h2", "al-h", r.again ? L("Already on the list.", "Sei già in lista.") : L("You're on the list.", "Sei in lista.")), t);
         f.replaceWith(done); };
       s.appendChild(f);
       s.addEventListener("click", (e) => { if (e.target === s) close(); });
