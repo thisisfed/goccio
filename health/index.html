@@ -57,6 +57,10 @@ ul{list-style:none;margin:0;padding:0}li{padding:12px 18px;margin:0 0 8px;backgr
 <p class="why">The day's check: pages where the free scanner and Claude read different notes. "Claude right" first: those are the scanner's to fix. 10/10: none.</p>
 <p class="m" id="missN"></p><ul id="miss"></ul>
 
+<h2>8. Drop alerts waitlist</h2>
+<p class="why">Would people pay £3 a month for drop alerts? Goal: 50 sign-ups, at least 40% "Yes", within 4 weeks of the first. Open this page with ?t= and your WAITLIST_TOKEN.</p>
+<p class="m" id="alN">Loading…</p><div class="g" id="alG"></div><div class="g" id="alW"></div><div class="g" id="alT"></div>
+
 <h2>Not collected yet</h2>
 <ul class="todo"><li>Scan corrections: when the scan picks the wrong coffee and you choose the right one</li><li>Bags saved: which coffees people keep at home</li></ul>
 
@@ -151,6 +155,17 @@ meShow();
   // 5. the list
   const coffees = rel ? (rel.coffees || rel.releases || []).length : 0;
   $("list").innerHTML = card(Array.isArray(ros) ? ros.length : "—", "roasters") + card(coffees || "—", "coffees on the list") + card(Array.isArray(ros) ? ros.filter((r) => !r.country).length : "—", "roasters with no country", "bad");
+  // (09/12/2026) the drop alerts waitlist: counts only, never an email
+  { const t = new URLSearchParams(location.search).get("t") || "", r = await fetch("/health/api/alerts?t=" + encodeURIComponent(t), { cache: "no-cache" }).then((x) => x.json()).catch(() => null);
+    if (!r || r.locked) $("alN").textContent = r && !r.set ? "Locked: add WAITLIST_TOKEN in Cloudflare (Pages > v60 > Settings > Variables and secrets), then open this page with ?t=<it>." : "Locked: open this page with ?t=<your WAITLIST_TOKEN>.";
+    else if (r.db === false) $("alN").textContent = "No database bound.";
+    else { const n = r.total, y = (r.pay.yes || 0), end = r.first ? new Date(Date.parse(r.first) + 28 * 864e5) : null, left = end ? Math.ceil((end - Date.now()) / 864e5) : 28;
+      const met = n >= 50 && y / Math.max(n, 1) >= .4;
+      $("alN").textContent = !n ? "No sign-ups yet. The 4 weeks start with the first." : met ? "Goal met: build the paid version." : left > 0 ? `${left} ${left === 1 ? "day" : "days"} left, until ${d(end.toISOString())}.` : `The 4 weeks ended ${d(end.toISOString())}. Goal not met.`;
+      $("alG").innerHTML = card(`${n}/50`, "sign-ups", n >= 50 ? "goal" : "") + card(pct(y, n), `said Yes (goal 40%)`, n && y / n >= .4 ? "goal" : "") + card(r.pay.maybe || 0, "Maybe") + card(r.pay.no || 0, "No") + card(r.pay.none || 0, "didn't say")
+        + card(r.from.feed || 0, "from the feed") + card(r.from.chat || 0, "from the chat") + card(r.from.card || 0, "from a card");
+      $("alW").innerHTML = Object.entries(r.weeks).map(([w, k]) => card(k, "week of " + d(w))).join("");
+      $("alT").innerHTML = r.tags.map(([k, v]) => card(v, k === "gesha" ? "Gesha and competition lots" : k.slice(2).replace(/^./, (c) => c.toUpperCase()))).join(""); } }
 })();
 </script>
 </body></html>
