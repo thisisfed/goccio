@@ -124,6 +124,7 @@ jobs:
           python scripts/pages.py /tmp/site || { sleep 20; python scripts/pages.py /tmp/site; } || { echo "::error::Coffee pages failed twice: not publishing, the site stays as it was"; exit 1; }
           # (09/12/2026) /gear/: the gear's prices (data/gear/prices.json, saved by the Gear prices workflow), its pages and the Buy links
           python scripts/gear_pages.py /tmp/site || echo "::warning::Gear pages failed: the rest is published"
+          rm -f /tmp/site/data/past.json   # (09/12/2026) the sold-out list made its pages (pages.py); the list itself stays off the site
           # (01/12/2026) every coffee through every brewer, with the page about to go live: a recipe that is missing a number,
           # crashes or is impossible stops the publish (the live site keeps yesterday's). New coffees are checked the day they arrive
           COFFEE_AUDIT_OUT=/tmp/coffee_audit.json python scripts/coffee_audit.py /tmp/site || { echo "::error::A coffee's recipe is broken (see above): not publishing"; exit 1; }

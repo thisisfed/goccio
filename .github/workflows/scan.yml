@@ -177,8 +177,6 @@ jobs:
           git config user.name "v60-scan-bot"
           git config user.email "v60-scan-bot@users.noreply.github.com"
           git add data/releases.json
-          if [ -f data/past.json ]; then git add data/past.json; fi   # coffees gone from the shops, kept a year for bag scans
-          if [ -d data/archive ]; then git add data/archive; fi   # (07/12/2026) every lot that has left the shops, kept for good (scripts/scan.py keep_archive)
           if [ -f data/scan_report.json ]; then git add data/scan_report.json; fi   # what the run left for tomorrow
           if [ -f data/name_en.json ]; then git add data/name_en.json; fi   # (04/12/2026) the English names of coffees named in another script, kept for the next scan
           if git diff --cached --quiet; then
@@ -202,3 +200,16 @@ jobs:
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           files: "seen.json notes_learned.json held.json weak.json banned.json banned_coffees.json ai_spend.json"
           message: "Scan working files"
+      # (09/12/2026) coffees gone from the shops (data/past.json, a year) and every lot that left them (data/archive/, for good) are kept in
+      # the private repo only: Shopify Support said a standing product database needs consent. The site publishes only what consent allows
+      - name: Which archive files to save
+        id: arch
+        if: always()
+        run: echo "files=past.json $(cd data 2>/dev/null && ls archive/*.json 2>/dev/null | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+      - name: Save the archive privately
+        if: always()
+        uses: ./.github/actions/private-save
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          files: ${{ steps.arch.outputs.files }}
+          message: "Archive and sold-out coffees"
