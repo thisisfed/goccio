@@ -16,7 +16,9 @@
     const edges = () => { if (!row) return; const m = row.scrollWidth - row.clientWidth;
       row.style.setProperty("--fl", row.scrollLeft > 1 ? "18px" : "0px"); row.style.setProperty("--fr", m - row.scrollLeft > 1 ? "18px" : "0px"); };
     if (row) row.addEventListener("scroll", edges, { passive: true });
-    const sync = window.syncSecs = () => {
+    /* (09/12/2026) once a frame: the recipe asked for it several times a pick, each time laying the page out again */
+    let syncQ = 0; window.syncSecs = () => { if (!syncQ) syncQ = requestAnimationFrame(() => { syncQ = 0; sync(); }); };
+    const sync = () => {
       ids.forEach((id) => document.querySelectorAll(`[data-sec="${id}"]`).forEach((b) => { if (id === "bags") b.hidden = !avail(id); }));
       const h = top ? top.getBoundingClientRect().bottom : 0, line = h + Math.min(160, innerHeight * 0.3);
       let a = ""; for (const id of ids) { const el = $(id); if (!avail(id)) continue; if (el.getBoundingClientRect().top <= line) a = id; }
