@@ -48,7 +48,7 @@
   $("optSound").onclick = () => { prefs.sound = !prefs.sound; savePrefs(); renderBvOpts(); if (prefs.sound) tone(880, .15, .12); };
   $("optBuzz").onclick = () => { prefs.buzz = !prefs.buzz; savePrefs(); renderBvOpts(); buzz(40); };
 
-  function openBrew() { countUse("brew"); try { HS.brew(); } catch (e) {}
+  function openBrew() { countUse("brew"); try { HS.brew(); } catch (e) {} try { window.__fySig("start", currentBag()); } catch (e) {}   /* (09/12/2026) a started timer teaches For you */
     if (!recipe) render();
     const r = recipe;
     if ($("rbody").hidden || r.kind === "steps") return;
