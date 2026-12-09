@@ -668,7 +668,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
 /* (07/12/2026) "show the living catalogue on the home page": under the bar, how many coffees came in on the last day the scan ran and from how
    many roasters ("212 new today from 96 roasters"); a tap opens New this week */
 (() => { const el = document.getElementById("wmToday"); if (!el) return; const it = () => LANG === "it";
-  const put = () => { const sh = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : []; if (sh.length < 1000) return false;
+  const put = () => { const sh = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : []; if (!sh.length || (sh.length < 1000 && !shelfPart)) return false;   /* (09/12/2026) "appear immediately": the small first file (data/latest.json) holds the last day whole, so its count is already right */
     const d = (k) => { const c = new Date(); c.setDate(c.getDate() - k); return `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, "0")}-${String(c.getDate()).padStart(2, "0")}`; };
     const fd = (r) => { try { return typeof shelfDate === "function" ? String(shelfDate(r) || "").slice(0, 10) : r.found; } catch (e) { return r.found; } };   /* the same date the New today list goes by */
     let day = null, k = 0; for (; k < 7; k++) { if (sh.some((r) => fd(r) === d(k))) { day = d(k); break; } } if (!day) return true;
@@ -678,6 +678,6 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     try { localStorage.setItem("v60.todayLine", JSON.stringify({ d: d(0), l: LANG, h: el.innerHTML })); } catch (e) {} el.hidden = false; return true; };
   /* (07/12/2026) "everything lands at the same time on load": today's line as it was last worked out is there from the first paint, then updated */
   try { const c = JSON.parse(localStorage.getItem("v60.todayLine") || "null"), t = new Date(), td = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; if (c && c.d === td && c.l === LANG && c.h) { el.innerHTML = c.h; el.hidden = false; } } catch (e) {}
-  const wait = (n) => { if (!put() && n < 60) setTimeout(() => wait(n + 1), 500); }; wait(0);
+  const wait = (n) => { if (!put() && n < 300) setTimeout(() => wait(n + 1), 100); }; wait(0);
   /* (07/12/2026) "show me New today, not this week": the line opens the day's arrivals */
   el.addEventListener("click", (e) => { e.preventDefault(); const a = document.getElementById("askIn"); if (!a) return; window.__noRecent = true; a.value = LANG === "it" ? "Nuovi oggi" : "New today"; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); setTimeout(() => { window.__noRecent = false; }, 800); }); })();
