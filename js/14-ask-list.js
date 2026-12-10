@@ -429,7 +429,7 @@
   const sentenceNotes = window.__sentenceNotes = (ns) => { const low = (n) => String(n).trim().split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
     const nt = (ns || []).filter((n) => n && !/^(coarse|medium|fine|extra fine|whole ?beans?|ground|percolator|cafeti[eè]re|plunger|french press|moka( pot)?|stovetop|aeropress|chemex|espresso|filter)$/i.test(String(n).trim()));
     const vague = /^(?:juicy|sweet|sweetness|clean|bright|brightness|balanced|complex|complexity|smooth|delicate|vibrant|rich|round|rounded|silky|elegant|lively|crisp|refreshing|lingering|long finish|structured|intense|fresh|soft|mild|bold|full(?:[- ]bodied)?|light|heavy|syrupy|creamy|velvety|tea-like|winey|acidity|body|aftertaste|finish)$/i;
-    const conc = nt.filter((n) => !vague.test(String(n).trim())), pick = (conc.length ? conc.concat(nt.filter((n) => vague.test(String(n).trim()))) : nt).slice(0, 3);
+    const conc = nt.filter((n) => !vague.test(String(n).trim())), pick = conc.length ? conc.concat(nt.filter((n) => vague.test(String(n).trim()))) : nt;   /* (10/12/2026) "Do not limit notes to 3", on the list too: every note, the clear ones first */
     return nt.filter((n) => pick.includes(n)).map((n) => esc(low(typeof itNote === "function" ? itNote(low(n)) : n))); };
   // Buy and Save wait behind the row's plus, as language and theme do behind the top bar's
   const rowOpen = new Set(), rowKey = (r) => r.url || (r.roaster + "|" + r.name);
