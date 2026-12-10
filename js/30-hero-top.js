@@ -681,6 +681,9 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     try { localStorage.setItem("v60.todayLine", JSON.stringify({ d: d(0), l: LANG, h: el.innerHTML })); } catch (e) {} el.hidden = false; return true; };
   /* (07/12/2026) "everything lands at the same time on load": today's line as it was last worked out is there from the first paint, then updated */
   try { const c = JSON.parse(localStorage.getItem("v60.todayLine") || "null"), t = new Date(), td = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; if (c && c.d === td && c.l === LANG && c.h) { el.innerHTML = c.h; el.hidden = false; } } catch (e) {}
-  const wait = (n) => { if (!put() && n < 300) setTimeout(() => wait(n + 1), 100); }; wait(0);
+  /* (10/12/2026) "The total in Load more must be off or the homepage under the search bar is wrong": the first file holds only the coffees
+     just in, so the line said 293 while New today, from the whole list, had 436. Worked out again once the whole list is there */
+  const full = () => typeof shelf !== "undefined" && Array.isArray(shelf) && shelf.length >= 1000;
+  const wait = (n) => { const ok = put(); if ((!ok || !full()) && n < 600) setTimeout(() => wait(n + 1), 100); }; wait(0);
   /* (07/12/2026) "show me New today, not this week": the line opens the day's arrivals */
   el.addEventListener("click", (e) => { e.preventDefault(); const a = document.getElementById("askIn"); if (!a) return; window.__noRecent = true; a.value = LANG === "it" ? "Nuovi oggi" : "New today"; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); setTimeout(() => { window.__noRecent = false; }, 800); }); })();
