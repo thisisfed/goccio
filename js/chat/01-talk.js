@@ -12,7 +12,7 @@
     const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
     const andList = (xs) => xs.length > 1 ? xs.slice(0, -1).join(", ") + T(" and ", " e ") + xs[xs.length - 1] : xs[0] || "";
     const NOT_TASTE = /^(for|from|get|variety|varietal|region|altitude|process|origin|producers?|ideal|decaf\w*)\b|^(light(ly)?|lighter|medium|dark|darker)[- ](espresso|filter|omni|roast(ed)?)\b|(^|\s)(washed|anaerobic)$|^(washed|natural|anaerobic)(\s+\w{1,3})?$|\bon (filter|espresso)$|\broasters$|\broastery$|\bproducers?\b/i;
-    const notesOf = (r) => (Array.isArray(r.notes) ? r.notes : []).filter((n) => !NOT_TASTE.test(String(n).trim())).slice(0, 3).map((n) => String(window.__itNote ? window.__itNote(String(n)) : n).toLowerCase());
+    const notesOf = (r) => (Array.isArray(r.notes) ? r.notes : []).filter((n) => !NOT_TASTE.test(String(n).trim())).map((n) => String(window.__itNote ? window.__itNote(String(n)) : n).toLowerCase());
     const newest = () => { const cs = coffees(); let day = ""; for (const r of cs) { const d = String(r.found || "").slice(0, 10); if (d > day) day = d; } return { day, list: cs.filter((r) => String(r.found || "").slice(0, 10) === day) }; };
     const dayWord = (iso) => { const t = new Date(), y = new Date(); y.setDate(t.getDate() - 1); const f = (d) => d.toISOString().slice(0, 10);
       return iso === f(t) ? T("today", "oggi") : iso === f(y) ? T("yesterday", "ieri") : T("on ", "il ") + (typeof isoDm === "function" ? isoDm(iso) : iso); };
