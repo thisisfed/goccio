@@ -24,7 +24,7 @@
   function applyTheme(t) {
     const root = document.documentElement;
     // Auto sets the same light/dark mark as picking it by hand (from the phone's setting, and again when that changes), so every rule for one look applies
-    const dark = t === "auto" ? autoDark() : t !== "light";
+    const dark = true;   /* (11/12/2026) "Let's only use dark website version": the page is always dark, whatever was picked or the device says */
     // (01/12/2026) a swap of look is one instant for the whole page: no fade anywhere for two frames, so the hero (and anything else
     // with a colour transition: Safari kept one on the hero) never trails behind
     const want = dark ? "dark" : "light", change = root.getAttribute("data-theme") !== want;
