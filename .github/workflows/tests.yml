@@ -15,9 +15,12 @@ permissions:
 
 # (05/12/2026) one test run per branch: a newer push cancels the run still waiting or going for the older one, so a busy evening of merges
 # no longer queues a dozen test runs in front of the site's own publishing
+# (11/12/2026) a run under way is never cancelled: the chat job takes 15 to 20 minutes and changes are merged every few minutes, so from
+# 08/12 to 11/12 fifty runs were cancelled before they could say anything and main was red for three days unseen. The run going finishes;
+# of those waiting, GitHub keeps only the newest, so there are never more than two (one going, one waiting)
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   test:
