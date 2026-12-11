@@ -412,12 +412,15 @@ html body #feed > .fd-edit:is(*, #n0#n0#n0#n0#n0) { order: 99 !important; flex: 
 html body #feed .fd-edb:is(*, #n0#n0#n0#n0) { width: auto !important; padding: 0 24px !important; }
 /* (11/12/2026) "Show on the home page: remove the line under the title" */
 html body #feed .fd-edl > .fd-lbl + label:is(*, #n0#n0#n0#n0#n0) { border-top: 0 !important; }
-/* (11/12/2026) "the G pill: make its background move like Apple's Siri": colours flowing round the pill, lime among them, the G black
-   over them; still for anyone who asks for less motion */
-@property --gsa { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-html body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.55), transparent 62%), conic-gradient(from var(--gsa), #d4ff3a, #5ce1ff, #b38cff, #ff7ab8, #ffc15c, #d4ff3a) !important; color: #000 !important; animation: gSiri 4s linear infinite; }
-@keyframes gSiri { to { --gsa: 360deg; } }
-@media (hover: hover) { html body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { animation-duration: 1.2s; } }
+/* (11/12/2026) "the G pill like Siri's animation, but keep the lime: just some sort of flow": lime all through, with a paler lime and a
+   deeper lime drifting round each other inside the pill, slowly; still for anyone who asks for less motion */
+@property --g1x { syntax: "<percentage>"; inherits: false; initial-value: 25%; }
+@property --g1y { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@property --g2x { syntax: "<percentage>"; inherits: false; initial-value: 75%; }
+@property --g2y { syntax: "<percentage>"; inherits: false; initial-value: 70%; }
+html body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: radial-gradient(circle at var(--g1x) var(--g1y), #f6ffc9 0, rgba(246, 255, 201, 0) 48%), radial-gradient(circle at var(--g2x) var(--g2y), #a9e600 0, rgba(169, 230, 0, 0) 52%), #d4ff3a !important; color: #000 !important; animation: gFlow 5s ease-in-out infinite alternate; }
+@keyframes gFlow { 0% { --g1x: 25%; --g1y: 30%; --g2x: 75%; --g2y: 70%; } 33% { --g1x: 70%; --g1y: 25%; --g2x: 30%; --g2y: 80%; } 66% { --g1x: 75%; --g1y: 75%; --g2x: 20%; --g2y: 30%; } 100% { --g1x: 30%; --g1y: 70%; --g2x: 70%; --g2y: 25%; } }
+@media (hover: hover) { html body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { animation-duration: 1.6s; } }
 @media (prefers-reduced-motion: reduce) { html body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { animation: none; } }
 /* (11/12/2026) "reinstate pull down to refresh": it was turned off (07/12) while the home page was one still screen; the home page is a feed
    now, so a pull down at the top reloads it again */
@@ -464,3 +467,13 @@ html.has-q.brew-here body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0
 html.has-q.brew-here body header.top:is(*, #n0#n0#n0#n0#n0#n0) { left: 8px !important; width: calc(100% - 74px) !important; }
 /* (11/12/2026) "Goccio in the footer as close to the links as a card's notes are to its price": 11 px from the logo's letters to the links' */
 html body footer .foot-links::before { margin-bottom: -6px !important; }
+/* (11/12/2026) "on big screens boxes side by side have the same height: they stretch, and the alert's button goes to the bottom": in a row
+   every box is as tall as the tallest; Join the waitlist and a cover's last line sit at the bottom */
+@media (min-width: 1000px) {
+  html body #feed .fd-side:is(*, #n0#n0#n0#n0#n0#n0#n0) { align-items: stretch !important; }
+  html body #feed .fd-side > .fd-sec:not([hidden]):is(*, #n0#n0#n0#n0#n0) { align-self: stretch !important; display: flex !important; flex-direction: column !important; }
+  html body #feed .fd-side > .fd-sec > :is(.fd-box, .fd-cover):is(*, #n0#n0#n0#n0#n0) { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; }
+  html body #feed .fd-al > .fd-join:is(*, #n0#n0#n0#n0#n0#n0#n0) { margin-top: auto !important; align-self: flex-start !important; }
+  html body #feed .fd-al > p:is(*, #n0#n0#n0#n0#n0#n0) { margin-bottom: 22px !important; }
+  html body #feed .fd-side .fd-cover > .fd-cv-f:is(*, #n0#n0#n0#n0#n0#n0) { margin-top: auto !important; padding-top: 22px; }
+}
