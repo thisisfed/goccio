@@ -69,6 +69,12 @@ jobs:
           AUDIT: ${{ inputs.audit }}
           WORLD_PART: ${{ matrix.part }}
           WORLD_PARTS: ${{ strategy.job-total }}
+      # (11/12/2026) a roaster never lands with a raw name or no country: the handle list's first run added 201 named as their web
+      # address (squaremilecoffee, thebarnberlin), 173 with no country. Each new roaster's own name and country, read from its shop
+      # (scripts/tidy_roasters.py, until now run by hand). With several machines it runs once, in the job after them
+      - name: Their own names and countries
+        if: strategy.job-total == 1 && inputs.audit == ''
+        run: python scripts/tidy_roasters.py | tail -n 12 || echo "Not tidied this time (Tidy roasters can be run by hand)"
       - name: Save
         run: |
           git add data/roasters.json 2>/dev/null || true
@@ -112,6 +118,19 @@ jobs:
       - uses: ./.github/actions/private
         with:
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Their own names and countries
+        if: inputs.audit == ''
+        run: |
+          git config user.name "goccio-bot"; git config user.email "un@goccio.co.uk"
+          for i in 1 2 3 4; do
+            git fetch -q origin main; git reset -q --hard origin/main
+            python scripts/tidy_roasters.py | tail -n 12 || { echo "Not tidied this time (Tidy roasters can be run by hand)"; break; }
+            git add data/roasters.json; git diff --cached --quiet && break
+            git commit -q -m "Tidy roasters: their own names and countries"; git push -q origin HEAD:main && break; sleep 15
+          done
       - name: Scan the new roasters now if today's scan has already gone by
         env:
           GH_TOKEN: ${{ github.token }}
