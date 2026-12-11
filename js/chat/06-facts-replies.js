@@ -483,7 +483,7 @@
           chipsEl.textContent = ""; addMsg("me", t);
           /* (02/12/2026) "let Goccio react to my answers every now and then": a tapped answer gets a small reaction about one time in four */
           if (Math.random() < 0.25 && !/^(no|not|nope|stop|cancel|non |niente|annulla|too |troppo |finished|finito|change|cambia)/i.test(t) && !/^__(gbfix|type|gbt)/.test(v))   /* never a thumbs-up on "Too sour" */ { try { react(pick(["👍", "👌", "🙌", "✨", "☕"]), 500); } catch (e) {} }
-          ask(v, true); }; chipsEl.appendChild(b); });   // your tap shows as your answer; what's sent is the plain value
+          ask(v, true); }; if (/^(Yes|No|Sì)$/.test(b.textContent)) { b.setAttribute("aria-label", b.textContent); b.textContent = b.textContent.charAt(0); }   /* (11/12/2026) "Yes and No make it Y and N" */ chipsEl.appendChild(b); });   // your tap shows as your answer; what's sent is the plain value
       // the pills take room from the messages: the question they answer moves up so it stays whole above them
       requestAnimationFrame(() => requestAnimationFrame(() => { const last = [...sayEl.querySelectorAll(".gd-m")].pop(); if (!last) return;
         const over = last.getBoundingClientRect().bottom - sayEl.getBoundingClientRect().bottom + 12; if (over > 0) sayEl.scrollBy({ top: over, behavior: "smooth" }); })); };
@@ -551,7 +551,7 @@
       fun: [T("Scare me", "Spaventami"), T("Dance!", "Balla!"), T("What does Goccio mean?", "Cosa vuol dire Goccio?"), T("Do a backflip", "Fai una capriola"), T("What's the meaning of life?", "Qual è il senso della vita?"), T("Tell me a joke", "Raccontami una barzelletta")] });
     
     const showChips = (list) => { chipsEl.textContent = ""; const xs = [];   // replies offered by an answer only: the sample questions come with the hello
-      xs.forEach((x) => { const b = document.createElement("button"); b.type = "button"; if (typeof x === "string") { b.textContent = x; b.onclick = () => ask(x); } else if (x.q || x.a) { b.textContent = x.t; b.onclick = () => { if (x.q) ask(x.q); else { addMsg("me", x.t); x.a(); } }; } else { b.textContent = x.t; b.onclick = x.f; b.className = "on"; } chipsEl.appendChild(b); }); };
+      xs.forEach((x) => { const b = document.createElement("button"); b.type = "button"; if (typeof x === "string") { b.textContent = x; b.onclick = () => ask(x); } else if (x.q || x.a) { b.textContent = x.t; b.onclick = () => { if (x.q) ask(x.q); else { addMsg("me", x.t); x.a(); } }; } else { b.textContent = x.t; b.onclick = x.f; b.className = "on"; } if (/^(Yes|No|Sì)$/.test(b.textContent)) { b.setAttribute("aria-label", b.textContent); b.textContent = b.textContent.charAt(0); }   /* (11/12/2026) "Yes and No make it Y and N" */ chipsEl.appendChild(b); }); };
     // the empty box under the chips rotates through examples too, every few seconds while Goccio is open
     { let k = 0; const base = () => T("Ask Goccio about coffee", "Chiedi a Goccio del caffè");
       setInterval(() => { if (!talking || inEl.value || document.activeElement === inEl || document.hidden) return; const all = Object.values(POOL()).flat().filter((x) => /\?$/.test(x));
