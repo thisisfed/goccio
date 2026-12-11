@@ -393,7 +393,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       if (!fy) { try { const sh = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [], c = new Date(), dd = (k) => { const x = new Date(c); x.setDate(x.getDate() - k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
           for (let k = 0; k < 7 && !fresh.length; k++) { const day = dd(k), seenR = new Set(); for (const r of sh) { if (fresh.length >= 3) break; if (r.found !== day || r === rare || seenR.has(r.roaster) || !r.notes || !r.notes.length) continue; seenR.add(r.roaster); fresh.push(r); } }
         } catch (e) {} }
-      const row = (r, ic, qq) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(qq)}">${ic}<span class="ah-2"><span class="ah-t">${esc(nmE(r))}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`;
+      const row = (r, ic, qq) => `<button type="button" class="ah ah-g ah-co" data-q="${esc(qq)}"${qq === r.roaster + " " + nmE(r) && r.url ? ` data-one="${esc(r.url)}"` : ""}>${ic}<span class="ah-2"><span class="ah-t">${esc(nmE(r))}</span><span class="ah-r">${esc(r.roaster)}</span></span></button>`;
       /* (07/12/2026) "Brew again": the coffee you brewed last (in the last two weeks, still on the list) is the first row; one tap opens its recipe */
       let again = null; try { const e = (JSON.parse(localStorage.getItem("v60.log") || "[]") || []).find((x) => x && x.bag && x.bag.name); const sh = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
         if (e && Date.now() - Date.parse(e.at || 0) < 14 * 864e5) again = sh.find((r) => (e.bag.url && r.url === e.bag.url) || (r.roaster === e.bag.roaster && r.name === e.bag.name)) || null; } catch (e) {}
@@ -521,6 +521,9 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       el.hidden = true; inp.value = ""; inp.blur(); try { const sq0 = document.getElementById("shelfQ"); if (sq0 && sq0.value) { sq0.value = ""; sq0.dispatchEvent(new Event("input")); } } catch (e) {}
       window.openRoaster(b.dataset.q); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([b.dataset.q, ...rc.filter((t) => t !== b.dataset.q)].slice(0, 10))); } catch (e) {} return; }
     /* (11/12/2026) "All the try hints should take directly to search results, not a chat about brewing something" */
+    /* (11/12/2026) "it's a For you coffee and it shows two": a hint that names one coffee (For you, New today, Brew again) shows that coffee
+       alone, not every coffee its words match */
+    window.__onlyUrl = b.dataset.one || b.dataset.brew || null; window.__onlyQ = window.__onlyUrl ? b.dataset.q : null;
     inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; window.__hintGo = true; document.getElementById("askForm").requestSubmit(); window.__hintGo = false; inp.blur();
     /* Brew again: once the coffee is on the page, its recipe opens */
     if (b.dataset.brew) { const url = b.dataset.brew, t0 = Date.now(); const tryOpen = () => { const sh = typeof shelf !== "undefined" ? shelf : [], bt = [...document.querySelectorAll("#shelf > .item .r > .btn[data-i]")].find((x) => sh[+x.dataset.i] && sh[+x.dataset.i].url === url);

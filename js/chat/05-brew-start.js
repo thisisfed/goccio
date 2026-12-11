@@ -2,6 +2,12 @@
        (your bag's own card, with its rest, when it's one of your bags), a breath, then Goccio's first question */
     /* (03/12/2026) "I'd show the widget as the coffee in the coffees list. Roast level as a tag and roaster and coffee name big, no notes":
        the list's tags (the roast with them), then "Roaster: Name." big. The notes stay in the list */
+    /* (11/12/2026) "show me the coffee on top of this" (Pick one for me, then its recipe): the coffee's card goes right on top of its brew card,
+       the moment the brew card arrives, as it does when a brew starts from a coffee */
+    const coAbove = (r) => { const c = coCard(r); coShown = r; const t0 = Date.now();
+      const look = () => { const b = [...document.querySelectorAll("#gdSay > .gd-brew:not(.gd-bag)")].pop();
+        if (b) { if (!(b.previousElementSibling && b.previousElementSibling.classList.contains("gd-co"))) { b.parentNode.insertBefore(c, b); c.classList.add("gb-top"); } return; }
+        if (Date.now() - t0 < 20000) setTimeout(look, 100); }; look(); };
     const coCard = (r) => { const c = document.createElement("div"); c.className = "gd-m gd-it gd-brew gd-bag bt-none gd-co";
       const tags = [r.origin, r.process && String(r.process).charAt(0).toUpperCase() + String(r.process).slice(1), r.variety].filter(Boolean).join(", ");
       c.innerHTML = `<span class="gb-step"></span><span class="gb-when"></span><span class="gb-what"></span><span class="gb-note"></span>`;
@@ -36,7 +42,7 @@
            which keeps its place on the screen */
         /* (06/12/2026) "when I click Brew, the coffee scrolls up to 8 px from the horizontal menu on top, then it toggles down and shows the
            recipe, all smooth and immediate": the card glides to 8 px under the pinned tabs and grows there */
-        const topAt = () => { if (document.documentElement.classList.contains("mini-home")) return 67; const f = $("askForm"); return Math.round(f ? f.getBoundingClientRect().bottom : 59) + 8; };   /* (11/12/2026) on the home page the bar scrolls away with the page, so its bottom ran away from the glide: the card stops 8 px under the pinned pills instead */   /* (08/12/2026) 8 px under the search bar (the kinds row that sat there is gone) */   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
+        const topAt = () => { const f = $("askForm"), b = f ? f.getBoundingClientRect().bottom : 59; if (document.documentElement.classList.contains("mini-home") && b < 20) return 67;   /* the bar scrolled away */ return Math.round(b) + 8; };   /* (11/12/2026) on the home page the bar scrolls away with the page, so its bottom ran away from the glide: the card stops 8 px under the pinned pills instead */   /* (08/12/2026) 8 px under the search bar (the kinds row that sat there is gone) */   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
         /* (07/12/2026) "When I click Recipe the scroll is jittery. Make it super smooth": the browser's smooth scroll was started again and again as the
            hero folded and the recipe grew (each start aimed at an old place, then jumped). Now one spring per brew: every frame it looks again at
            where the card is, so it never aims at an old place, starts slow, ends slow, and lets go the moment you touch or scroll */
@@ -299,7 +305,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         if (q === "__photobeans") { const fi = $("roastPhotoIn"); if (fi) { const cap = fi.getAttribute("capture"); fi.removeAttribute("capture"); fi.value = ""; fi.click(); setTimeout(() => { if (cap) fi.setAttribute("capture", cap); }, 1500); } return true; }   /* no capture: the phone offers camera or library */
         setTimeout(() => window.__scanBeans(), 300); return true; }
       if (g.step === "coffee") {
-        if (/^(pick( one)?|you (pick|choose)|surprise me|any|anything|whatever|scegli(ne uno)?|sorprendimi|fai tu)\b/i.test(ql)) { g.tries = 0; pickNew(false, mem.brewer, (r) => { g.r = r; return gbAsk(g) || ""; }); if (!gbAsk(g)) gbFinish(g); return true; }
+        if (/^(pick( one)?|you (pick|choose)|surprise me|any|anything|whatever|scegli(ne uno)?|sorprendimi|fai tu)\b/i.test(ql)) { g.tries = 0; pickNew(false, mem.brewer, (r) => { g.r = r; try { coAbove(r); } catch (e) {} return gbAsk(g) || ""; }); if (!gbAsk(g)) gbFinish(g); return true; }
         const qn = norm(q), ro = findRoaster(qn), cs = findCoffees(qn, ro), mine = ro ? cs.filter((r) => r.roaster === ro.name) : cs;
         if (mine.length) { g.tries = 0; const go = (r) => { g.r = r; g.at = Date.now(); gbFill(g, coExtra, true); if (!g.brewer && !g.mill) gbFill(g, q); gbGo(g, gv("aCoffee", [T(`${shownName(r)} from ${roasteryName(r.roaster)}, lovely.`, `${shownName(r)} di ${roasteryName(r.roaster)}, buonissimo.`), T(`${shownName(r)} from ${roasteryName(r.roaster)}. Good pick.`, `${shownName(r)} di ${roasteryName(r.roaster)}. Bella scelta.`), T(`Ooh, ${shownName(r)} from ${roasteryName(r.roaster)}.`, `Ooh, ${shownName(r)} di ${roasteryName(r.roaster)}.`), T(`${roasteryName(r.roaster)}'s ${shownName(r)}: nice one.`, `${shownName(r)} di ${roasteryName(r.roaster)}: ottimo.`), T(`${shownName(r)}, ${roasteryName(r.roaster)}. I like it.`, `${shownName(r)}, ${roasteryName(r.roaster)}. Mi piace.`)])); };
           if (!ro && coByRoaster(mine).length > 1) askWhichCo(mine, go, (ans, named) => { g.r = null; g.text = gbBagText(q, named ? ans : ""); g.at = Date.now(); g.tries = 0; gbGo(g, gbBagSay(g.text)); }); else go(mine[0]); return true; }
