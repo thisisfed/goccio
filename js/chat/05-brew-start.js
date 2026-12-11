@@ -36,7 +36,7 @@
            which keeps its place on the screen */
         /* (06/12/2026) "when I click Brew, the coffee scrolls up to 8 px from the horizontal menu on top, then it toggles down and shows the
            recipe, all smooth and immediate": the card glides to 8 px under the pinned tabs and grows there */
-        const topAt = () => { const f = $("askForm"); return Math.round(f ? f.getBoundingClientRect().bottom : 59) + 8; };   /* (08/12/2026) 8 px under the search bar (the kinds row that sat there is gone) */   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
+        const topAt = () => { if (document.documentElement.classList.contains("mini-home")) return 67; const f = $("askForm"); return Math.round(f ? f.getBoundingClientRect().bottom : 59) + 8; };   /* (11/12/2026) on the home page the bar scrolls away with the page, so its bottom ran away from the glide: the card stops 8 px under the pinned pills instead */   /* (08/12/2026) 8 px under the search bar (the kinds row that sat there is gone) */   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
         /* (07/12/2026) "When I click Recipe the scroll is jittery. Make it super smooth": the browser's smooth scroll was started again and again as the
            hero folded and the recipe grew (each start aimed at an old place, then jumped). Now one spring per brew: every frame it looks again at
            where the card is, so it never aims at an old place, starts slow, ends slow, and lets go the moment you touch or scroll */
