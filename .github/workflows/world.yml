@@ -74,7 +74,9 @@ jobs:
       # (scripts/tidy_roasters.py, until now run by hand). With several machines it runs once, in the job after them
       - name: Their own names and countries
         if: strategy.job-total == 1 && inputs.audit == ''
-        run: python scripts/tidy_roasters.py | tail -n 12 || echo "Not tidied this time (Tidy roasters can be run by hand)"
+        run: |
+          python scripts/tidy_roasters.py | tail -n 12 || echo "Not tidied this time (Tidy roasters can be run by hand)"
+          python scripts/towns.py | tail -n 1 || echo "No towns this time (Cities can be run by hand)"   # (11/12/2026) every roaster has a city
       - name: Save
         run: |
           git add data/roasters.json 2>/dev/null || true
@@ -128,6 +130,7 @@ jobs:
           for i in 1 2 3 4; do
             git fetch -q origin main; git reset -q --hard origin/main
             python scripts/tidy_roasters.py | tail -n 12 || { echo "Not tidied this time (Tidy roasters can be run by hand)"; break; }
+            python scripts/towns.py | tail -n 1 || echo "No towns this time (Cities can be run by hand)"
             git add data/roasters.json; git diff --cached --quiet && break
             git commit -q -m "Tidy roasters: their own names and countries"; git push -q origin HEAD:main && break; sleep 15
           done
