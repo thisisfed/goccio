@@ -506,6 +506,9 @@
       const last = s[s.length - 1], cta = /\?$/.test(last) || /^(Press|Tap|Hit|Start|Shall|Ready|Want|Type|Send|Premi|Tocca|Vuoi|Andiamo|Scrivi)/.test(last);
       return cta ? s.slice(0, -1).join(" ") + "\n\u200b\n" + last : t; };   /* (02/12/2026) "do not break every line after a dot, see how humans message": sentences stay together in their paragraph; only a closing question or call to act gets its own, after a gap */
     const sayNow = (text, chips, mood) => { const cont0 = sayCont; sayCont = null; let ask2 = null, py, pn;
+      /* (11/12/2026) "No emojis ever": what Goccio says carries no emoji; a reply that was only an emoji says a word instead */
+      if (typeof text === "string") { const t0 = text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D\u20E3]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/ +([.,!?:;])/g, "$1").replace(/^[ \t]+|[ \t]+$/gm, "");
+        text = t0 || (text.trim() ? T("Nice.", "Bello.") : text); }
       if (cont0) { ask2 = cont0.ask2; py = cont0.py; pn = cont0.pn; chips = null; }   /* the next part of a long message: already shaped, nothing added again */
       else { pendingYes = null; pendingNo = null; ctxFrom(text); [text, chips, ask2] = offer(text, chips); py = pendingYes; pn = pendingNo; text = voice(text, chips); chips = null; text = lines(tidy(text)); }
       /* (01/12/2026) "long messages split in more than one message": a long answer goes out as a few short messages, each typed after a pause;
