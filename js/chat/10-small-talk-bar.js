@@ -227,7 +227,10 @@
       [60, 400, 900].forEach((t) => setTimeout(() => { try { dispatchEvent(new Event("scroll")); window.__agSync && window.__agSync(); } catch (e) {} }, t)); };
     $("gdX").onclick = closeTalk;
     // the top bar: the little Goccio opens it there; a question typed in the search box goes to Goccio instead of the list
-    { const tb = $("askGoccio"); if (tb) tb.onclick = () => { talking ? closeTalk() : openTalk(true); }; }
+    /* (11/12/2026) "When I click top small Goccio always open chat, no other weird things": with a recipe open in a coffee's card, the
+       tap folds the card and opens the chat; only the chat itself, open, is closed by it */
+    { const tb = $("askGoccio"); if (tb) tb.onclick = () => { if (talking && !window.__brewHereEl) return closeTalk(); const it = window.__brewHereEl, hd = it && it.querySelector(":scope > .l");
+      if (hd) { hd.click(); setTimeout(() => { sayGen++; finishTyping(); msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; pendingYes = null; ctx = null; replyTo = null; lastMine = null; gbs = null; whichCo = null; try { gbStop(); } catch (e) {} openTalk(true); }, 450); } else openTalk(true); }; }   /* the card folds as its own Close folds it, then the chat opens fresh, with the hello */
     // a photo for Goccio: beans get a roast, a bag gets read and matched to today's list, then a recipe if you want it (26/11/2026)
     { const cam = $("gdCam"), pin = $("gdPhotoIn");
       if (cam && pin && window.__chatPhoto) { cam.onclick = () => { pin.value = ""; pin.click(); };

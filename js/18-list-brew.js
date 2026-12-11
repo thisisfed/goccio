@@ -6,17 +6,8 @@
   const flapText = (b) => [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
   
   
-  // Back to top only when there is a top to go back to: a list that fits on one screen (a short search) has none
-  function fitsCheck() { requestAnimationFrame(() => { const m = $("shelfMore"); if (!m) return;
-    const end = m.dataset.top === "1" && !m.dataset.clear && !m.dataset.unfilter;
-    let fits = false;
-    if (end) { const sec = $("shelf").closest("section") || $("shelf"), top = sec.getBoundingClientRect().top, bot = $("shelf").getBoundingClientRect().bottom;
-      const bar = (document.querySelector(".top") || {}).offsetHeight || 49, bn = document.querySelector(".botnav"), bh = bn && !document.documentElement.classList.contains("nav-off") ? bn.offsetHeight : 0;
-      fits = bot - top <= innerHeight - bar - bh + innerHeight * 0.6; }   /* a list only a little longer than the screen has no real top to go back to (07/12/2026) */
-    m.classList.toggle("fits", fits); }); }
-  addEventListener("resize", () => fitsCheck());
-  /* (07/12/2026) "Back to top when I haven't scrolled at all": checked again whenever the list changes height (a recipe opening or shutting) */
-  { let fT = 0; const sh0 = $("shelf"); if (sh0 && "ResizeObserver" in window) new ResizeObserver(() => { clearTimeout(fT); fT = setTimeout(fitsCheck, 120); }).observe(sh0); }
+  // (11/12/2026) "Remove Back to top pill": at the end of the list the button goes (.fits hides it); Clear search and Clear the filters stay
+  function fitsCheck() { const m = $("shelfMore"); if (m) m.classList.toggle("fits", m.dataset.top === "1" && !m.dataset.clear && !m.dataset.unfilter); }
   function brewRow() { if (!brewIn || !state.bag) return null;
     const b = [...$("shelf").querySelectorAll("button[data-i]")].find((x) => { const r = shelf[+x.dataset.i]; return r && (state.bag.url ? r.url === state.bag.url : r.roaster === state.bag.roaster && r.name === state.bag.name); });
     return b ? b.closest(".item") : null; }

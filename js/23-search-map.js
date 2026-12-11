@@ -43,12 +43,9 @@
       // (03/12/2026) Search in front again, then the numbers: the numbers alone read as a figure, not a box to type in.
       // a phone too narrow for the whole line drops the roasters, then shortens the number; Search always stays
       const S0 = it ? "Cerca tra " : "Search ", S1 = it ? "Cerca" : "Search", C = (x) => it ? `${S0}${x} caffè specialty` : `${S0}${x} specialty coffees`, C0 = (x) => it ? `${S0}${x} caffè` : `${S0}${x} coffees`;   /* (07/12/2026) "specialty" in the box: what sets the list apart */
-      /* (09/12/2026) type first: the box asks for the coffee in front of you, with no counts of the list (Shopify Support: the catalogue
-         may have to shrink to roasters that said yes). The longest wording that fits, down to two words on the narrowest phone */
-      const BAG = it ? ["Cosa c’è nel tuo sacchetto? Etiopia naturale, chiara", "Cosa c’è nel tuo sacchetto?", "Il tuo caffè"]
-        : ["What’s in your bag? Natural Ethiopia, light roast", "What’s in your bag?", "Your coffee"];
-      const forms = !wkH ? BAG
-        : !r0 ? [C(N), C(K), C0(K), S1]
+      /* (11/12/2026) "Go back to old placeholder in the search bar": the counts again ("Search 32,594 specialty coffees and 3,012 roasters"),
+         not "What's in your bag?" */
+      const forms = !r0 ? [C(N), C(K), C0(K), S1]
         : wkH ? (it ? [`${N} caffè, ${R} torrefazioni questa settimana`, `${N} caffè, ${R} torrefazioni`, `${K} caffè, ${R} torrefazioni`, `${N} caffè`] : [`${N} coffees, ${R} roasters this week`, `${N} coffees, ${R} roasters`, `${K} coffees, ${R} roasters`, `${N} coffees`])
         : [`${C(N)} ${it ? "e" : "and"} ${R} ${it ? "torrefazioni" : "roasters"}`, C(N), C(K), C0(K), S1];   /* (30/11/2026) no "from" between the two numbers; (03/12/2026) "and", not a comma */
       // the room for the words: read once, then kept up to date by an observer (28/11/2026). Asking the page for it here, every 250 ms,
@@ -149,7 +146,7 @@
       && !(w.places && w.places.length) && !/[£€$]|\b(?:under|over|cheap|new|just in|roasted in|from a)\b/i.test(t); } catch (e) { return false; } };
   window.__bagLike = bagLike;
   $("askForm").addEventListener("submit", (e) => { e.preventDefault(); const t = $("askIn").value.trim(); if (!t) { $("askIn").focus(); return; }
-    if (bagLike(t) && window.__askGoccio) { $("askIn").blur(); clearTimeout(askLive); $("askIn").value = ""; window.__askGoccio((LANG === "it" ? "Vorrei preparare " : "Let's brew ") + t); return; }
+    if (bagLike(t) && window.__askGoccio && !window.__hintGo) { $("askIn").blur(); clearTimeout(askLive); $("askIn").value = ""; window.__askGoccio((LANG === "it" ? "Vorrei preparare " : "Let's brew ") + t); return; }
     if (shelfY && t === $("askIn").dataset.fy) { $("askIn").blur(); jumpTo($("shelves")); return; }
     // the list is filtered first, in place (no scroll fixes while it changes); then, with a phone keyboard open, wait for it to
     // fold away (the screen grows under it), and only then one glide straight to Coffees, landing right under the top bar
