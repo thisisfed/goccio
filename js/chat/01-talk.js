@@ -195,7 +195,7 @@
       const endF = () => picker && picker.classList.toggle("end", picker.scrollWidth - picker.clientWidth - picker.scrollLeft < 4); picker.addEventListener("scroll", endF, { passive: true }); endF();
       if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} };
     { let holdT = 0, lastTap = 0, lastEl = null; const it = (e) => e.target.closest && e.target.closest(".gd-it");
-      sayEl.addEventListener("pointerdown", (e) => { const m = it(e); if (!m || e.target.closest(".gd-pick")) return; clearTimeout(holdT); holdT = setTimeout(() => pickFor(m), 450); });
+      sayEl.addEventListener("pointerdown", (e) => { const m = it(e); if (!m || e.target.closest(".gd-pick, .gd-brew, .gb-pause")) return;   /* (11/12/2026) "remove reactions from Slide to brew": holding the slider, or anything on the brew card, brings no reactions */ clearTimeout(holdT); holdT = setTimeout(() => pickFor(m), 450); });
       ["pointerup", "pointercancel", "pointerleave"].forEach((t) => sayEl.addEventListener(t, () => clearTimeout(holdT)));
       sayEl.addEventListener("scroll", () => { clearTimeout(holdT); }, { passive: true });
       // full screen, as in Messages: the lower a bubble sits on the screen, the lighter its colour; kept up as the chat scrolls or grows
@@ -204,7 +204,7 @@
         const ask = () => { if (!rq) rq = requestAnimationFrame(shade); };
         sayEl.addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask, { passive: true });
         new MutationObserver(ask).observe(sayEl, { childList: true, subtree: true, characterData: true }); new MutationObserver(ask).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); }
-      sayEl.addEventListener("click", (e) => { if (e.target.closest(".gd-pick")) return; const m = it(e), now = Date.now(); if (m && m === lastEl && now - lastTap < 350) { pickFor(m); lastTap = 0; return; } lastTap = now; lastEl = m; if (!m) unpick(); });
+      sayEl.addEventListener("click", (e) => { if (e.target.closest(".gd-pick, .gd-brew, .gb-pause")) return; const m = it(e), now = Date.now(); if (m && m === lastEl && now - lastTap < 350) { pickFor(m); lastTap = 0; return; } lastTap = now; lastEl = m; if (!m) unpick(); });
       document.addEventListener("pointerdown", (e) => { if (picker && !picker.contains(e.target)) setTimeout(() => { if (picker && !picker.matches(":hover")) unpick(); }, 0); }, true);
       sayEl.addEventListener("contextmenu", (e) => { if (it(e)) e.preventDefault(); const bc = e.target.closest && e.target.closest(".gd-bag[data-bag]:not(.gd-co)"); if (bc) bagMenu(bc); }); }
     try { (JSON.parse(sessionStorage.getItem(CHAT_KEY) || "[]") || []).forEach((r) => { const m = bubble(r.w, r.t, r.r); m._rec = r; msgs.push(r); if (r.w === "me") lastMine = m; }); } catch (e) {}
