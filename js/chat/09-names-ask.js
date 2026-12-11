@@ -293,7 +293,7 @@
             if (!lab && i === 0) lab = T("Method", "Metodo");
             if (!lab && rows.length) { rows[rows.length - 1].n.push(rest); return; }
             const cut = rest.search(/[.!?](\s|$)/), v = cut > 0 ? rest.slice(0, cut) : rest.replace(/[.!?]$/, ""), more = cut > 0 ? rest.slice(cut + 1).trim() : "";
-            const ns = more ? more.split(/(?<=[.!?])\s+(?=(?:If it tastes|Se sa)\b)/) : [];
+            const ns = more ? more.split(/(?<=[.!?])\s+(?=(?:Sour or thin|Aspro o leggero|If it tastes|Se sa)\b)/) : [];
             let vv = v; if (lab === T("Pours", "Versate")) vv = vv.replace(/\s+(pours|versate)\b,?/i, ",").replace(/,\s*$/, "");
             const bm = /,\s*(with an? [a-z ]+ body|con un corpo [a-z ]+)$/i.exec(vv); if (bm) { vv = vv.slice(0, bm.index); ns.unshift(cap(bm[1].replace(/^with an? |^con un /i, (x) => /^con/i.test(x) ? "corpo " : "a ").replace(/^corpo corpo/, "corpo")) + "."); }
             rows.push({ k: lab || "", v: cap(vv), n: ns }); });
