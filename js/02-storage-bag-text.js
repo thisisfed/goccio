@@ -3,7 +3,7 @@
     get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
-  const DEFAULTS = { text: "", brewer: "v60", goal: "light", serve: "hot", dose: 15, doses: {}, method: "best", aeroWay: "standard", roast: "auto", process: "auto", bag: null };
+  const DEFAULTS = { text: "", brewer: "v60", goal: "light", serve: "hot", dose: 15, doses: {}, method: "best", aeroWay: "standard", switchWay: "kasuya", roast: "auto", process: "auto", bag: null };
   // a refresh starts with no coffee picked (goal, dose and method are kept); the journal and settings stay
   let state = { ...DEFAULTS, ...store.get("v60.state", {}), text: "", bag: null, process: "auto", roast: "auto" };
   // zero: permanent C40 zero offset in clicks (default 0). The old "grinder" key is ignored on purpose.
