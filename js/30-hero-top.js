@@ -520,7 +520,8 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     if (b.classList.contains("ah-ro") && typeof window.openRoaster === "function") { /* (07/12/2026) "a roastery hint shows the roastery's page" */
       el.hidden = true; inp.value = ""; inp.blur(); try { const sq0 = document.getElementById("shelfQ"); if (sq0 && sq0.value) { sq0.value = ""; sq0.dispatchEvent(new Event("input")); } } catch (e) {}
       window.openRoaster(b.dataset.q); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([b.dataset.q, ...rc.filter((t) => t !== b.dataset.q)].slice(0, 10))); } catch (e) {} return; }
-    inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; document.getElementById("askForm").requestSubmit(); inp.blur();
+    /* (11/12/2026) "All the try hints should take directly to search results, not a chat about brewing something" */
+    inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; window.__hintGo = true; document.getElementById("askForm").requestSubmit(); window.__hintGo = false; inp.blur();
     /* Brew again: once the coffee is on the page, its recipe opens */
     if (b.dataset.brew) { const url = b.dataset.brew, t0 = Date.now(); const tryOpen = () => { const sh = typeof shelf !== "undefined" ? shelf : [], bt = [...document.querySelectorAll("#shelf > .item .r > .btn[data-i]")].find((x) => sh[+x.dataset.i] && sh[+x.dataset.i].url === url);
         if (bt) { bt.click(); return; } if (Date.now() - t0 < 5000) setTimeout(tryOpen, 150); }; setTimeout(tryOpen, 200); } };
