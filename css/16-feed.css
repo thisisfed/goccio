@@ -1,0 +1,108 @@
+/* (11/12/2026) the home page as a feed (js 35-feed.js, private): the search bar at the top with two small pills beside it, no avatar, then
+   two of today's coffees, an example recipe, Brew by method and the drop alerts waitlist. And the new coffee card everywhere (the Goccio
+   redesign canvas): origin, process and variety across the top; the notes under them; the roaster and the coffee's name in the middle,
+   centred; the price, the roast (or the date) and Recipe along the bottom. 3:2, the type 26 px on a computer and 16 px on a phone */
+:root { --cfs: 16px; --cpad: 18px; }
+@media (min-width: 1000px) { :root { --cfs: 25.89px; } }   /* 18 px padding on every side of every card (10/12/2026) */
+
+/* the bar at the top, the pills beside it */
+html.feed.mini-home body .hero-sec.hero-sec:is(*, #n0#n0#n0#n0#n0#n0) { display: none !important; }
+html.feed.mini-home body header.top.top:is(*, #n0#n0#n0#n0#n0#n0) { position: absolute !important; top: 8px !important; left: 8px !important; width: calc(100% - 16px - 116px) !important; translate: none !important; visibility: visible !important; }
+html.feed.mini-home body footer:is(*, #n0#n0#n0#n0#n0#n0) { position: static !important; opacity: 1 !important; visibility: visible !important; }
+.fd-pills { display: none; }
+html.feed.mini-home body .fd-pills { position: absolute; top: 8px; right: 8px; z-index: 1001; display: flex; gap: 8px; }
+.fd-p { width: var(--pill-h, 50px); height: var(--pill-h, 50px); border: 0; border-radius: calc(var(--pill-h, 50px) / 2); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; font: 400 20px/1 var(--sans); }
+.fd-g { background: var(--hl); color: #000; }
+.fd-scan { background: var(--pill); color: var(--ink); }
+.fd-scan svg { width: 20px; height: 20px; }
+
+/* the feed */
+#feed { display: none; }
+html.feed.mini-home:is(*, #n0#n0#n0#n0#n0#n0), html.feed.mini-home body:is(*, #n0#n0#n0#n0#n0#n0) { overflow: visible !important; overflow-x: clip !important; height: auto !important; min-height: 100svh !important; }
+html.feed.mini-home body #feed.fd:is(*, #n0#n0#n0) { width: 100% !important; margin: 0 auto !important; }
+html.feed.mini-home body #feed { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 66px 8px 0; box-sizing: border-box; max-width: 1440px; margin: 0 auto; color: var(--ink); font: 400 16px/1.25 var(--sans); }
+html.feed.mini-home.mh-typing body #feed { opacity: 0; pointer-events: none; }
+.fd-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fd-side { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fd-h:is(h2, #n0#n0#n0) { border: 0 !important; text-transform: none !important; letter-spacing: 0 !important; }
+.fd-h { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0; padding: 18px 10px 2px; font: 400 25.89px/1.1 var(--sans); }
+.fd-h #wmToday:is(a, #n0#n0#n0#n0) { position: static !important; display: inline !important; margin: 0 !important; transform: none !important; translate: none !important; font: 400 16px/1.25 var(--sans) !important; color: var(--hl-t) !important; opacity: 1 !important; }
+.fd-h #wmToday[hidden] { display: none !important; }
+.fd-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 900px) { .fd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fd-box { background: var(--pill); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.fd-mu { color: var(--muted); }
+.fd-big { font-size: 25.89px; line-height: 1.1; }
+.fd-ex .fd-big + .fd-mu { margin-top: -10px; }
+.fd-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fd-nums > span { display: flex; flex-direction: column; }
+.fd-rows > .fd-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.fd-meth { gap: 0; padding-top: 8px; padding-bottom: 8px; }
+.fd-meth > a { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+.fd-meth > a + a { border-top: 1px solid var(--rule); }
+@media (hover: hover) { .fd-meth > a:hover > span:first-child { text-decoration: underline; } }
+.fd-join { align-self: flex-start; height: var(--pill-h, 50px); padding: 0 24px; border: 0; border-radius: calc(var(--pill-h, 50px) / 2); background: var(--hl); color: #000; font: 400 16px/1 var(--sans); cursor: pointer; }
+.fd-al p { margin: 0; }
+
+/* Slide to brew: a short pill, centred (the example's and the brew card's) */
+.fd-slide-w { display: flex; justify-content: center; }
+.fd-slide { position: relative; width: 260px; max-width: 100%; height: var(--pill-h, 50px); border: 0; border-radius: calc(var(--pill-h, 50px) / 2); background: var(--hl); color: color-mix(in srgb, #000 calc((1 - var(--sp, 0)) * 100%), transparent); font: 400 16px/1 var(--sans); padding: 0 16px 0 var(--pill-h, 50px); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; overflow: hidden; }
+.fd-slide::before, .fd-slide::after { content: ""; position: absolute; left: 4px; top: 4px; width: calc(var(--pill-h, 50px) - 8px); height: calc(var(--pill-h, 50px) - 8px); border-radius: 50%; transform: translateX(var(--sx, 0px)); transition: transform .25s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
+.fd-slide::before { background: #000; }
+.fd-slide::after { background: var(--hl); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 20px 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 20px 20px no-repeat; }
+.fd-slide.fd-sliding { cursor: grabbing; }
+.fd-slide.fd-sliding::before, .fd-slide.fd-sliding::after { transition: none; }
+html:root body .gd-brew.gb-wait > .gb-acts:is(.gb-acts, #n0#n0#n0#n0#n0#n0#n0#n0#n0) { justify-content: center !important; }
+html:root body .gd-brew.gb-wait > .gb-acts .gb-pause:is(button, #n0#n0#n0#n0#n0#n0#n0#n0#n0) { flex: none !important; width: 260px !important; max-width: 100% !important; margin: 0 auto !important; }
+
+/* the word Goccio over the footer, centred, on every page */
+.foot-mark { display: block; margin: 0 0 8px; padding-top: 40px; text-align: center; font: 400 25.89px/1.1 var(--sans); color: var(--ink); }
+
+/* the new coffee card (closed list cards and the feed's) */
+html body #feed .item.fd-c { background: #efefef; border-radius: 25px; cursor: pointer; position: relative; color: var(--ink); }
+html[data-theme="dark"] body #feed .item.fd-c { background: #1c1c1e; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { aspect-ratio: 3 / 2 !important; height: auto !important; display: flex !important; flex-direction: column !important; padding: var(--cpad) !important; box-sizing: border-box !important; font: 400 var(--cfs)/1.15 var(--sans) !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) > .l:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: flex !important; flex-direction: column !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 0 !important; gap: 0 !important; }
+/* origin, process, variety: three columns */
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-top:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { padding: 0 !important; margin: 0 !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-top .tags:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; column-gap: .6em !important; row-gap: 0 !important; margin: 0 !important; padding: 0 !important; font: inherit !important; color: var(--muted) !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-top .tags::before { content: none !important; display: none !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-top .tags > .tg:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: flex !important; align-items: center !important; gap: .35em !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; padding: 0 !important; height: auto !important; font: inherit !important; color: var(--muted) !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; background: none !important; border: 0 !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-top .tags > .tg:nth-child(n+4):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: none !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-top .tags > .tg:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0)::before { width: .4em !important; height: .4em !important; min-width: .4em !important; min-height: .4em !important; margin: 0 !important; flex: none !important; }
+html:root body #feed .item.fd-c .tags > .oc::before { content: ""; display: inline-block; border-radius: 50%; background: var(--oc); }
+html:root body #feed .item.fd-c .tags > .tg:not(.oc):not(.vdot)::before { content: ""; display: inline-block; border-radius: 2px; }
+html:root body #feed .item.fd-c .tags > .vdot::before { content: ""; display: inline-block; background: var(--vc); transform: rotate(45deg) scale(.75); }
+/* the notes, then the roaster and the coffee centred */
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .name.sent:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: flex !important; flex-direction: column !important; flex: 1 1 auto !important; margin: .75em 0 0 !important; padding: 0 !important; font: inherit !important; color: var(--ink) !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .name.sent > .ss-t:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: block !important; order: 0 !important; margin: 0 !important; font: inherit !important; color: var(--muted) !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .name.sent > :is(.ss-f, .ss-n):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: block !important; text-align: center !important; font: inherit !important; margin: 0 !important; text-decoration: none !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .name.sent > .ss-f:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { order: 1 !important; margin-top: auto !important; padding-top: .6em !important; color: var(--muted) !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .name.sent > .ss-f *:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { color: inherit !important; text-decoration: none !important; font: inherit !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .name.sent > .ss-n:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { order: 2 !important; margin-bottom: auto !important; padding-bottom: .6em !important; color: var(--ink) !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .name.sent > :not(.ss-t):not(.ss-f):not(.ss-n):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: none !important; }
+/* the price, the roast or the date, Recipe: the last line, in thirds */
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-pr:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { position: relative !important; display: block !important; margin: 0 !important; padding: 0 !important; font: inherit !important; color: var(--ink) !important; white-space: nowrap !important; text-decoration: none !important; inset: auto !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-pr .c-pr-a:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { font-size: .55em !important; margin-left: .15em !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-pr .c-pr-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { font: inherit !important; margin-left: .25em !important; color: var(--ink) !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-pr .c-dt:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { position: absolute !important; left: calc((100% + .6em) / 3) !important; top: 0 !important; margin: 0 !important; font: inherit !important; color: var(--muted) !important; }
+html:root body #feed .item.fd-c .c-pr .fd-rec { position: absolute; right: 1.1em; top: 0; color: var(--ink); }
+html:root body #feed .item.fd-c::after { content: ""; position: absolute; right: var(--cpad); bottom: calc(var(--cpad) + .35em); width: .55em; height: .55em; background: var(--ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:root body #shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing) > .l:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0)::after { bottom: var(--cpad) !important; top: auto !important; right: calc(var(--cpad) + .8em) !important; font: 400 var(--cfs)/1.15 var(--sans) !important; height: auto !important; color: var(--ink) !important; }
+html:root body #shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0)::after { top: auto !important; bottom: calc(var(--cpad) + .35em) !important; right: var(--cpad) !important; width: .55em !important; height: .55em !important; background: var(--ink) !important; }
+html:root body :is(#shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c) .c-pr:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; line-height: 1.15 !important; transform: none !important; translate: none !important; }
+html:root body #feed .item.fd-c .tags > .tg.oc::before { background: var(--oc) !important; }
+html:root body #feed .item.fd-c .tags > .tg.p-nat::before { background: #bf5af2 !important; } html:root body #feed .item.fd-c .tags > .tg.p-wash::before { background: #00c7ff !important; }
+html:root body #feed .item.fd-c .tags > .tg.p-honey::before { background: #ff9f0a !important; } html:root body #feed .item.fd-c .tags > .tg.p-exp::before { background: #ff2d92 !important; }
+html:root body #feed .item.fd-c .tags > .tg.p-decaf::before { background: #5e5ce6 !important; } html:root body #feed .item.fd-c .tags > .tg.vdot::before { background: var(--vc) !important; }
+html:root body #feed .item.fd-c .c-pr .c-pr-a { color: #ff6a1a; }
+.fd-h #wmToday:is(a, #n0#n0#n0#n0#n0) { width: auto !important; text-align: left !important; }
+html:root body footer > .foot-mark:is(p, #n0#n0#n0) { flex: 0 0 100% !important; width: 100% !important; grid-column: 1 / -1 !important; order: -1 !important; text-align: center !important; margin: 0 0 8px !important; }
+/* scrolled past the bar: a small lens pill pinned at the top right */
+.fd-lens { display: none; }
+html.feed.mini-home.fd-scrolled:not(.mh-typing) body .fd-lens { display: flex; position: fixed; top: 8px; right: 8px; z-index: 1002; background: var(--pill); color: var(--ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .12); }
+.fd-lens svg { width: 18px; height: 18px; }
+/* searching: the bar and its hints take the whole width, as Reddit's search does; the pills step aside */
+html.feed.mini-home body header.top.top:is(:focus-within, .mh-x):is(*, #n0#n0#n0#n0#n0#n0#n0) { width: calc(100% - 16px) !important; }
+html.feed.mini-home body:has(header.top:focus-within) :is(.fd-pills, .fd-lens) { display: none !important; }
+html.gd-open body :is(.fd-pills, .fd-lens) { display: none !important; }
