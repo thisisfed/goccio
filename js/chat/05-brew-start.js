@@ -344,6 +344,8 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
           d = B.shot ? (n >= 2 ? 18 : 14) : near(B.dose * n); }
         else if (yes && mem.doses && window.doseFits(B, mem.doses[g.brewer])) d = mem.doses[g.brewer]; else if (yes || unsure) d = B.dose;
         if (!d) return miss(); g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [g.brewer]: d }); saveMem(); gbGo(g, ""); return true; }
+      if (g.step === "switchway") { const nas = /jaafar|\bnas\b|champion|campion|world|wbrc|2026/i.test(ql), kas = /kasuya|hybrid|ibrido|usual|standard|normal|classic|classico|solito/i.test(ql) || unsure || /^no\b/i.test(ql);
+        if (!nas && !kas) return miss(); g.switchWay = nas ? "jaafar" : "kasuya"; g.tries = 0; gbGo(g, ""); return true; }
       if (g.step === "aeroway") { const inv = /invert|upside|capovolt|testa in gi/i.test(ql), std = /standard|normal|regular|classic|right way|usual|way up|classico|normale/i.test(ql) || unsure || /^no\b/i.test(ql);
         if (!inv && !std) return miss(); g.aeroWay = inv ? "inverted" : "standard"; g.tries = 0;
         gbGo(g, inv ? T("Inverted it is: nothing drips before you flip.", "Capovolto: non gocciola niente finché non giri.") : ""); return true; }

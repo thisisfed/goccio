@@ -30,7 +30,7 @@
       /* (03/12/2026) Hot or Iced and the Method are lines in the recipe itself now, under the Cup (see pickLine): as rows here they sat on top of
          the "Recipe" title, which is pulled up under the coffee's name, and a coffee opened from the list never showed them at all */
       /* no Hot / Cold brew choice on the French press (29/11/2026): the press is the press */
-      (() => { if (brewerOf(state) !== "aero" && state.aeroWay !== "standard") state.aeroWay = "standard"; if (!cupsFor(state).includes(state.goal)) state.goal = "light";   /* the cup is yours to pick again (28/11/2026), among those that suit this coffee */ if (!SUMMER && state.serve === "iced" && !document.documentElement.classList.contains("gd-set")) state.serve = "hot";   /* (02/12/2026) an iced brew asked for in the chat is brewed in any month */ return null; })(),
+      (() => { if (brewerOf(state) !== "aero" && state.aeroWay !== "standard") state.aeroWay = "standard"; if (brewerOf(state) !== "switch" && state.switchWay !== "kasuya") state.switchWay = "kasuya"; if (!cupsFor(state).includes(state.goal)) state.goal = "light";   /* the cup is yours to pick again (28/11/2026), among those that suit this coffee */ if (!SUMMER && state.serve === "iced" && !document.documentElement.classList.contains("gd-set")) state.serve = "hot";   /* (02/12/2026) an iced brew asked for in the chat is brewed in any month */ return null; })(),
     ].filter(Boolean).filter((o) => (o.key === "goal") === !!cupOnly);
   };
   const OPTS_MORE = [
@@ -319,7 +319,7 @@
   const b64d = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/")))));
   function shareURL() {
     const r = recipe, b = state.bag, M = r && r.mine ? prefs.mine[mineKey(r)] : null;
-    const o = { v: 1, t: state.text, b: brewerOf(state), d: state.dose, g: state.goal, s: state.serve, me: state.method, aw: state.aeroWay, p: state.process, ro: state.roast,
+    const o = { v: 1, t: state.text, b: brewerOf(state), d: state.dose, g: state.goal, s: state.serve, me: state.method, aw: state.aeroWay, sw: state.switchWay, p: state.process, ro: state.roast,
       bag: b ? { roaster: b.roaster, name: b.name, origin: b.origin, variety: b.variety, url: b.url } : null, mine: M ? { ...M, at: undefined } : null };
     // a coffee from the list: the link opens it as the list does (its row, its tags, Buy beside Copy and Share), with the choices on top (29/11/2026)
     if (b && b.url) return location.origin + "/#brew=" + encodeURIComponent(b.url) + "&b=" + brewerOf(state) + "&r=" + b64e(o);
@@ -347,6 +347,7 @@
     if (o.s === "hot" || o.s === "iced") state.serve = o.s;   // an iced recipe used to open hot on the other phone: the link never said which
     if (["best", "hoffmann", "fourSix", "ten", "rao", "onyx", "cafec", "winton", "hedrick"].includes(o.me)) state.method = o.me;
     if (["standard", "inverted", "wendelboe"].includes(o.aw)) state.aeroWay = o.aw;
+    if (["kasuya", "jaafar"].includes(o.sw)) state.switchWay = o.sw;
     state.process = PROCESS[o.p] || o.p === "auto" ? o.p : "auto";
     state.roast = ROAST[o.ro] || o.ro === "auto" ? o.ro : "auto";
     state.roastPhoto = null; state.listProc = null;
