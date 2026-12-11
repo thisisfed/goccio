@@ -393,16 +393,53 @@ html body #alBand:is(*, #n0#n0#n0#n0) { display: none !important; }
 html body #feed .fd-edb:is(*, #n0#n0#n0) { width: 100% !important; height: 50px !important; border-radius: 25px !important; }
 html body #feed .fd-edit:is(*, #n0#n0#n0) { align-items: stretch !important; }
 html body #feed .fd-edl:is(*, #n0#n0#n0) { max-width: none !important; }
-/* (11/12/2026) "every pill that is a link has a hover, the whole pill, no underline": pills, covers and cards darken a touch under the
-   pointer (lighten in dark mode); rows in a box fade a touch; nothing is underlined */
+/* (11/12/2026) "the hover always changes the background, and they stay visible; the coffee card isn't a link, only Recipe is": every pill
+   that is a link takes a slightly deeper shade of its own colour under the pointer, words and edges unchanged; rows in a box fade a touch;
+   the coffee cards take none, their Recipe does (a pill of shade behind it) */
 @media (hover: hover) {
-  html body :is(#feed :is(.fd-all, .fd-edb, .fd-cover, .fd-join, .item.fd-c), .fd-g, .fd-lens, header.top .ask-go, #gdX, #shelf > .item:not(.it-open)):hover { filter: brightness(.95); cursor: pointer; }
-  html[data-theme="dark"] body :is(#feed :is(.fd-all, .fd-edb, .fd-cover, .fd-join, .item.fd-c), .fd-g, .fd-lens, header.top .ask-go, #gdX, #shelf > .item:not(.it-open)):hover { filter: brightness(1.25); }
+  html body :is(#feed :is(.fd-all, .fd-edb), .fd-lens, header.top .ask-go, #gdX):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { background: color-mix(in srgb, var(--pill) 90%, var(--ink)) !important; cursor: pointer; }
+  html body :is(#feed .fd-cover.fd-lime):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { background: color-mix(in srgb, #d4ff3a 88%, #000) !important; cursor: pointer; }
+  html body #feed .fd-cover.fd-red:is(*, #n0#n0#n0#n0):hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, .1); }
+  html body #feed .fd-join:is(*, #n0#n0#n0#n0):hover { background: #2a2a2a !important; }
   html body #feed :is(.fd-meth > a, .fd-li > :is(a, button)):hover { opacity: .6; }
-  html body #feed :is(.fd-meth > a, .fd-li > :is(a, button), .fd-all, .fd-edb, .fd-cover):hover :is(span, *) { text-decoration: none !important; }
+  html body #feed .item.fd-c .fd-rec:hover { background: color-mix(in srgb, var(--pill) 90%, var(--ink)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--pill) 90%, var(--ink)); border-radius: 4px; cursor: pointer; }
 }
-#feed :is(.fd-meth > a, .fd-li > :is(a, button), .fd-all, .fd-edb, .fd-cover, .fd-join, .item.fd-c), .fd-g, .fd-lens { transition: filter .12s, opacity .12s; }
+html body #feed .item.fd-c:is(*, #n0#n0#n0#n0) { cursor: default !important; }
+#feed :is(.fd-meth > a, .fd-li > :is(a, button), .fd-all, .fd-edb, .fd-cover, .fd-join, .fd-rec), .fd-g, .fd-lens, header.top .ask-go { transition: background-color .12s, opacity .12s, box-shadow .12s; }
 html body #feed > .fd-edit:is(*, #n0#n0#n0#n0) { width: 100% !important; flex: 1 1 100% !important; grid-column: 1 / -1 !important; }
 /* (11/12/2026) "Edit home at the bottom, centred": on its own line under every box, a pill as tall as the bar, its words with 24 px each side */
 html body #feed > .fd-edit:is(*, #n0#n0#n0#n0#n0) { order: 99 !important; flex: 0 0 100% !important; width: 100% !important; align-items: center !important; }
 html body #feed .fd-edb:is(*, #n0#n0#n0#n0) { width: auto !important; padding: 0 24px !important; }
+/* (11/12/2026) "Show on the home page: remove the line under the title" */
+html body #feed .fd-edl > .fd-lbl + label:is(*, #n0#n0#n0#n0#n0) { border-top: 0 !important; }
+/* (11/12/2026) "the G pill: make its background move like Apple's Siri": colours flowing round the pill, lime among them, the G black
+   over them; still for anyone who asks for less motion */
+@property --gsa { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+html body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.55), transparent 62%), conic-gradient(from var(--gsa), #d4ff3a, #5ce1ff, #b38cff, #ff7ab8, #ffc15c, #d4ff3a) !important; color: #000 !important; animation: gSiri 4s linear infinite; }
+@keyframes gSiri { to { --gsa: 360deg; } }
+@media (hover: hover) { html body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { animation-duration: 1.2s; } }
+@media (prefers-reduced-motion: reduce) { html body .fd-g:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { animation: none; } }
+/* (11/12/2026) "reinstate pull down to refresh": it was turned off (07/12) while the home page was one still screen; the home page is a feed
+   now, so a pull down at the top reloads it again */
+html.feed.mini-home:is(*, #n0#n0#n0), html.feed.mini-home:is(*, #n0#n0#n0) body { overscroll-behavior-y: auto !important; }
+/* (11/12/2026) "keep the kerning always the same, apart from Goccio, which is the logo": every letter at the font's own spacing; only the
+   Goccio over the footer keeps its tighter -.04em */
+html body *:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { letter-spacing: normal !important; }
+html body *:not(.foot-links):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0)::before, html body *:not(.foot-links):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0)::after { letter-spacing: normal !important; }
+/* (11/12/2026) "keep the spaces consistent": inside every box 18 px from one block's letters to the next one's (label to content, name to
+   Brewer, Brewer to the numbers, the numbers to the steps, the words to the button), and every list row 12 px above and below its words */
+html body #feed :is(#fdEx, .fd-al, .fd-cover):is(*, #n0#n0#n0#n0) { gap: 0 !important; }
+html body #feed :is(#fdEx, .fd-al, .fd-cover) > *:is(*, #n0#n0#n0#n0) { margin-top: 0 !important; margin-bottom: 0 !important; }
+html body #feed #fdEx .fd-rows > .fd-row:is(*, #n0#n0#n0#n0#n0) { padding-top: 12px !important; padding-bottom: 12px !important; min-height: 0 !important; }
+html body #feed #fdEx > .fd-big:is(*, #n0#n0#n0#n0#n0) { margin-top: 12px !important; }
+html body #feed #fdEx > .fd-brw:is(*, #n0#n0#n0#n0#n0) { margin-top: 19px !important; }
+html body #feed #fdEx > .fd-nums:is(*, #n0#n0#n0#n0#n0) { margin-top: 19px !important; }
+html body #feed #fdEx > .fd-rows:is(*, #n0#n0#n0#n0#n0) { margin-top: 6px !important; }
+html body #feed .fd-al > p:is(*, #n0#n0#n0#n0#n0) { margin-top: 15px !important; }
+html body #feed .fd-al > .fd-join:is(*, #n0#n0#n0#n0#n0) { margin-top: 18px !important; }
+html body #feed .fd-cover > .fd-cv-f:is(*, #n0#n0#n0#n0#n0) { margin-top: 22px !important; }
+html body #feed :is(.fd-meth, .fd-list) > .fd-lbl:is(*, #n0#n0#n0#n0#n0) { padding-bottom: 4px !important; }
+html body #feed .fd-al > .fd-join:is(*, #n0#n0#n0#n0#n0#n0) { margin-top: 22px !important; }   /* 18 px from the words to the pill's edge */
+/* (11/12/2026) "try italic for the coffee names in the cards": the coffee's name slanted, the roaster upright over it (the font has no italic
+   of its own, so the browser slants the upright letters) */
+html:root body :is(#shelves #shelf#shelf > .item.item.item, #feed .item.fd-c) .ss-n:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { font-style: italic !important; }
