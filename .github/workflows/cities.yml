@@ -31,7 +31,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           cp data/roasters.json /tmp/roasters.before.json
-          python3 scripts/cities.py data/roasters.json | tee /tmp/cities.txt
+          python3 scripts/towns.py data/roasters.json ${CITY_MAX:+--max $CITY_MAX} | tee /tmp/cities.txt   # (11/12/2026) cities.py only puts a name into English since 05/12: this workflow had found no town since
           python3 -c "import json,re;json.loads(re.sub(r',\s*([\]}])', r'\1', open('data/roasters.json').read()))"
       - name: Save
         run: |
