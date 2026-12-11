@@ -345,9 +345,9 @@
     if (GOAL[o.g]) state.goal = o.g;
     if (o.m && GRINDERS[o.m] && o.m !== prefs.mill) { prefs.mill = o.m; savePrefs(); }   // (03/12/2026) the grinder picked on a coffee's own page
     if (o.s === "hot" || o.s === "iced") state.serve = o.s;   // an iced recipe used to open hot on the other phone: the link never said which
-    if (["best", "hoffmann", "fourSix", "ten", "rao", "onyx", "cafec", "winton", "hedrick"].includes(o.me)) state.method = o.me;
-    if (["standard", "inverted", "wendelboe"].includes(o.aw)) state.aeroWay = o.aw;
-    if (["kasuya", "jaafar"].includes(o.sw)) state.switchWay = o.sw;
+    if (["best", "hoffmann", "fourSix", "ten", "rao", "onyx", "cafec", "winton", "hedrick", "peng"].includes(o.me)) state.method = o.me;
+    if (["standard", "inverted", "wendelboe", "pop"].includes(o.aw)) state.aeroWay = o.aw;
+    if (["kasuya", "jaafar", "fukahori"].includes(o.sw)) state.switchWay = o.sw;
     state.process = PROCESS[o.p] || o.p === "auto" ? o.p : "auto";
     state.roast = ROAST[o.ro] || o.ro === "auto" ? o.ro : "auto";
     state.roastPhoto = null; state.listProc = null;

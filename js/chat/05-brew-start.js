@@ -159,6 +159,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       const L = [["ten", /\b(?:kasuya(?:'s)? )?(?:10|ten)[- ]?pours?(?: method| recipe)?\b|\bdieci versate\b/i], ["fourSix", /\b(?:kasuya(?:'s)? )?(?:4 ?[:.\/-] ?6|four[- ](?:to[- ])?six|46 method)(?: method| recipe)?(?![\d:])/i],
         ["hedrick", /\b(?:lance )?hedrick(?:'s)?(?: (?:double[- ]bloom|method|recipe|way|style))?\b|\bdouble[- ]bloom\b|\bdoppio bloom\b/i],
         ["rao", /\b(?:scott )?rao(?:'s)?(?: (?:bloom (?:and|&) spin|method|recipe|way|style))?\b|\bbloom (?:and|&|e) spin\b/i],
+        ["peng", /\b(?:george (?:jinyang )?)?peng(?:'s)?(?: (?:method|recipe|way|style))?\b|\btwo temperatures\b|\bdue temperature\b/i],
         ["winton", /\b(?:matt )?winton(?:'s)?(?: (?:five[- ]pour|method|recipe|way|style))?\b|\b(?:five|5)[- ]pours?(?: method| recipe)?\b|\bcinque versate\b/i],
         ["cafec", /\b(?:cafec(?:'s)? )?osmotic(?:[- ]flow)?(?: method| recipe)?\b|\bflusso osmotico\b/i], ["cafec", named("cafec")],
         ["onyx", named("onyx(?: coffee lab)?")], ["fourSix", named("(?:tetsu )?kasuya")], ["hoffmann", named("(?:james )?hoffmann?")], ["hoffmann", /\b(?:hoffmann?(?:'s)? )?(?:better 1[- ]cup|ultimate v60)\b/i],
@@ -174,6 +175,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       onyx: T("Onyx: finer and hot. A 2× bloom, a heavy centre pour at 0:30, then three spirals 20 s apart. Done by 2:30.", "Onyx: più fine e caldo. Un bloom di 2×, una versata decisa al centro a 0:30, poi tre a spirale ogni 20 s. Finito entro 2:30."),
       cafec: T("CAFEC Osmotic Flow: a thin, low stream into the middle only, nothing stirred, cooler water (92 °C for a light roast) and a stronger cup.", "CAFEC Osmotic Flow: un filo d'acqua basso solo al centro, niente mescolate, acqua meno calda (92 °C per una tostatura chiara) e una tazza più forte."),
       winton: T("Winton: five equal pours, each when the last has nearly drained, from a little height. About 93 °C for a light roast, no stirring.", "Winton: cinque versate uguali, ognuna quando la precedente è quasi scesa, da un po' più in alto. Circa 93 °C per una tostatura chiara, niente mescolate."),
+      peng: T("Peng: George Peng's 2025 World Brewers Cup recipe. A small bloom and a pour at 96 °C, then the last third at about 80 °C, poured low. 1:14, done in 1:45.", "Peng: la ricetta di George Peng alla World Brewers Cup 2025. Un piccolo bloom e una versata a 96 °C, poi l'ultimo terzo a circa 80 °C, versato basso. 1:14, finito in 1:45."),
       hedrick: T("Hedrick: two blooms of 3× the coffee, 30 s apart, then one fast pour at 1:00. About 93 °C for a light roast, done in 2:00 to 2:30.", "Hedrick: due bloom di 3× il caffè, a 30 s l'uno dall'altro, poi una versata veloce a 1:00. Circa 93 °C per una tostatura chiara, finito in 2:00–2:30.") })[k] || "";
     function gbFill(g, line, only) {
       const had = !!g.brewer || !!g.dose;
@@ -348,10 +350,10 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
           d = B.shot ? (n >= 2 ? 18 : 14) : near(B.dose * n); }
         else if (yes && mem.doses && window.doseFits(B, mem.doses[g.brewer])) d = mem.doses[g.brewer]; else if (yes || unsure) d = B.dose;
         if (!d) return miss(); g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [g.brewer]: d }); saveMem(); gbGo(g, ""); return true; }
-      if (g.step === "switchway") { const nas = /jaafar|\bnas\b|champion|campion|world|wbrc|2026/i.test(ql), kas = /kasuya|hybrid|ibrido|usual|standard|normal|classic|classico|solito/i.test(ql) || unsure || /^no\b/i.test(ql);
-        if (!nas && !kas) return miss(); g.switchWay = nas ? "jaafar" : "kasuya"; g.tries = 0; gbGo(g, ""); return true; }
-      if (g.step === "aeroway") { const inv = /invert|upside|capovolt|testa in gi/i.test(ql), std = /standard|normal|regular|classic|right way|usual|way up|classico|normale/i.test(ql) || unsure || /^no\b/i.test(ql);
-        if (!inv && !std) return miss(); g.aeroWay = inv ? "inverted" : "standard"; g.tries = 0;
+      if (g.step === "switchway") { const emi = /fukahori|\bemi\b|\bmame\b/i.test(ql), nas = !emi && /jaafar|\bnas\b|champion|campion|world|wbrc|2026/i.test(ql), kas = /kasuya|hybrid|ibrido|usual|standard|normal|classic|classico|solito/i.test(ql) || unsure || /^no\b/i.test(ql);
+        if (!emi && !nas && !kas) return miss(); g.switchWay = emi ? "fukahori" : nas ? "jaafar" : "kasuya"; g.tries = 0; gbGo(g, ""); return true; }
+      if (g.step === "aeroway") { const pop = /n[ée]mo|\bpop\b|world aeropress|champion|campion/i.test(ql), wen = !pop && /wendelboe|\btim\b|oslo/i.test(ql), inv = !pop && !wen && /invert|upside|capovolt|testa in gi/i.test(ql), std = /standard|normal|regular|classic|right way|usual|way up|classico|normale/i.test(ql) || unsure || /^no\b/i.test(ql);
+        if (!pop && !wen && !inv && !std) return miss(); g.aeroWay = pop ? "pop" : wen ? "wendelboe" : inv ? "inverted" : "standard"; g.tries = 0;
         gbGo(g, inv ? T("Inverted it is: nothing drips before you flip.", "Capovolto: non gocciola niente finché non giri.") : ""); return true; }
       if (g.step === "method") { const mm = gbMethodOf(ql, true);
         if (!mm && (/\?\s*$/.test(ql) || /differen|which|what|explain|mean|recommend|suggest|should|quale|cosa|spiega|consigli|meglio/i.test(ql))) { g.tries = 0;
