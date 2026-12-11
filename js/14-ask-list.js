@@ -197,6 +197,8 @@
   const SEASON_Q = /^(?:christmas|xmas|natale|natalizi[oe])$/i, SEASON_NAME = XMAS_RX;
   const DROP_Q = /^(?:rare today|raro di oggi|rare find|rarit[aà]|daily rare|raro del giorno|rare|rari|raro|reserve™?|riserva™?|assaggio™?|goccio'?s drop|drop|goccia|la goccia di goccio)$/i;   /* the daily pick, the rarest coffee on the list: Rare (Rari in Italian) since 04/12/2026, Reserve™ before; the old words still find it */
   let dropCache = null;
+  /* (11/12/2026) the day's rare pick is worked out while the page is idle, not on the first tap of the search bar (~40 ms) */
+  { const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 8000 }) : setTimeout(f, 200)); const warmDrop = () => { try { const H0 = document.documentElement; if (typeof shelf !== "undefined" && Array.isArray(shelf) && shelf.length > 1000 && typeof goccioDrop === "function" && !H0.classList.contains("gd-open") && !H0.classList.contains("brew-here")) { goccioDrop(); try { window.__fyInfo && window.__fyInfo(); } catch (e) {} } else setTimeout(() => idle(warmDrop), 2000); } catch (e) {} }; setTimeout(() => idle(warmDrop), 2200); }
   const goccioDrop = () => { const t = new Date(), day = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     if (dropCache && dropCache.day === day && dropCache.n === shelf.length) return dropCache;
     // always something out there (28/11/2026): the wildest of the last days, a rare variety, a strange process or a far-off origin, before a merely good one
@@ -560,6 +562,7 @@
           // is not "only in the roasters' names" when no roaster's name holds the rest; then the usual search reads it
           return shelf.some(f) ? f : null; })(); })();
     const list0 = list;
+    if (window.__onlyUrl && q && window.__onlyQ && q.trim().toLowerCase() === String(window.__onlyQ).trim().toLowerCase()) { const one = list.filter((r) => r.url === window.__onlyUrl); if (one.length) list = one; } else if (window.__onlyUrl && (!q || !window.__onlyQ || q.trim().toLowerCase() !== String(window.__onlyQ).trim().toLowerCase())) { window.__onlyUrl = null; window.__onlyQ = null; }   /* a coffee's own hint: that coffee alone, until the search changes */
     const drop = q && DROP_Q.test(q.trim()) ? goccioDrop() : null;
     if (q && DROP_Q.test(q.trim())) { list = drop ? [drop.r] : []; askWant = null; askRank = null; }
     else if (q && (SEASON_Q.test(q.trim()) || (window.__season && q.trim().toLowerCase() === String(window.__season.q).toLowerCase()))) { const S = window.__season, re = S && S.re ? S.re : SEASON_NAME;

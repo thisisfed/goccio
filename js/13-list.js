@@ -255,7 +255,10 @@
       localStorage.setItem(FYS_KEY, JSON.stringify(o)); fyHoldReset(); } catch (e) {} };
   function fyHoldReset() { try { if (typeof fyHold !== "undefined" && !shelfY) fyHold = null; } catch (e) {} }
   // how far For you is from starting: the weight of what it has (a save, a Buy or a started brew 1, a logged brew 1.5, an open a quarter), of 3
-  function fyProgress() { try { const byUrl = new Map(shelf.filter((r) => r.url).map((r) => [r.url, r])); return fyCollect(byUrl).size; } catch (e) { return 0; } }
+  let fyPMemo = null;
+  function fyProgress() { try { const ls = (k) => { try { return (localStorage.getItem(k) || "").length; } catch (e) { return 0; } }, key = [shelf.length, ls("v60.log"), ls("v60.picks"), ls("v60.peeked"), ls("v60.swiped"), ls("mine"), ls("v60.bags")].join("|");
+    if (fyPMemo && fyPMemo.k === key && performance.now() - fyPMemo.t < 30000) return fyPMemo.v;   /* kept as the profile is (above) */
+    const byUrl = new Map(shelf.filter((r) => r.url).map((r) => [r.url, r])); const v = fyCollect(byUrl).size; fyPMemo = { k: key, v, t: performance.now() }; return v; } catch (e) { return 0; } }
   function fyCollect(byUrl) {
     const seen = new Map();
     const at = (key, r) => { let o = seen.get(key); if (!o) { o = { r, saved: 0, brews: 0, good: 0, act: 0 }; seen.set(key, o); } return o; };
@@ -270,7 +273,14 @@
     return seen;
   }
   window.__fyInfo = () => { try { return { n: fyProgress(), ready: !!fyProfile() }; } catch (e) { return null; } };
-  function fyProfile() {
+  /* (11/12/2026) "the search bar as fast as possible": the taste profile was worked out three times on every tap of the search bar (~35 ms each).
+     It is kept for 30 s, or until the list or what you saved, brewed or opened changes */
+  let fyMemo = null;
+  function fyProfile() { const ls = (k) => { try { return (localStorage.getItem(k) || "").length; } catch (e) { return 0; } };
+    const key = [shelf.length, ls("v60.log"), ls("v60.picks"), ls("v60.peeked"), ls("v60.swiped"), ls("mine"), ls("v60.bags")].join("|");
+    if (fyMemo && fyMemo.k === key && performance.now() - fyMemo.t < 30000) return fyMemo.v;
+    const v = fyProfile0(); fyMemo = { k: key, v, t: performance.now() }; return v; }
+  function fyProfile0() {
     const byUrl = new Map(shelf.filter((r) => r.url).map((r) => [r.url, r]));
     const seen = fyCollect(byUrl);
     const nBags = [...seen.values()].filter((o) => o.saved).length;

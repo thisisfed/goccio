@@ -141,10 +141,12 @@
       if (sh.top > topH + 8 || sh.bottom < topH + 80 || (f0 && f0.getBoundingClientRect().top < bars - 4)) jumpTo($("shelves")); }, 350); });
   // (09/12/2026) type first: what a bag says ("Natural Ethiopia, light roast", "XYZ Roastery, Kenya, washed") goes straight to Goccio,
   // who starts the brew with it (window.__askGoccio, js/chat/10-small-talk-bar.js). An origin with a process or a roast, and nothing a shopper asks (a price, a taste, a place, new, a treat)
-  const bagLike = (t) => { try { const pc = parseCoffee(t), w = readAsk(t);
+  const bagLike = (t) => { try { if (!t || t.length < 8 || !/[ ,]/.test(t)) return false;   /* (11/12/2026) "the search bar opening as fast as possible": an empty or one-word box is never a bag, and reading it cost ~90 ms on the first tap */ const pc = parseCoffee(t), w = readAsk(t);
     return !!pc.origin && !!(pc.process || pc.roast) && !w.tastes.length && w.max == null && w.min == null && !w.dear && !w.cheap && !w.treat && !w.fresh
       && !(w.places && w.places.length) && !/[£€$]|\b(?:under|over|cheap|new|just in|roasted in|from a)\b/i.test(t); } catch (e) { return false; } };
   window.__bagLike = bagLike;
+  /* the first real read builds the roaster and city lists (~60 ms): done while the page is idle, not on the tap */
+  { const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 8000 }) : setTimeout(f, 200)); const warm = () => { try { const H = document.documentElement; if (typeof shelf !== "undefined" && Array.isArray(shelf) && shelf.length > 1000 && !H.classList.contains("gd-open") && !H.classList.contains("brew-here")) bagLike("Natural Ethiopia, light roast"); else setTimeout(() => idle(warm), 2000); } catch (e) {} }; setTimeout(() => idle(warm), 2000); }   /* only while nothing moves: never during a recipe's glide */
   $("askForm").addEventListener("submit", (e) => { e.preventDefault(); const t = $("askIn").value.trim(); if (!t) { $("askIn").focus(); return; }
     if (bagLike(t) && window.__askGoccio && !window.__hintGo && !window.__gdSearching) {   /* (11/12/2026) only what a person typed: Goccio's own search for a coffee named "Colombia natural" started a second brew under the first */ $("askIn").blur(); clearTimeout(askLive); $("askIn").value = ""; window.__askGoccio((LANG === "it" ? "Vorrei preparare " : "Let's brew ") + t); return; }
     if (shelfY && t === $("askIn").dataset.fy) { $("askIn").blur(); jumpTo($("shelves")); return; }
