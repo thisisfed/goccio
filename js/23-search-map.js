@@ -146,7 +146,7 @@
       && !(w.places && w.places.length) && !/[£€$]|\b(?:under|over|cheap|new|just in|roasted in|from a)\b/i.test(t); } catch (e) { return false; } };
   window.__bagLike = bagLike;
   $("askForm").addEventListener("submit", (e) => { e.preventDefault(); const t = $("askIn").value.trim(); if (!t) { $("askIn").focus(); return; }
-    if (bagLike(t) && window.__askGoccio && !window.__hintGo) { $("askIn").blur(); clearTimeout(askLive); $("askIn").value = ""; window.__askGoccio((LANG === "it" ? "Vorrei preparare " : "Let's brew ") + t); return; }
+    if (bagLike(t) && window.__askGoccio && !window.__hintGo && !window.__gdSearching) {   /* (11/12/2026) only what a person typed: Goccio's own search for a coffee named "Colombia natural" started a second brew under the first */ $("askIn").blur(); clearTimeout(askLive); $("askIn").value = ""; window.__askGoccio((LANG === "it" ? "Vorrei preparare " : "Let's brew ") + t); return; }
     if (shelfY && t === $("askIn").dataset.fy) { $("askIn").blur(); jumpTo($("shelves")); return; }
     // the list is filtered first, in place (no scroll fixes while it changes); then, with a phone keyboard open, wait for it to
     // fold away (the screen grows under it), and only then one glide straight to Coffees, landing right under the top bar

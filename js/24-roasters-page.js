@@ -276,61 +276,12 @@
       new MutationObserver(wrap).observe(n, { childList: true }); wrap(); } }
   { const v = $("listView"), H = document.documentElement;
     if (v) {
-      // the pages in the page (27/11/2026): roasters (#list, #remove), Privacy (#privacy) and Roasters A–Z (#roasters)
+      // the pages in the page (27/11/2026): roasters (#list, #remove), Privacy (#privacy)
       const VIEWS = [...document.querySelectorAll("main > .sec.lv")], ROUTES = { "#list": ["listView"], "#remove": ["listView", "lvRemove"], "#privacy": ["pvView"], "#about": ["abView"], "#bags": ["bags"], "#journal": ["journal"] };
       let yBack = 0;
-      const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-      // every roaster, A to Z, with its town and how many coffees: a tap opens its coffees in the page
-      const fillRo = () => { const ul = $("roAz"); if (!ul || typeof shelf === "undefined" || !shelf.length) return false; const by = new Map();
-        for (const r of shelf) { if (r.sponsored) continue; const o = by.get(r.roaster) || { n: 0, c: r.roaster_city || "", k: [r.roaster, r.roaster_city, r.roaster_country, r.roaster_nation].filter(Boolean).join(" ") }; o.n++; by.set(r.roaster, o); }
-        const names = [...by.keys()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })); let L = "", html = "";
-        for (const nm of names) { const o = by.get(nm), l0 = (nm.normalize("NFD").replace(/[^A-Za-z0-9]/g, "")[0] || "#").toUpperCase(), l = /[0-9]/.test(l0) ? "#" : l0;
-          if (l !== L) html += `${L ? "</ul></li>" : ""}<li class="ro-g" id="ro-${l === "#" ? "0" : l}"><span class="L" aria-hidden="true">${l}</span><ul>`;   /* (06/12/2026) each letter a card of its own: the letter on top, its roasters under it */   /* a new letter: its own rule and big letter, as the page's section titles */
-          html += `<li data-k="${esc(roFold(o.k))}"><a href="#roaster=${encodeURIComponent(nm)}" data-ro="${esc(nm)}"><span class="n">${esc(nm)}</span><span class="w">${o.c ? ", " + esc(o.c) : ""} (${o.n})</span></a></li>`; L = l; }   /* one roaster a line, big: the name in black, its town and how many coffees in grey */
-        const fv = ($("roF") || {}).value || "";
-        /* (08/12/2026) "A/Z roasters: would a search make sense?" "Yep": a box on top of the list that narrows it as you type, by name, town or
-           country, accents and & aside; the letters and the A to Z order stay, and clearing it brings the whole list back */
-        ul.innerHTML = `<li class="ro-f"><label class="ro-fl"><input id="roF" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="${LANG === "it" ? `Cerca tra ${names.length.toLocaleString("it-IT")} torrefazioni` : `Search ${names.length.toLocaleString("en-GB")} roasters`}" aria-label="${LANG === "it" ? "Cerca una torrefazione per nome, città o paese" : "Search the roasters by name, town or country"}"><svg class="ask-lens" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4l3.6 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></label><p class="ro-none" hidden>${LANG === "it" ? "Nessuna torrefazione con questo nome." : "No roaster by that name."}</p></li>` + html + (L ? "</ul></li>" : ""); ul.dataset.n = names.length;
-        const fi = $("roF"); fi.value = fv; fi.addEventListener("input", roFilter); if (fv) roFilter(); roRail(); roLetter();   /* the count in the pinned title, no lead under it */ return true; };
-      const roFold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
-      const roFilter = () => { const ul = $("roAz"), f = roFold(($("roF") || {}).value); if (!ul) return; let any = 0;
-        for (const g of ul.querySelectorAll(":scope > .ro-g")) { let k = 0; for (const li of g.querySelectorAll("li[data-k]")) { const on = !f || (" " + li.dataset.k).includes(" " + f); li.hidden = !on; k += on; } g.hidden = !k; any += k; }
-        const no = ul.querySelector(".ro-none"); if (no) no.hidden = !!any || !f; roRail(); };
-      /* (08/12/2026) "the only way to get to a letter is to scroll, which is insane": a tall pill down the right, under the round pill at the top
-         and as wide, with # and A to Z one under the other; a tap slides the page to that letter. A letter with no roaster is there, greyed */
-      const roRail = () => { const v = $("roView"); if (!v) return; let nav = $("roRail");
-        if (!nav) { nav = document.createElement("nav"); nav.id = "roRail"; nav.className = "ro-rail"; nav.setAttribute("aria-label", LANG === "it" ? "Vai alla lettera" : "Jump to a letter"); v.appendChild(nav);
-          /* the slide is drawn here, frame by frame, aimed at the letter as it is in each frame: it lands on it even if the list moves meanwhile */
-          let run = 0; const aim = (g) => g.getBoundingClientRect().top - (barB() + 8);
-          nav.addEventListener("click", (ev) => { const a = ev.target.closest("a[data-l]"); if (!a) return; ev.preventDefault(); const g = $("ro-" + a.dataset.l); if (!g) return;
-            /* (08/12/2026) "still a little bouncy, just use a scroll to": one plain scrollTo, straight onto the letter (its card 8 px under the
-               bar), as the big sites' A to Z lists do. Nothing is animated, so nothing can bounce or land short */
-            const d = aim(g); if (Math.abs(d) >= 1) scrollTo({ top: Math.max(0, Math.round(scrollY + d)), behavior: "instant" }); }); }
-        const have = new Set([...document.querySelectorAll("#roAz > .ro-g:not([hidden])")].map((g) => g.id.slice(3)));
-        nav.innerHTML = ["0", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((l) => have.has(l) ? `<a href="#ro-${l}" data-l="${l}">${l === "0" ? "#" : l}</a>` : `<span aria-hidden="true">${l === "0" ? "#" : l}</span>`).join("");
-        railTop(); [100, 400, 1200].forEach((ms) => setTimeout(railTop, ms)); };
-      /* (08/12/2026) "the gap between title and alphabet pill is wrong": it was measured once, while the bar was still settling (17 px on an
-         iPhone). Measured again as the page settles and scrolls: always 8 px under the bar */
-      /* (08/12/2026) "space at top is still not 8 px": it was measured from the top band (8 px under the bar already), so it came out 16, and
-         the first card sat 22 px down. Both are measured from the bar itself, the pill you see: the rail and the first letter's card start
-         8 px under it, and a letter jumped to lands there too */
-      const barB = () => { const f = $("askForm") || document.querySelector(".top"); return f ? f.getBoundingClientRect().bottom : 0; };
-      const railTop = () => { const nav = $("roRail"), ul = $("roAz"); if (!nav) return; const want = barB() + 8, v = Math.round(want) + "px"; if (nav.style.top !== v) nav.style.top = v;
-        if (ul && ul.offsetHeight) { const now = ul.getBoundingClientRect().top + scrollY, mt = parseFloat(ul.style.marginTop) || parseFloat(getComputedStyle(ul).marginTop) || 0, d = want - now;
-          if (Math.abs(d) > .5) ul.style.setProperty("margin-top", (mt + d) + "px", "important"); } };
-      // "#–Z, 826 roasters", then "A–Z, 826 roasters", "B–Z"… as each letter's section goes up past the pinned title (27/11/2026)
-      const roLetter = () => { const ul = $("roAz"), tt = $("roH"); if (!ul || !tt || !ul.dataset.n) return; const lim = (document.querySelector(".top") || tt).getBoundingClientRect().bottom + 1;
-        let L = "#"; for (const g of ul.querySelectorAll(":scope > .ro-g")) { if (g.getBoundingClientRect().top <= lim + 20) L = g.querySelector(".L").textContent; else break; }   /* (08/12/2026) the letter whose card has reached the top, as the rail marks it: a jump to M reads M–Z */   /* once the big letter has gone up under the title, not as it reaches it */
-        const t = `${L === "#" ? "A" : L}–Z, ${(+ul.dataset.n).toLocaleString("en-GB")} roasters`;   /* (05/12/2026) the numbers before A read "# / Z": it is A–Z until A goes up */ if (tt.textContent !== t) tt.textContent = t;
-        const rl = $("roRail"); if (rl) { let k = "0"; for (const g of ul.querySelectorAll(":scope > .ro-g")) { if (g.getBoundingClientRect().top <= lim + 20) k = g.id.slice(3); else break; }   /* the rail marks the letter whose card has reached the top */
-          rl.querySelectorAll("a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.l === k)); } };
-      addEventListener("scroll", () => { if (H.classList.contains("lv-page") && !$("roView").hidden) { roLetter(); railTop(); } }, { passive: true }); addEventListener("resize", () => railTop());
       const open = (id, at) => { if (!H.classList.contains("lv-page")) yBack = scrollY;
         VIEWS.forEach((x) => { const on = x.id === id; x.hidden = !on; x.classList.toggle("lv-on", on); }); H.classList.add("lv-page");
         requestAnimationFrame(() => window.__setTop && window.__setTop());
-        if (id === "roView") { let k = 0, n0 = -1; fillRo(); const t = setInterval(() => {   /* the list may still be coming in: fill again as it grows */
-            const n = typeof shelf !== "undefined" ? shelf.length : 0; if (n !== n0) { n0 = n; fillRo(); }
-            if (++k > 120 || !H.classList.contains("lv-page") || (typeof shelfPart !== "undefined" && !shelfPart && n && k > 4)) clearInterval(t); }, 500); }
         requestAnimationFrame(() => { const h = at && $(at); if (h) h.scrollIntoView({ block: "start" }); else scrollTo(0, 0); }); };
       const close = () => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); }); requestAnimationFrame(() => window.__setTop && window.__setTop());
         if (ROUTES[location.hash]) history.replaceState(null, "", location.pathname + location.search); requestAnimationFrame(() => scrollTo(0, yBack)); };
@@ -359,8 +310,6 @@
       { const bt = $("bagsTop"); if (bt) { bt.onclick = () => { if (window.__bagsChat) return window.__bagsChat(); if (location.hash === "#bags" && H.classList.contains("lv-page") && !$("bags").hidden) close(); else if (location.hash === "#bags") route(); else location.hash = "#bags"; };
           new MutationObserver(() => bt.classList.toggle("here", H.classList.contains("lv-page") && !$("bags").hidden)).observe(H, { attributes: true, attributeFilter: ["class"] }); } }
       addEventListener("hashchange", route); route();
-      $("roAz") && $("roAz").addEventListener("click", (e) => { const a = e.target.closest("a[data-ro]"); if (!a || !window.openRoaster) return; e.preventDefault();
-        H.classList.remove("lv-page"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); }); window.openRoaster(a.dataset.ro); });
       { const hm0 = $("lvHome"), fit = () => { if (!hm0) return; const m = document.createElement("span"), cs = getComputedStyle(hm0); m.textContent = hm0.textContent; m.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${cs.font};letter-spacing:${cs.letterSpacing}`; document.body.appendChild(m); hm0.style.setProperty("--hm-w", Math.ceil(m.getBoundingClientRect().width + 24) + "px"); m.remove(); }; fit(); if (document.fonts) document.fonts.ready.then(fit);
         let was = false; new MutationObserver(() => { const on = H.classList.contains("ro-page") || H.classList.contains("lv-page"); if (on === was) return; was = on; fit();
           const tb = $("toolsBtn"); if (tb && !matchMedia("(prefers-reduced-motion: reduce)").matches) { tb.classList.remove("spit", "gulp"); void tb.offsetWidth; tb.classList.add(on ? "spit" : "gulp"); setTimeout(() => tb.classList.remove("spit", "gulp"), 1100); } })
