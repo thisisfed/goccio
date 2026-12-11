@@ -302,7 +302,9 @@
             /* (30/11/2026) the page's own title rides next to the arrow (A / Z, 1,311 roasters as you scroll), no pinned title bar under the top */
             if (v && /^(roView|listView|pvView)$/.test(v.id)) { const h = v.querySelector(".lv-title"); if (h && h.textContent.trim()) w = h.textContent.trim(); }
             if (!w && H.classList.contains("ro-page")) { const m = /^#roaster=(.+)$/.exec(location.hash); if (m) try { w = decodeURIComponent(m[1]); } catch (e) {} }
-            const want = w ? `Goccio<span class="lv-crumb">&nbsp;→ ${esc1(w)}</span>` : "Goccio"; if (mk.innerHTML !== want) mk.innerHTML = want; };
+            /* (11/12/2026) "uniform to new design": as on the coffee, roaster and method pages, the pill is a lens and where you are */
+            const LENS = '<svg class="lv-lens" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4l3.6 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+            const want = LENS + `<span class="lv-crumb">${esc1(w || "Goccio")}</span>`; if (mk.innerHTML !== want) mk.innerHTML = want; };
           new MutationObserver(crumb).observe(H, { attributes: true, attributeFilter: ["class"] }); addEventListener("hashchange", crumb);
           document.querySelectorAll(".lv-title").forEach((h) => new MutationObserver(crumb).observe(h, { childList: true, characterData: true, subtree: true })); crumb(); } }
       { const jt = $("journalTop"); if (jt) { jt.onclick = () => { if (location.hash === "#journal" && H.classList.contains("lv-page") && !$("journal").hidden) close(); else if (location.hash === "#journal") { route(); requestAnimationFrame(() => scrollTo(0, 0)); } else {   /* (01/12/2026) the address could say #journal with the page shut (after a brew in the chat): open it, don't "close" it */ location.hash = "#journal"; requestAnimationFrame(() => scrollTo(0, 0)); } };
