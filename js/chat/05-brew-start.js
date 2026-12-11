@@ -314,7 +314,11 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
           say((al ? T("An Alessi brews just like a Bialetti, so the same recipe works. ", "Un'Alessi funziona come una Bialetti, quindi vale la stessa ricetta. ") : T(`${RECIPE_BREWERS[g.brewer].name}, noted. `, `${RECIPE_BREWERS[g.brewer].name}, segnato. `)) + T("And which coffee is going in? Its name, what the bag says, or say 'pick one'.", "E che caffè ci metti? Il nome, cosa dice il sacchetto, o di' 'scegli tu'."), null, smile); return true; } }
         const p = parseCoffee(q);
         if (p.origin || p.process || p.roast || p.roaster || ro || (g.tries >= 1 && !isQ && q.split(/\s+/).length >= 2)) { g.text = q; g.tries = 0; gbGo(g, gv("aGot", [T("Got it.", "Capito."), T("Okay, got that.", "Ok, segnato."), T("Right.", "Bene."), T("Noted.", "Segnato.")])); return true; }
-        if (isQ) { gbs = null; return false; } g.tries++; say(T("I can't find that one on Goccio. Tell me what the bag says, like 'XYZ Roastery, Ethiopia, washed, light roast'.", "Non lo trovo su Goccio. Dimmi cosa dice il sacchetto, tipo 'XYZ Roastery, Etiopia, lavato, tostatura chiara'."), null, hmm); return true; }
+        if (isQ) { gbs = null; return false; } g.tries++;
+        /* (11/12/2026) random walks: a second thing he can't find ("42", then "日本語のコーヒー") got the same line again, word for word. The second
+           time he says so another way and gives the way out */
+        say(g.tries % 2 === 0 ? T("Still not one I know. The country is enough to start (\"Kenya\"), or say 'pick one' and I'll choose.", "Neanche questo lo conosco. Mi basta il paese per partire (\"Kenya\"), oppure di' 'scegli tu' e ci penso io.")
+          : T("I can't find that one on Goccio. Tell me what the bag says, like 'XYZ Roastery, Ethiopia, washed, light roast'.", "Non lo trovo su Goccio. Dimmi cosa dice il sacchetto, tipo 'XYZ Roastery, Etiopia, lavato, tostatura chiara'."), null, hmm); return true; }
       if ((g.step === "brewer" || g.step === "mill") && g.opts && !g.yn && /^(no|nope|nah|none of (these|them))[ .!]*$/i.test(ql)) return miss();
       if ((g.step === "brewer" || g.step === "mill") && (!g.opts || g.yn) && /^(no|nope|nah|not this time|different|another|other|something else|a different one|altro|un altro)\b/i.test(ql)) { if (g.step === "brewer") g.noMem = true; else g.noMill = true; g.tries = 0; gbGo(g, T("Okay.", "Ok.")); return true; }
       if (g.step === "brewer") { const k = gbBrewer(q) || (yes && gbMemBrewer());
