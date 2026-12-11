@@ -195,7 +195,18 @@
       window.__newChat = (quiet) => { sayGen++; finishTyping(); msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; pendingYes = null; ctx = null; replyTo = null; lastMine = null; gbs = null; whichCo = null; try { gbStop(); } catch (e) {} if (!quiet) hello(); };
       h.querySelector(".gh-bags").addEventListener("click", () => bagList());
       /* the old 70 px swipe that shut the chat at once is gone: the pull above follows the finger (02/12/2026) */ };
-    openTalk = (top, brewOnly) => { if (talking) { place(top || isFull()); return; } if (isFull() && !window.__brewHereEl) { top = true; fullHead(); pin(true); document.documentElement.classList.add("gd-full"); } openY = null; setTimeout(() => { openY = scrollY; }, 800); place(top); gdWords(); talking = true; dim(true, top); talkEl.hidden = false; el.setAttribute("aria-expanded", "true"); fullFit(); if (window.gdFitWatch) window.gdFitWatch(1000); toBottom();
+    /* (11/12/2026) "chat x is moving at open, keep in position. Chat perfectly aligned to top bar too": the X takes the G pill's exact place from
+       the first frame (inline, so no later rule moves it), and the first bubble's top lines up with the search pill's */
+    const pinX = () => { const g = $("askGoccio"), q = $("askIn"); if (!g) return; const gr = g.getBoundingClientRect(); if (!gr.width) return;
+      const qr = q && q.getBoundingClientRect(), T0 = { l: gr.left, t: gr.top, w: gr.width, q: qr && qr.height ? qr.top : gr.top };
+      let n = 0; const go = () => { const x = $("gdX"); if (!talking || !document.documentElement.classList.contains("gd-full")) return; if (x) { const cs = getComputedStyle(x), r = x.getBoundingClientRect(), cl = r.left - (parseFloat(cs.left) || 0), ct = r.top - (parseFloat(cs.top) || 0);
+          if (Math.abs(r.left - T0.l) > 0.5 || Math.abs(r.top - T0.t) > 0.5) { x.style.setProperty("left", (T0.l - cl) + "px", "important"); x.style.setProperty("top", (T0.t - ct) + "px", "important"); x.style.setProperty("right", "auto", "important"); }
+          x.style.setProperty("width", T0.w + "px", "important"); x.style.setProperty("height", T0.w + "px", "important"); }
+        const m = sayEl.firstElementChild; if (m && m.classList.contains("gd-m") && !m.classList.contains("has-tb") && !m.getAnimations().length) { const d = m.getBoundingClientRect().top - T0.q; if (Math.abs(d) > 0.5) { const pt = parseFloat(getComputedStyle(sayEl).paddingTop) || 0; sayEl.style.setProperty("padding-top", Math.max(0, pt - d) + "px", "important"); } }
+        if (++n < 90) requestAnimationFrame(go); };
+      Promise.resolve().then(go); };
+    window.addEventListener("resize", () => { if (talking) { ["left", "top", "right", "width", "height"].forEach((k) => { const x = $("gdX"); if (x) x.style.removeProperty(k); }); sayEl.style.removeProperty("padding-top"); pinX(); } });
+    openTalk = (top, brewOnly) => { try { if (!talking) pinX(); } catch (e) {} if (talking) { place(top || isFull()); return; } if (isFull() && !window.__brewHereEl) { top = true; fullHead(); pin(true); document.documentElement.classList.add("gd-full"); } openY = null; setTimeout(() => { openY = scrollY; }, 800); place(top); gdWords(); talking = true; dim(true, top); talkEl.hidden = false; el.setAttribute("aria-expanded", "true"); fullFit(); if (window.gdFitWatch) window.gdFitWatch(1000); toBottom();
       /* (05/12/2026) "Error": a brew still on the sheet, reopened (from the top bar, after closing it) got the hello and its name question under
          it, with the grams' pills: the brew is what's open, so nothing is said and no stray pills */
       if (sayEl.querySelector(".gd-brew")) { try { chipsEl.textContent = ""; nextPills = null; } catch (e) {} return; }
