@@ -9,7 +9,11 @@
     { const go = () => { const b = $("gdGo"); if (b) b.classList.toggle("ready", !!inEl.value.trim()); }; inEl.addEventListener("input", go); new MutationObserver(go).observe(inEl, { attributes: true }); setInterval(go, 700); }   // the arrow turns orange with something to send
     let typeT = 0, bobT = 0;
     const coffees = () => (typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : []);
-    const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
+    /* (11/12/2026) one of a few ways to say a thing, never the one said last time: two odd messages running got "Not sure what you mean
+       there…" twice, word for word (a random walk; 46 replies are picked this way) */
+    const pickLast = new Map();
+    const pick = (xs) => { if (xs.length < 2) return xs[0]; const k = xs.length + String(xs[0]).slice(0, 60); let i = Math.floor(Math.random() * xs.length);
+      if (i === pickLast.get(k)) i = (i + 1 + Math.floor(Math.random() * (xs.length - 1))) % xs.length; pickLast.set(k, i); return xs[i]; };
     const andList = (xs) => xs.length > 1 ? xs.slice(0, -1).join(", ") + T(" and ", " e ") + xs[xs.length - 1] : xs[0] || "";
     const NOT_TASTE = /^(for|from|get|variety|varietal|region|altitude|process|origin|producers?|ideal|decaf\w*)\b|^(light(ly)?|lighter|medium|dark|darker)[- ](espresso|filter|omni|roast(ed)?)\b|(^|\s)(washed|anaerobic)$|^(washed|natural|anaerobic)(\s+\w{1,3})?$|\bon (filter|espresso)$|\broasters$|\broastery$|\bproducers?\b/i;
     const notesOf = (r) => (Array.isArray(r.notes) ? r.notes : []).filter((n) => !NOT_TASTE.test(String(n).trim())).map((n) => String(window.__itNote ? window.__itNote(String(n)) : n).toLowerCase());
