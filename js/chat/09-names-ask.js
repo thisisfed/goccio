@@ -283,7 +283,23 @@
           if (!pb) return; if (on) { pb.dataset.was = pb.textContent; pb.textContent = T("Close", "Chiudi"); pb.classList.add("gb-why-x"); }   /* (07/12/2026) "X always inside a single pill or write Close instead": the pill is half the row wide, so it says Close */
           else { if (pb.dataset.was) pb.textContent = pb.dataset.was; pb.classList.remove("gb-why-x"); } };
         if (card) { const had = card.querySelector(".gb-why"); if (had) { had.remove(); card.classList.remove("gb-why-on"); whyPill(false); return; }
-          const box = document.createElement("div"); box.className = "gb-why"; W.forEach((w) => { const pEl = document.createElement("p"); pEl.textContent = w; box.appendChild(pEl); });
+          /* (11/12/2026) "rewrite this why this recipe so that it looks more ordered and easier to read ... font all same size ... the same spaces and
+             colours as the shorter instructions ... no rules": one row per part, its name on the left (Method, Grind, Water, Pours, Expect), the
+             value first and the reason after it; a line with no name of its own joins the row above */
+          const box = document.createElement("div"); box.className = "gb-why gb-why-rows"; const rows = [];
+          const LB = [[/^(Grind|Macinatura):\s*/i, T("Grind", "Macina")], [/^(Water at|Acqua a)\s*/i, T("Water", "Acqua")], [/^(What to expect|Cosa aspettarti):\s*/i, T("Expect", "Gusto")], [/^(Iced|Sul ghiaccio)\b,?\s*/i, T("Iced", "Ghiaccio")], [/^(?=\S+ (pours|versate)\b)/i, T("Pours", "Versate")]];
+          const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+          W.forEach((w, i) => { let lab = "", rest = String(w).trim(); for (const [re, l] of LB) if (re.test(rest)) { lab = l; rest = rest.replace(re, ""); break; }
+            if (!lab && i === 0) lab = T("Method", "Metodo");
+            if (!lab && rows.length) { rows[rows.length - 1].n.push(rest); return; }
+            const cut = rest.search(/[.!?](\s|$)/), v = cut > 0 ? rest.slice(0, cut) : rest.replace(/[.!?]$/, ""), more = cut > 0 ? rest.slice(cut + 1).trim() : "";
+            const ns = more ? more.split(/(?<=[.!?])\s+(?=(?:If it tastes|Se sa)\b)/) : [];
+            let vv = v; if (lab === T("Pours", "Versate")) vv = vv.replace(/\s+(pours|versate)\b,?/i, ",").replace(/,\s*$/, "");
+            const bm = /,\s*(with an? [a-z ]+ body|con un corpo [a-z ]+)$/i.exec(vv); if (bm) { vv = vv.slice(0, bm.index); ns.unshift(cap(bm[1].replace(/^with an? |^con un /i, (x) => /^con/i.test(x) ? "corpo " : "a ").replace(/^corpo corpo/, "corpo")) + "."); }
+            rows.push({ k: lab || "", v: cap(vv), n: ns }); });
+          rows.forEach((r) => { const k = document.createElement("span"); k.className = "gw-k"; k.textContent = r.k; const d = document.createElement("span"); d.className = "gw-d";
+            const v = document.createElement("span"); v.className = "gw-v"; v.textContent = r.v; d.appendChild(v); r.n.filter(Boolean).forEach((t) => { const n = document.createElement("span"); n.className = "gw-n"; n.textContent = t; d.appendChild(n); });
+            box.appendChild(k); box.appendChild(d); });
           const tipAt = card.querySelector(".gb-prep > .gp-tip") || card.querySelector(".gb-prep > .gp-setup"), at = card.querySelector(".gb-prep") || card.querySelector(".gb-kit");
           if (tipAt) tipAt.before(box); else if (at) at.after(box); else card.prepend(box); card.classList.add("gb-why-on"); whyPill(true); return; }
         say(parts.join(GAP), null, curious); return;   /* asked in words: one message, not two */   /* (05/12/2026) no Change something pill: the set-up pills do it */ } }   /* (04/12/2026) told before the card: I'm ready and Change something come back */
