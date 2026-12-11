@@ -526,7 +526,10 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     if (b.dataset.brew) { const url = b.dataset.brew, t0 = Date.now(); const tryOpen = () => { const sh = typeof shelf !== "undefined" ? shelf : [], bt = [...document.querySelectorAll("#shelf > .item .r > .btn[data-i]")].find((x) => sh[+x.dataset.i] && sh[+x.dataset.i].url === url);
         if (bt) { bt.click(); return; } if (Date.now() - t0 < 5000) setTimeout(tryOpen, 150); }; setTimeout(tryOpen, 200); } };
   inp.addEventListener("input", draw); inp.addEventListener("focus", draw); inp.addEventListener("focus", () => { setTimeout(fitH, 180); setTimeout(fitH, 420); });   /* (07/12/2026) the hints sized again once the bar has moved to the top */
-  inp.addEventListener("blur", () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; el.hidden = true; }, 150));
+  /* (11/12/2026) "a little delay in the hints disappearing, make them go faster": they went 150 ms after the box let go, so a click on a hint
+     could land first. A press on a hint (mouse, pen or touch) is noted as it starts, so the hints can go on the very next frame */
+  el.addEventListener("pointerdown", () => { window.__hintPress = Date.now(); }, true);
+  inp.addEventListener("blur", () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; el.hidden = true; }, 0));
   el.addEventListener("pointerdown", (e) => e.preventDefault());
   el.addEventListener("click", (e) => { const fx = e.target.closest("[data-forget]");
     if (fx) { e.preventDefault(); e.stopPropagation(); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify(rc.filter((t) => t !== fx.dataset.forget))); } catch (err) {} draw(); inp.focus();
@@ -574,7 +577,10 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     el.hidden = false; };
   const go = (b) => { inp.value = b.dataset.q; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; const g = document.getElementById("gdGo"); if (g) g.click(); };
   inp.addEventListener("input", draw);
-  inp.addEventListener("blur", () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; el.hidden = true; }, 150));
+  /* (11/12/2026) "a little delay in the hints disappearing, make them go faster": they went 150 ms after the box let go, so a click on a hint
+     could land first. A press on a hint (mouse, pen or touch) is noted as it starts, so the hints can go on the very next frame */
+  el.addEventListener("pointerdown", () => { window.__hintPress = Date.now(); }, true);
+  inp.addEventListener("blur", () => setTimeout(() => { if (Date.now() - (window.__hintPress || 0) < 700) return; el.hidden = true; }, 0));
   el.addEventListener("pointerdown", (e) => e.preventDefault());
   el.addEventListener("click", (e) => { const b = e.target.closest(".ah"); if (b) go(b); });
   inp.addEventListener("keydown", (e) => { if (el.hidden) return; const bs = [...el.querySelectorAll(".ah")];
