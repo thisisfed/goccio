@@ -1,0 +1,62 @@
+name: Photo facts
+
+# (11/12/2026) The process and variety a coffee's photos print (Ransom, Kihei), read for free by the site's own reader in headless
+# Chrome (scripts/photo_facts.py): no photo kept, nothing sent to Claude. After the daily scan, and by hand. The log shows counts only.
+on:
+  workflow_run:
+    workflows: ["Daily roaster scan"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "How many coffees to read this time"
+        required: false
+        default: "300"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photo-facts
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Read
+        env:
+          PF_MAX: ${{ github.event.inputs.max || '300' }}
+          PF_MINUTES: "90"
+          PF_OUT: /tmp/photo_facts.json
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null
+          python3 scripts/photo_facts.py data/releases.json 2>/dev/null | tail -1 | tee /tmp/pf.txt
+      - name: Save
+        if: always()
+        run: |
+          [ -f /tmp/photo_facts.json ] || exit 0
+          cp scripts/*.py scripts/*.json /tmp/ 2>/dev/null || true
+          git config user.name "v60-scan-bot"
+          git config user.email "v60-scan-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5 6; do
+            git fetch -q origin main && git checkout -q -- data/releases.json && git reset -q --hard origin/main
+            python3 /tmp/photo_facts.py data/releases.json --apply /tmp/photo_facts.json
+            git add data/releases.json
+            git diff --cached --quiet && exit 0
+            git commit -qm "Photo facts: $(cat /tmp/pf.txt 2>/dev/null || echo some coffees)"
+            git push -q && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
