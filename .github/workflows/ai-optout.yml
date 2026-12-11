@@ -1,0 +1,28 @@
+name: No-AI shops
+
+# (11/12/2026) How many listed roasters say no to AI (robots.txt, Content-Signal, noai, tdm-reservation), read politely. Counts only:
+# the daily scan drops them and names them in its own report. By hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Count
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          python3 scripts/ai_optout.py 2>/dev/null | tail -1
