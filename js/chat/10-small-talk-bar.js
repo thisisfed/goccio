@@ -144,7 +144,7 @@
     ["focusin", "focusout"].forEach((t) => talkEl.addEventListener(t, kb)); if (window.visualViewport) visualViewport.addEventListener("resize", kb);
     addEventListener("scroll", () => { if (!talking || openY === null) return;
       if (talkEl.contains(document.activeElement) || performance.now() - kbT < 1200) { openY = scrollY; return; }
-      if (Math.abs(scrollY - openY) > 140 && !window.__brewHereEl) closeTalk(); }, { passive: true });   /* a brew in a coffee's card stays open while the page scrolls */   // scroll away from an open chat: it closes and the page clears
+      if (Math.abs(scrollY - openY) > 140 && !window.__brewHereEl && !document.documentElement.classList.contains("mini-home")) closeTalk(); }, { passive: true });   /* (11/12/2026) "click Recipe and the recipe sometimes vanishes": on the home page a recipe opened from a card no longer closes when the page moves under it (a trackpad's glide did it); the X and a tap outside close it */   /* a brew in a coffee's card stays open while the page scrolls */   // scroll away from an open chat: it closes and the page clears
     // phones: the chat is a full-screen sheet, like a messaging app: Goccio as the contact at the top, the box on the keyboard. Nothing behind it
     // can scroll or be tapped, so it never closes by accident; the X, Escape or a swipe down on its top closes it
     const fullMQ = matchMedia("(max-width: 640px)"), isFull = () => fullMQ.matches;

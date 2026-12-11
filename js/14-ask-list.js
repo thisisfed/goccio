@@ -562,7 +562,8 @@
     const list0 = list;
     const drop = q && DROP_Q.test(q.trim()) ? goccioDrop() : null;
     if (q && DROP_Q.test(q.trim())) { list = drop ? [drop.r] : []; askWant = null; askRank = null; }
-    else if (q && SEASON_Q.test(q.trim())) { list = list.filter((r) => SEASON_NAME.test(r.name || "")); askWant = null; askRank = null; }   /* (04/12/2026) the Christmas tab: by the coffee's name only (a "Christmas cake" tasting note is not a Christmas coffee) */
+    else if (q && (SEASON_Q.test(q.trim()) || (window.__season && q.trim().toLowerCase() === String(window.__season.q).toLowerCase()))) { const S = window.__season, re = S && S.re ? S.re : SEASON_NAME;
+      list = list.filter((r) => re.test(r.name || "") && !(S && S.not && S.not.test(r.name || ""))); if (/[?&]where=uk\b/.test(location.search)) list = list.filter((r) => (r.roaster_country || "GB") === "GB"); askWant = null; askRank = null; }   /* (11/12/2026) the season's cover's See them: the same words the cover counts, and "from roasters in the UK" only the UK's */   /* (04/12/2026) the Christmas tab: by the coffee's name only (a "Christmas cake" tasting note is not a Christmas coffee) */
     else if (scoped) { list = list.filter(scoped); askWant = null; askRank = null; }
     else if (q && isAsk(q)) { askWant = readAsk(q); const sc = askScore(askWant), rank = new Map();
       list.forEach((r) => { const v = sc(r); if (v > 0) rank.set(r, v); });
