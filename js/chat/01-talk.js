@@ -80,8 +80,12 @@
       "👍": "+1", "👎": "−1", "😂": "ha", "🤣": "ha", "😄": "ha", "🤔": "?", "❓": "?",
       "🔥": "!", "🎉": "!", "🥳": "!", "🤩": "!", "👏": "!", "💯": "!", "🤯": "!", "😱": "!", "😮": "!", "🫪": "!", "😳": "!", "👀": "!", "🫣": "!", "💸": "!", "‼️": "!", "🎂": "!", "🤑": "!",
       "🥲": "…", "😬": "…", "😢": "…", "🫠": "…", "💔": "…", "😴": "…", "🌙": "…" };
-    const tbSym = (e) => TB[e] || "✓";
-    const TAPS7 = ["❤️", "👍", "👎", "😂", "🤯", "🤔", "👌"];
+    /* (11/12/2026) "Add those plus emojis made with letters": seven more marks and the faces made of letters; each one reads as the feeling
+       of the emoji it stands for, so Goccio answers it the same way */
+    const MARKS = ["★", "yum", "wow", "ooh", "…", "zz", "!!", ":)", ":D", ";)", ":(", ":P", "<3", "^^", "o_O"];
+    const MARK_AS = { "★": "💯", yum: "🤤", wow: "😮", ooh: "🤔", "…": "🥲", zz: "😴", "!!": "🎉", ":)": "😊", ":D": "😂", ";)": "😊", ":(": "🥲", ":P": "😂", "<3": "❤️", "^^": "😊", o_O: "😱" };
+    const tbSym = (e) => TB[e] || (MARKS.includes(e) ? e : "✓");
+    const TAPS7 = ["❤️", "👍", "👎", "😂", "🤯", "🤔", "👌", ...MARKS];
     const bubble = (who, text, rx) => { const m = document.createElement("span"); m.className = "gd-m " + (who === "me" ? "gd-me" : "gd-it"); m.textContent = text;
       if (rx) { const t = document.createElement("span"); t.className = "gd-tb"; t.textContent = tbSym(rx); m.appendChild(t); m.classList.add("has-tb"); }
       sayEl.appendChild(m); while (sayEl.children.length > MAX_MSG) sayEl.firstChild.remove(); if (who === "me") toBottom(); return m; };
@@ -142,8 +146,8 @@
     const askedFor = (m) => { const i = msgs.indexOf(m && m._rec); for (let k = (i < 0 ? msgs.length : i) - 1; k >= 0; k--) if (msgs[k].w === "me") return msgs[k].t; return ""; };
     // nine fit a phone's row; more wait to the right, a swipe away (28/11/2026: 😱 🤯 🫪 asked for, and a few more a coffee chat calls for)
     const TAPS = ["❤️", "👍", "👎", "😂", "🔥", "☕", "🙏", "🤤", "😍", "😱", "🤯", "🫪", "🤔", "😮", "👏", "🎉", "😴", "🥲", "💯"];   // nine fit a phone's row (26/11/2026: 🔥 ☕ 🙏 added; 🤤 😍 in place of ‼️ ❓)
-    const feel = (e) => { const docked = document.documentElement.classList.contains("gd-docked");
-      if (!docked && D && !still()) { D.free(); (e === "❤️" ? D.happy : e === "👍" ? D.happy : e === "😂" ? D.happy : e === "‼️" ? D.surprised : e === "❓" ? D.hmm : D.no)(); }
+    const feel = (e) => { e = MARK_AS[e] || e; const docked = document.documentElement.classList.contains("gd-docked");
+      if (!docked && D && !still()) { D.free(); (["❤️", "👍", "😂", "😊", "💯", "🤤", "🎉", "👌"].includes(e) ? D.happy : ["‼️", "😮", "😱", "🤯"].includes(e) ? D.surprised : ["❓", "🤔"].includes(e) ? D.hmm : D.no)(); }
       if (e === "👎" && Math.random() < 0.7) setTimeout(() => sayNow(pick([T("Oops, sorry! Try asking me another way?", "Ops, scusa! Prova a chiedermelo in un altro modo?"), T("Fair. I'm still learning, one drop at a time.", "Giusto. Sto ancora imparando, una goccia alla volta.")]), null, null), 700);
       else if (e === "❓" && Math.random() < 0.6) setTimeout(() => sayNow(pick([T("Too much? Ask me again in fewer words and I'll keep it simple.", "Troppo? Richiedimelo in poche parole e te lo spiego semplice."), T("Hmm, which bit? Ask me about any part of it.", "Mmm, quale parte? Chiedimi di qualsiasi pezzo.")]), null, null), 700);
       else if (e === "❤️" && Math.random() < 0.35) setTimeout(() => sayNow(pick([T("Aww. ☺️", "Ooh. ☺️"), T("Right back at you!", "Anche io!")]), null, null), 700);
