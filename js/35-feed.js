@@ -36,14 +36,14 @@
     const fd = document.createElement("section"); fd.id = "feed"; fd.className = "fd"; fd.setAttribute("aria-label", T("Today on Goccio", "Oggi su Goccio"));
     const METHODS = [["hoffmann-v60", "James Hoffmann", "V60"], ["kasuya-4-6", "Tetsu Kasuya 4:6", "V60"], ["hedrick-v60", "Lance Hedrick", "V60"], ["onyx-v60", "Onyx Coffee Lab", "V60"],
       ["tim-wendelboe-aeropress", "Tim Wendelboe", "AeroPress"], ["emi-fukahori-hario-switch", "Emi Fukahori", "Hario Switch"], ["martin-wolfl-2024-world-brewers-cup", "Martin Wölfl", "Orea V4"]];
-    fd.innerHTML = `<div class="fd-main"><h2 class="fd-h"><span>${T("New today", "Nuovi oggi")}</span></h2><div class="fd-cards" id="fdCards"></div></div>
+    fd.innerHTML = `<div class="fd-main" data-w="new"><h2 class="fd-h"><span>${T("New today", "Nuovi oggi")}</span></h2><div class="fd-cards" id="fdCards"></div></div>
       <aside class="fd-side">
-        <section class="fd-sec" aria-label="${T("Example recipe", "Ricetta di esempio")}">
+        <section class="fd-sec" data-w="ex" aria-label="${T("Example recipe", "Ricetta di esempio")}">
         <div class="fd-box fd-ex" id="fdEx"></div>
         <div class="fd-slide-w"><button type="button" class="fd-slide" id="fdSlide"><span class="fd-sl-t">${T("Slide to brew", "Scorri per iniziare")}</span></button></div></section>
-        <section class="fd-sec" aria-label="${T("Brew by method", "Prepara con un metodo")}">
+        <section class="fd-sec" data-w="meth" aria-label="${T("Brew by method", "Prepara con un metodo")}">
         <div class="fd-box fd-meth"><span class="fd-lbl">${T("Brew by method", "Prepara con un metodo")}</span>${METHODS.map(([s, n, b]) => `<a href="/method/${s}/"><span>${esc(n)}</span><span class="fd-mu">${esc(b)}</span></a>`).join("")}<a href="/method/"><span>${T("All methods", "Tutti i metodi")}</span><span class="fd-mu">›</span></a></div></section>
-        <section class="fd-sec" aria-label="${T("New coffee alerts", "Avvisi caffè")}">
+        <section class="fd-sec" data-w="al" aria-label="${T("New coffee alerts", "Avvisi caffè")}">
         <div class="fd-box fd-al"><span class="fd-lbl">${T("New coffee alerts", "Avvisi caffè")}</span><p class="fd-mu">${T("An email when a coffee you'd like is listed.", "Un'email quando arriva un caffè che ti piacerebbe.")}</p><button type="button" class="fd-join" id="fdJoin">${T("Join the waitlist", "Entra in lista")}</button></div></section>
       </aside>`;
     hs.after(fd);
@@ -104,4 +104,61 @@
         el.addEventListener("click", (e) => { if (e.target.closest("a")) return; open(); }); el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }); });
       return true; };
     const fillWait = (n) => { if (!fill() && n < 200) setTimeout(() => fillWait(n + 1), 150); }; fillWait(0);
+  
+    /* (11/12/2026) "Rare today, New roasters this week, For you when available, Christmas coffees that disappear on the 26th", and "can people
+       decide which widgets to keep?": four more boxes of rows, and Edit home under the feed, where each box is switched on or off. What is
+       switched off is kept on this phone only (goccio.home) */
+    { const side = fd.querySelector(".fd-side"), today = new Date(), xmasOn = (today.getMonth() === 10) || (today.getMonth() === 11 && today.getDate() <= 25);   // from 01/11, gone on 26/12
+      const ymd = (k) => { const t = new Date(); t.setDate(t.getDate() - k); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+      const W = [["fy", T("For you", "Per te")], ["xmas", T("Christmas coffees", "Caffè di Natale")], ["rare", T("Rare today", "Rari oggi")], ["ro", T("New roasters this week", "Nuove torrefazioni della settimana")]];
+      W.slice().reverse().forEach(([id, nm]) => { const sec = document.createElement("section"); sec.className = "fd-sec"; sec.dataset.w = id; sec.setAttribute("aria-label", nm); sec.hidden = true;
+        sec.innerHTML = `<div class="fd-box fd-meth fd-list"><span class="fd-lbl">${esc(nm)}</span><div class="fd-li"></div></div>`; side.prepend(sec); });
+      const NAMES = { new: T("New today", "Nuovi oggi"), fy: W[0][1], xmas: W[1][1], rare: W[2][1], ro: W[3][1], ex: T("Example recipe", "Ricetta di esempio"), meth: T("Brew by method", "Prepara con un metodo"), al: T("New coffee alerts", "Avvisi caffè") };
+      const off = () => { try { return new Set(JSON.parse(localStorage.getItem("goccio.home") || "{}").off || []); } catch (e) { return new Set(); } };
+      const has = {};   // which boxes have something to show today
+      const show = () => { const o = off(); fd.querySelectorAll("[data-w]").forEach((el) => { const w = el.dataset.w; el.hidden = o.has(w) || has[w] === false; }); };
+      const row = (l1, l2, right) => `<span class="fd-rl"><span>${esc(l1)}</span>${l2 ? ` <span class="fd-mu">${esc(l2)}</span>` : ""}</span><span class="fd-mu">${esc(right)}</span>`;
+      const day = (r) => { try { return String(shelfDate(r) || "").slice(0, 10); } catch (e) { return String(r.found || ""); } };
+      const gbp = (r) => /^£/.test(String(r.price || "")) && r.url && !/espresso/i.test(String(r.roast_for || ""));
+      const newest = (xs, n) => { const seen = new Set(), out = []; for (const r of xs.slice().sort((a, b) => day(b).localeCompare(day(a)))) { if (seen.has(r.roaster)) continue; seen.add(r.roaster); out.push(r); if (out.length === n) break; } return out; };
+      const coffees = (id, list, why, more) => { const sec = fd.querySelector(`[data-w="${id}"]`), li = sec.querySelector(".fd-li"); has[id] = list.length > 0; if (!list.length) return;
+        li.innerHTML = list.map((r) => `<button type="button" class="fd-r">${row(r.roaster, r._nm || r.name, why(r))}</button>`).join("") + (more || "");
+        [...li.querySelectorAll("button.fd-r")].forEach((b, i) => b.addEventListener("click", () => { if (window.__brewChat) window.__brewChat(list[i]); })); };
+      const build = () => { if (typeof shelf === "undefined" || !Array.isArray(shelf) || !shelf.length) return false;
+        const o1 = (r) => String(r.origin || "").split(" / ")[0], N = shelf.length, oc = new Map(); shelf.forEach((r) => oc.set(o1(r), (oc.get(o1(r)) || 0) + 1));
+        /* Rare today: a variety few farms grow, or an origin with few coffees on Goccio (under 0.35% of the list), the newest of each roaster */
+        const RV = [["Eugenioides", /eugenioides/i], ["Sudan Rume", /sudan ?rume|rume sudan/i], ["Laurina", /laurina|bourbon pointu/i], ["Wush Wush", /wush ?wush/i], ["Mokka", /\bmokk?a\b|\bmocca\b/i], ["Liberica", /liberica/i], ["Excelsa", /excelsa/i], ["Stenophylla", /stenophylla/i]];
+        const vc = new Map(RV.map(([n]) => [n, 0])), rv = (r) => { const t = `${r.variety || ""} ${r.name || ""}`; const m = RV.find(([, re]) => re.test(t)); return m ? m[0] : ""; };
+        shelf.forEach((r) => { const v = rv(r); if (v) vc.set(v, vc.get(v) + 1); });
+        const rareWhy = (r) => { const v = rv(r); if (v) return v; return o1(r); };
+        const rare = shelf.filter((r) => gbp(r) && (rv(r) || (o1(r) && !/blend/i.test(o1(r)) && oc.get(o1(r)) <= N * 0.0035)));
+        coffees("rare", newest(rare, 5), rareWhy);
+        /* Christmas coffees, 01/11 to 25/12 */
+        const XR = /christmas|xmas|\bno[eë]l\b|natale|weihnacht|festive|\byule|advent|holiday|jingle|mistletoe|nochebuena|navidad|nadolig|julkaff|winter ?(blend|seasonal|edition|kaffee)/i;
+        if (xmasOn) coffees("xmas", newest(shelf.filter((r) => gbp(r) && XR.test(r.name) && !/not a christmas/i.test(r.name)), 5), (r) => o1(r) || T("Blend", "Miscela"),
+          `<a href="/?q=${encodeURIComponent(T("Christmas", "Natale"))}"><span>${T("All Christmas coffees", "Tutti i caffè di Natale")}</span><span class="fd-mu">›</span></a>`); else has.xmas = false;
+        /* New roasters this week: joined in the last seven days, with coffees on the list, most coffees first */
+        { const nC = new Map(); shelf.forEach((r) => nC.set(r.roaster, (nC.get(r.roaster) || 0) + 1));
+          const wk = ymd(7), ros = typeof roFirst !== "undefined" ? [...roFirst].filter(([n, d]) => d >= wk && nC.get(n)).sort((a, b) => b[1].localeCompare(a[1]) || nC.get(b[0]) - nC.get(a[0])) : [];
+          const sec = fd.querySelector('[data-w="ro"]'); has.ro = ros.length > 0;
+          if (ros.length) { sec.querySelector(".fd-li").innerHTML = ros.slice(0, 5).map(([n]) => `<a href="/#roaster=${encodeURIComponent(n)}">${row(n, "", `${nC.get(n)} ${T(nC.get(n) === 1 ? "coffee" : "coffees", "caffè")}`)}</a>`).join(""); } }
+        /* For you: only once it knows three of your coffees */
+        { let fy = null; try { fy = typeof fyReady === "function" && fyReady() && typeof forYou === "function" ? forYou() : null; } catch (e) {}
+          const list = fy ? [...fy.keys()].filter(gbp).slice(0, 5) : []; coffees("fy", list, (r) => o1(r)); }
+        show(); return true; };
+      const bw = (n) => { if (!build() && n < 200) setTimeout(() => bw(n + 1), 150); }; bw(0);
+
+      /* Edit home */
+      const ed = document.createElement("div"); ed.className = "fd-edit";
+      ed.innerHTML = `<button type="button" class="fd-p fd-edb" id="fdEdit" aria-expanded="false">${T("Edit home", "Modifica la home")}</button><div class="fd-box fd-meth fd-edl" id="fdEdl" hidden><span class="fd-lbl">${T("Show on the home page", "Mostra nella home")}</span></div>`;
+      fd.appendChild(ed);
+      const edl = ed.querySelector("#fdEdl"), ids = ["new", "fy", "xmas", "rare", "ro", "ex", "meth", "al"];
+      const draw = () => { const o = off(); edl.querySelectorAll("label").forEach((x) => x.remove());
+        ids.forEach((id) => { if (id === "xmas" && !xmasOn) return; const l = document.createElement("label"); l.className = "fd-tg";
+          const note = id === "fy" && has.fy === false ? T("after three coffees", "dopo tre caffè") : "";
+          l.innerHTML = `<span class="fd-rl"><span>${esc(NAMES[id])}</span>${note ? ` <span class="fd-mu">${note}</span>` : ""}</span><input type="checkbox" class="fd-sw"${o.has(id) ? "" : " checked"}>`;
+          l.querySelector("input").addEventListener("change", (e) => { const s0 = off(); e.target.checked ? s0.delete(id) : s0.add(id); try { localStorage.setItem("goccio.home", JSON.stringify({ off: [...s0] })); } catch (er) {} show(); });
+          edl.appendChild(l); }); };
+      ed.querySelector("#fdEdit").addEventListener("click", (e) => { const open = edl.hidden; if (open) draw(); edl.hidden = !open; e.currentTarget.setAttribute("aria-expanded", String(open)); e.currentTarget.textContent = open ? T("Done", "Fatto") : T("Edit home", "Modifica la home"); });
+      show(); }
   })();
