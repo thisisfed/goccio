@@ -655,7 +655,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   sq.addEventListener("input", () => setTimeout(write, 0)); f.addEventListener("submit", () => setTimeout(write, 50));
   const q0 = (() => { try { return new URLSearchParams(location.search).get("q") || ""; } catch (e) { return ""; } })().trim(); if (!q0) return;
   let tries = 0; const go = () => { tries++; if (typeof shelf === "undefined" || !Array.isArray(shelf) || !shelf.length) { if (tries < 100) setTimeout(go, 100); return; }
-    if (sq.value.trim() === q0) return; window.__noRecent = true; inp.value = q0; inp.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit(); inp.blur(); };
+    if (sq.value.trim() === q0) return; window.__noRecent = true; inp.value = q0; inp.dispatchEvent(new Event("input", { bubbles: true })); window.__gdSearching = true; f.requestSubmit(); window.__gdSearching = false;   /* (11/12/2026) a search opened from a link is a search: /?q=Ethiopia natural started a brew in the chat (type first) */ inp.blur(); };
   go();
 })();
 /* (07/12/2026) "add the arrow" (as Google does): while you search, a ‹ at the start of the box closes the search; tapping the page still does too */
