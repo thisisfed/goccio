@@ -74,8 +74,16 @@
       sayEl.addEventListener("gdsend", () => { held = false; clearTimeout(heldT); stick = true; }); window.__gdStick = () => { held = false; clearTimeout(heldT); stick = true; follow(); }; window.__gdUnstick = () => { stick = false; }; }
     ["wheel", "touchstart"].forEach((ev) => sayEl.addEventListener(ev, () => { if (typing) typing.free = true; }, { passive: true }));
     const toTop = (m, smooth) => { if (!m || !m.isConnected) return toBottom(); const d = m.getBoundingClientRect().top - sayEl.getBoundingClientRect().top - (m.querySelector(".gd-tb") ? 26 : 12);   /* room for a tapback on its corner */ sayEl.scrollTo({ top: sayEl.scrollTop + d, behavior: smooth ? "smooth" : "auto" }); };
+    /* (11/12/2026) "No emojis ever ... Can we turn those reactions into words or symbols? ... keep them all orange": every reaction shows
+       as one of seven marks, in orange; the emoji stays only as the reaction's name inside the code */
+    const TB = { "❤️": "♥\uFE0E", "😍": "♥\uFE0E", "🫶": "♥\uFE0E", "🥰": "♥\uFE0E", "😊": "♥\uFE0E", "🤗": "♥\uFE0E", "🙏": "♥\uFE0E", "☕": "♥\uFE0E", "🤤": "♥\uFE0E",
+      "👍": "+1", "👎": "−1", "😂": "ha", "🤣": "ha", "😄": "ha", "🤔": "?", "❓": "?",
+      "🔥": "!", "🎉": "!", "🥳": "!", "🤩": "!", "👏": "!", "💯": "!", "🤯": "!", "😱": "!", "😮": "!", "🫪": "!", "😳": "!", "👀": "!", "🫣": "!", "💸": "!", "‼️": "!", "🎂": "!", "🤑": "!",
+      "🥲": "…", "😬": "…", "😢": "…", "🫠": "…", "💔": "…", "😴": "…", "🌙": "…" };
+    const tbSym = (e) => TB[e] || "✓";
+    const TAPS7 = ["❤️", "👍", "👎", "😂", "🤯", "🤔", "👌"];
     const bubble = (who, text, rx) => { const m = document.createElement("span"); m.className = "gd-m " + (who === "me" ? "gd-me" : "gd-it"); m.textContent = text;
-      if (rx) { const t = document.createElement("span"); t.className = "gd-tb"; t.textContent = rx; m.appendChild(t); m.classList.add("has-tb"); }
+      if (rx) { const t = document.createElement("span"); t.className = "gd-tb"; t.textContent = tbSym(rx); m.appendChild(t); m.classList.add("has-tb"); }
       sayEl.appendChild(m); while (sayEl.children.length > MAX_MSG) sayEl.firstChild.remove(); if (who === "me") toBottom(); return m; };
     let replyTo = null;
     // was a did-you-know the last thing Goccio said before this message? Then a "wow" is about the fact, not a compliment (27/11/2026)
@@ -124,7 +132,7 @@
     const finishTyping = () => { if (typing) { clearInterval(typeT); clearTimeout(typeT); typing.m.classList.remove("gd-typing"); typing.m.textContent = typing.text; const after = typing.after, cont = typing.cont; typing = null; bob(false); if (cont) cont(after); else if (after) after(); } };   /* a long message's next part comes first; what was to follow it waits for the last part */   // the answer's pills come once its words are all there
     // a tapback on your last message: a heart for thanks, a laugh for jokes, a ‼️ for a fright, a ❓ when it doesn't know
     const react = (emoji, delay) => { const m = lastMine; if (!m || m.querySelector(".gd-tb")) return; setTimeout(() => { if (m.querySelector(".gd-tb")) return;
-      const t = document.createElement("span"); t.className = "gd-tb"; t.textContent = emoji; m.appendChild(t); m.classList.add("has-tb"); if (m._rec) { m._rec.r = emoji; saveChat(); } }, delay == null ? 450 : delay); };
+      const t = document.createElement("span"); t.className = "gd-tb"; t.textContent = tbSym(emoji); m.appendChild(t); m.classList.add("has-tb"); if (m._rec) { m._rec.r = emoji; saveChat(); } }, delay == null ? 450 : delay); };
     // your tapbacks on its messages, like iMessage: double-tap or hold one of its bubbles, pick an emoji, and it reacts
     // a question it couldn't answer, or an answer you gave a 👎, goes (anonymously) to the weekly list Goccio is taught from
     const learnSent = new Set();
@@ -161,10 +169,10 @@
       tipEl = document.createElement("span"); tipEl.className = "gd-react-tip"; tipEl.textContent = matchMedia("(hover:hover)").matches ? T("Double-click or hold a message to react", "Doppio clic o tieni premuto un messaggio per reagire") : T("Double-tap or hold a message to react", "Tocca due volte o tieni premuto un messaggio per reagire");
       m.after(tipEl); try { localStorage.setItem(TIP_KEY, "1"); } catch (e) {} }; setTimeout(wait0, 300); };
     const tapOn = (m, e) => { tipDone(); const old = m.querySelector(".gd-tb"); if (old) old.remove(); m.classList.remove("has-tb");
-      if (!m._rec || m._rec.r !== e) { const t = document.createElement("span"); t.className = "gd-tb"; t.textContent = e; m.appendChild(t); m.classList.add("has-tb"); if (m._rec) m._rec.r = e;
+      if (!m._rec || m._rec.r !== e) { const t = document.createElement("span"); t.className = "gd-tb"; t.textContent = tbSym(e); m.appendChild(t); m.classList.add("has-tb"); if (m._rec) m._rec.r = e;
         const its = sayEl.querySelectorAll(".gd-it:not(.gd-typing)"), lastIt = its[its.length - 1];
         // 👍 on Goccio's latest message when it asks something: a yes. 👎: a no
-        if ((e === "👍" || e === "👎") && m === lastIt && /\?\s*$/.test(String((m._rec && m._rec.t) || m.textContent.replace(e, "")))) setTimeout(() => ask(e === "👍" ? "yes" : "no", true), 450);
+        if ((e === "👍" || e === "👎") && m === lastIt && /\?\s*$/.test(String((m._rec && m._rec.t) || m.textContent.replace(tbSym(e), "")))) setTimeout(() => ask(e === "👍" ? "yes" : "no", true), 450);
         else { if (e === "👎") learn(askedFor(m), "down"); feel(e); } } else if (m._rec) delete m._rec.r;
       saveChat(); };
     const bagMenu = (m) => { unpick(); const id = m.dataset.bag, b = id && bagFind(id); if (!b) return; picker = document.createElement("span"); picker.className = "gd-pick gd-bagmenu"; picker.setAttribute("role", "group"); picker.setAttribute("aria-label", shownName(b) || "");
@@ -174,7 +182,7 @@
       if (m.getBoundingClientRect().top < 120) picker.classList.add("below"); m.style.position = m.style.position || "relative"; m.appendChild(picker); if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} };
     window.__bagMenu = bagMenu;
     const pickFor = (m) => { if (m && m.dataset && m.dataset.bag && m.classList.contains("gd-bag") && !m.classList.contains("gd-co")) return bagMenu(m); unpick(); if (!m || !m.classList.contains("gd-it") || m.classList.contains("gd-typing")) return; picker = document.createElement("span"); picker.className = "gd-pick"; picker.setAttribute("role", "group"); picker.setAttribute("aria-label", T("React", "Reagisci"));
-      TAPS.forEach((e) => { const b = document.createElement("button"); b.type = "button"; b.textContent = e; if (m._rec && m._rec.r === e) b.className = "on"; b.onclick = (ev) => { ev.stopPropagation(); tapOn(m, e); unpick(); }; picker.appendChild(b); });
+      TAPS7.forEach((e) => { const b = document.createElement("button"); b.type = "button"; b.textContent = tbSym(e); if (m._rec && m._rec.r === e) b.className = "on"; b.onclick = (ev) => { ev.stopPropagation(); tapOn(m, e); unpick(); }; picker.appendChild(b); });
       if (m.getBoundingClientRect().top - sayEl.getBoundingClientRect().top < 52) picker.classList.add("below"); m.appendChild(picker);
       const endF = () => picker && picker.classList.toggle("end", picker.scrollWidth - picker.clientWidth - picker.scrollLeft < 4); picker.addEventListener("scroll", endF, { passive: true }); endF();
       if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} };
