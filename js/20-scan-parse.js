@@ -47,7 +47,9 @@
   const sameRo = (a, b) => { const x = roasterKey(a), y = roasterKey(b); if (!x || !y) return false; if (x === y) return true;
     return (/ /.test(x) && (" " + y + " ").includes(" " + x + " ")) || (/ /.test(y) && (" " + x + " ").includes(" " + y + " ")); };   // "Grind" is not Ride & Grind
   const PLACE_NEAR = ["london", "bristol", "brighton", "leeds", "glasgow", "dublin", "paris", "berlin", "oslo", "york", "manchester", "edinburgh", "cardiff", "belfast", "hackney", "camden", "brixton", "ethiopia", "kenya", "colombia", "brazil", "rwanda", "burundi", "panama", "honduras", "peru"];
-  const GEO_WORDS = new Set([...Object.values(V.country).flat(), ...V.variety, ...V.process.flatMap(([, t]) => t)]);
+  /* (11/12/2026) a growing region is a place too: "Gedeb" alone on a bag was offered as another roaster's Gedeb (Color's bag as Bugan's) */
+  const REGIONS = ["huila", "narino", "cauca", "tolima", "antioquia", "sidamo", "sidama", "yirgacheffe", "guji", "gedeb", "gedeo", "nyeri", "kirinyaga", "kiambu", "cerrado", "tarrazu", "boquete", "cajamarca", "huehuetenango"];
+  const GEO_WORDS = new Set([...Object.values(V.country).flat(), ...V.variety, ...V.process.flatMap(([, t]) => t), ...REGIONS]);
   const EVERYDAY_ROASTER = /^(everyday|origin|notes|april|curve|rave|ozone|assembly|workshop|nomad|kaffa|heart|module|catalyst|alchemy|ritual|subtext|mellow|leaves|scenery|passenger|volcano|union|plot|standout|extract|grind|red|bay|broadway|common|good|blue|black|white|little|north|south|east|west|house|home|lucky|wild|fire|bloom|craft|daily|field|forest|ground|harbour|harbor|island|mountain|ocean|river|rose|sea|smith|square|stone|story|street|sun|sunday|tide|true|village|estate|signature|classic|placebo|baron)$/;
   // a roaster's web address (squaremilecoffee.com, www.climpsonandsons.com) or handle (@standoutcoffee) read off the bag:
   // the address matches a shop we follow; a handle matches the shop's name in its address, with or without coffee/roasters.
@@ -863,7 +865,7 @@
   // break ties, and when two or three roasters still fit, you pick.
   const NAME_STOP = new Set(["the", "and", "del", "des", "los", "las", "von", "der", "die", "das", "les", "of", "di", "da", "de", "la", "el", "le", "il"]);
   const coreWords = (name) => norm(calm(String(name || "").split(/:|\(| [-–—|] /)[0])).split(" ").filter((w) => w.length >= 3 && !NAME_STOP.has(w));
-  const GENERIC_NAME = new Set(["washed", "natural", "honey", "decaf", "blend", "espresso", "filter", "house", "seasonal", "single", "origin", "omni", "coffee", "anaerobic", "lot", "microlot", "reserve", "classic", "dark", "light", "medium", "roast"]);
+  const GENERIC_NAME = new Set(["washed", "natural", "honey", "decaf", "blend", "espresso", "filter", "house", "seasonal", "single", "origin", "omni", "coffee", "anaerobic", "lot", "microlot", "reserve", "classic", "dark", "light", "medium", "roast", "roaster", "roasters", "choice"]);   /* (11/12/2026) "Roaster's Choice": every roaster has one */
   const near1 = (t, w) => t === w || (w.length >= 6 && Math.abs(t.length - w.length) <= 1 && lev(t, w) <= 1);   // a letter out counts from six letters up (Moon is not Noon)
   /* The roaster is read (its name runs down the side of the bag) but the coffee's name came out in scraps: "STAT E" for THE ESTATE,
      "ADWAY" for BROADWAY, "LACEBO / DECAF" for THE PLACEBO / THE DECAF. That roaster has only so many coffees on today's list, so
