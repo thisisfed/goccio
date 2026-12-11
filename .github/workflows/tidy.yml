@@ -11,7 +11,7 @@ permissions:
 jobs:
   tidy:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/private
@@ -23,9 +23,11 @@ jobs:
       - name: Tidy and save
         run: |
           git config user.name "goccio-bot"; git config user.email "un@goccio.co.uk"
+          # (11/12/2026) read the shops once (most of an hour for 500), then put what changed on the newest list, as often as main moves
+          python scripts/tidy_roasters.py --patch /tmp/tidy_patch.json | tee /tmp/tidy.log
           for i in 1 2 3 4; do
             git fetch -q origin main; git reset -q --hard origin/main
-            python scripts/tidy_roasters.py | tee /tmp/tidy.log
+            python scripts/tidy_roasters.py --apply /tmp/tidy_patch.json
             git add data/roasters.json; git diff --cached --quiet && { echo "Nothing to tidy"; exit 0; }
             git commit -q -m "Tidy roasters: their own names and countries"; git push -q origin HEAD:main && exit 0; sleep 15
           done; exit 1
