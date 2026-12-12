@@ -19,17 +19,31 @@ jobs:
       - uses: actions/checkout@v5
       - id: r
         run: |
-          echo "old=$(cat .github/css-audit/old_run)" >> "$GITHUB_OUTPUT"; echo "new=$(cat .github/css-audit/new_run)" >> "$GITHUB_OUTPUT"
+          echo "old=$(sed -n 1p .github/css-audit/old_run)" >> "$GITHUB_OUTPUT"; echo "old2=$(sed -n 2p .github/css-audit/old_run)" >> "$GITHUB_OUTPUT"; echo "pat=$(sed -n 3p .github/css-audit/old_run)" >> "$GITHUB_OUTPUT"
+          echo "new=$(sed -n 1p .github/css-audit/new_run)" >> "$GITHUB_OUTPUT"; echo "new2=$(sed -n 2p .github/css-audit/new_run)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           run-id: ${{ steps.r.outputs.old }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: old
+          path: old/a
+      - uses: actions/download-artifact@v4
+        if: steps.r.outputs.old2 != ''
+        with:
+          run-id: ${{ steps.r.outputs.old2 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: ${{ steps.r.outputs.pat }}
+          path: old/b
       - uses: actions/download-artifact@v4
         with:
           run-id: ${{ steps.r.outputs.new }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: new
+          path: new/a
+      - uses: actions/download-artifact@v4
+        if: steps.r.outputs.new2 != ''
+        with:
+          run-id: ${{ steps.r.outputs.new2 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: new/b
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"

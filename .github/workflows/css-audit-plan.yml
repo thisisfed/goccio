@@ -17,12 +17,21 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: r
-        run: echo "run=$(cat .github/css-audit/rec_run)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "run=$(head -1 .github/css-audit/rec_run)" >> "$GITHUB_OUTPUT"; echo "run2=$(sed -n 2p .github/css-audit/rec_run)" >> "$GITHUB_OUTPUT"
+          echo "pat=$(sed -n 3p .github/css-audit/rec_run)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           run-id: ${{ steps.r.outputs.run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: rec
+          path: rec/a
+      - uses: actions/download-artifact@v4
+        if: steps.r.outputs.run2 != ''
+        with:
+          run-id: ${{ steps.r.outputs.run2 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: ${{ steps.r.outputs.pat }}
+          path: rec/b
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -31,7 +40,7 @@ jobs:
           tail -4 plan.log
           python3 .github/css-audit/apply.py plan.json | tee -a plan.log
           git config user.name "Federico R. T. Ferrari"; git config user.email "$(git log -1 --format=%ae)"
-          mkdir -p .github/css-audit/result && cp plan.log .github/css-audit/result/plan.log && echo "${{ steps.r.outputs.run }}" > .github/css-audit/old_run
+          mkdir -p .github/css-audit/result && cp plan.log .github/css-audit/result/plan.log && printf "%s\n%s\n%s\n" "${{ steps.r.outputs.run }}" "${{ steps.r.outputs.run2 }}" "${{ steps.r.outputs.pat }}" > .github/css-audit/old_run
           git add css .github/css-audit/result .github/css-audit/old_run
           git commit -qm "CSS audit: plan from run ${{ steps.r.outputs.run }}"
           git push -q origin HEAD:refs/heads/css-audit-result/plan-${{ steps.r.outputs.run }}
