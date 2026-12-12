@@ -1,10 +1,17 @@
 import json, gzip, glob
 def load(d):
+    """(12/12/2026) lists keyed by the recording's stream (its TAG, the same in every run) and the element: two streams can meet the same
+    element at different screen widths, so one must not overwrite the other"""
+    import os, re
     C={}; L={}
     for f in sorted(glob.glob(f"{d}/**/*.json.gz", recursive=True)):
         try: s=json.load(gzip.open(f,"rt"))
         except Exception as e: print("unreadable",f,e); continue
-        C.update(s["cands"]); L.update(s["lists"])
+        tag=re.sub(r'-\d+\.json\.gz$','',os.path.basename(f))
+        m=re.fullmatch(r'f(\d+)',tag)
+        if m and int(m.group(1))>=12: tag=f"f{int(m.group(1))-12}"   # the first page walks ran on machines 12-19, the later ones on 0-7
+        C.update(s["cands"])
+        for k,v in s["lists"].items(): L[tag+"#"+k]=v
     for c in C.values(): c["spec"]=tuple(c["spec"]); c["base"]=tuple(c["base"])
     return C, L
 INF=(10**6,0,0)
