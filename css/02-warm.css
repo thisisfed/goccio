@@ -12,18 +12,19 @@
 /* hero: one recipe at a glance, so it's clear what you get before you scroll */
 .glimpse { margin: 4px 0 0; display: grid; text-align: left; }
 .glimpse figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.g-name { letter-spacing: -.02em; }
 
-.g-specs { display: flex; font-size: var(--fs-s); color: var(--muted); }
-.g-specs b { color: var(--ink); }
+.g-specs { display: flex; gap: 6px 18px; font-size: var(--fs-s); color: var(--muted); }
+.g-specs b { letter-spacing: -.03em; color: var(--ink); }
 /* the pours on a 0 to 3:15 line: an orange tick at each pour, the drawdown in the faded tail */
-.g-pours { list-style: none; margin: 0; padding: 16px 0 0; position: relative; }
+.g-pours { list-style: none; margin: 0; padding: 16px 0 0; position: relative; height: 54px; }
 .g-pours::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-radius: 980px; }
-.g-pours li { position: absolute; top: 0; display: grid; justify-items: start; font-size: var(--fs-s); }
+.g-pours li { position: absolute; top: 0; left: calc(var(--t) / 195 * 100%); display: grid; justify-items: start; font-size: var(--fs-s); color: var(--muted); padding-top: 12px; }
 .g-pours li::before { content: ""; position: absolute; left: -1px; border-radius: 50%; }
 .g-pours li b { font-size: var(--fs-s); color: var(--ink); }
 .g-pours li.end { left: auto; right: 0; justify-items: end; }
 .g-pours li.end::before { left: auto; right: -1px; background: var(--muted); }
-.g-pours li i { font-style: normal; }
+.g-pours li i { font-style: normal; font-size: var(--fs-s); font-weight: 500; }
 .g-pours li b::after { content: " g"; font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
 @media (max-width: 420px) { .g-pours li:nth-child(3)::before, .g-pours li:nth-child(4)::before { visibility: visible; } }
 
@@ -36,7 +37,7 @@
 }
 
 /* touch: everything pressable gives a little, the click steppers most */
-.step button { border-radius: 10px; }
+.step button { border-radius: 10px; transition: background-color .2s ease, transform .18s cubic-bezier(.2,.7,.2,1); }
 .step button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .btn, .hero-pill, .chip, .nav .theme-btn, .bv-ctrls button, .bv-x, .bv-opts button { transition: transform .18s cubic-bezier(.2,.7,.2,1), background-color .2s ease, color .2s ease, filter .2s ease, box-shadow .2s ease, opacity .2s ease; }
@@ -44,7 +45,7 @@
   .step button:active { transform: none; }
   .item { transition: box-shadow .3s ease, transform .3s cubic-bezier(.2,.7,.2,1); }
   /* (coffees no longer light up under the mouse) */
-  
+  details.clk > summary::after, details.more summary::after{ transition: transform .3s cubic-bezier(.2,.7,.2,1); }
 }
 
 /* brew view: a thin stream of water down the edge of the panel while you pour */
@@ -59,7 +60,7 @@
 
 /* roast by photo: bean-colour dots, the camera chip, and the palette with your beans next to it */
 .bean-dot { display: inline-block; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
-.rp-go { gap: 6px; }
+.rp-go { gap: 6px; color: var(--blue); }
 .rp-go.off { display: none !important; }
 /* paid promotion: a heading that says so, in the accent, over the pinned coffees; the coffees look like every other */
 .shelf .item.sponsored { background: none !important; box-shadow: none !important; border-radius: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
@@ -71,6 +72,7 @@
 /* Start brewing sits as far from the text above it as from the rule below: the text's line box ends at its baseline */
 /* the For you note: as far from the rule under it as from the pills above it */
 .shelf-tools .fy-note{text-box:trim-both cap alphabetic}
+#fyNote{margin-bottom:-2px!important}
 #fyNote:not([hidden]){margin-bottom:-17px!important}
-.rp-msg { margin: 0; font-size: var(--fs-s); color: var(--muted); gap: 10px; }
+.rp-msg { margin: 0; font-size: var(--fs-s); color: var(--muted); display: grid; gap: 10px; }
 .rp-msg p { margin: 0; }
