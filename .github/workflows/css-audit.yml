@@ -1,0 +1,73 @@
+name: CSS audit
+
+# (12/12/2026) the CSS clean-up's recorder: on a css-audit/* branch only (never main, nothing is published). 20 machines: 12 run the chat
+# tests (three at once each) and 8 walk the pages at eight screen set-ups; each records, at every step, which declarations compete for
+# each property of each element, plus screenshots. Logs show counts only.
+on:
+  push:
+    branches: ["css-audit/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  rec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v5
+      - id: pr
+        run: echo "ref=$(cat .github/css-audit/private_ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          repository: thisisfed/goccio-private
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          ref: ${{ steps.pr.outputs.ref }}
+          path: .private
+      - run: |
+          for d in scripts functions workers; do if [ -d ".private/$d" ]; then rm -rf "$d"; cp -r ".private/$d" "$d"; fi; done
+          if [ -d ".private/data" ]; then mkdir -p data && cp .private/data/* data/ 2>/dev/null || true; fi
+          if [ -d ".private/data/archive" ]; then rm -rf data/archive && mkdir -p data/archive && cp .private/data/archive/*.json data/archive/ 2>/dev/null || true; fi
+          if [ -d ".private/site-js" ]; then mkdir -p js && cp -r .private/site-js/. js/ && rm -f js/README.md; fi
+          if [ -d ".private/site-lib" ]; then mkdir -p lib && cp -r .private/site-lib/. lib/ && rm -f lib/README.md; fi
+          rm -rf .private
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
+      - name: record
+        env:
+          OUT: ${{ github.workspace }}/out
+          GOCCIO_SLOW: "3"
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python3 scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 3
+          mkdir -p out
+          if [ "$SHARD" -lt 12 ]; then
+            names=$(python3 -c "
+          import sys; sys.path.insert(0,'scripts'); import test_chat as T
+          n=[t.__name__ for t in T.TESTS]; s=int('$SHARD')
+          for b in range(3): print(' '.join(n[(s*3+b)::36]))")
+            i=0
+            while read -r line; do
+              [ -n "$line" ] && TAG="t$SHARD-$i" python3 .github/css-audit/rec_tests.py $line > "out/log-$i.txt" 2>&1 &
+              i=$((i+1))
+            done <<< "$names"
+            wait
+            grep -h "^recorded\|passed" out/log-*.txt || true
+          else
+            TAG="f$SHARD" python3 .github/css-audit/flows.py $((SHARD-12)) > out/log-f.txt 2>&1 || true
+            grep -h "^recorded" out/log-f.txt || true
+          fi
+          rm -f out/log-*.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rec-${{ matrix.shard }}
+          path: out
+          retention-days: 3
