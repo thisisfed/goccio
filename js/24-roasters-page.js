@@ -303,7 +303,8 @@
             if (v && /^(roView|listView|pvView)$/.test(v.id)) { const h = v.querySelector(".lv-title"); if (h && h.textContent.trim()) w = h.textContent.trim(); }
             if (!w && H.classList.contains("ro-page")) { const m = /^#roaster=(.+)$/.exec(location.hash); if (m) try { w = decodeURIComponent(m[1]); } catch (e) {} }
             /* (11/12/2026) "uniform to new design": as on the coffee, roaster and method pages, the pill is a lens and where you are */
-            const LENS = '<svg class="lv-lens" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4l3.6 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+            /* (12/12/2026) "all pages' top like the list's: the little arrow back next to the text, the X in the pill" */
+            const LENS = '<svg class="lv-back" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
             const want = LENS + `<span class="lv-crumb">${esc1(w || "Goccio")}</span>`; if (mk.innerHTML !== want) mk.innerHTML = want; };
           new MutationObserver(crumb).observe(H, { attributes: true, attributeFilter: ["class"] }); addEventListener("hashchange", crumb);
           document.querySelectorAll(".lv-title").forEach((h) => new MutationObserver(crumb).observe(h, { childList: true, characterData: true, subtree: true })); crumb(); } }
