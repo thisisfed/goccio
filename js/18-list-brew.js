@@ -147,7 +147,7 @@
      its roaster, with Brew. A tap on the card (its name too) opens it: where the roaster is, what it tastes like, Buy and Save, and Brew
      turns orange. One card open at a time; the card tapped stays where it was on the screen. Styles at the end of css/14-old-look.css */
   document.addEventListener("click", (e) => { try { if (!e.target.closest) return;
-    const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r, #gdTalk")) return;   /* (06/12/2026) "if I click Hario V60, C40 nothing happens": a tap in a brew inside the card is the brew's, never the card's */
+    const card = e.target.closest("#shelf > .item"); if (!card || e.target.closest(".r, #gdTalk, .fd-lpm")) return;   /* (12/12/2026) the long press's own pills (js/35-feed.js) are theirs, not the card's */   /* (06/12/2026) "if I click Hario V60, C40 nothing happens": a tap in a brew inside the card is the brew's, never the card's */
     if (e.target.closest(".c-buy, .c-pr")) return;   /* (07/12/2026) the price on the card is a link to the shop (08/12: on its last line, .c-pr) */
     /* (07/12/2026) with no Close pill under an open coffee, a tap on its top (the arrow, the tags, the name) closes its recipe */
     /* (09/12/2026) "if I click on another coffee close the current opened recipe": with a recipe open the other coffees are dimmed; a tap on one
