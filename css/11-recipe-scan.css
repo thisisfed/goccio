@@ -6,33 +6,38 @@
 .setup .su-next{display:inline-flex;align-items:center;gap:6px}
 .setup .su-next::after{content:"";width:10px;height:10px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / 10px 10px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / 10px 10px no-repeat;transform:rotate(-90deg)}
 /* What's brewing waits until it's asked for (Brew, I have a bag, the Brew pill): scrolling past an empty box says nothing */
+#coffee[hidden]{display:none!important}
 .setup .su-done{margin:0;font:500 var(--fs-s)/1.35 var(--sans);color:var(--muted)}
+.log-first{margin:0 0 12px;font:500 var(--fs-s)/1.35 var(--sans)}
+.log-first[hidden]{display:none}
 /* coffee cards: the name and details full width, then one row: Brew, Buy with the price, and Save at the end */
-.shelf .item > .r{flex-direction:row;align-items:center;width:auto;min-width:0;text-align:left}
+.shelf .item{display:block!important}
+.shelf .item > .r{display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;width:auto!important;min-width:0!important;text-align:left}
 .shelf .item > .r > .bag-add.ico{margin-left:0!important;align-self:center!important}   /* with Brew and Buy, not off at the end */
-.shelf .item > .r > .buy-p{align-items:center;gap:6px;border-radius:var(--r);background:var(--pill);color:var(--ink);font:500 var(--fs-s)/1 var(--sans);text-decoration:none;}
+.shelf .item > .r > .buy-p{display:inline-flex!important;align-items:center;gap:6px;height:var(--pill-h);padding:0 12px;border-radius:var(--r);background:var(--pill)!important;color:var(--ink)!important;font:500 var(--fs-s)/1 var(--sans);text-decoration:none;white-space:nowrap}
 .shelf .item > .r > .buy-p b{font-weight:500}
 .shelf .item > .r > .buy-p:hover{opacity:.88!important}
 .shelf .item .c-per{color:var(--muted);margin-top:0!important;display:block}
 .shelf .item .c-typ{color:var(--muted)}
 /* desktop: two columns of coffees */
-@media (min-width:1000px){ #shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin-top:-10px} #shelf > .item{margin-top:0} #shelf > .grp:not(.bare), #shelf > p{grid-column:1/-1} }   /* both columns start level, under the first one's pull-up */
-   /* the two-column list starts 10 px higher: its count line comes back down under "Coffees", as on a phone */   /* two columns: the last coffee keeps its rule, level with the one beside it */
+@media (min-width:1000px){ #shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin-top:-10px} #shelf > .item{margin-top:0!important} #shelf > .grp:not(.bare), #shelf > p{grid-column:1/-1} }   /* both columns start level, under the first one's pull-up */
+@media (min-width:1000px){ html body #shelf.shelf > .item:last-child{border-bottom:1px solid var(--line)!important} }
+@media (min-width:1000px){ html body #shelf.shelf > .grp.day-g{margin-top:-23px!important} }   /* the two-column list starts 10 px higher: its count line comes back down under "Coffees", as on a phone */   /* two columns: the last coffee keeps its rule, level with the one beside it */
 /* under the recipe: grey pills like every other action */
-.share .btn, .share a.btn, .hero-pill[data-jump="recipe"]{background:var(--pill);color:var(--ink);border:0!important;box-shadow:none}
+.share .btn, .share a.btn, .hero-pill[data-jump="recipe"]{background:var(--pill)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
 .share .btn:hover, .hero-pill[data-jump="recipe"]:hover{opacity:.88!important}
 /* the steps under the numbers get a grey title like the other rows */
 .tech-lbl:has(+ #tech[hidden]){display:none}
 /* Example: white like Why this recipe, the same size and weight */
-.glimpse figcaption button.g-tag, .glimpse figcaption .g-tag{color:var(--ink);font-size:var(--fs-s);font-weight:500}
+.glimpse figcaption button.g-tag, .glimpse figcaption .g-tag{color:var(--ink)!important;font-size:var(--fs-s)!important;font-weight:500!important}
 .g-ex.fold .glimpse figcaption button.g-tag{margin-left:auto;width:auto;justify-content:flex-end}   /* folded: Example on the right, next to its arrow */
 .glimpse figcaption button.g-tag::after{margin-right:10px}
 /* Brew, the thing Goccio is for: a white pill on the cards, Buy and Save stay grey */
 .shelf .item > .r > .btn:hover{opacity:.88!important;color:var(--ink)!important;filter:none!important}   /* Brew lifts exactly as Buy and Roaster do: it was turning near white under white letters */
 /* the last big number sits as far above the next rule as every other one: the body's row gap is taken back under the numbers */
 
-.outro-acts{align-items:center;gap:var(--nav-gap,4px)}
-/* Pick a coffee / Back to recipe: 24 px above the footer's rule */
+.outro-acts{display:flex;align-items:center;gap:var(--nav-gap,4px)}
+.page > .outro{margin-bottom:-48px}   /* Pick a coffee / Back to recipe: 24 px above the footer's rule */
 :where(.chip, .btn, .ro-pill, .hero-pill, .gear-dd, .gear-btn, .pill.bag-add, .shelf .item > .r > *, .botnav .chip, #toolsBtn, #langBtn, #themeBtn, .ask-go, .step button, .mill-btn, .bv-go, .bv-reset, .bv-x, .ask-goccio, .lv-home, .lv-pill, .lv-go, .lv-out, .gd-chips > button, #recipe .share > *, .fy-pill, .gd-offer, .gh-new, .bag-ro .ro-dd, .gd-talk button:not(.gd-x), .gd-ask button, #gdMic, #gdCam, #gdGo, .top .nav #langBtn, .wb-sign .gd-x, .lv-pill, .ro-shop-top, .ro-follow, .more-btn){transition:scale .35s ease}
 :is(.chip, .btn, .ro-pill, .hero-pill, .gear-dd, .gear-btn, .pill.bag-add, .shelf .item > .r > *, .botnav .chip, #toolsBtn, #langBtn, #themeBtn, .ask-go, .step button, .mill-btn, .bv-go, .bv-reset, .bv-x, .ask-goccio, .lv-home, .lv-pill, .lv-go, .lv-out, .gd-chips > button, #recipe .share > *, .fy-pill, .gd-offer, .gh-new, .bag-ro .ro-dd, .gd-talk button:not(.gd-x), .gd-ask button, #gdMic, #gdCam, #gdGo, .top .nav #langBtn, .wb-sign .gd-x, .lv-pill, .ro-shop-top, .ro-follow, .more-btn):active:not(:disabled){scale:none}   /* (30/11/2026) no squash on a tap, anywhere: buttons stay still */
 @media (prefers-reduced-motion: reduce){ :is(.chip, .btn, .ro-pill, .hero-pill, .gear-dd, .botnav .chip, #toolsBtn, #langBtn, #themeBtn):active{scale:none} }
@@ -56,21 +61,22 @@
 .ask-sug .sug-rec .sug-x svg{width:9px;height:9px}
 /* typing in the search on a phone: the bottom bar and the brew bar step aside (the keyboard needs the room) */
 @media (max-width:760px){ html:has(#askIn:focus) .botnav{transform:translateY(100%)!important;visibility:hidden;transition:transform .6s cubic-bezier(.4,0,.2,1), visibility 0s linear .6s!important} html:has(#askIn:focus) .dock{display:none!important}
-  }   /* typing in the search box on a phone: the bar slides away under the keyboard, unhurried, and slides back after */
+  .botnav{transition:transform .6s cubic-bezier(.4,0,.2,1), visibility 0s!important} }   /* typing in the search box on a phone: the bar slides away under the keyboard, unhurried, and slides back after */
 /* every pill keeps its look but takes a tap 44 px tall (the size Apple and Google ask for): an invisible area above and below it */
 :is(.chip:not(.gear-dd), .shelf .item > .r > *, .share .btn, .share a.btn, #bagBtn, .botnav .chip, #toolsBtn, #langBtn, #themeBtn, .ro-pill, .sec-p, .hero-pill, .step button){position:relative}
 :is(.chip:not(.gear-dd), .shelf .item > .r > *, .share .btn, .share a.btn, #bagBtn, .botnav .chip, #toolsBtn, #langBtn, #themeBtn, .ro-pill, .sec-p, .hero-pill, .step button)::before{
   content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%);background:none;pointer-events:auto}
-/* Searching for …: as far under Coffees as over the first coffee (moved, not reflowed: the list's sticky bar stays as it is) */
+#askNote:not([hidden]){transform:translateY(10px)}   /* Searching for …: as far under Coffees as over the first coffee (moved, not reflowed: the list's sticky bar stays as it is) */
 
 /* one bar at the bottom: with a recipe ready the bottom bar's Brew pill is Start brewing, in the accent; the separate brew bar
    only shows while the bottom bar is away (the first screen) */
 html:not(.bn-off) .dock{display:none!important}
-.botnav .chip.bn-go{background:var(--hl);color:var(--on-hl)}
-.botnav .chip{flex:1 1 auto}
-/* the pills' bigger tap areas reach past the row: the row never scrolls up and down for them */
+.botnav .chip.bn-go{background:var(--hl)!important;color:var(--on-hl)!important}
+.botnav .chip{flex:1 1 auto!important}
+.chips{overflow-y:hidden}   /* the pills' bigger tap areas reach past the row: the row never scrolls up and down for them */
 /* pill rows never scroll inside themselves: they wrap (the invisible 44 px tap areas reached past the row and made it scrollable) */
 .chips{overflow:visible!important}
+.shelf .item > .r{margin-top:12px!important}
 .shelf .item .c-price, .shelf .item .c-notes{margin-bottom:0!important}
 /* the late nudge: one button, the other two as quiet words after it */
 
@@ -93,17 +99,18 @@ html.nav-off body #toast{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom
 .tech ol.pours .pt{flex:none;min-width:3.2ch;color:var(--muted);font-variant-numeric:tabular-nums}
 .bv .bv-then{margin-top:8px;min-height:1.3em;font-variant-numeric:tabular-nums}
 .bv .bv-reset.armed{background:var(--hl)!important;color:var(--on-hl)!important}
-.shelf-tools .quick{display:flex;flex-wrap:wrap;margin:0 0 -14px;padding:6px 0;justify-self:stretch}   /* as far over the first coffee as under "Coffees." */   /* the pills drop to a second line, like every other row of pills */
+.shelf-tools .quick{display:flex!important;flex-wrap:wrap!important;gap:4px;margin:0 0 -14px;padding:6px 0;justify-self:stretch}   /* as far over the first coffee as under "Coffees." */   /* the pills drop to a second line, like every other row of pills */
 .shelf-tools .quick::-webkit-scrollbar{display:none}
 .shelf-tools .quick .chip{flex:none}
 .shelf-tools .quick[hidden]{display:none}
 .wm-more .wm-live{color:#fff}   /* the accent is for the one main action */
-html body .beta, html body .chip .beta, html:root[data-theme] body .beta{color:var(--muted)}
+html body .beta, html body .chip .beta, html:root[data-theme] body .beta{color:var(--muted)!important}
 /* a dot's shape says what kind of thing it is: round for where it's from, square for the process, a diamond for the variety */
-.item .tags .tg[class*=" p-"]::before{border-radius:3px}
-.item .tags .tg.lbl:not(.tg-roast)::before{border-radius:0;clip-path:polygon(50% 0,61.8% 35.4%,100% 38.2%,69.1% 61.8%,79.4% 100%,50% 76.4%,20.6% 100%,30.9% 61.8%,0 38.2%,38.2% 35.4%);scale:1.15}   /* (01/12/2026) labels (Limited edition, Christmas, Rare…) a star */
+.item .tags .tg[class*=" p-"]::before{border-radius:3px!important}
+.item .tags .tg.vdot::before{border-radius:2px!important;rotate:45deg;scale:.82}
+.item .tags .tg.lbl:not(.tg-roast)::before{border-radius:0!important;clip-path:polygon(50% 0,61.8% 35.4%,100% 38.2%,69.1% 61.8%,79.4% 100%,50% 76.4%,20.6% 100%,30.9% 61.8%,0 38.2%,38.2% 35.4%);scale:1.15}   /* (01/12/2026) labels (Limited edition, Christmas, Rare…) a star */
 .item .tags .tg.tg-roast::before{border-radius:0!important;clip-path:polygon(50% 4%,100% 92%,0 92%)}   /* (01/12/2026) roast level a triangle: dots are origins, squares processes, diamonds varieties */
-.item .tags .tg.v-none::before{border-radius:2px;rotate:45deg;scale:.82}   /* (01/12/2026) a missing detail keeps its kind's shape, in grey: variety a diamond, process a square, origin a dot */
+.item .tags .tg.v-none::before{border-radius:2px!important;rotate:45deg;scale:.82}   /* (01/12/2026) a missing detail keeps its kind's shape, in grey: variety a diamond, process a square, origin a dot */
 html.su-asking #coffee{display:none!important}
 .carry{margin:12px 0 0} .carry .chip{gap:.3em}
 /* with a recipe on screen it lines up with the pills under it, in their column (28/11/2026); the empty screen keeps it in the middle */
@@ -149,13 +156,13 @@ html body #coffee:not(.empty) .kit > .scan-opt:not([hidden]){display:grid!import
 .g-ex:not(.fold) .glimpse figcaption .g-name{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* one line, always */
 /* Copy and Share: round icon pills beside the bookmark, so the row keeps to one line */
 /* brew screen: the close button sits exactly where the + sits in the top bar (8 px down, 12 px in from the right) */
-.bv .bv-opts{margin-top:-8px} 
-.bv .bv-then{font:500 24px/1.2 var(--sans);color:var(--muted)}   /* the next step: the same type as Wait and the lines below */
+.bv .bv-opts{margin-top:-8px} .bv .bv-opts #bvClose{margin-right:-4px}
+.bv .bv-then{font:500 24px/1.2 var(--sans)!important;color:var(--muted)}   /* the next step: the same type as Wait and the lines below */
 .carry .chip > .gx{margin-left:4px}
 .shelf-tools .quick .q-opts{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:4px;padding-top:2px}
 .shelf-tools .quick .chip[data-g]{gap:0}
 .shelf-tools .quick .chip[aria-expanded="true"]:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1.5px var(--ink)}
-.bv{padding-bottom:calc(8px + env(safe-area-inset-bottom))}   /* Start and Reset end where the bottom menu's pills end */
+.bv{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}   /* Start and Reset end where the bottom menu's pills end */
 
 .spec .dstep{display:inline-flex;gap:6px;margin:0 0 0 12px;vertical-align:middle;position:relative;top:-.12em}
 .spec .dstep .chip[disabled]{opacity:.35;cursor:default}
@@ -181,10 +188,11 @@ html body #detected .roast-ask.w-row + .roast-ask.w-row{border-top:0}
 html body :is(#cupPick,#methodPick,#servePick){display:block;margin:0;padding:0;border-top:1px solid var(--line);min-width:0}   /* the cup: a small line of its own, as the roast's (28/11/2026) */
 html body :is(#cupPick,#methodPick,#servePick)::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);pointer-events:none}   /* its own rule under it, whatever follows (the roaster's recipe has none; 29/11/2026) */   /* and the cup's own underline on the rule of what follows (28/11/2026) */
 html body :is(#cupPick,#methodPick,#servePick) .xp-t{display:block;padding:10px 0 0;font:500 var(--fs-s)/1.35 var(--sans);color:var(--muted)}
-html body :is(#cupPick,#methodPick,#servePick) .w-row{height:44px;align-items:stretch;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}
+html body :is(#cupPick,#methodPick,#servePick) .w-row{display:flex;flex-wrap:nowrap;gap:28px;height:44px;align-items:stretch;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px;box-sizing:border-box}
 html body :is(#cupPick,#methodPick,#servePick) .w-row::-webkit-scrollbar{display:none}
-html body :is(#cupPick,#methodPick,#servePick) .w-opt{flex:none;display:flex;align-items:center;white-space:nowrap;cursor:pointer}
+html body :is(#cupPick,#methodPick,#servePick) .w-opt{flex:none;display:flex;align-items:center;height:44px;padding:1.66px 0 0;margin:0 0 -1px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font:500 var(--fs-s)/1.2 var(--sans);color:var(--opt-dim);white-space:nowrap;cursor:pointer}
 @media (hover:hover) and (pointer:fine){html body :is(#cupPick,#methodPick,#servePick) .w-opt:hover{color:var(--ink)}}
+html body :is(#cupPick,#methodPick,#servePick) .w-opt[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 
 /* (01/12/2026) hover only with a mouse: on a phone a tapped item kept its :hover and stayed black next to the picked one */
 .bag-ro .ro-chips{display:contents!important}.bag-ro .ro-chips[hidden]{display:none!important}
@@ -194,66 +202,71 @@ html body :is(#cupPick,#methodPick,#servePick) .w-opt{flex:none;display:flex;ali
 .live-dot .lr{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1px var(--hl-t);opacity:0;pointer-events:none;animation:liveRing var(--d,1.3s) cubic-bezier(.2,.6,.3,1) forwards}
 @keyframes liveRing{from{transform:scale(1);opacity:var(--o,.85)}to{transform:scale(var(--s,3.2));opacity:0}}
 /* the sign-off: centred, the same room above it and below its pill, rule to rule */
-.outro{justify-items:center;text-align:center;padding:72px 0 0;margin:0;gap:18px!important}
+.outro{justify-items:center!important;text-align:center!important;padding:72px 0 0!important;margin:0!important;gap:18px!important}
 .outro .litext{max-width:none!important;margin:0!important}
-.outro .outro-acts{margin:0;justify-content:center;display:flex}
-@media (min-width:900px){.outro{padding-top:76px}}
+.outro .outro-acts{margin:0!important;justify-content:center;display:flex}
+.outro + footer{margin-top:0!important}
+@media (min-width:900px){.outro{padding-top:76px!important}}
 /* ---- the report's first seven ---- */
 /* 1. tap areas: round buttons are 44 wide as well as tall; pills and buttons the earlier rule missed get the same invisible 44 px */
 :where(.pill, .btn, .gear-btn, .foot-x > summary, footer .foot-links a, .item .who a.rn){position:relative}
 :is(.pill, .btn:not(.go-big), .gear-btn, .foot-x > summary, footer .foot-links a, .item .who a.rn):not(.chip)::before{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%);background:none}
-:is(.chip.gear-more, .ico-btn, #toolsBtn)::before{left:50%;right:auto;width:max(100%,44px);transform:translate(-50%,-50%)}
+:is(.chip.gear-more, .ico-btn, #toolsBtn)::before{left:50%!important;right:auto!important;width:max(100%,44px);transform:translate(-50%,-50%)!important}
+footer .foot-links a{padding:4px 0}
 /* 4. white fill means selected, nothing else: Brew is a grey pill like its neighbours; Start is the accent; the sign-off is white */
-.shelf .item > .r > .btn, :is(#bagList, .shelf .item .bag-x) .r > .btn, .item .r .btn[data-brew]{background:var(--pill);color:var(--ink);border:0;}
-.bv-go:not(.running){background:var(--hl);color:var(--on-hl)}
+.shelf .item > .r > .btn, :is(#bagList, .shelf .item .bag-x) .r > .btn, .item .r .btn[data-brew]{background:var(--pill)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+.bv-go:not(.running){background:var(--hl)!important;color:var(--on-hl)!important}
 .litext .outro-end, .litext .outro-end.on{color:var(--ink)!important}
 /* 5. an empty My bags */
-.bag-empty{justify-items:start;}.bag-empty[hidden]{display:none}.bag-empty p{font-size:var(--fs-s)}
+.bag-empty{display:grid;gap:10px;justify-items:start;padding:4px 0 8px}.bag-empty[hidden]{display:none}.bag-empty p{margin:0;color:var(--muted);font-size:var(--fs-s)}
 /* the bottom bar: taller pills, Start brewing the widest */
-.botnav .chip.bn-go, .botnav .chip.bn-ask{flex:2 1 auto}
+.botnav .chip{height:44px!important}
+.botnav .chip.bn-go, .botnav .chip.bn-ask{flex:2 1 auto!important}
 html.brew-in body .botnav:has(.bn-go:not([hidden]), .bn-ask:not([hidden])) [data-bn="cancel"]{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important}
 html.brew-in body .botnav .chip.bn-go:not([hidden]), html.brew-in body .botnav .chip.bn-ask:not([hidden]){flex:2 1 0!important;min-width:0!important;max-width:none!important}   /* Back a third, Start brewing two (28/11/2026) */
 .botnav .chip.bn-ask{background:var(--hl)!important;color:var(--on-hl)!important}   /* the next thing to do is always the orange one (28/11/2026) */
 @media (hover:none){ html body .botnav .chip:is(.bn-go, .bn-ask):is(:hover, :active, :focus){opacity:1!important;filter:none!important;background:var(--hl)!important} }   /* on a phone a tap left Start brewing faded and lit (a hover that sticks); it stays the same orange, as Find a coffee does (28/11/2026) */
 :root{--bot-h:calc(44px + 17px + env(safe-area-inset-bottom))}
 /* 3. Italian: the fold's label takes the room its words need */
-html[lang="it"] :is(#adjOpts,#moreOpts) > summary{grid-template-columns:max-content minmax(0,1fr) auto}
+html[lang="it"] :is(#adjOpts,#moreOpts) > summary{grid-template-columns:max-content minmax(0,1fr) auto!important}
 .bv button{white-space:normal}
 /* the phone's first screen is the hero alone (29/11/2026): Goccio, the name, one line and the two ways in, with air over them; the
    tabs and today's count show at its foot, so the list is known to be there. The "1,000+ roasters" line went: the search box and
    the count say it already */
 @media (max-width:640px){
-  html body .hero .wm-lead{display:none}
+  html body .hero .wm-lead{display:none!important}
   /* (30/11/2026) the phone's hero is laid out by the page itself, top to bottom, with nothing measured or moved by script: Goccio, the
      name on which he sits, the line, the two buttons. His round body's middle is at half the screen (the small-viewport height, which
      never changes as the browser's bars fold), and every size hangs off the name's own, so it is right from the first paint and
      can't drift on a scroll, a reload, a page in the page or another browser */
-  html body .hero .wm-screen.wm-screen{--wfs:min(102px, 31vw);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:auto!important;min-height:0!important;box-sizing:border-box;}
-  html body .hero .wm-screen > .hero-drop{--hd:calc(var(--wfs) * 1.480)!important;   /* (01/12/2026) Goccio 1.618 times (the golden ratio) the G's height, a quarter of it clear above the name */position:relative;left:auto;top:auto;right:auto;bottom:auto;margin:0;order:0;flex:none}
-  html body .hero .wm-screen > .wordmark{order:1;flex:none;inset:auto;translate:none!important;transform:none;font-size:var(--wfs)!important;line-height:1;margin:calc(var(--wfs) * -.3458 - 2px - var(--wfs) * .36) 0 0;   /* (02/12/2026) "Is this 40% of the cc?": it was a quarter; now he sits over 40% of their height */   /* (01/12/2026) under Goccio: his body over the top 40% of the letters */padding:0;white-space:nowrap;text-align:center}
+  html body .hero .wm-screen.wm-screen{--wfs:min(102px, 31vw);display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;padding-bottom:15.4px!important}
+  html body .hero .wm-screen > .hero-drop{--hd:calc(var(--wfs) * 1.480)!important;   /* (01/12/2026) Goccio 1.618 times (the golden ratio) the G's height, a quarter of it clear above the name */position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;margin:0!important;order:0;flex:none}
+  html body .hero .wm-screen > .wordmark{order:1;flex:none;position:relative!important;inset:auto!important;translate:none!important;transform:none!important;font-size:var(--wfs)!important;line-height:1!important;margin:calc(var(--wfs) * -.3458 - 2px - var(--wfs) * .36) 0 0!important;   /* (02/12/2026) "Is this 40% of the cc?": it was a quarter; now he sits over 40% of their height */   /* (01/12/2026) under Goccio: his body over the top 40% of the letters */padding:0!important;white-space:nowrap;text-align:center}
   html body .hero .wm-screen > .wordmark #wm{transform:translateX(-.013em)!important}
-  html body .hero .wm-screen > .wm-more{order:2;flex:none;position:static;translate:none;transform:none;margin:3px 0 0;width:100%}
-  html body .hero .wm-screen > .wm-more .wm-ctas{margin-bottom:0}
+  html body .hero .wm-screen > .wm-more{order:2;flex:none;position:static!important;translate:none!important;transform:none!important;margin:3px 0 0!important;width:100%}
+  html body .hero .wm-screen > .wm-more .wm-ctas{margin-bottom:0!important}
 }
 /* 2. the phone's first screen: the name, the line, the count and the two ways in, then the list */
 @media (max-width:640px){
-  
+  .wm-screen{height:auto!important}
   /* of the computer's intro, a phone keeps only the Brewing example: one folded line under the header, opened with a tap */
-  .hero-row{padding:0 0 12px!important}
-  html body .wm-screen + .hero-row{margin-top:-24px;position:relative;z-index:1}   /* its rule comes up: the line over it sits as far above the rule as below the buttons (20.5 px, letters to edges) */
-  .hero-row > .stage, .hero-side > :not(.g-ex){display:none}
-  .hero-side{display:block}
+  .hero-row{display:block!important;padding:0 0 12px!important}
+  html body .wm-screen + .hero-row{margin-top:-24px!important;position:relative;z-index:1}   /* its rule comes up: the line over it sits as far above the rule as below the buttons (20.5 px, letters to edges) */
+  .hero-row > .stage, .hero-side > :not(.g-ex){display:none!important}
+  .hero-side{display:block!important}
 }
-.chip.gear-more:has(> .pn){width:auto;min-width:var(--pill-h)}
-.chip.gear-more > .pn{color:var(--ink);font:500 var(--fs-s)/1 var(--sans);font-variant-numeric:tabular-nums;}
+.chip.gear-more:has(> .pn){width:auto!important;min-width:var(--pill-h)}
+.chip.gear-more > .pn{color:var(--ink);font:500 var(--fs-s)/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0}
 /* the phone's first screen ends cleanly under the list's filter pills: nothing is sliced by the bottom bar */
-footer #rights, footer #tipP{margin-top:10px}footer #rights a{text-decoration:underline;text-underline-offset:2px;transition:text-decoration-color .15s ease}footer #rights a:hover{text-decoration-color:transparent}footer #tip{margin-top:10px!important}footer #tip a{color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:2px}
+@media (max-width:640px){ .wm-screen{min-height:max(340px, calc(100svh - var(--top-h, 49px) - var(--bot-h) - var(--fold, 114px)))!important} }
+footer #rights, footer #tipP{margin-top:10px!important}footer #rights a{color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:2px;transition:text-decoration-color .15s ease}footer #rights a:hover{text-decoration-color:transparent}footer #tip{margin-top:10px!important}footer #tip a{color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:2px}
 /* the hero is a film: one drop falling into black coffee, the ripples settling, black at the top and the foot so it runs into the page */
-html.film-off body .wm-screen{min-height:360px;height:360px}
+.wm-screen{background:#000!important}
+html.film-off body .wm-screen{min-height:360px!important;height:360px!important}
 /* Goccio over the name (29/11/2026): the drop hovers above "Goccio" once the film is over; the little one in the top bar
    comes back only when the big one has scrolled out of view */
-.hero-drop{position:absolute;left:50%;z-index:3;width:var(--hd,96px);height:var(--hd,96px);margin-left:calc(var(--hd,96px) / -2);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .8s ease;}
-html:is(.film-off,.hero-done) .hero-drop{opacity:1;}
+.hero-drop{position:absolute;left:50%;z-index:3;width:var(--hd,96px);height:var(--hd,96px);margin-left:calc(var(--hd,96px) / -2);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .8s ease;pointer-events:none}
+html:is(.film-off,.hero-done) .hero-drop{opacity:1;pointer-events:auto}
 .hero-drop svg{display:block;width:100%;height:100%;animation:hd-bob 3.6s ease-in-out infinite;filter:drop-shadow(0 10px 16px rgba(40,24,10,.22))}
 html[data-theme="dark"] .hero-drop svg{filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
 .hero-drop .hd-sh{position:absolute;left:22%;right:22%;bottom:calc(var(--hd,96px) * -.16);height:calc(var(--hd,96px) * .08);border-radius:50%;background:radial-gradient(closest-side,rgba(60,38,20,.28),transparent);animation:hd-sh 3.6s ease-in-out infinite}
@@ -264,7 +277,7 @@ html body .hero-drop .hd-sh{display:none!important}   /* no shadow under him on 
 html body .wb-sign .gdrop > svg{visibility:hidden!important}
 html body .wb-sign .gdrop .fd-wrap svg{animation:hd-bob 3.6s ease-in-out infinite!important}   /* the hero's own bob, not the old one switched off above */
 html body .wb-sign .gdrop{animation:none!important;transform:none!important;translate:none!important}
-html body .wb-sign .gdrop .fd-wrap{position:absolute;left:50%;bottom:0;top:auto;margin:0 0 0 calc(var(--hd,96px) / -2);opacity:1;pointer-events:none;transition:none}
+html body .wb-sign .gdrop .fd-wrap{position:absolute!important;left:50%!important;bottom:0!important;top:auto!important;margin:0 0 0 calc(var(--hd,96px) / -2)!important;opacity:1!important;pointer-events:none!important;transition:none!important}
 /* (30/11/2026) the copy is what you see, so it is what you tap: his body (not the empty box round it) opens the chat, as before */
 html body .wb-sign .gdrop .fd-wrap.fd-wrap svg{pointer-events:none!important} html body .wb-sign .gdrop .fd-wrap.fd-wrap svg :is(path,ellipse,circle){pointer-events:visiblePainted!important;cursor:pointer}
 html body .wb-sign .gdrop svg{filter:drop-shadow(0 10px 16px rgba(40,24,10,.22))}
@@ -283,7 +296,7 @@ html body .gdrop .gd-l, html body .gdrop .gd-r{fill:transparent!important;stroke
 /* the still (29/11/2026): the crown of the drop, the film's best frame, behind the name for good; the ripples' loop and the canvas stay off */
 
 @media (min-width:641px){
-  /* the bottom bar is always there now: the two buttons sit above it */
+  .wm-screen{min-height:calc(100svh - var(--top-h, 49px) - var(--bot-h))!important}   /* the bottom bar is always there now: the two buttons sit above it */
 }
 /* the film over the page top: black is see-through (screen), taps go through it, and it sits above the top bar until the page scrolls */
 
@@ -299,44 +312,48 @@ html body .gdrop .gd-l, html body .gdrop .gd-r{fill:transparent!important;stroke
 .scan-review .sc-match.sure .pill{margin-top:6px}
 
 /* "+ 14" is a pill like the others, not a circle */
-.chip.gear-more:has(> .pn){border-radius:var(--r,4px)!important;padding:0 12px;height:var(--pill-h)}
+.chip.gear-more:has(> .pn){border-radius:var(--r,4px)!important;padding:0 12px!important;height:var(--pill-h)!important}
 /* I have a coffee, nothing brewed yet: What's brewing? fills the screen, with no sign-off under it */
+html.no-recipe .outro{display:none!important}
 /* nothing to brew yet: the sign-off sits at the very bottom of the screen, on the rule */
 html.no-recipe #coffee{display:flex!important;flex-direction:column}   /* the sign-off is the last thing in the column, pushed to the bottom: it can never sit on top of what's above it (a scan's review sheet) */
-html.no-recipe #coffee > .wb-sign{display:block;margin:0;text-align:center;font:500 var(--fs-m, 24px)/1.15 var(--sans);color:var(--ink)}   /* centred; as far above the rule under it as "What’s brewing?" is below the rule over it (13 px) */
-@supports (height:100dvh){ }   /* the screen as it is right now: on an iPhone the browser's bar shrinks as you scroll, and the rule has to follow the bottom bar */
-html.no-recipe #coffee{align-content:start;grid-template-rows:none;grid-auto-rows:max-content}
+#coffee > .wb-sign{display:none}
+html.no-recipe #coffee > .wb-sign{display:block;margin:0;margin-top:auto;padding-top:28px;margin-bottom:-3px;text-align:center;font:500 var(--fs-m, 24px)/1.15 var(--sans);letter-spacing:-.02em;color:var(--ink)}   /* centred; as far above the rule under it as "What’s brewing?" is below the rule over it (13 px) */
+@supports (height:100dvh){ html.no-recipe #coffee{min-height:calc(100dvh - var(--top-h, 49px) - var(--bot-h) - 13px)!important} }   /* the screen as it is right now: on an iPhone the browser's bar shrinks as you scroll, and the rule has to follow the bottom bar */
+html.no-recipe #coffee{min-height:calc(100svh - var(--top-h, 49px) - var(--bot-h) - 13px);align-content:start;grid-template-rows:none;grid-auto-rows:max-content}
 /* the search box stands out from the bar: a lighter fill, white words, and a caret while its hint types itself */
+.ask-line .ask-ph .ph-t.ph-q{letter-spacing:0!important}
 
 /* the search box is the brightest thing in the bar: a clear outline, a lighter fill, white words and a white lens */
-.ask-line .ask-ph .ph-t.ph-q{font-weight:500}   /* softer than typed words, so it never reads as a search already in (26/11/2026); still 5.5:1 or more on the box, both themes */
-.ask-line .ask-go{color:var(--ink)}
+.ask-line .ask-ph .ph-t.ph-q{color:var(--muted)!important;font-weight:500}   /* softer than typed words, so it never reads as a search already in (26/11/2026); still 5.5:1 or more on the box, both themes */
+.ask-line .ask-go{color:var(--ink)!important}
 /* the lens sits inside the outlined box: nothing covers the outline's right end */
+.ask-line #askIn{padding-right:calc(var(--pill-h) + 4px)!important}
 /* 26/11/2026: no "Coffees" title over the list. The day's count ("208 coffees added today") stands in its place, in full, and pins under the
    bar as before. The title stays for screen readers; the head row only shows when it holds the For you pill. A roaster's page keeps its title */
-html:not(.ro-page) body #shelves > .sec-head:not(:has(.fy-pill:not([hidden]))){height:0;min-height:0;margin:0;padding:0;overflow:hidden}
-html:not(.ro-page) body #shelf > .grp.day-g:first-child, html:not(.ro-page) body #shelf > .grp.bare:first-child + .grp.day-g{margin-top:0}
-html:not(.ro-page) body #shelves > #shelf{margin-top:-3.5px}
+html:not(.ro-page) body #shelves > .sec-head:not(:has(.fy-pill:not([hidden]))){height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+html:not(.ro-page) body #shelf > .grp.day-g:first-child, html:not(.ro-page) body #shelf > .grp.bare:first-child + .grp.day-g{margin-top:0!important}
+html:not(.ro-page) body #shelves > #shelf{margin-top:-3.5px!important}
 /* (02/12/2026) the line under the name sits in the middle of a 44 px band, as tall as the kinds row: 16.5 px from the name's letters to its capitals, 16.5 px from its baseline to the buttons */
-html body .hero .wm-more .wm-tagline.wm-tagline{margin-bottom:16.5px}
+html body .hero .wm-more .wm-tagline.wm-tagline{margin-bottom:16.5px!important}
 /* (02/12/2026) "Fix these scrolls up and down once and for all on any device": a computer's hero is laid out by the page itself too, as a
    phone's has been since 30/11: Goccio, the name he sits on, the line, the two buttons, top to bottom, every size hanging off the name's own.
    Nothing is measured or moved by script any more (three scripts used to place him, the name and the hero's height, each setting the others
    off: on a reload the list under them jumped six times in three seconds, and the hero stayed hidden until they settled). Right from the
    first paint, at any width */
-html:not(.brew-in):not(.lv-page):not(.ro-page) body #shelves#shelves{margin-top:-46px}   /* (02/12/2026) the list starts where the measure would put it (17 px under the hero's last line), from the first paint, so it never jumps */
-@media (min-width:1000px){ html:not(.brew-in):not(.lv-page):not(.ro-page) body #shelves#shelves{margin-top:-70px} }
+html:not(.brew-in):not(.lv-page):not(.ro-page) body #shelves#shelves{margin-top:-46px!important}   /* (02/12/2026) the list starts where the measure would put it (17 px under the hero's last line), from the first paint, so it never jumps */
+@media (min-width:1000px){ html:not(.brew-in):not(.lv-page):not(.ro-page) body #shelves#shelves{margin-top:-70px!important} }
 @media (min-width:641px){
-  html body .hero .wm-screen.wm-screen{--wfs:102px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:auto;min-height:0;box-sizing:border-box;}
-  html body .hero .wm-screen > .hero-drop{--hd:calc(var(--wfs) * 1.480)!important;position:relative;left:auto;right:auto;bottom:auto;margin:0;order:0;flex:none}
+  html body .hero .wm-screen.wm-screen{--wfs:102px;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;padding-bottom:15.4px!important}
+  html body .hero .wm-screen > .hero-drop{--hd:calc(var(--wfs) * 1.480)!important;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;order:0;flex:none}
   html body .hero .wm-screen > .hero-drop.hero-drop{top:10px!important}
-  html body .hero .wm-screen > .wordmark{order:1;flex:none;inset:auto;translate:none!important;transform:none;font-size:var(--wfs)!important;line-height:1;margin:calc(var(--wfs) * -.3458 - 2px - var(--wfs) * .36) 0 0;padding:0;white-space:nowrap;text-align:center}
+  html body .hero .wm-screen > .wordmark{order:1;flex:none;position:relative!important;inset:auto!important;translate:none!important;transform:none!important;font-size:var(--wfs)!important;line-height:1!important;margin:calc(var(--wfs) * -.3458 - 2px - var(--wfs) * .36) 0 0!important;padding:0!important;white-space:nowrap;text-align:center}
   html body .hero .wm-screen > .wordmark #wm{transform:translateX(-.013em)!important}
-  html body .hero .wm-screen > .wm-more{order:2;flex:none;position:static;translate:none;transform:none;margin:0;width:100%}
+  html body .hero .wm-screen > .wm-more{order:2;flex:none;position:static!important;translate:none!important;transform:none!important;margin:0!important;width:100%}
 }
 @media (min-width:1000px){ html body .hero .wm-screen.wm-screen{--wfs:165px} }   /* the name two golden steps over a coffee's name: 102 where those are 39, 165 where they are 63 */
 /* the line under the name 16.5 px under its letters at any size of the name (the letters' foot is .1235 of their size over the line box's) */
-html body .hero .wm-screen > .wm-more.wm-more{margin-top:calc(16.5px - var(--wfs) * .1235)}
+html body .hero .wm-screen > .wm-more.wm-more{margin-top:calc(16.5px - var(--wfs) * .1235)!important}
 html:not(.ro-page) body #shelf > .grp.day-g:not(.stuck) .day-t{visibility:visible!important}
 html:not(.ro-page) body #shelf > .grp.day-g .day-what{display:inline!important}
 html:not(.ro-page) body #shelf > .grp.day-g:not(.stuck)::after{opacity:1!important}

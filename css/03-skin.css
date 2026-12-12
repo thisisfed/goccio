@@ -4,40 +4,47 @@
    Everything above stays for layout; this block sets the look. */
 :root {   /* (01/12/2026) light is white and neutral greys: modern, not vintage */
   --blue: #000; --accent: #000; --coffee: #000; --lift: none; --lift-hi: none; --grain: none;
-  --r: calc(var(--pill-h, 50px) / 2);   /* (01/12/2026) half a pill: one-line buttons and fields are capsules, taller boxes just get round corners */
+  --big: clamp(26px, 3.4vw, 40px); --r: calc(var(--pill-h, 50px) / 2);   /* (01/12/2026) half a pill: one-line buttons and fields are capsules, taller boxes just get round corners */
   --opt-dim: #8f8f8f; --tab-dim: #6a6a6a;   /* the options not picked: as pale as they can go and still pass 3:1 on the page; #5c5c5c in the dark, 3.1:1 (29/11/2026) */
 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --blue: #fff; --accent: #fff; --coffee: #fff; --lift: none; --lift-hi: none; --grain: none; --opt-dim: #5c5c5c; --tab-dim: #8a8a8a; } }
 :root[data-theme="dark"] {
   --blue: #fff; --accent: #fff; --coffee: #fff; --lift: none; --lift-hi: none; --grain: none; --opt-dim: #5c5c5c; --tab-dim: #8a8a8a; }
-body { background: var(--bg); font: 500 var(--fs-s)/1.35 var(--sans); }
-a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+body { background: var(--bg); font: 500 var(--fs-s)/1.35 var(--sans); letter-spacing: -.012em; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); text-underline-offset: 2px; }
 a:hover { text-decoration-color: var(--ink); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 h1, h2, h3, b, strong { font-weight: 500; }
 .cap { font-weight: 500; }
 
 /* header: the name small on the left, grey buttons on the right, the theme button black like Module's basket */
-.top { background: var(--bg); -webkit-backdrop-filter: none; }
-.mark, .mark .serif { font-weight: 500; line-height: 1.3; }
+.top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.top-in, .page { padding-left: 12px; padding-right: 12px; }
+.top-in { min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+.mark, .mark .serif { font-weight: 500; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); }
+.nav { gap: 5px; }
 .nav button, .nav .theme-btn { background: var(--pill); color: var(--ink); opacity: 1; font-weight: 500; line-height: 1; }
 .nav button:hover { opacity:.88; }
+.nav .theme-btn { background: var(--ink); color: var(--bg); }
+@media (max-width: 420px) { .nav { gap: 4px; } }
 
 .page { gap: 72px; }
 section.sec { gap: 14px; }
 /* section titles: a black rule, a small label, the way Module labels "Specs" */
-.sec-head { padding-top: 8px; }
+.sec-head { border-top: 1px solid var(--line); padding-top: 8px; }
 .sec-head .cap:first-child { font-weight: 500; }
 
 /* hero: the wordmark fills the width; the line loop and the intro sit underneath, left aligned */
 .hero { justify-items: stretch; text-align: left; padding: 10px 0 0; overflow: visible; grid-template-columns: minmax(0, 1fr); }
-.wordmark { font-weight: 500; white-space: nowrap; min-width: 0; }
+.wordmark { margin: 0; font-weight: 500; white-space: nowrap; min-width: 0; font-size: 18vw; color: var(--ink); }
 .wordmark span { display: inline-block; }
-.hero-row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 24px; align-items: start; }
+.hero-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 24px; align-items: start; }
 .hero-side { display: grid; gap: 12px; justify-items: start; align-content: start; }
 @media (max-width: 760px) { .hero-row { grid-template-columns: minmax(0, 1fr); } }
 .hero-kick { font-weight: 500; color: var(--muted); }
-.lede { color: var(--ink); max-width: none; line-height: 1.35; text-wrap: wrap; }   /* runs the full width of its column; plain wrapping, so Safari doesn't shorten lines to even them out */
-.scene { text-align: left; font-weight: 500; line-height: 1; }
+.lede { color: var(--ink); max-width: none; line-height: 1.35; letter-spacing: -.012em; text-wrap: wrap; }   /* runs the full width of its column; plain wrapping, so Safari doesn't shorten lines to even them out */
+.scene { justify-content: flex-start; align-content: flex-start; text-align: left; font-weight: 500; line-height: 1; filter: none; transform: translateY(.15em); }
 .scene.on { transform: none; }
 .scene.final { place-content: start; }
 .hero h1 { font-weight: 500; line-height: 1; }
@@ -52,12 +59,13 @@ section.sec { gap: 14px; }
   @keyframes wordin { from { opacity: 0; transform: translateY(.25em); } to { opacity: 1; transform: none; } }
   @keyframes island { 0%, 25% { max-width: 34px; } 100% { max-width: 600px; } }
 }
-.hero-pill, .btn { background: var(--ink); color: var(--bg); }
+.hero-pill, .btn { background: var(--ink); color: var(--bg); letter-spacing: -.01em; }
 .btn:hover, .hero-pill:hover { filter: none; opacity: .85; }
+.btn.ghost { background: var(--pill); color: var(--ink); }
 .btn.ghost:hover { opacity:.88; }
 
 /* the example recipe as a spec table */
-.glimpse { width: 100%; max-width: 520px; background: none; border-radius: 0; box-shadow: none; padding: 10px 0 0; gap: 10px; }
+.glimpse { width: 100%; max-width: 520px; background: none; border-radius: 0; box-shadow: none; padding: 10px 0 0; border-top: 1px solid var(--line); gap: 10px; }
 .g-name { font: 500 var(--fs-s)/1.2 var(--sans); }
 
 .g-specs b { font-weight: 500; }
@@ -70,6 +78,7 @@ section.sec { gap: 14px; }
   background: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--line); }
 .ask, .need, .log { padding: 12px 0 0; }
 details.clk, details.water { padding: 0; }
+.journal { padding: 0; border-top: 0; }
 .col { padding: 12px 0 0; }
 .field, .shelf-tools input[type=search], .dd input, .log textarea, .w-custom input, .w-sca{ background: var(--wash); border-radius: var(--r); }
 .field textarea { font-weight: 500; }
@@ -114,8 +123,8 @@ table.pours { padding: 0; }
 .item { padding: 12px 0; gap: 4px 14px; }
 .item .name { font-weight: 500; }
 .item .price { font-weight: 500; }
-.grp { font-weight: 500; border-bottom: 1px solid var(--line); }
-.pill, .pill.p-nat, .pill.p-wash, .pill.p-honey, .pill.p-exp { font-weight: 500; }
+.grp { font-weight: 500; padding: 22px 0 6px; border-bottom: 1px solid var(--line); }
+.pill, .pill.p-nat, .pill.p-wash, .pill.p-honey, .pill.p-exp { background: var(--pill); color: var(--ink) !important; border-radius: var(--r); font-weight: 500; }
 .pill.p-nat::before, .pill.p-wash::before, .pill.p-honey::before, .pill.p-exp::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 .pill.p-nat::before { background: #af52de; } .pill.p-wash::before { background: #30b0c7; } .pill.p-honey::before { background: #ff9f0a; } .pill.p-exp::before { background: #ff2d55; }
 .pill.miss { background: none; color: var(--muted) !important; box-shadow: inset 0 0 0 1px var(--rule); }
@@ -130,26 +139,29 @@ table.pours { padding: 0; }
 .entry button.del.armed { background: var(--hl); color: var(--on-hl); box-shadow: none; }
 
 /* the end: same small type, left aligned */
-.outro { border-top: 1px solid var(--line); }
+.outro { border-top: 1px solid var(--line); padding-top: 10px; }
 .litext { font-weight: 500; }
 .outro-end { font-weight: 500; }
-footer { grid-template-columns: minmax(0, 1fr); }
+footer { border-top: 1px solid var(--line); padding-top: 10px; grid-template-columns: minmax(0, 1fr); }
 
 .dock { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 1px solid var(--line); }
 .dock .btn { font-weight: 500; padding: 0 14px; }
-.bv-x, .bv-go, .bv-reset, .bv-drain{ border-radius: var(--r); }
+.bv-x, .bv-go, .bv-reset, .bv-drain{ border-radius: var(--r) !important; }
+.spec .sub2, .col h3, .cap, .pours th{ text-transform: none; letter-spacing: 0; }
 
 /* ================= MODULE SKIN, PART 2 =================
    Four type sizes only: 13 (labels), 15 (text), 24 (headings, pour targets), 48 (recipe numbers).
    Plus the scene size and the wordmark. Never capitals for whole words. */
-/* (06/12/2026) "Keep 16px everywhere not 15 on computer" */
+:root { --fs-s: 16px; --fs: 16px; --fs-m: 24px; }   /* (06/12/2026) "Keep 16px everywhere not 15 on computer" */
 /* (06/12/2026) "the small font on mobile a touch bigger everywhere": on a phone the small size is 16 px (every 15 px now reads this one value) */
-*, *::before, *::after { text-transform: none; }
+@media (max-width: 899px) { :root { --fs-s: 16px; --fs: 16px; } }
+*, *::before, *::after { text-transform: none !important; }
 body, .lede, .ask label, .need h3, .log h3, .sec-head .cap:first-child, .mark, .mark .serif, .w-fix, .item .name, .entry .what .serif, .dock .btn,
 .detected, .need p, .col p, details.clk, .suggest, details.clk > summary, .g-name, .field textarea, .pours td.m, .pours td.how, .pours tr.act td.to, .island{ font-size: var(--fs); }
 .cap, .sec-head .cap, .hero-kick, .nav button, .nav .theme-btn, .chip, .need .chip, .taste .chip, .opt > span, .spec .sub2, .item .who, .item .tn,
 .grp, .pill, .oc, .pours th, .col h3, .entry button, footer, .spec .ret, .spec .badge, .lrn-tag, .btn, .hero-pill{ font-size: var(--fs-s); }
  .pours td.to, .col .big, .g-specs b, .litext, .outro-end { font-size: var(--fs-m); }
+.spec.time b { white-space: nowrap; }
 .mark, .mark .serif { font-size: var(--fs); }
 @media (max-width: 560px) { .mark, .mark .serif { font-size: var(--fs); } }
 
@@ -165,6 +177,8 @@ body, .lede, .ask label, .need h3, .log h3, .sec-head .cap:first-child, .mark, .
 /* the first screen is empty white with the big name resting on its bottom edge; the rest follows below */
 .hero { min-height: 0; display: grid; gap: 24px; }
 .wm-screen { display: flex; min-width: 0; }
+.wordmark { overflow: visible; line-height: .9; padding-bottom: .24em; margin-bottom: 0; }
+.wordmark span { padding-right: .02em; }
 
 .stat-n, .stat-s { font-size: 1em; }
 /* just in: the three stacked, all on the left edge */
@@ -174,7 +188,7 @@ body, .lede, .ask label, .need h3, .log h3, .sec-head .cap:first-child, .mark, .
 }
 
 /* your kit: brewer, grinder and water as one block */
-.kit { display: grid; gap: 12px; }
+.kit { display: grid; gap: 12px; padding-bottom: 16px; margin-bottom: 4px; }
 .step button { font-size: var(--fs); }
 .kit details.water { border-top: 0; }
 .kit details.water > summary { padding: 0; gap: 2px; }
@@ -184,30 +198,33 @@ body, .lede, .ask label, .need h3, .log h3, .sec-head .cap:first-child, .mark, .
 /* recipe numbers: grind, coffee, water on the first row; temperature and time on the second */
 .specs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 16px; }
 .spec { grid-column: span 2; }
-@media (max-width: 760px) { .spec:nth-child(n+2) { grid-column: span 3; } }
+.spec:nth-child(4), .spec:nth-child(5) { grid-column: span 3; }
+@media (max-width: 760px) { .spec.key { grid-column: 1 / -1; } .spec:nth-child(n+2) { grid-column: span 3; } }
 .spec b small { font-weight: 500; color: var(--muted); }
 /* "How these clicks were set" and "Sources" on one line */
 details.clk > summary { flex-wrap: nowrap; white-space: nowrap; }
 details.clk > summary .muted { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
 
 /* country in a pill, with its colour as a dot */
-.oc, :root[data-theme="dark"] .oc { align-items: center; background: var(--pill); border-radius: var(--r); line-height: 1; }
+.oc, :root[data-theme="dark"] .oc { display: inline-flex; align-items: center; background: var(--pill); color: var(--ink); border-radius: var(--r); padding: 4px 7px; line-height: 1; font-weight: 500; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oc { color: var(--ink); } }
+.oc::before { width: 6px; height: 6px; margin-right: 5px; vertical-align: 0; }
 
 /* buy me a coffee: plain, like everything else */
 
 /* ---------- brew mode, in the same black and white ---------- */
 .bv { background: var(--bg); color: var(--ink); font-family: var(--sans); }
 .bv-coffee { color: var(--muted); font-size: var(--fs-s); }
-.bv-x, .bv-reset, .bv-opts button { background: var(--pill); color: var(--ink); }
+.bv-x, .bv-reset, .bv-opts button { background: var(--pill); color: var(--ink); font: 500 var(--fs-s)/1 var(--sans); }
 .bv-now { background: var(--wash); border-radius: var(--r); box-shadow: none; }
 .bv-now.pour { background: var(--ink); color: var(--bg); box-shadow: none; }
 .bv-now.drain { background: var(--wash); }
 .bv-now.over { background: var(--wash); box-shadow: inset 0 0 0 2px var(--hl-t); }
-.bv-pill { background: var(--bg); border-radius: var(--r); font-size: var(--fs-s); font-weight: 500; }
+.bv-pill { background: var(--bg); color: var(--ink); border-radius: var(--r); font-size: var(--fs-s); font-weight: 500; letter-spacing: 0; }
 .pour .bv-pill { background: var(--bg); color: var(--ink); }
 .drain .bv-pill { background: #30d158; color: #000; }
 .over .bv-pill { background: var(--hl); color: var(--on-hl); }
-.bv-clock { font-size: var(--fs-m); }
+.bv-clock { color: var(--muted); font-size: var(--fs-m); }
 .pour .bv-clock, .pour .bv-lbl, .pour .bv-sub, .pour .bv-big small { color: color-mix(in srgb, var(--bg) 60%, var(--ink)); }
 .bv-lbl { color: var(--muted); font-size: var(--fs); font-weight: 500; }
 .bv-big { font-weight: 500; }
@@ -222,12 +239,15 @@ details.clk > summary .muted { margin-left: auto; overflow: hidden; text-overflo
 .bv-bar .seg { background: color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 2px; } .bv-bar .seg.done { background: var(--ink); }
 .pour .bv-bar { background: color-mix(in srgb, var(--bg) 18%, transparent); }
 .pour .bv-bar .seg { background: color-mix(in srgb, var(--bg) 35%, transparent); } .pour .bv-bar .seg.done { background: var(--bg); }
-.bv-bar .win { border-radius: 2px; }
+.bv-bar .win { background: rgba(48, 209, 88, .45); border-radius: 2px; }
 .bv-bar .head { background: var(--ink); box-shadow: none; } .pour .bv-bar .head { background: var(--bg); }
 .bv-now.pour::after { display: none; }
 .bv-next { background: var(--wash); border-radius: var(--r); }
-.bv-nextlbl { color: var(--muted); font-size: var(--fs-s); font-weight: 500; }
+.bv-nextlbl { color: var(--muted); font-size: var(--fs-s); font-weight: 500; letter-spacing: 0; }
 .bv-next strong, .bv-next .cd { font-size: var(--fs); font-weight: 500; }
+.bv-ctrls button { border-radius: var(--r); }
+.bv-go, .bv-drain { background: var(--ink); color: var(--bg); }
 .bv-go.running { background: var(--pill); color: var(--ink); }
+.bv-opts button[aria-pressed="true"] { color: var(--ink); }
 .bv-opts button::before { color: var(--muted); }
 .spec.key { padding-left: 0; padding-right: 0; background: none; box-shadow: none; border-radius: 0; }
