@@ -15,9 +15,11 @@ FP=os.path.join(os.path.dirname(os.path.abspath(__file__)),"force.json")
 if os.path.exists(FP):
     FO=json.load(open(FP)); n0=len(LOCK)
     LOCK|=set(FO["rules"])
-    for k in FO["keys"]:
-        for cid in LK.get(k,"").split("\t"):
-            if cid in C: LOCK.add(C[cid]["r"])
+    want=set(k.split("#",1)[-1] for k in FO["keys"])
+    for k,v in LK.items():
+        if k.split("#",1)[1] in want:
+            for cid in v.split("\t"):
+                if cid in C: LOCK.add(C[cid]["r"])
     for r in FO["rules"]: OK0.setdefault(r,0)
     print("rules kept as they are (comparison):",len(LOCK)-n0)
 K={r:OK0[r] for r in LOCK}; IMP={c["d"] for c in C.values() if c["r"] in LOCK and c["imp"]}
