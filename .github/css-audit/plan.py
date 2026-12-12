@@ -10,6 +10,16 @@ LOCK={c["r"] for c in C.values() if c["dyn"]}
 OK0={}; KS={}
 for c in C.values(): OK0[c["r"]]=max(OK0.get(c["r"],0), c["spec"][0]-c["base"][0]); KS.setdefault(c["r"],set()).add(c["spec"][0]-c["base"][0])
 LOCK|={r for r,v in KS.items() if len(v)>1}
+# (12/12/2026) the comparison's leftovers: every rule in a competition whose winner changed in the check run stays exactly as it was
+FP=os.path.join(os.path.dirname(os.path.abspath(__file__)),"force.json")
+if os.path.exists(FP):
+    FO=json.load(open(FP)); n0=len(LOCK)
+    LOCK|=set(FO["rules"])
+    for k in FO["keys"]:
+        for cid in LK.get(k,"").split("\t"):
+            if cid in C: LOCK.add(C[cid]["r"])
+    for r in FO["rules"]: OK0.setdefault(r,0)
+    print("rules kept as they are (comparison):",len(LOCK)-n0)
 K={r:OK0[r] for r in LOCK}; IMP={c["d"] for c in C.values() if c["r"] in LOCK and c["imp"]}
 def rk(cid,k=None):
     if cid=="UA": return (-1,(0,0,0),0)
