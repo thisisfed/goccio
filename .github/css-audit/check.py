@@ -4,7 +4,8 @@ import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from l
 Co, Lo = load(sys.argv[1]); Cn, Ln = load(sys.argv[2])
 def val(C,lst):
     w=max(lst,key=lambda x: rank_orig(C,x))
-    return (C[w]["v"].strip(), C[w]["imp"]) if w in C else (w,)
+    import re
+    return (re.sub(r'\s*!\s*important\s*$','',C[w]["v"]).strip(), C[w]["r"][:60]) if w in C else (w,)
 common=set(Lo)&set(Ln); bad=[]
 for k in common:
     a=val(Co,Lo[k].split("\t")); b=val(Cn,Ln[k].split("\t"))
@@ -13,4 +14,7 @@ print("old keys",len(Lo),"new keys",len(Ln),"common",len(common),"different winn
 from collections import Counter
 print(Counter(k.split("|")[-1] for k,a,b in bad).most_common(15))
 json.dump(bad[:2000],open('bad.json','w'))
-for k,a,b in bad[:15]: print(k[-60:],"|",a,"|",b)
+import random; random.seed(1)
+for k,a,b in random.sample(bad,min(60,len(bad))): print(k,"|",a,"|",b)
+print("by element (first 20 elements with most changes):")
+print(Counter(k.split("|")[0] for k,a,b in bad).most_common(20))
