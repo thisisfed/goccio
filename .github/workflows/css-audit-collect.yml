@@ -1,0 +1,27 @@
+name: CSS audit collect
+
+# (13/12/2026) on a css-audit-collect/* branch: the recordings of the runs in .github/css-audit/runs, merged and made small
+# (compact.py), pushed to css-audit-result/collect-<first run>
+on:
+  push:
+    branches: ["css-audit-collect/**"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          for r in $(cat .github/css-audit/runs); do mkdir -p "rec/$r"; gh run download "$r" -D "rec/$r" -R "$GITHUB_REPOSITORY" || true; done
+          python3 .github/css-audit/compact.py rec.json.gz rec/*
+          f=$(head -1 .github/css-audit/runs)
+          git config user.name "Federico R. T. Ferrari"; git config user.email "$(git log -1 --format=%ae)"
+          git checkout -q --orphan "css-audit-result/collect-$f"; git rm -rq --cached . ; git add -f rec.json.gz; git commit -qm "collect $f"
+          git push -q -f origin "HEAD:refs/heads/css-audit-result/collect-$f"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
