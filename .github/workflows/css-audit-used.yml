@@ -1,0 +1,40 @@
+name: CSS audit used
+
+# (13/12/2026) on a css-audit-used/* branch: the rules any machine of the run in .github/css-audit/cov_run saw used, as one list of hashes
+on:
+  push:
+    branches: ["css-audit-used/**"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  used:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - id: r
+        run: echo "run=$(head -1 .github/css-audit/cov_run)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.r.outputs.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: rec
+      - run: |
+          python3 - <<'PY'
+          import glob, gzip, json, os
+          u = set(); n = 0; per = {}
+          for f in glob.glob("rec/**/*.json.gz", recursive=True):
+              try: s = json.load(gzip.open(f, "rt"))
+              except Exception as e: print("unreadable", os.path.basename(f)); continue
+              u |= set(s.get("used", [])); n += 1; per[os.path.basename(f)] = len(s.get("used", []))
+          os.makedirs(".github/css-audit/result", exist_ok=True)
+          open(".github/css-audit/result/used.txt", "w").write("\n".join(sorted(u)) + "\n")
+          json.dump(per, open(".github/css-audit/result/used_per_file.json", "w"), indent=0)
+          print(n, "files,", len(u), "rules used")
+          PY
+          git config user.name "Federico R. T. Ferrari"; git config user.email "$(git log -1 --format=%ae)"
+          git add .github/css-audit/result && git commit -qm "CSS audit: used rules of run ${{ steps.r.outputs.run }}"
+          git push -q -f origin HEAD:refs/heads/css-audit-result/used-${{ steps.r.outputs.run }}
