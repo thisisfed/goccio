@@ -19,7 +19,7 @@
 @keyframes tools-pc{0%{scale:1;animation-timing-function:ease-in-out}14%{scale:1;animation-timing-function:ease-in-out}30%{scale:1;animation-timing-function:ease-in-out}46%{scale:1;animation-timing-function:ease-in-out}62%{scale:1;animation-timing-function:ease-in-out}80%{scale:1}100%{scale:1}}
 /* Find a coffee: the search box wobbles like a drop that has just been touched, and settles */
 @keyframes askNudge{0%{scale:1}8%{scale:1}18%{scale:1}30%{scale:1}42%{scale:1}55%{scale:1}68%{scale:1}80%{scale:1}91%{scale:1}100%{scale:1}}
-@layer l0 {
+@layer base {
   details.clk > summary::after, .foot-x > summary::after, :is(#adjOpts, #moreOpts) > summary::after { content: ""; flex: none; border: 0;
     margin: 0 10px 0 0; background: var(--ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / 10px 10px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
     transform: none; font-size: 0; line-height: 0; transition: transform .25s ease; }
@@ -36,9 +36,13 @@
   /* every tag has its dot: the rarer processes (wet-hulled and the like) olive, Process not listed grey */
   /* (01/12/2026) vivid tag colours, one per kind: natural purple, washed cyan, honey orange, experimental pink, decaf indigo, other brown */
   /* For you's line sits in the sticky bar with the filters, so it stays while you scroll the picks */
-  .shelf-tools .fy-note { line-height:1.3; }
+  .shelf-tools .fy-note {margin:0;padding:0;line-height:1.3}
+  /* the same 12px under the pills as between them */
+  /* measured to the tops of the letters, not the line box: trim the space above the capitals (Safari 18, Chrome 133),
+     or pull up by it where trimming isn't there yet */
+  .shelf-tools .fy-note {margin-top:-.25em}
   @supports (text-box: trim-start cap alphabetic) {
-    .shelf-tools .fy-note { text-box:trim-start cap alphabetic; }
+    .shelf-tools .fy-note {margin-top:0;text-box:trim-start cap alphabetic}
   }
   /* every dot before a tag: a perfect circle, never squeezed */
   .item .tags .tg::before, .item .tags .oc::before {width:12px;height:12px;min-width:12px;min-height:12px;flex:none;aspect-ratio:1/1;border-radius:50%}
@@ -46,11 +50,10 @@
   .chip.gear-more {width:var(--pill-h);min-width:var(--pill-h);height:var(--pill-h);padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
   .chip.gear-more svg {width:10px;height:10px;display:block}
   /* Extras on a phone: pills like My equipment, not a dropdown. What's ticked and the +; all of them while nothing is ticked or after the + */
-  .shelf-tools.compact .opt.xrow > .chips {display:flex;flex-wrap:wrap}
+  .shelf-tools.compact .opt.xrow > .chips { flex-wrap:wrap; }
   .shelf-tools.compact .opt.xrow:not(.xnone) > .shelf-dd, .shelf-tools.compact .opt.xrow.xnone.open > .shelf-dd {display:none}
   .shelf-tools.compact .opt.xrow.xnone:not(.open) > .chips {display:none}
   .shelf-tools.compact .opt.xrow.open .chips button[data-v] {display:inline-flex}
-  .shelf-tools.compact .opt.xrow:not(.xnone) {align-items:start}
   .shelf-tools.compact .opt.xrow > span {align-self:start;height:var(--pill-h);display:flex;align-items:center}
   .shelf-tools.compact .opt.xrow:not(.xall) .chips button[aria-pressed="false"] {display:none}
   .shelf-tools.compact .opt.xrow.xall .x-more {display:none}
@@ -65,7 +68,7 @@
   .shelf .item .c-price a b {text-decoration:underline;text-decoration-color:color-mix(in srgb, currentColor 40%, transparent);text-underline-offset:2px;transition:text-decoration-color .2s ease}
   .shelf .item .c-price a:hover b {text-decoration-color:transparent}
   .shelf .item .c-price b {color:var(--ink);font-weight:500}
-  .shelf .item > .r > .bag-add.ico {width:var(--pill-h);height:var(--pill-h);min-width:0;max-width:none;padding:0;border-radius:50%;justify-content:center;justify-self:end;flex:none}
+  .shelf .item > .r > .bag-add.ico { justify-content:center; justify-self:end; flex:none; }
   .shelf .item > .r > .bag-add.ico svg {width:16px;height:16px}
   .shelf .item > .r > .bag-add.ico.in svg path {fill:currentColor}
   .shelf-tools {position:static}
@@ -226,17 +229,12 @@
   .chips:has( > .gear-dd:only-child) {display:block;width:100%;justify-self:stretch;flex:1 1 auto}
   .opt:has(.gear-dd) > :not(span) {justify-self:stretch;width:100%;min-width:0}
 }
-@layer l1 {
-  .shelf-tools .fy-note { margin:0; padding:0; }
-  /* the same 12px under the pills as between them */
-  /* measured to the tops of the letters, not the line box: trim the space above the capitals (Safari 18, Chrome 133),
-     or pull up by it where trimming isn't there yet */
-  .shelf-tools .fy-note {margin-top:-.25em}
-  @supports (text-box: trim-start cap alphabetic) {
-    .shelf-tools .fy-note { margin-top:0; }
-  }
+@layer raised {
+  .shelf-tools.compact .opt.xrow > .chips { display:flex; }
+  .shelf-tools.compact .opt.xrow:not(.xnone) {align-items:start}
   /* the search at the top reads region, process and extras from words now: the three filter rows stay out of sight */
   .shelf-tools .opt[hidden] {display:none}
+  .shelf .item > .r > .bag-add.ico { width:var(--pill-h); height:var(--pill-h); min-width:0; max-width:none; padding:0; border-radius:50%; }
   .nav .sec-p[hidden], .sec-list .sec-p[hidden] {display:none}
   .nav .sec-dd {align-items:center;gap:8px;padding:0 10px;height:var(--pill-h)}
 }

@@ -15,7 +15,7 @@
   @keyframes gd-tug{0%{translate:0 0;width:36px}30%{translate:0 5px;width:30px}60%{translate:0 -1px;width:40px}100%{translate:0 0;width:36px}}
 }
 @keyframes gd-tug{0%{transform:none}30%{transform:translateY(5px) scaleX(.85)}60%{transform:translateY(-1px) scaleX(1.08)}100%{transform:none}}
-@layer l0 {
+@layer base {
   body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f > .bag-rest.bag-top.bag-under {order:-1;grid-column:1 / -1;border-top:1px solid var(--line);border-bottom:0}
   body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f:has( > .bag-under) > label {border-bottom:1px solid var(--line)}
   @media (max-width:999px) {
@@ -86,12 +86,8 @@
   body .top {overflow-x:clip}
   /* (02/12/2026) "Never break how many coffees and roasters added in multiple lines": one line always; a script shrinks the type to fit */
   #shelf > .grp.day-g .day-t, body .grp.day-g .day-t {white-space:nowrap;display:inline-block;max-width:none}
-  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-in {animation:scSlideOut .6s cubic-bezier(.4,0,.2,1) both}
-  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-out {animation:scSlideIn .6s cubic-bezier(.4,0,.2,1) both}
-  body .top .nav #langBtn.as-scan {transition:translate .6s cubic-bezier(.4,0,.2,1),opacity .4s ease}
   body .top:not(.ask-on) .ask-line > .ask-box {transition:margin-right .6s cubic-bezier(.4,0,.2,1)}
   body .top .nav #langBtn.as-scan {transition:opacity .4s ease}
-  html:not(.gd-big-on) body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-in {translate:calc(-1 * (var(--pill-h, 50px) + var(--nav-gap, 4px))) 0}
   /* leaving, it keeps its place beside the box */
   /* (02/12/2026) bag tiles: squares the height of the hero's buttons, one per open bag */
   body .wm-more .bag-tiles {gap:6px;margin:6px 0 0;overflow-x:auto;scrollbar-width:none;padding:0}
@@ -273,9 +269,6 @@
   body .gd-brew .gb-menu button.cur::after {float:right;opacity:.8}
   /* (04/12/2026) "Underlined at first, then on hover the underline goes, like the footer links": Brew again, PDF and Delete in the journal */
   #journalList .entry.j-small .j-link {text-underline-offset:2px;transition:text-decoration-color .15s ease}
-  @media (hover:hover) {
-    #journalList .entry.j-small .j-link:hover {text-decoration-color:transparent}
-  }
   /* (04/12/2026) "Filtered water capital F, Light and sweet the same": each set-up pill starts with a capital */
   body .gd-brew .gb-kit button.gb-kp .gb-kt {display:inline-block}
   body .gd-brew .gb-kit button.gb-kp .gb-kt::first-letter {text-transform:uppercase}
@@ -323,7 +316,6 @@
   #gdSay .gd-bag > .gb-what {margin-top:12px}
   #gdSay .gd-bag > .item.gd-tags + .gb-step[hidden] + .gb-when:empty + .gb-what, #gdSay .gd-bag > .item.gd-tags + .gb-what {margin-top:0}
   #gdSay .gd-bag > .gb-tn {margin-top:8px}
-  #gdSay .gd-bag > .gb-what:has(.ss-t) ~ .gb-tn {display:none}
   /* the notes already in the sentence: not said twice */
   #gdSay .gd-bag > .gb-bar.bag-bar {margin-top:20px}
   /* (04/12/2026) "Why are these two not together?": the chat leaves 8 px between its messages, and the brew card had its own shade, sheen and
@@ -366,6 +358,10 @@
   /* (05/12/2026) "Not centred and it adjusts shortly after; a little longer": the tug moved it by its translate, which also held the centring.
      Centred by its margins now, the tug moves it down only, and it is 48px (56 under the finger) */
   #gdTalk .gd-head::before {left:0;right:0;margin:0 auto;translate:none;width:48px;opacity:1}
+  @media (hover:hover) {
+    #gdTalk .gd-head:hover::before {width:56px}
+  }
+  #gdTalk .gd-head:active::before {width:56px}
   /* (05/12/2026) how to photograph the beans, two lines under the camera pills */
   body .gd-bag .gb-askp .gb-camhint {flex:1 0 100%;margin:4px 0 8px;white-space:pre-line;font:500 var(--fs-s)/1.35 var(--sans);color:color-mix(in srgb, var(--ink) 62%, transparent)}
   html:not(.eng) body #coffee > .wb-sign {display:block;margin:0;margin-top:auto;padding-top:28px;margin-bottom:-3px;text-align:center;font:500 var(--fs-m, 24px)/1.15 var(--sans);letter-spacing:-.02em;color:var(--ink)}
@@ -480,9 +476,13 @@
   /* (05/12/2026) "Small goccio hint same size as a normal pill": the top bar's hello is a pill, 43 px tall, its words on one line where they fit */
   body > .gd-hint.tb-hint {min-height:var(--pill-h, 50px);align-items:center;padding:0 18px;font:500 var(--fs-s)/1.2 var(--sans);border-radius:calc(var(--pill-h, 50px) / 2)}
 }
-@layer l1 {
+@layer raised {
   body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f > label {--bag-pb:6px;line-height:1.3}
   body .top .nav #langBtn.as-scan {transition:translate .6s cubic-bezier(.4,0,.2,1),opacity .4s ease}
+  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-in {animation:scSlideOut .6s cubic-bezier(.4,0,.2,1) both}
+  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-out {animation:scSlideIn .6s cubic-bezier(.4,0,.2,1) both}
+  body .top .nav #langBtn.as-scan {transition:translate .6s cubic-bezier(.4,0,.2,1),opacity .4s ease}
+  html:not(.gd-big-on) body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-in {translate:calc(-1 * (var(--pill-h, 50px) + var(--nav-gap, 4px))) 0}
   body .top .nav #bagsTop.bags-ready {background:var(--hl);color:var(--on-hl,#000)}
   @media (hover:hover) {
     body .top .nav #bagsTop:hover {background-color:color-mix(in srgb,var(--pill) 76%,var(--ink))}
@@ -509,8 +509,12 @@
     body .buy-p:not(.ro-all):hover, #shelf .item > .r:has( > button.btn[data-i]) > .buy-p:not(.ro-all):hover {font-size:0}
   }
   @media (hover:hover) {
+    #journalList .entry.j-small .j-link:hover {text-decoration-color:transparent}
+  }
+  @media (hover:hover) {
     #gdChips > button.gd-alt:hover { color:var(--ink); }
   }
+  #gdSay .gd-bag > .gb-what:has(.ss-t) ~ .gb-tn {display:none}
   @media (hover:hover) {
     #gdTalk .gd-head:hover::before {background:color-mix(in srgb, var(--ink) 48%, transparent)}
   }
@@ -519,10 +523,6 @@
   body .gd-brew.gb-quiet, body .gd-brew.gb-quiet *, body .gd-bag:has( + .gd-brew.gb-quiet) {animation:none}
   /* (05/12/2026) "Space top and bottom of the big brew widget the same": 16px under the header line, 16px under the card at the end */
   #gdTalk:has(#gdSay > .gd-brew):not(:has(#gdSay > .gd-m:not(.gd-brew))) #gdSay {padding-top:4px;padding-bottom:16px}
-  @media (hover:hover) {
-    #gdTalk .gd-head:hover::before {width:56px}
-  }
-  #gdTalk .gd-head:active::before {width:56px}
   /* (05/12/2026) "Big Goccio at the bottom is sometimes not there, just a white gap": after a brew the page lost no-recipe, which hid him in
      his own section, and he was moved into the old recipe page, now off-screen. He stays in his section, shown, whatever was brewed */
   html:not(.eng) body #coffee {display:flex;flex-direction:column}
@@ -538,7 +538,7 @@
   body .gd-brew .gb-menu.gb-pcm .gb-pc input:-webkit-autofill {-webkit-box-shadow:0 0 0 var(--pill-h, 50px) color-mix(in srgb, var(--ink) 10%, var(--gd-card, var(--bg))) inset;-webkit-text-fill-color:var(--ink)}
   body .gd-brew .gb-menu.gb-pcm .gb-pc button {height:var(--pill-h, 50px);border-radius:calc(var(--pill-h, 50px) / 2);font:500 var(--fs-s) var(--sans)}
 }
-@layer l2 {
+@layer strong {
   /* (02/12/2026) "be sure that the search bar moves at the same speed and follows at the same exact distance all the time": the box's edge, Scan and
      Goccio all travel the same two pills and two gaps, on one clock and one curve, so the space between them never changes on the way */
   html:not(.ask-open) body .top:not(.ask-on):not(.tools-open):not(.tools-closing) .ask-line {transition:opacity .25s ease,transform .25s ease,right .6s cubic-bezier(.4,0,.2,1),visibility 0s linear 0s}

@@ -6,7 +6,7 @@
 @media (prefers-reduced-motion: no-preference) {
   @keyframes heartdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 }
-@layer l0 {
+@layer base {
   .item .tags .oc::before, .item .tags .tg.p-nat::before, .item .tags .tg.p-wash::before, .item .tags .tg.p-honey::before, .item .tags .tg.p-exp::before, .item .tags .tg.p-decaf::before, .item .tags .tg.vdot::before, .item .tags .tg.lbl::before, .item .tags .tg.p-other::before, .item .tags .tg.miss::before {content:"";display:inline-block;box-sizing:border-box;padding:0;border:0;margin-right:5px;vertical-align:-1px;transform:none}
   /* the Journal in the new design (28/11/2026): its title a 15 px label in a 44 px band under the rule, like How to pour and the footer's rows;
      "How was it?" the same size; no big headings */
@@ -44,8 +44,9 @@
   .bv .bv-now {grid-row:2}
   .bv .bv-ctrls {grid-row:3}
   @media (orientation: landscape) and (max-height: 560px) {
-    .bv .bv-opts { align-self:start; }
-    .bv .bv-ctrls { align-self:end; }
+    .bv .bv-now {grid-row:1 / 4;grid-column:1}
+    .bv .bv-opts {grid-row:1;grid-column:2;align-self:start}
+    .bv .bv-ctrls {grid-row:3;grid-column:2;align-self:end}
   }
   /* recipe: the brewer on one full-width line, as big as the figures; a name too long for the line ends in an ellipsis */
   .specs .spec.brewer {grid-column:1 / -1;order:0}
@@ -82,7 +83,7 @@
     :root:not([data-theme="light"]) .shelf-tools .q-x {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 3l6 6M9 3l-6 6'/%3E%3C/svg%3E")}
   }
   .shelf-tools.compact .opt.open > .shelf-dd {display:none}
-  .shelf-tools.compact .opt.open > .chips {display:flex;flex-wrap:wrap}
+  .shelf-tools.compact .opt.open > .chips { flex-wrap:wrap; }
   .shelf-tools.compact .opt.open {align-items:start}
   .shelf-tools.compact .opt {align-items:center}
   .shelf-tools.compact .opt > span {padding-top:0}
@@ -95,11 +96,18 @@
     .kit-mill .zr-ctl { justify-content: space-between; }
     .kit-mill .zr-ctl .step { flex: 0 0 auto; justify-content: flex-start; }
   }
+  /* footer: Credits sits under Sources, always open, in the footer's own size */
+  /* every size on the scale (15 · 24 · 39 · 63 · 102 · 165): what used to shrink to fit now takes the largest step that fits */
+  .scene.roasters, .scene.just { font-size: var(--hs2); }
+  .scene.one-line { font-size: min(24px, 7.4cqi); }
+  @container (min-width: 527px) {
+    .scene.one-line { font-size: var(--fs-big,39px); }
+  }
   /* desktop: every scene of the hero in the one big size; the roasters run on as lines of text so they still fit */
   @media (min-width: 1000px) {
-    .scene.roasters, .scene.just { line-height: 1.05; }
-    .scene.one-line { flex-wrap: wrap; white-space: normal; }
-    .scene.roasters { align-content: flex-start; }
+    .scene.roasters, .scene.just { font-size: var(--hs); line-height: 1.05; }
+    .scene.one-line { font-size: var(--hs); flex-wrap: wrap; white-space: normal; }
+    .scene.roasters { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 0 .3em; }
   }
   .spec.time b { font-size: 24px; }
   @container (min-width: 300px) {
@@ -225,6 +233,7 @@
   html[lang="it"] .bag-d.empty::before {content:"Aggiungi"}
   /* the list's size on the line under "Updated every day": same type, same grey, a dot the size of the tag dots that breathes */
   .hero-live {display:flex;align-items:center;gap:8px}
+  .hero-live[hidden] {display:none}
   .hero-live {color:var(--hl-t)}
   .live-dot {position:relative;flex:none;width:12px;height:12px;border-radius:50%;background:var(--hl)}
   /* the roaster line: one even gap between Just in, the roaster, the city and the date */
@@ -240,9 +249,6 @@
   /* the links side by side, at the end of the footer under Credits */
   footer .refs a, footer #credit a, footer .foot-all a, .item .who a.rn {text-decoration:underline;text-decoration-color:color-mix(in srgb, currentColor 40%, transparent);text-underline-offset:2px;}
   footer .refs a:hover, footer #credit a:hover, footer .foot-all a:hover, .item .who a.rn:hover {text-decoration-color:transparent}
-  /* every grey pill darkens a touch on hover, the same as the chips: Brew, Save, Buy, the price, Remove, Buy again, grams left, freezer, grinder, theme */
-  .theme-btn:hover, .shelf .item > .r > .btn:hover, :is(#bagList .item, .shelf .item .bag-x) > .r > .btn:hover, .shelf .item > .r > .buy-pill:not(.armed):hover, .shelf .item > .r > .bag-add:not(.in):not(.armed):hover, .bag-f .bag-g:hover, .bag-buy:hover, :is(#bagList .item, .shelf .item .bag-x) .bag-rm:not(.armed):hover {
-    opacity:.88;filter:none}
   .grp.bare {padding:0;min-height:0;height:0;margin-top:-13px}
   /* desktop recipe in two columns: the numbers on the left, staying in view, the pours and the notes on the right (Start brewing is already a bar at the foot) */
   /* the day the coffees below it were added, said once */
@@ -297,7 +303,6 @@
   .specs .spec.roastery, .specs .spec.pick {grid-column:1 / -1;min-width:0}
   .specs .spec.roastery {order:-2;border-top:0}
   .specs .spec.pick {order:-1;border-top:0}
-  .specs .spec.roastery ~ .spec.pick {border-top:1px solid var(--line)}
   .specs .spec.roastery b, .specs .spec.pick b { display:block; max-width:100%; overflow:visible; text-overflow:clip; line-height:1.05; text-wrap:balance; }
   .specs .spec.pick ~ .spec.brewer {border-top:1px solid var(--line)}
   /* Light roast: the freezer's square tick pill, its name in the label column */
@@ -316,6 +321,8 @@
   .ro-head .ro-v {font:500 var(--fs-s)/1.35 var(--sans);color:var(--muted);margin:0}
   .ro-head .ro-acts {display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
   #roBack {background:var(--hl);color:var(--on-hl,#000)}
+  /* Back to all coffees: the accent, the way out */
+  #roBack:hover {background:color-mix(in srgb,var(--hl) 85%,var(--ink))}
   .ro-head .ro-pill {display:inline-flex;align-items:center;height:var(--pill-h);padding:0 12px;border:0;border-radius:var(--r);background:var(--pill);color:var(--ink);
     font:500 var(--fs-s)/1 var(--sans);text-decoration:none;cursor:pointer}
   /* decaf after 2 pm: a note over the list, its first line in the accent, the same grey pills as a roaster page */
@@ -330,7 +337,6 @@
   .curfew .cf-t {font:500 var(--fs-s)/1.35 var(--sans);color:var(--muted);margin:0}
   /* the For you note and the decaf alert, both showing: one paragraph, each line the next line of it */
   .shelf-tools #fyNote:has( + .curfew:not([hidden])) {margin-bottom:0;line-height:1.35;text-box:trim-start cap alphabetic}
-  .shelf-tools #fyNote:not([hidden]) + .curfew:not([hidden]) {margin-top:-12px}
   .shelf-tools #fyNote:not([hidden]) + .curfew .cf-h {text-box:none}
   /* the search line and the decaf alert read as one paragraph too (and For you's line, with the search line folded into it) */
   .shelf-tools #askNote:has( + .curfew:not([hidden])), .shelf-tools #fyNote:has( + #askNote[hidden] + .curfew:not([hidden])) { text-box:trim-start cap alphabetic; }
@@ -345,9 +351,6 @@
   /* the grey pills' hover */
   .curfew .ro-pill {display:inline-flex;align-items:center;height:var(--pill-h);padding:0 12px;border:0;border-radius:var(--r);background:var(--pill);color:var(--ink);
     font:500 var(--fs-s)/1 var(--sans);cursor:pointer}
-  #shelves.ro-on .item .who .rn, #shelves.ro-on .item .who .rcity {display:none}
-  /* on its own page the roaster needn't be repeated */
-  #shelves.ro-on .item .who .day {margin-left:0}
   /* two-line scenes: each line its own row */
   .scene.two { flex-direction: column; align-items: flex-start; }
   .scene.two .ln { display: block; width: 100%; }
@@ -355,6 +358,9 @@
   /* the two lines never wrap or spill on small phones */
   @media (max-width: 360px) {
     .top-in { gap: 8px; }
+  }
+  @media (max-width: 340px) {
+    .nav button, .nav .theme-btn { padding: 0 5px; }
   }
   /* You'll [heart] every cup: the heart draws itself in ink */
   .scene .hw { vertical-align: -.08em; }
@@ -379,27 +385,11 @@
   /* (05/12/2026) "Try this as accent: yes": denim blue #2f8cff, caramel turned to the far side of the colour wheel (coffee's complement), same in light and dark
      (4.3:1 on dark cards, 3.6:1 on the pale page, black on its buttons 5.2:1). Small blue words on the pale page take the deeper #1a66cc (4.6:1) */
 }
-@layer l1 {
+@layer raised {
   #journal[hidden], [data-jump="journal"][hidden] {display:none}
   #journalList .entry .when {grid-column:1}
   #journalList .entry .what {gap:4px}
-  @media (orientation: landscape) and (max-height: 560px) {
-    .bv .bv-now {grid-row:1 / 4;grid-column:1}
-    .bv .bv-opts { grid-row:1; grid-column:2; }
-    .bv .bv-ctrls { grid-row:3; grid-column:2; }
-  }
-  /* footer: Credits sits under Sources, always open, in the footer's own size */
-  /* every size on the scale (15 · 24 · 39 · 63 · 102 · 165): what used to shrink to fit now takes the largest step that fits */
-  .scene.roasters, .scene.just { font-size: var(--hs2); }
-  .scene.one-line { font-size: min(24px, 7.4cqi); }
-  @container (min-width: 527px) {
-    .scene.one-line { font-size: var(--fs-big,39px); }
-  }
-  @media (min-width: 1000px) {
-    .scene.roasters, .scene.just { font-size: var(--hs); }
-    .scene.one-line { font-size: var(--hs); }
-    .scene.roasters { flex-direction: row; flex-wrap: wrap; gap: 0 .3em; }
-  }
+  .shelf-tools.compact .opt.open > .chips { display:flex; }
   @container (min-width: 150px) and (min-height: 170px) {
     .bv-big { font-size: 63px; }
   }
@@ -424,21 +414,25 @@
   /* What’s brewing?: the text sits as far from the edges as the text in a pill (10 px across, 6 px down) */
   .field {padding:0}
   .bv .bv-ctrls > [hidden] {display:none}
-  .hero-live[hidden] {display:none}
+  /* every grey pill darkens a touch on hover, the same as the chips: Brew, Save, Buy, the price, Remove, Buy again, grams left, freezer, grinder, theme */
+  .theme-btn:hover, .shelf .item > .r > .btn:hover, :is(#bagList .item, .shelf .item .bag-x) > .r > .btn:hover, .shelf .item > .r > .buy-pill:not(.armed):hover, .shelf .item > .r > .bag-add:not(.in):not(.armed):hover, .bag-f .bag-g:hover, .bag-buy:hover, :is(#bagList .item, .shelf .item .bag-x) .bag-rm:not(.armed):hover {
+    opacity:.88;filter:none}
   .gear-tools #surprise:hover { background:#140b2e; }
+  .specs .spec.roastery ~ .spec.pick {border-top:1px solid var(--line)}
   .specs .spec.roastery b, .specs .spec.pick b { white-space:normal; }
-  /* Back to all coffees: the accent, the way out */
-  #roBack:hover {background:color-mix(in srgb,var(--hl) 85%,var(--ink))}
   /* the same grey buttons as Brew and Save */
   #shelves.ro-on .shelf-tools, #shelves.ro-on #shelfMeta, #shelves.ro-on .curfew {display:none}
+  .shelf-tools #fyNote:not([hidden]) + .curfew:not([hidden]) {margin-top:-12px}
   .shelf-tools #askNote:has( + .curfew:not([hidden])), .shelf-tools #fyNote:has( + #askNote[hidden] + .curfew:not([hidden])) { margin-bottom:0; line-height:1.35; }
   .shelf-tools #askNote:not([hidden]) + .curfew:not([hidden]), .shelf-tools #fyNote:not([hidden]) + #askNote[hidden] + .curfew:not([hidden]) {margin-top:-12px}
   .cd { min-width:0; flex:none; }
+  #shelves.ro-on .item .who .rn, #shelves.ro-on .item .who .rcity {display:none}
+  /* on its own page the roaster needn't be repeated */
+  #shelves.ro-on .item .who .day {margin-left:0}
   @media (max-width: 360px) {
     .nav button, .nav .theme-btn { padding: 0 7px; }
   }
   @media (max-width: 340px) {
-    .nav button, .nav .theme-btn { padding: 0 5px; }
     .nav { gap: 3px; }
     .top-in { gap: 6px; }
   }

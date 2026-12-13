@@ -8,7 +8,7 @@
 @keyframes gc-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 @keyframes gc-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes gc-fade { from { opacity: 0; } }
-@layer l0 {
+@layer base {
   :root { --ink: #000; /* a pale crema, not paper white: softer on the eyes, text still well over AA contrast */
   }
   :root[data-theme="dark"] { --ink: #fff; }
@@ -58,10 +58,9 @@
     #shelves #shelf > .item::after { content: ""; position: absolute; width: 12px; height: 12px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; }
     #shelves #shelf > .item.it-open::after { transform: rotate(180deg); }
     #shelves #shelf > .item > .r { width: auto; grid-template-columns: none; }
-    #shelves #shelf > .item > .r > :is(.btn, .pill) { flex: 0 0 auto; width: auto; padding: 0 18px; background: color-mix(in srgb, var(--ink) 13%, var(--wash)); }
+    #shelves #shelf > .item > .r > :is(.btn, .pill) { flex: 0 0 auto; width: auto; padding: 0 18px; }
     #shelves #shelf > .item > .r > :not(.btn) { order: 0; }
     #shelves #shelf > .item:not(.it-open) > .r > :not(.btn) { display: none; }
-    #shelves #shelf > .item.it-open > .r > .btn { background: var(--hl); color: var(--on-hl, #000); }
   }
   @media (min-width:900px) {
     #shelves #shelf > :not(.item) { grid-column: 1 / -1; }
@@ -109,8 +108,6 @@
   /* (05/12/2026) "All pills have same hover effect": every pill answers the pointer the same way, in .2 s, at full opacity. A grey pill
      lightens to one grey; an orange one darkens a step; Done's green darkens a step; the white pill in use stays as it is */
   @media (hover:hover) and (pointer:fine) {
-    body header.top :is(#askIn, .ask-go, #askGoccio, #langBtn, .lang-btn):hover, #shelves #shelf > .item > .r > :is(.btn, .pill):hover, body footer p.foot-links > a:hover, body .wm-more .wm-ctas > .btn:not(.wm-go):hover, #gdSay > .gd-brew:not(.gd-bag) :is(.gb-acts button, .gb-more > button, .gb-kit .gb-kp):hover, #gdSay :is(.gb-askp > button, .gd-bag .gb-askp > button):hover, #gdChips > button:hover { color: var(--ink); opacity: 1; filter: none; }
-    #shelves #shelf > .item.it-open > .r > .btn:hover, body .wm-more .wm-ctas > .wm-go:hover, #gdSay > .gd-brew:not(.gd-bag):is(.gb-wait, .gb-paused) .gb-acts .gb-pause:hover { color: var(--on-hl, #000); opacity: 1; filter: none; }
     #gdSay > .gd-brew:not(.gd-bag).gb-drain .gb-acts .gb-done:hover { background: color-mix(in srgb, var(--go) 82%, #fff); color: #000; opacity: 1; }
   }
   /* (05/12/2026) "Follow the number", the set-up: one pill under the coffee's name says your kit, the grams pill beside it. Tapped, the kit opens
@@ -212,7 +209,6 @@
   /* folded, a 43 px pill again */
   /* (05/12/2026) "These pills have no hover effect, check that all have": the kit pill, the grams' − and +, the footer's fold-out rows */
   @media (hover:hover) and (pointer:fine) {
-    #gdSay .gd-brew .gb-kit .gb-sum:hover, #gdSay .gd-brew .gp-step .gp-b:hover, #gdSay .gd-brew .gb-kit .gb-kp.gb-key:hover, body footer details.foot-x:has( > summary:hover) { color: var(--ink); opacity: 1; filter: none; }
     body footer details.foot-x[open]:has( > summary:hover) { background: color-mix(in srgb, var(--pill) 88%, var(--ink)); }
     body footer details.foot-x > summary { cursor: pointer; }
   }
@@ -257,9 +253,6 @@
   body footer p.foot-links > a#langLink, html[lang="it"] body footer p.foot-links > a#langLink, body footer p.foot-links > a#langLink[lang="en"] {
     justify-content: center;
     filter: none; }
-  @media (hover:hover) and (pointer:fine) {
-    body footer p.foot-links > a#langLink:hover { background: color-mix(in srgb, var(--pill) 76%, var(--ink)); filter: none; }
-  }
   /* (05/12/2026) "Same size as this hint all the messages in chat": every plain message and every answer pill in the chat in the hint's type
      (500, 15 px, 1.2 lines), 18 px at the sides, a one-line message 43 px tall as the hint is */
   #gdSay > .gd-m:not(.gd-brew):not(.gd-bag):not(.gd-co) { font: 500 var(--fs-s)/1.2 var(--sans); padding: 12.5px 18px; min-height: var(--pill-h, 50px); box-sizing: border-box; }
@@ -331,8 +324,6 @@
   }
   html.lv-page body main > .sec.lv.lv-on > p.lv-acts > a.lv-pill.mail { margin: 0; }
   html.lv-page body main > .sec.lv.lv-on { margin-bottom: -22px; }
-  /* (05/12/2026) "Folded, the roaster's name looks like a link, but a tap just opens the card: underline it only once the card is open" */
-  #shelves #shelf > .item:not(.it-open) a.rn { text-decoration: none; }
   /* (05/12/2026) "Instead of that bar at the top of the brew page, an X pill on the right, as on the other pages": the sheet's handle goes; a
      round X pill sits top right, 8 px from the top and side (where the pages' X is), and the chat starts 8 px under it */
   html.gd-full body #gdTalk.gd-talk #gdX.gd-x { position: fixed; z-index: 70;
@@ -397,9 +388,6 @@
   #gdSay .gd-brew .gb-big .gb-bo::-webkit-scrollbar { display: none; }
   #gdSay .gd-brew .gb-big .gb-bo > button { flex: none; padding: 0; margin: 0; border: 0; height: auto; min-height: 0; font: 500 var(--fs-big, 38px)/1.15 var(--sans); white-space: nowrap; cursor: pointer; text-decoration: none; }
   #gdSay .gd-brew .gb-big .gb-bo > button.on { color: var(--ink); cursor: default; }
-  @media (hover:hover) {
-    #gdSay .gd-brew .gb-big .gb-bo > button:not(.on):hover { color: var(--ink); }
-  }
   /* (06/12/2026) contrast: the grey choices in the brew card's sliding lines take the homepage's taste grey (#707072, 3.5:1 on the card; #7a746c in light) */
   #gdSay .gd-brew .gb-big .gb-bo > button:not(.on) { color: #707072; }
   :root[data-theme="light"] body #gdSay .gd-brew .gb-big .gb-bo > button:not(.on) { color: #7a746c; }
@@ -464,8 +452,7 @@
   /* (06/12/2026) "Go back showing price first and buy on hover": the pill reads its price ("£15.00"); with a mouse on it, it reads Buy. The two sit
      in one cell, so the pill keeps the width of the longer and nothing jumps. No price stated: it reads Buy. On a phone the price is what shows */
   body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p:not(.ro-all):has(.buy-pr) { display: inline-grid; place-items: center; }
-  body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p:not(.ro-all):has(.buy-pr):hover { font-size: var(--fs-s, 16px); }
-  body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p:not(.ro-all):has(.buy-pr) > :is(.buy-w, .buy-pr) { grid-area: 1 / 1; display: inline; margin: 0; font-size: var(--fs-s, 16px); transition: opacity .15s ease; }
+  body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p:not(.ro-all):has(.buy-pr) > :is(.buy-w, .buy-pr) { grid-area: 1 / 1; }
   body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p:not(.ro-all):has(.buy-pr) > .buy-w { opacity: 0; }
   @media (hover: hover) {
     body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p:not(.ro-all):has(.buy-pr):is(:hover, :focus-visible) > .buy-w { opacity: 1; }
@@ -605,8 +592,6 @@
   /* 9. The tags keep their shapes (round origin, square process, diamond variety, triangle roast) in the tags' own grey: colour on a card
      is left to what you tap (Brew, Ask Goccio) */
   body .tags .tg::before { background: currentColor; }
-  /* 10. Close on an open recipe: the same neutral pill as the others, not red (red is for alerts) */
-  #shelves #shelf > .item.it-open.it-brewing > .r > .btn[data-i].it-x { background: color-mix(in srgb, var(--ink) 13%, var(--wash)); color: var(--ink); }
   /* 5. The bag's size in the Buy pill, after the price, a shade lighter: "£7.50 250 g" */
   body .buy-p:has(.buy-g) {grid-template-columns:auto auto;}
   body .buy-p .buy-g {display:block;color:var(--muted);white-space:nowrap}
@@ -695,23 +680,15 @@
   #shelf.shelf .grp.day-g { position: static; top: auto; }
   /* (06/12/2026) "This needs to stand out, maybe a lighter colour?": the kit pill (brewer and grinder) is the one control of a brew card that
      opens the others, so it reads as a pill of its own: near white with dark words on the dark page, a deeper grey on the light page */
-  html[data-theme="dark"] body #gdSay .gd-brew .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); color: var(--bg); }
+  html[data-theme="dark"] body #gdSay .gd-brew .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
   html[data-theme="dark"] body #gdSay .gd-brew.gb-keys-open .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { background: color-mix(in srgb, var(--ink) 74%, var(--bg)); }
-  html[data-theme="light"] body #gdSay .gd-brew .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { background: color-mix(in srgb, var(--ink) 20%, var(--bg)); color: var(--ink); }
+  html[data-theme="light"] body #gdSay .gd-brew .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { background: color-mix(in srgb, var(--ink) 20%, var(--bg)); }
   html[data-theme="light"] body #gdSay .gd-brew.gb-keys-open .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { background: color-mix(in srgb, var(--ink) 26%, var(--bg)); }
-  @media (hover: hover) and (pointer: fine) {
-    html[data-theme="dark"] body #gdSay .gd-brew .gb-kit .gb-sum:not(.it-brewing .gb-sum):hover { background: color-mix(in srgb, var(--ink) 74%, var(--bg)); }
-    html[data-theme="light"] body #gdSay .gd-brew .gb-kit .gb-sum:not(.it-brewing .gb-sum):hover { background: color-mix(in srgb, var(--ink) 26%, var(--bg)); }
-  }
   /* (06/12/2026) "Take big Goccio in front of the Goccio mascot": the word sits over him, his body behind its letters */
   body .hero .wm-screen > .wordmark { position: relative; z-index: 4; }
   body .hero .wm-screen > .hero-drop { z-index: 2; }
   /* (06/12/26) "These links text align center": the bottom links row spans the footer, so its pills sit centred at every width */
   body footer > p.foot-out.foot-links { align-self: stretch; justify-self: stretch; }
-  /* (06/12/26) "No hover on X, fix": the open card's Close darkens a step on hover, like every other pill */
-  @media (hover:hover) and (pointer:fine) {
-    #shelves #shelf > .item.it-open.it-brewing > .r > .btn[data-i].it-x:hover { background: color-mix(in srgb, var(--ink) 24%, var(--wash)); filter: none; }
-  }
   body .hero .wm-screen > .hero-drop {translate:0 calc(var(--wfs) * -.08)}
   /* (06/12/2026) lower, now that the name sits over him */
   /* (06/12/26) "Goccio at the bottom is bigger than the top one. Right size is the top one uniform": the bottom mascot takes the top one's shrink on a tablet and a computer */
@@ -754,9 +731,6 @@
   #shelves #shelf > .item > .r { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; container-type: inline-size; }
   #shelves #shelf > .item > .r::-webkit-scrollbar { display: none; }
   #shelves #shelf > .item > .r > :is(.btn, .pill) { white-space: nowrap; flex-shrink: 0; }
-  @container (max-width: 470px) {
-    #shelves #shelf > .item > .r > .buy-p .buy-g { display: none; }
-  }
   @container (max-width: 350px) {
     #shelves #shelf > .item > .r > :is(.btn, .pill) { padding-left: 14px; padding-right: 14px; }
   }
@@ -791,9 +765,6 @@
   body .wm-ctas #wmFind.wm-go { flex: 1 1 100%; width: 100%; max-width: none; }
   body .hero .wm-ctas { grid-template-columns: 1fr; }
   body .hero .wm-ctas > #wmFind { grid-column: 1 / -1; }
-  /* (06/12/2026) paid promotion on the search-first home page: with nothing searched, the promoted coffees (data/promoted.json, set with the
-     "Promote a roaster" workflow) stay under the search bar, labelled, and nothing else of the list. With no promotion, no list at all */
-  html.mini-home body #shelves.sec:has(.item.sponsored) { display: block; }
   /* (06/12/2026) the search hints under the box, as on Google: a card the width of the box, 8 px under it; a hint is one line, the name with
      what's typed in bold and, after it, the roaster (or the roaster's number of coffees) in grey */
   #askForm .ask-box .ask-hints { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 80; display: flex; flex-direction: column; padding: 6px; border-radius: calc(var(--pill-h, 50px) / 2);
@@ -838,11 +809,7 @@
   html.gd-full body #gdTalk.gd-talk .gd-head::before { display: none; }
   #askForm .ask-hints .ah.ah-rc .ah-x { width: var(--pill-h, 50px); height: var(--pill-h, 50px); margin-right: -6px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); color: var(--ink); }
   #askForm .ask-hints .ah.ah-rc .ah-x svg { width: 11px; height: 11px; }
-  /* (06/12/2026) "no border, as part of the bigger pill": the x has no ring of its own */
-  #askForm .ask-hints .ah.ah-rc .ah-x { box-shadow: none; }
   html.mini-home body .botnav { display: none; }
-  /* (06/12/2026) "With only one hint, keep it like the search bar": a single hint is a pill the bar's own shape and height, no inner padding */
-  #askForm .ask-box .ask-hints:has( > .ah:only-child) { padding: 0; border-radius: calc(var(--pill-h, 50px) / 2); }
   #askForm .ask-hints > .ah.ah-rc:only-child .ah-x { margin-right: 0; }
   /* (06/12/2026) "scrolling up and down": the hero is fixed like the bar and the footer, so the page's bounce (a trackpad, the phone's pull to
      refresh) moves nothing against anything else; on a computer there is no bounce at all */
@@ -878,10 +845,6 @@
   html.mini-home body .wm-screen .wm-tagline, html.mini-home body .wm-screen .wm-tagline * { -webkit-user-select: text; user-select: text; }
   html.mini-home.gd-open body .wm-screen .wm-tagline { z-index: 1; }
   html.mini-home body :is(.hero-sec, .hero, .wm-screen) { overflow: visible; clip-path: none; -webkit-mask: none; mask: none; contain: none; }
-  /* (06/12/2026) "Google's bar stands out more": by day the bar (and its hints) are white on the warm page, as Google's white bar sits on its page,
-     with Google's resting shadow; the size stays */
-  /* (06/12/2026) "no hover on the magnifying glass": it stays as it is under the pointer */
-  body header.top #askForm .ask-box .ask-go:is(:hover, :active, :focus-visible) { opacity: 1; filter: none; transform: none; }
   /* (06/12/2026) the chat's hints: the home page's card, over the chat's box */
   body .wb-sign .gd-ask { position: relative; }
   body .wb-sign .gd-hints { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 5; display: flex; flex-direction: column; padding: 6px; border-radius: calc(var(--pill-h, 50px) / 2);
@@ -902,6 +865,7 @@
      starts, as in a text field waiting for you; it goes as soon as the real one is there */
   html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus))::after { content: ""; position: absolute; left: 16px; top: 50%; width: 1.5px; height: 1.25em;
     translate: -3px -50%; background: var(--ink); border-radius: 1px; pointer-events: none; z-index: 3; font-size: var(--fs-s, 15px); animation: ask-caret 1.06s steps(1, end) infinite; }
+  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus)) #askIn::placeholder { text-indent: 3px; }
   /* (06/12/2026) "hide Italiano from the footer links": the link goes (the Italian page stays at /it/) */
   body footer #langLink { display: none; }
   /* (06/12/2026) the results' bar: 8 px from the top of the screen and 8 px over the first coffee, with no band behind it (the coffees pass under) */
@@ -987,8 +951,6 @@
      above or behind the bar; the coffees pass under the pills, which keep their own fill */
   body::after { display: none; }
   body header.top, body header.top :is(.top-in, .ask-line, #askForm, .ask-box), body header.top::before, body header.top::after, body header.top .top-in::before, body header.top .top-in::after { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask: none; mask: none; }
-  /* (07/12/2026) "don't underline the roaster on the opened card" */
-  #shelf > .item .name a.rn, #shelf > .item .name a.rn:is(:hover, :focus) { text-decoration: none; border-bottom: 0; box-shadow: none; background-image: none; }
   #topBand { display: none; }
   /* (07/12/2026) the black band behind the bar: gone, the pills keep their fill */
   /* (07/12/2026) "the small pills on the top bar the same look as the long one": Goccio's round pill on the results page is filled and ringed
@@ -1013,10 +975,6 @@
   /* (07/12/2026) "the arrow next to Recipe aligned with the small Goccio at the top": its middle half a pill in from the card's right edge, the
      same as the round pill's middle (both end 8 px from the screen's edge), open or folded; Recipe moves with it */
   #shelves #shelf > .item:not(.bag):not(.it-open) > .l > .c-top::after { right: calc(var(--pill-h, 50px) / 2 + 10px); }
-  /* (07/12/2026) "this line disappears when I click Recipe": no Save / x row under an open coffee; the arrow on the card closes it */
-  /* (07/12/2026) "when I tap x the bar goes nearly full width and the next pill peeks out": typing, the bar is the whole row (8 px from each
-     edge) and Goccio's round pill steps out of the way, not pushed half off the screen */
-  html.has-q body header.top:has(#askIn:focus) .ask-line { flex: 1 1 auto; width: auto; max-width: none; margin-right: 0; left: 0; right: 0; }
   /* (07/12/2026) "let me delete history from this page too": on the results page the hints lay under the coffees, so their rows (and the x on
      each) could not be pointed at; the bar and its hints sit above the list */
   html:is(.has-q, .lv-page) body header.top { z-index: 1000; }
@@ -1092,7 +1050,6 @@
   #askForm .ask-box:has(#askIn:focus) .ask-back { opacity: 1; pointer-events: auto; }
   /* (13/12/2026) "if I click the search bar I see this mess": on an iPhone the hint stayed under the ‹. The box has the focus: no hint, whatever the js did */
   #askForm .ask-box:has(#askIn:focus) .ask-ph { visibility: hidden; }
-  #askForm .ask-box:has(#askIn:focus) #askIn { padding-left: 44px; }
   /* (07/12/2026) "avoid tags sliding under Recipe": every tag line keeps clear of Recipe's column again, but only as wide as the word itself
      (82 px, it was 109), so short tags still sit side by side (Honey and Caturra, Parainema) */
   #shelves #shelf > .item:not(.bag) .c-top .tags:is(.tags) { box-sizing: border-box; }
@@ -1255,10 +1212,6 @@
   @media (min-width: 900px) {
     html.ro-page body #shelves > .ro-tools:is(.ro-tools) { margin-bottom: 1px; }
   }
-  /* (08/12/2026) "Love it. And love that +1. Add roast in roast level": the calmer card. The tags on top use the whole width (no room kept
-     for a price there any more); the roast in words, no triangle; the last line the price on the left and Recipe on the right; the bag's
-     size beside the price only when it isn't 250 g */
-  #shelves #shelf > .item:not(.bag) .tags .tg.tg-roast::before { content: none; display: none; }
   #shelves #shelf > .item:not(.bag) > .l > .c-pr { display: flex; gap: 4px; font: 500 var(--fs-s, 16px)/20px var(--sans); color: var(--ink); white-space: nowrap; text-decoration: none; z-index: 2; }
   /* (08/12/2026) "Move bag size and secondary details into the expanded card": folded, the first variety and how many more, no 250 g;
      opened, every variety and the bag's size whatever it is */
@@ -1271,6 +1224,17 @@
      touching (no gap below 900 px wide) and wrapping every tag. Two across only when each card gets 460 px; always 8 px between */
   @media (min-width: 641px) {
     #shelves #shelf { column-gap: 8px; align-items: start; }
+  }
+  /* (08/12/2026) Roasters A to Z: the letters' pill down the right, under the round pill at the top and as wide (50 px), 8 px from the edge and
+     from the bottom; the letters share its height, # first; the one you're reading in ink, a letter with no roaster greyed. The list keeps
+     clear of it */
+  /* (08/12/2026) "Space on top of text inside pills still needs fixing here": the recipe's card had 27 px over its first words and 20 under its
+     last, against 18 at its sides. The kit's pill now sits 8 px over the card (it was 16), so the first words are 18 px in, as at the sides
+     and the foot */
+  /* (08/12/2026) "Is it normal for these horizontal links to not carry hover state?": they had one (24/11), undone by the greys set after it.
+     A choice you can pick turns ink under the pointer, as every clickable thing on the site; so do the ‹ › */
+  @media (hover: hover) and (pointer: fine) {
+    #gdSay .gd-brew .gb-big .gb-bn:not(:disabled):hover:is(button) { color: var(--hl-t); }
   }
   /* (08/12/2026) "why don't you set a padding rule for all pills so text inside will always sit at the same distance": one rule, measured on
      the words themselves, not on the boxes (each kind of line carries its own air over and under its letters): every card's first line starts
@@ -1342,7 +1306,7 @@
      just before small Goccio (js/32-snow.js, jr-on); never by itself beside the home page's bar */
   html:not(.jr-on) body #journalTop:is(#journalTop) { display: none; }
   /* (09/12/2026) the other coffees fade as soon as a recipe is asked for, while its outline shows (js/14-ask-list.js), as they will once it is open */
-  html.brew-opening body #shelf > .item:not(:has( > .brew-skel)):not(.it-brewing, .brewing, .it-open) { opacity: .1; transition: opacity .25s ease-out; }
+  html.brew-opening body #shelf > .item:not(:has( > .brew-skel)):not(.it-brewing, .brewing, .it-open) { transition: opacity .25s ease-out; }
   /* the card waits, laid out, under the outline */
   #shelf > .item > .brew-skel.bs-under.bs-hold :is(.bs-pill, .bs-card, .bs-acts > i) { background-image: linear-gradient(100deg, transparent 15%, color-mix(in srgb, #fff 8%, transparent) 50%, transparent 85%); background-size: 200% 100%; animation: gc-shimmer 1.2s ease-in-out infinite; }
   /* and out of the list's flow until then, so the list never sees both */
@@ -1351,13 +1315,6 @@
   /* (13/12/2026) "instructions should always sit at the bottom": Why this recipe above them */
   #gdSay .gd-brew .gb-prep > .gp-why > .gb-why-go { all: unset; padding: 0; margin: 0; height: auto; min-height: 0; border: 0; cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font: inherit; }
   body .gd-brew.gb-wait:not(:has( > .gb-more)) > .gb-acts:is(.gb-acts) { left: 0; right: 0; width: auto; justify-self: stretch; }
-  /* Start alone: the whole width */
-  /* (11/12/2026) "Why this recipe on hover shows a weird long pill, remove. On hover remove only underline. Same for Close": a line of text,
-     never a pill; the reasons can be selected like any text */
-  #gdSay .gd-brew .gb-prep > .gp-why > .gb-why-go, #gdSay .gd-brew .gb-prep > .gp-why > .gb-why-go:is(:hover, :focus, :active) { display: inline; width: auto; background: none; box-shadow: none; border-radius: 0; filter: none; transform: none; }
-  @media (hover: hover) {
-    #gdSay .gd-brew .gb-prep > .gp-why > .gb-why-go:hover { text-decoration: none; }
-  }
   #gdSay .gd-brew .gb-why:is(.gb-why), #gdSay .gd-brew .gb-why:is(.gb-why) p { cursor: text; -webkit-user-select: text; user-select: text; }
   /* (11/12/2026) "Move roast in between price and recipe": on the price's line, after the price, in grey */
   /* (11/12/2026) "When I click Recipe the price moves up slightly": open, the price sits 1 px lower, on the same line as closed */
@@ -1410,26 +1367,24 @@
      camera comes as Goccio's own pill when a photo helps (Scan the bag, the beans' photo); the keyboard's Send key sends */
   #gdTalk .gd-ask > :is(#gdCam, #gdGo) { display: none; }
 }
-@layer l1 {
+@layer raised {
   @media (hover:hover) {
     body .ss .ss-f a:hover {text-decoration-color:transparent}
   }
   body .gd-scrim { -webkit-backdrop-filter: blur(20px); }
   @media all {
+    #shelves #shelf > .item > .r > :is(.btn, .pill) { background: color-mix(in srgb, var(--ink) 13%, var(--wash)); }
     #shelves #shelf > .item > .r > .btn { order: 9; margin-left: auto; }
+    #shelves #shelf > .item.it-open > .r > .btn { background: var(--hl); color: var(--on-hl, #000); }
   }
   /* (05/12/2026) "Do it on desktop too, just make the widgets float next to each other": the same cards, side by side as many as fit,
      and on a roaster's own page too (#roaster=…). The kinds of coffee start from the left, one pill after another */
   #shelves #shelf > .item { display: block; align-self: start; }
   body footer p.foot-links > a[hidden] { display: none; }
   @media (hover:hover) and (pointer:fine) {
-    body header.top :is(#askIn, .ask-go, #askGoccio, #langBtn, .lang-btn):hover, #shelves #shelf > .item > .r > :is(.btn, .pill):hover, body footer p.foot-links > a:hover, body .wm-more .wm-ctas > .btn:not(.wm-go):hover, #gdSay > .gd-brew:not(.gd-bag) :is(.gb-acts button, .gb-more > button, .gb-kit .gb-kp):hover, #gdSay :is(.gb-askp > button, .gd-bag .gb-askp > button):hover, #gdChips > button:hover { background: color-mix(in srgb, var(--pill) 76%, var(--ink)); }
-    #shelves #shelf > .item.it-open > .r > .btn:hover, body .wm-more .wm-ctas > .wm-go:hover, #gdSay > .gd-brew:not(.gd-bag):is(.gb-wait, .gb-paused) .gb-acts .gb-pause:hover { background: color-mix(in srgb, var(--hl) 82%, #fff); }
+    body header.top :is(#askIn, .ask-go, #askGoccio, #langBtn, .lang-btn):hover, #shelves #shelf > .item > .r > :is(.btn, .pill):hover, body footer p.foot-links > a:hover, body .wm-more .wm-ctas > .btn:not(.wm-go):hover, #gdSay > .gd-brew:not(.gd-bag) :is(.gb-acts button, .gb-more > button, .gb-kit .gb-kp):hover, #gdSay :is(.gb-askp > button, .gd-bag .gb-askp > button):hover, #gdChips > button:hover { background: color-mix(in srgb, var(--pill) 76%, var(--ink)); color: var(--ink); opacity: 1; filter: none; }
+    #shelves #shelf > .item.it-open > .r > .btn:hover, body .wm-more .wm-ctas > .wm-go:hover, #gdSay > .gd-brew:not(.gd-bag):is(.gb-wait, .gb-paused) .gb-acts .gb-pause:hover { background: color-mix(in srgb, var(--hl) 82%, #fff); color: var(--on-hl, #000); opacity: 1; filter: none; }
     body :is(header.top, #shelves, footer, .wm-ctas, #gdSay, #gdChips) :is(button, a, input) { transition: background-color .2s ease, color .2s ease; }
-  }
-  /* (05/12/2026) "Make them all lighten": the orange and green pills lighten on hover too, as the grey ones do */
-  @media (hover:hover) and (pointer:fine) {
-    body :is(#wmFind, #wmBrew).wm-go:hover { background: color-mix(in srgb, var(--hl) 82%, #fff); color: var(--on-hl, #000); opacity: 1; filter: none; }
   }
   #gdSay .gd-brew .gb-prep .gp-r.gp-setup .gp-n { margin-top: 0; }
   #journalList .entry .j-act { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
@@ -1449,7 +1404,7 @@
   /* (05/12/2026) "Background of pills where stuff scrolls behind them: Apple style see-through" */
   body header.top :is(#askIn, .ask-go, #askGoccio, #langBtn, .lang-btn), #shelves :is(#askNote, #fyNote, #followNote, #shelfMeta):not([hidden]) { -webkit-backdrop-filter: blur(30px) saturate(1.8); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent); }
   @media (hover:hover) and (pointer:fine) {
-    #gdSay .gd-brew .gb-kit .gb-sum:hover, #gdSay .gd-brew .gp-step .gp-b:hover, #gdSay .gd-brew .gb-kit .gb-kp.gb-key:hover, body footer details.foot-x:has( > summary:hover) { background: color-mix(in srgb, var(--pill) 76%, var(--ink)); }
+    #gdSay .gd-brew .gb-kit .gb-sum:hover, #gdSay .gd-brew .gp-step .gp-b:hover, #gdSay .gd-brew .gb-kit .gb-kp.gb-key:hover, body footer details.foot-x:has( > summary:hover) { background: color-mix(in srgb, var(--pill) 76%, var(--ink)); color: var(--ink); opacity: 1; filter: none; }
     body :is(#gdSay .gb-sum, #gdSay .gp-b, footer details.foot-x) { transition: background-color .2s ease, color .2s ease; }
   }
   @media (hover:hover) and (pointer:fine) {
@@ -1462,10 +1417,12 @@
   /* (05/12/2026) "Christmas still colour and stars, make it like the other ones": picked, it is a plain white pill like any picked kind */
   /* (05/12/2026) "No weird hover on titles": a footer row's title never gets a box of its own; the whole card answers the pointer */
   body footer details.foot-x > summary, body footer details.foot-x > summary:hover { background: transparent; }
+  @media (hover:hover) and (pointer:fine) {
+    body footer p.foot-links > a#langLink:hover { background: color-mix(in srgb, var(--pill) 76%, var(--ink)); filter: none; }
+  }
   #gdSay #gdChips > button, #gdSay :is(.gb-askp, .gb-more) > button { padding: 0 18px; font: 500 var(--fs-s)/1.2 var(--sans); }
   /* (05/12/2026) "The journal widget doesn't have the right space from the top bar: 8 px": its first card 8 px under the bar, 8 px between cards */
   html.lv-page body #journal.lv-on { padding-top: 7px; }
-  html.lv-page body #journal #logBox:not([hidden]) { margin-bottom: 8px; }
   body .gd-ask #gdMic.on, body .gd-talk .gd-ask #gdMic.on { background: var(--hl); color: var(--on-hl); }
   /* (05/12/2026) "On big screens the kinds row is aligned left and looks weird: centre it": the row sits in the middle when it fits
      (safe: a row too long for the screen still starts at the left, so nothing is cut off) */
@@ -1488,6 +1445,8 @@
   html.lv-page body main > .sec.lv.lv-on > p.lv-acts { margin: 0 0 8px; }
   html.lv-page body :is(#listView, #pvView, #roView) > p.lv-lead { margin-top: 0; }
   html.lv-page body main > .sec.lv.lv-on > p.lv-box { padding: 18px; border-radius: calc(var(--pill-h, 50px) / 2); }
+  /* (05/12/2026) "Folded, the roaster's name looks like a link, but a tap just opens the card: underline it only once the card is open" */
+  #shelves #shelf > .item:not(.it-open) a.rn { text-decoration: none; }
   @media (hover:hover) and (pointer:fine) {
     html.gd-full body #gdTalk.gd-talk #gdX.gd-x:hover { background: color-mix(in srgb, var(--pill) 76%, var(--ink)); }
   }
@@ -1502,7 +1461,9 @@
      sideways (js/18-list-brew.js marks them .hf and sets --fl/--fr to 22 px only on a side with more to see) */
   body .hf { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%); }
-  #gdSay .gd-brew .gb-big .gb-bo > button, #gdSay .gd-brew .gb-big .gb-bo > button:hover, #gdSay .gd-brew .gb-big .gb-bn, #gdSay .gd-brew .gb-big .gb-bn:hover { background: none; box-shadow: none; border-radius: 0; filter: none; }
+  @media (hover:hover) {
+    #gdSay .gd-brew .gb-big .gb-bo > button:not(.on):hover { color: var(--ink); }
+  }
   #gdSay .gd-brew .gb-prep > .gp-r:is(.gp-grind, .gp-heat, .gp-h2o) > * { align-self: flex-start; }
   /* "add right and left gradient to the scrolling lines": the big lines fade at a side with more to see (js marks them .hf) */
   #gdSay .gd-brew .gb-big .gb-bo.hf { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 calc(var(--fl, 0px) * 5), #000 calc(100% - var(--fr, 0px) * 5), transparent 100%); }
@@ -1530,6 +1491,8 @@
     background: color-mix(in srgb, color-mix(in srgb, var(--pill) 90%, var(--ink)) 60%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8);
     box-shadow: 0 1px 2px rgb(0 0 0 / .16), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent); }
   html[data-theme="dark"].scrolled body header.top :is(#askIn, #askGoccio, #langBtn, .lang-btn) { box-shadow: 0 1px 2px rgb(0 0 0 / .5), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent); }
+  body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p:not(.ro-all):has(.buy-pr):hover { font-size: var(--fs-s, 16px); }
+  body :is(#shelf, #gdSay, #recipe, #bagList, #roView, body) .buy-p:not(.ro-all):has(.buy-pr) > :is(.buy-w, .buy-pr) { display: inline; margin: 0; font-size: var(--fs-s, 16px); transition: opacity .15s ease; }
   /* (06/12/2026) "Why does Close have a different colour and no hover? If anything a red background and just a multiplier": while a coffee brews in its
      card, its Brew pill becomes a red circle with ×, with the hover every pill has */
   #shelves #shelf > .item.it-open.it-brewing > .r > .btn[data-i].it-x { width: var(--pill-h, 50px); min-width: var(--pill-h, 50px); padding: 0; font-size: 0; line-height: 1; box-shadow: none; position: relative; }
@@ -1539,6 +1502,8 @@
   html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-acts { order: 22; }
   /* (06/12/2026) a coffee from your bags at the top of the list: its "In your bags" star in the green of Saved (beats the colour rules further down) */
   #shelves #shelf > .item .tags .tg.lbl.tg-kept::before { background: var(--go); }
+  /* 10. Close on an open recipe: the same neutral pill as the others, not red (red is for alerts) */
+  #shelves #shelf > .item.it-open.it-brewing > .r > .btn[data-i].it-x { background: color-mix(in srgb, var(--ink) 13%, var(--wash)); color: var(--ink); }
   html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay > .gd-brew.gb-wait:not(.gd-bag) { padding: 0 18px 18px; }
   /* in px: an older rule takes the pill's own size to 0 on hover, which took the grams and the gap with it */
   /* (06/12/2026) "on hover the globe, no hover effect on the whole line": the search box's own hover darkened the whole box, its empty room
@@ -1570,20 +1535,33 @@
      the pills to this card (the talk's own 8 px), this card to the answers, the answers to each other and to the next coffee */
   html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay > .gd-m.gd-it:not(.gd-brew):not(.gd-me):is(:last-child, :has( + #gdChips)) { display: block; margin: 0; padding: 13px 18px 18px;
     border-radius: calc(var(--pill-h, 50px) / 2); font: 500 var(--fs-big, 38px)/.98 var(--sans); color: var(--ink); max-width: none; }
-  @media (hover: hover) {
-    html.brew-here body #shelf .item.it-brewing #gdChips.gd-chips > button:hover { background: color-mix(in srgb, var(--ink) 22%, var(--wash)); }
+  html[data-theme="dark"] body #gdSay .gd-brew .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { color: var(--bg); }
+  html[data-theme="light"] body #gdSay .gd-brew .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) {
+    html[data-theme="dark"] body #gdSay .gd-brew .gb-kit .gb-sum:not(.it-brewing .gb-sum):hover { background: color-mix(in srgb, var(--ink) 74%, var(--bg)); }
+    html[data-theme="light"] body #gdSay .gd-brew .gb-kit .gb-sum:not(.it-brewing .gb-sum):hover { background: color-mix(in srgb, var(--ink) 26%, var(--bg)); }
+  }
+  /* (06/12/26) "No hover on X, fix": the open card's Close darkens a step on hover, like every other pill */
+  @media (hover:hover) and (pointer:fine) {
+    #shelves #shelf > .item.it-open.it-brewing > .r > .btn[data-i].it-x:hover { background: color-mix(in srgb, var(--ink) 24%, var(--wash)); filter: none; }
   }
   #toast { top: var(--toast-top, 0px); bottom: auto; z-index: 29; padding: 12px 12px 13px; transition: opacity .25s ease, translate .35s cubic-bezier(.2,.8,.2,1); }
   /* (06/12/2026) "Follow no weird border": the button's own border was showing */
   /* (06/12/2026) "The following bar still has the old look": the note is a pill like the rest, no rule, 8 px in from the edges */
   #toast { left: 12px; right: 12px; width: auto; padding: 12px 18px 13px; border-radius: var(--r, 22px); background: var(--pill); color: var(--ink); margin-top: 8px; }
   #toast::before { display: none; content: none; }
+  @container (max-width: 470px) {
+    #shelves #shelf > .item > .r > .buy-p .buy-g { display: none; }
+  }
   /* (06/12/2026) "Rip the coffees off the home page, a Google of coffees": with nothing searched the page is Goccio, his line, Ask Goccio and
      Scan a bag, and the search bar 8 px under them, as wide as they are. The list, the kinds row and the day's note come back with a search.
      The map's pill goes for now. Every shop is still scanned and every new coffee still added daily: they are only not listed here */
   html.mini-home body #shelves.sec, html.mini-home body #coffee.sec { display: none; }
   html.mini-home body header.top { background: none; }
   html.mini-home body header.top .ask-line .ask-box { max-width: none; margin: 0; }
+  /* (06/12/2026) paid promotion on the search-first home page: with nothing searched, the promoted coffees (data/promoted.json, set with the
+     "Promote a roaster" workflow) stay under the search bar, labelled, and nothing else of the list. With no promotion, no list at all */
+  html.mini-home body #shelves.sec:has(.item.sponsored) { display: block; }
   /* (06/12/2026) "After a search keep the search bar at the top with the small Goccio to its right, and never scroll back up to the home page;
      no horizontal menu and no big Goccio with Brew something good at the end": the results page is the bar, the count and the coffees */
   html.has-q body .hero-sec, html.has-q body #coffee.sec { display: none; }
@@ -1594,14 +1572,14 @@
      it is not locked either, so the phone's own pull to refresh works from the top */
   /* set on the page itself, so the body's clip below stays the body's */
   html.mini-home:not(.mh-ready) body :is(.hero-sec, header.top) { visibility: hidden; }
-  body footer p.foot-links :is(a, .foot-ask) { box-shadow: none; color: var(--muted); }
-  /* (06/12/2026) "Ask Goccio like all the other footer links": no colour or weight of its own */
-  @media (hover:hover) and (pointer:fine) {
-    body footer p.foot-links :is(a, .foot-ask):hover { text-underline-offset: 3px; }
-  }
+  body footer p.foot-links :is(a, .foot-ask) { box-shadow: none; }
   /* (06/12/2026) "The x pill as big as the row, and in line with the magnifying glass": in a recent search, the x is a round pill the row's
      height (43 px), its middle right under the search icon above */
   #askForm .ask-hints .ah.ah-rc { padding-right: 0; }
+  /* (06/12/2026) "no border, as part of the bigger pill": the x has no ring of its own */
+  #askForm .ask-hints .ah.ah-rc .ah-x { box-shadow: none; }
+  /* (06/12/2026) "With only one hint, keep it like the search bar": a single hint is a pill the bar's own shape and height, no inner padding */
+  #askForm .ask-box .ask-hints:has( > .ah:only-child) { padding: 0; border-radius: calc(var(--pill-h, 50px) / 2); }
   #askForm .ask-hints > .ah:only-child { border-radius: calc(var(--pill-h, 50px) / 2); padding-left: 20px; }
   /* hint words start 16 px from the card's edge, under the search words */
   #askForm .ask-hints > .ah:only-child { padding-left: 16px; }
@@ -1610,13 +1588,16 @@
     html[data-theme="light"] body #askForm .ask-box #askIn:is(:hover, :focus) { box-shadow: 0 1px 6px rgba(32,33,36,.28); border-color: rgba(223,225,229,0); }
   }
   #askForm .ask-box #askIn:focus { outline: none; }
-  body header.top #askForm .ask-box .ask-go:is(:hover, :active, :focus-visible) { box-shadow: none; background: transparent; }
-  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus)) #askIn::placeholder { text-indent: 3px; }
+  /* (06/12/2026) "Google's bar stands out more": by day the bar (and its hints) are white on the warm page, as Google's white bar sits on its page,
+     with Google's resting shadow; the size stays */
+  /* (06/12/2026) "no hover on the magnifying glass": it stays as it is under the pointer */
+  body header.top #askForm .ask-box .ask-go:is(:hover, :active, :focus-visible) { opacity: 1; filter: none; transform: none; box-shadow: none; background: transparent; }
   @media (prefers-reduced-motion: reduce) {
     html.mini-home body #askForm .ask-box::after { animation: none; }
   }
   html.has-q body header.top { -webkit-backdrop-filter: none; }
   html.has-q body header.top :is(.top-in, .top-in::before, .top-in::after), html.has-q body header.top::before, html.has-q body header.top::after { background: none; }
+  html.gd-pin body { position: fixed; }   /* the chat open over the page pins it (js 10-small-talk-bar.js) */
   html.mini-home body { position: relative; }
   html.lv-page body header.top, html.lv-page body header.top :is(.top-in, .top-in::before, .top-in::after), html.lv-page body header.top::before, html.lv-page body header.top::after { background: none; }
   body footer p.foot-links > :is(a, button) { padding-left: 0; padding-right: 0; }
@@ -1627,16 +1608,14 @@
   /* (07/12/2026) "remove the hint from the small Goccio": no "Shall we brew one together?" bubble under him on the results and inner pages */
   html:is(.has-q, .lv-page) body .gd-hint { display: none; }
   #shelves #shelf > .item .c-top .tags .tg.c-buy { color: var(--ink); }
-  #shelves #shelf > .item .c-top .tags .tg.c-buy::before { display: none; }
   /* (07/12/2026) the page ends 8 px under its last card, over the pinned links (the links' own fade starts 16 px above their words) */
   /* (07/12/2026) "add the background inside the pill, no rectangle behind the top bar; the same for Goccio on the right" */
   html:not(.mini-home) body header.top, html:not(.mini-home) body header.top :is(.top-in, .ask-line, #askForm, .ask-box) { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   html:not(.mini-home) body header.top :is(.top-in, .ask-line)::before, html:not(.mini-home) body header.top :is(.top-in, .ask-line)::after { background: none; box-shadow: none; }
-  /* (07/12/2026) "no hover on the magnifier pill and no hover on the x pill", anywhere */
-  #askForm .ask-go, #askForm .ask-go:is(:hover, :active, :focus, :focus-visible) { opacity: 1; filter: none; transform: none; }
   /* (07/12/2026) "the space between Credits and its first line like Disclaimer's": the first text under any section's heading starts right under it */
   body footer details.foot-x > summary + :is(p, ul, ol, div) { margin-top: 0; }
   body header.top, body header.top :is(.top-in, .ask-line, #askForm, .ask-box), body header.top::before, body header.top::after, body header.top .top-in::before, body header.top .top-in::after { background: none; }
+  html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box #askIn { width: 100%; max-width: none; }
   #shelves #shelf > .item.it-open:not(.bag) .c-top .tags .tg.c-buy { right: calc(var(--pill-h, 50px) / 2 + 10px); }
   /* (07/12/2026) the price is the tags' first item, floated to the right of their first line, just left of Recipe: the tags flow round it, so
      only that line gives way and the lines under it run full width */
@@ -1695,6 +1674,7 @@
      whatever sits under the finger. Off everywhere: every control here shows its own pressed state */
   html, html * { -webkit-tap-highlight-color: transparent; }
   #shelves #shelf > .item:not(.bag) .c-top .tags > .tg.c-buy { white-space: nowrap; }
+  #askForm .ask-box:has(#askIn:focus) #askIn { padding-left: 44px; }
   #askForm .ask-box:has(#askIn:focus)::after { opacity: 0; }
   #shelves #shelf > .item:not(.bag) .c-top .tags:is(.tags)::before { content: none; display: none; }
   #shelves #shelf > .item:not(.bag) .c-top .tags > .tg.c-buy { white-space: nowrap; }
@@ -1714,6 +1694,13 @@
   /* (08/12/2026) "single message in chat centered vertically": a one-line bubble is a 50 px pill, and its 12.5 px padding left the line 7 px
      high in it. 16 px over and under: one line sits in the middle, and every bubble has the same room above and below its words */
   #gdSay > .gd-m:is(.gd-me, .gd-it):is(.gd-m) { padding-top: 16px; padding-bottom: 16px; }
+  /* (08/12/2026) "Love it. And love that +1. Add roast in roast level": the calmer card. The tags on top use the whole width (no room kept
+     for a price there any more); the roast in words, no triangle; the last line the price on the left and Recipe on the right; the bag's
+     size beside the price only when it isn't 250 g */
+  #shelves #shelf > .item:not(.bag) .tags .tg.tg-roast::before { content: none; display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    #gdSay .gd-brew .gb-big .gb-bo > button:not(.on):hover:is(button) { color: var(--ink); }
+  }
   html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay > .gd-brew.gb-wait:not(.gd-bag):is(.gd-brew) { padding-bottom: 13px; }
   #shelf > .item > .brew-skel > i { background-image: linear-gradient(100deg, transparent 15%, color-mix(in srgb, #fff 8%, transparent) 50%, transparent 85%); background-size: 200% 100%; }
   #shelf > .item > .brew-skel i { opacity: 1; }
@@ -1737,32 +1724,54 @@
   @media (max-width: 899px) {
     body > main.page { width: 100%; box-sizing: border-box; }
   }
+  html.brew-opening body #shelf > .item:not(:has( > .brew-skel)):not(.it-brewing, .brewing, .it-open) { opacity: .1; }
   #shelf > .item:has( > .brew-skel.bs-hold) > #gdTalk { visibility: hidden; }
   /* (09/12/2026) "make that classic placeholders move": the light passes over every pill while it waits (the keyframes were misnamed gc-shim, and the light was the page colour: black in dark mode). A white sweep shows in both themes. (09/12/2026) "make it softer": 8% white over a wide, gentle fade, was a 30% stripe */
   #shelf > .item:has( > .brew-skel:not(.bs-under)) > #gdTalk.gd-talk { position: absolute; left: 0; right: 0; top: 0; }
   #gdSay .gd-brew .gb-prep > .gp-why { grid-column: 1 / -1; }
+  @media (hover: hover) {
+    #gdSay .gd-brew .gb-prep > .gp-why > .gb-why-go:hover { text-decoration: none; }
+  }
   /* (11/12/2026) "Go for orange on small marks": a second accent, orange, on the small marks only: the ↗ after a price, the › after
      today's line, the underline of "Why this recipe?" and Close. Blue stays on buttons; words stay ink */
   #gdSay .gd-brew .gb-prep > .gp-why > .gb-why-go, body .gb-tip .gb-tip-go { text-decoration-color: var(--mark); }
   #gdSay .gd-brew .gb-prep .gp-r.gp-setup ol.gp-steps + .gp-n { margin-top: 8px; }
   #shelves #shelf > .item:not(.bag) > .l > p.name.sent.ss:is(.ss) { font: 500 var(--fs-s, 15px)/20px var(--sans); }
 }
-@layer l2 {
+@layer strong {
+  /* (05/12/2026) "Make them all lighten": the orange and green pills lighten on hover too, as the grey ones do */
+  @media (hover:hover) and (pointer:fine) {
+    body :is(#wmFind, #wmBrew).wm-go:hover { background: color-mix(in srgb, var(--hl) 82%, #fff); color: var(--on-hl, #000); opacity: 1; filter: none; }
+  }
+  html.lv-page body #journal #logBox:not([hidden]) { margin-bottom: 8px; }
   html.gd-full.brew-in body #gdTalk.gd-talk #gdSay { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
   html.gd-full.brew-in body #gdTalk.gd-talk #gdSay { padding-top: 8px; }
+  #gdSay .gd-brew .gb-big .gb-bo > button, #gdSay .gd-brew .gb-big .gb-bo > button:hover, #gdSay .gd-brew .gb-big .gb-bn, #gdSay .gd-brew .gb-big .gb-bn:hover { background: none; box-shadow: none; border-radius: 0; filter: none; }
   html.brew-here body #shelf .item.it-brewing > #gdTalk #gdSay { position: static; height: auto; max-height: none; overflow: visible; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   /* (06/12/2026) "the little arrow on a coffee, aligned to the tags line": the chevron's middle on the middle of the tags' letters */
   /* (06/12/2026) Daily rare's line sat on its coffee: a sticky rule's top (110 px) still moved it down. It is just a line in the page now */
   #shelves #askNote.nb-drop { position: static; top: auto; }
+  @media (hover: hover) {
+    html.brew-here body #shelf .item.it-brewing #gdChips.gd-chips > button:hover { background: color-mix(in srgb, var(--ink) 22%, var(--wash)); }
+  }
+  body footer p.foot-links :is(a, .foot-ask) { color: var(--muted); }
+  /* (06/12/2026) "Ask Goccio like all the other footer links": no colour or weight of its own */
   @media (hover:hover) and (pointer:fine) {
-    body footer p.foot-links :is(a, .foot-ask):hover { color: var(--ink); text-decoration: underline; box-shadow: none; background: none; }
+    body footer p.foot-links :is(a, .foot-ask):hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; box-shadow: none; background: none; }
   }
   html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus)) #askIn::placeholder { text-indent: 0; }
-  #askForm .ask-go, #askForm .ask-go:is(:hover, :active, :focus, :focus-visible) { background: transparent; box-shadow: none; }
+  #shelves #shelf > .item .c-top .tags .tg.c-buy::before { display: none; }
+  /* (07/12/2026) "no hover on the magnifier pill and no hover on the x pill", anywhere */
+  #askForm .ask-go, #askForm .ask-go:is(:hover, :active, :focus, :focus-visible) { background: transparent; box-shadow: none; opacity: 1; filter: none; transform: none; }
+  /* (07/12/2026) "don't underline the roaster on the opened card" */
+  #shelf > .item .name a.rn, #shelf > .item .name a.rn:is(:hover, :focus) { text-decoration: none; border-bottom: 0; box-shadow: none; background-image: none; }
   /* (07/12/2026) "price on top with the tags, the same colour as the tags" */
   #shelves #shelf > .item .c-top .tags .tg.c-buy { color: var(--muted); }
+  /* (07/12/2026) "this line disappears when I click Recipe": no Save / x row under an open coffee; the arrow on the card closes it */
+  /* (07/12/2026) "when I tap x the bar goes nearly full width and the next pill peeks out": typing, the bar is the whole row (8 px from each
+     edge) and Goccio's round pill steps out of the way, not pushed half off the screen */
+  html.has-q body header.top:has(#askIn:focus) .ask-line { flex: 1 1 auto; width: auto; max-width: none; margin-right: 0; left: 0; right: 0; }
   html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box { width: calc(100vw - 16px); max-width: none; flex: 0 0 auto; }
-  html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box #askIn { width: 100%; max-width: none; }
   html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box { width: calc(100vw - 16px); }
   #shelves :is(#askNote, #fyNote, #followNote, #shelfMeta):is(p, div) { display: none; }
   /* (07/12/2026) "the journal pill like small Goccio, next to it, away from the bar; in and out fluidly, not gone before it has gone":
@@ -1782,16 +1791,8 @@
   #askForm .ask-hints .ah-h:only-child { padding: 6px 10px; }
   #shelves #shelf > .item:not(.bag) .c-top .tags > .tg.c-buy { position: absolute; top: 0; right: 0; margin: 0; color: var(--ink); font: 500 var(--fs-s, 16px)/20px var(--sans); }
   #shelves #shelf > .item:not(.bag) .c-top .tags > .tg.c-buy::before { content: none; }
-  /* (08/12/2026) Roasters A to Z: the letters' pill down the right, under the round pill at the top and as wide (50 px), 8 px from the edge and
-     from the bottom; the letters share its height, # first; the one you're reading in ink, a letter with no roaster greyed. The list keeps
-     clear of it */
-  /* (08/12/2026) "Space on top of text inside pills still needs fixing here": the recipe's card had 27 px over its first words and 20 under its
-     last, against 18 at its sides. The kit's pill now sits 8 px over the card (it was 16), so the first words are 18 px in, as at the sides
-     and the foot */
-  /* (08/12/2026) "Is it normal for these horizontal links to not carry hover state?": they had one (24/11), undone by the greys set after it.
-     A choice you can pick turns ink under the pointer, as every clickable thing on the site; so do the ‹ › */
-  @media (hover: hover) and (pointer: fine) {
-    #gdSay .gd-brew .gb-big .gb-bo > button:not(.on):hover:is(button) { color: var(--ink); }
-    #gdSay .gd-brew .gb-big .gb-bn:not(:disabled):hover:is(button) { color: var(--hl-t); }
-  }
+  /* Start alone: the whole width */
+  /* (11/12/2026) "Why this recipe on hover shows a weird long pill, remove. On hover remove only underline. Same for Close": a line of text,
+     never a pill; the reasons can be selected like any text */
+  #gdSay .gd-brew .gb-prep > .gp-why > .gb-why-go, #gdSay .gd-brew .gb-prep > .gp-why > .gb-why-go:is(:hover, :focus, :active) { display: inline; width: auto; background: none; box-shadow: none; border-radius: 0; filter: none; transform: none; }
 }

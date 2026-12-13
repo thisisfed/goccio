@@ -428,7 +428,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
     /* (05/12/2026) "When I pick the brewer everything moves weirdly. Make it perfect": the menu scrolled itself into view, then this moved the
        chat again, and again 250 ms later. Now one smooth move, once, and closing glides back to where the chat was */
     { const fitMenu = (m, move) => { const kit = m.previousElementSibling; if (!kit || !m.isConnected) return; const sr = sayEl.getBoundingClientRect();
-        m.style.maxHeight = Math.max(150, Math.min(300, Math.floor(sr.height - kit.offsetHeight - 28))) + "px";
+        m.style.maxHeight = m.matches("#gdSay .gb-kit > .gb-inl") ? "" : Math.max(150, Math.min(300, Math.floor(sr.height - kit.offsetHeight - 28))) + "px";   /* an inline menu has no cap */
         const c = m.querySelector("button.cur"), at = c && (c.offsetParent ? c : c.nextElementSibling); if (at) m.scrollTop = Math.max(0, at.offsetTop - (m.clientHeight - at.offsetHeight) / 2);
         const kr = kit.getBoundingClientRect(), mr = m.getBoundingClientRect(); let d = 0;
         if (kr.top < sr.top + 8) d = kr.top - sr.top - 8; else if (mr.bottom > sr.bottom - 8) d = Math.min(mr.bottom - sr.bottom + 8, kr.top - sr.top - 8);

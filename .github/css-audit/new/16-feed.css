@@ -15,7 +15,7 @@
 @property --gl { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes gBand { 0%, 100% { transform: rotate(-10deg) scaleX(.95); opacity: .9; } 30% { transform: rotate(6deg) scaleX(.7) translateY(-3px); opacity: .6; } 55% { transform: rotate(14deg) scaleX(1) translateY(2px); opacity: 1; } 80% { transform: rotate(-4deg) scaleX(.8); opacity: .75; } }
 @keyframes gGlint { to { --gl: 360deg; } }
-@layer l0 {
+@layer base {
   :root { --cfs: 15px; --cpad: 18px; }
   /* (11/12/2026) "two font sizes everywhere only": 16 px, and 25.89 px for the roaster and the coffee; 18 px padding on every side of every card */
   /* the bar at the top, the pills beside it */
@@ -109,6 +109,7 @@
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .c-top .tags > .tg:last-child { flex: 0 1 auto; }
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .c-pr { display: flex; padding-right: 4.6em; overflow: hidden; }
   #feed .item.fd-c .c-pr .fd-rec { margin: 0; }
+  :root, :root[data-theme="dark"], :root[data-theme="light"] { --mark: currentColor; }
   /* (11/12/2026) "fillets in the example and the methods": the rules between the pours and between the methods drawn so they show on the card */
   #feed :is(.fd-rows > .fd-row, .fd-meth > a + a) { border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
   #feed .fd-rows { border-bottom: 0; }
@@ -322,6 +323,7 @@
      that is a link takes a slightly deeper shade of its own colour under the pointer, words and edges unchanged; rows in a box fade a touch;
      the coffee cards take none, their Recipe does (a pill of shade behind it) */
   @media (hover: hover) {
+    #feed .fd-cover.fd-red:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, .1); }
     #feed :is(.fd-meth > a, .fd-li > :is(a, button)):hover { opacity: .6; }
     #feed .item.fd-c .fd-rec:hover { opacity: .6; cursor: pointer; }
     /* (11/12/2026) "Recipe: no weird background": it fades, as rows do */
@@ -332,6 +334,10 @@
   #feed > .fd-edit { order: 99; flex: 0 0 100%; width: 100%; align-items: center; }
   #feed .fd-edb { width: auto; padding: 0 24px; }
   body .fd-g { color: #000; }
+  /* (11/12/2026) "random, not just round": the two limes wander on their own paths at their own speeds, so the pattern never repeats in step */
+  @media (hover: hover) {
+    body .fd-g:hover { animation-duration: 2.4s, 3.9s; }
+  }
   /* (11/12/2026) "reinstate pull down to refresh": it was turned off (07/12) while the home page was one still screen; the home page is a feed
      now, so a pull down at the top reloads it again */
   html.feed.mini-home, html.feed.mini-home body { overscroll-behavior-y: auto; }
@@ -360,7 +366,7 @@
   @media (min-width: 1000px) {
     #feed .fd-side { align-items: stretch; }
   }
-  #feed .item.fd-c .fd-rec, #feed .item.fd-c a { cursor: pointer; -webkit-user-select: none; user-select: none; }
+  #feed .item.fd-c .fd-rec, #feed .item.fd-c a { -webkit-user-select: none; user-select: none; }
   #feed .fd-side { gap: 8px; }
   /* (11/12/2026) "keep the colours, remove the drawings": the season covers are their colour alone (the snowflakes are gone) */
   /* (11/12/2026) "now the cards are so big, add a Buy somewhere": the price link on every card says what it does, "Buy £14.50 ↗", on the
@@ -434,17 +440,11 @@
   @media all {
     #feed #fdCards > .item.it-open > .r > .btn { background: var(--hl); color: var(--on-hl, #000); }
   }
-  @media (hover:hover) and (pointer:fine) {
-    #feed #fdCards > .item.it-open > .r > .btn:hover { background: color-mix(in srgb, var(--hl) 82%, #fff); color: var(--on-hl, #000); opacity: 1; filter: none; }
-  }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk.gd-talk { position: static; inset: auto; transform: none; translate: none; height: auto; max-height: none; min-height: 0; margin: 18px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: auto; display: block; opacity: 1; overflow: visible; grid-column: 1 / -1; order: 99; flex: 0 0 100%; --gd-card: transparent; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew.gd-bag { display: none; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag):not(:last-of-type) { display: none; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag) { margin: 0; box-shadow: none; max-width: none; width: 100%; }
   html.brew-here body #fdCards .item.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
-  html.brew-here body #fdCards .item.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
-  html.brew-here body #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
-  #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x { width: var(--pill-h, 50px); min-width: var(--pill-h, 50px); padding: 0; font-size: 0; line-height: 1; box-shadow: none; }
   @media (hover: hover) {
     #feed #fdCards > .item.it-brewing > .r > .btn[data-i].it-x:hover { filter: brightness(1.1); }
   }
@@ -478,7 +478,6 @@
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-more { order: 21; }
   html.brew-here body #fdCards .item.it-brewing #gdSay .gd-brew .gb-big > .gb-bk { position: relative; white-space: nowrap; }
   html.brew-here body #fdCards .item.it-brewing #gdSay .gd-brew .gb-big > .gb-bk > .gb-bn { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; }
-  #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x { background: color-mix(in srgb, var(--ink) 13%, var(--wash)); color: var(--ink); }
   #feed #fdCards > .item.it-brewing > .r > .btn[data-i].it-x::before, #feed #fdCards > .item.it-brewing > .r > .btn[data-i].it-x::after { background: var(--ink); }
   html.brew-here body #feed #fdCards > .item.it-brewing > .r { background: var(--wash); margin: 0; padding: 13px 18px 18px; border-radius: 0 0 calc(var(--pill-h, 50px) / 2) calc(var(--pill-h, 50px) / 2); }
   /* (11/12/2026) "adjust Your kit space top and bottom": the card already stands 4 px apart (its flex gap), so 4 more makes the 8 px under the kit pill */
@@ -498,10 +497,6 @@
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips:not(:empty) { flex-wrap: wrap; gap: 8px; }
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips > button { box-sizing: border-box; height: var(--pill-h, 50px); padding: 0 18px; margin: 0; border: 0; border-radius: calc(var(--pill-h, 50px) / 2);
     background: color-mix(in srgb, var(--ink) 13%, var(--wash)); color: var(--ink); font: 500 var(--fs-s, 16px)/1 var(--sans); cursor: pointer; }
-  html.brew-here body #feed #fdCards > .item.it-brewing > .r { background: none; margin: 8px 0 0; padding: 0; border-radius: 0; }
-  @media (hover:hover) and (pointer:fine) {
-    #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x:hover { background: color-mix(in srgb, var(--ink) 24%, var(--wash)); filter: none; }
-  }
   #fdCards > .item.it-brewing > .r > .buy-p:not(.ro-all) { display: none; }
   #feed #fdCards > .item.it-open:not(.bag) .c-top .tags:is(.tags)::before { width: calc(var(--pill-h, 50px) / 2 + 10px + var(--buy-w, 5.4em) - 18px); }
   #feed #fdCards > .item.it-open:not(.bag):not(.it-brewing) > .l > .c-top::after { content: "Recipe"; position: absolute; right: calc(var(--pill-h, 50px) / 2 + 10px); top: 15px; height: 20px; display: flex; align-items: center; color: var(--muted); font: 500 var(--fs-s)/20px var(--sans); pointer-events: none; }
@@ -529,6 +524,7 @@
   #feed #fdCards > .item:is(.it-open, .it-brewing) > .l > :is(.c-top, .name) { opacity: 1; }
   #feed #fdCards > .item.it-open:not(.it-brewing) > .l > .name :is(.ss-f, .ss-f .rn, .ss-n) { display: block; font-size: 39.27px; line-height: .95; color: var(--ink); }
   #feed #fdCards > .item.it-open:not(.it-brewing) > .l > .name .ss-n { font-style: italic; }
+  #feed #fdCards > .item.it-open:not(.it-brewing) > .l > .name .ss-t { display: block; text-align: left; color: var(--ink); font-size: 15px; }
   #feed #fdCards > .item:is(.it-open, .it-brewing) > .l > .c-pr .c-pr-g { color: var(--ink); }
   #feed #fdCards > .item:is(.it-open, .it-brewing) > .l > :is(.c-top, .name, .c-pr) { position: relative; top: auto; bottom: auto; left: auto; right: auto; height: auto; max-height: none; }
   /* and the home page's own: an open card takes the whole row, grows with its recipe, and has no sheet around it */
@@ -612,11 +608,7 @@
   }
   /* (11/12/2026) "Why ellipsis here keep whole": a list's names and their roaster lines wrap, never cut with … */
   #feed :is(.fd-rl, .fd-li > :is(a, button) > .fd-mu:last-child) { overflow: visible; text-overflow: clip; white-space: normal; max-width: none; flex-shrink: 1; }
-  /* (11/12/2026) "Your kit pill needs cursor and hover effect like other pills that are link": the same as every pill that is a link */
-  #gdSay .gd-brew .gb-kit > .gb-sum { cursor: pointer; }
   body header.top #askForm .ask-go svg { color: #111; stroke: currentColor; }
-  /* (11/12/2026) "keep single lens pill after scrolling white too": the lens pill the bar folds into is white with a black lens, light and dark */
-  body .fd-lens:is(*, :hover, :focus-visible) { background: #fff; color: #111; -webkit-backdrop-filter: none; backdrop-filter: none; }
   body .fd-lens svg { color: #111; stroke: currentColor; }
   @media (hover: hover) {
     body .fd-lens:hover { filter: brightness(.95); }
@@ -692,12 +684,16 @@
   html:is(.lv-page, .ro-page) body header.top .lv-mark { position: fixed; left: 66px; right: 8px; width: auto; max-width: none; margin: 0; height: 50px; padding: 0 58px 0 44px; border-radius: 25px; -webkit-backdrop-filter: none; display: flex; align-items: center; gap: 0; font: 500 15px/20px var(--sans); color: var(--ink); }
   html:is(.lv-page, .ro-page) body header.top .lv-mark .lv-back { position: absolute; left: 20.9px; top: calc(50% - 4.125px); width: 8.25px; height: 8.25px; }
   html:is(.lv-page, .ro-page) body header.top .lv-mark .lv-crumb { margin: 0; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font: inherit; }
+  html:is(.lv-page, .ro-page) body header.top #lvHome { position: fixed; right: 8px; left: auto; width: 50px; height: 50px; min-width: 0; margin: 0; padding: 0; z-index: 3; display: flex; align-items: center; justify-content: center; color: var(--ink); }
   html:is(.lv-page, .ro-page) body header.top :is(.lv-mark, #lvHome) { border: 0; outline: 0; }
   html:is(.lv-page, .ro-page) body header.top #lvHome svg { width: 14.9px; height: 14.9px; }
   html:is(.lv-page, .ro-page) body header.top #lvHome svg path { stroke-width: 1.18px; }
+  /* the list's X: 6.5 px across, a 1.46 px line */
+  /* the header carries a transform, so "fixed" measures from it (7 px down): 1.5 px in it is 8.5 px on screen, level with the list's pill */
+  html:is(.lv-page, .ro-page) body header.top :is(.lv-mark, #lvHome) { top: 1.5px; }
   html:is(.lv-page, .ro-page) body header.top .lv-mark { padding-left: 45px; }
   /* (12/12/2026) "Try this big text small and centred": the new-today cover's line in the small type, centred */
-  #feed .fd-cover.fd-lime .fd-cv-t { align-self: stretch; width: 100%; }
+  #feed .fd-cover.fd-lime .fd-cv-t { text-align: center; align-self: stretch; width: 100%; }
   body :is(#shelves #shelf > .item:not(.bag), #feed .item.fd-c) .c-top .tags:has( > .tg.v-full) > .tg:nth-child(4):not(.v-full) { display: flex; }
   /* (12/12/2026) "Slide to brew 100% long on mobile": on a phone the slide runs the card's full width */
   @media (max-width: 640px) {
@@ -731,12 +727,6 @@
   #feed [data-pal="forest"] { --pal: #1e3b2f; --pal-ink: #fff; }
   #feed [data-pal="clay"] { --pal: #e8553e; --pal-ink: #000; --pal-pill: color-mix(in srgb, var(--pal) 70%, #fff); }
   #feed .fd-join { display: inline-flex; align-items: center; justify-content: center; align-self: center; margin: 0 auto; text-align: center; background: var(--pal-pill); color: var(--pal-ink); }
-  /* (12/12/2026) "Pills that are links must have a hover; check and fix": the ones found without one (measured, every page at 1,280 px):
-     the home's covers, Join the waitlist, the app pages' top pill. A grey veil over the pill, so it shows on any of the palette's grounds
-     (darker on light ones, lighter on dark ones) */
-  @media (hover: hover) {
-    body :is(#feed .fd-cover, #feed .fd-join, header.top .lv-mark, header.top #lvHome, #feed .fd-tog):hover { box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / .16); cursor: pointer; }
-  }
   /* (12/12/2026) "When the website first loads some widgets show one colour, then change. Stick to one": a box that takes a palette colour is
      not shown until it has it (js/35-feed.js paints it the moment it appears) */
   #feed :is(.fd-cover.fd-lime, .fd-sec:not([data-w="xmas"]) > .fd-box, .fd-al):not([data-pal]) { visibility: hidden; }
@@ -778,7 +768,7 @@
     html[data-theme="dark"] body :is(#feed, #shelf) .fd-lpm .fd-lpb:hover { background: #d6d6d6; color: #000; }
   }
 }
-@layer l1 {
+@layer raised {
   html.feed.mini-home body header.top { position: absolute; top: 8px; left: 8px; width: calc(100% - 16px - 116px); translate: none; z-index: 1000; visibility: visible; }
   .fd-g { display: none; }
   html.feed.mini-home body .fd-g { display: flex; position: fixed; top: 8px; right: 8px; z-index: 1002; }
@@ -797,7 +787,6 @@
   html.feed.mini-home body header.top:is(:focus-within, .mh-x) { width: calc(100% - 16px); }
   html.feed.mini-home body:has(header.top:focus-within) :is(.fd-pills, .fd-lens, .fd-g) { display: none; }
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .c-top .tags { column-gap: 16px; }
-  :root, :root[data-theme="dark"], :root[data-theme="light"] { --mark: currentColor; }
   /* (11/12/2026) "Remove orange accent": the little marks (the price arrow, the › after a link) are the words own colour */
   /* (11/12/2026) "a weird top extra 3D border, remove and keep simple": a coffee's card is a flat grey shape, no edge, no line */
   body :is(#shelves #shelf > .item:not(.bag), #feed .item.fd-c) { box-shadow: none; border: 0; }
@@ -826,9 +815,6 @@
   /* (11/12/2026) "Recipe is sending me to the roaster's website": on the list's cards the price link ran the whole last line, under Recipe; it
      now ends at its own words, and Recipe opens the recipe */
   #shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing) > .l > .c-pr { width: max-content; max-width: calc(100% - 7em); padding-right: 0; }
-  @media (hover: hover) {
-    #feed .fd-cover.fd-red:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, .1); }
-  }
   /* (11/12/2026) "Show on the home page: remove the line under the title" */
   #feed .fd-edl > .fd-lbl + label { border-top: 0; }
   /* (11/12/2026) "keep the kerning always the same, apart from Goccio, which is the logo": every letter at the font's own spacing; only the
@@ -845,6 +831,7 @@
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name { text-align: center; margin: 18px 0 0; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name :is(.ss-f, .ss-f .rn, .ss-n) { display: block; font-size: 39.27px; line-height: .95; color: var(--ink); }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name .ss-n { font-style: italic; }
+  #feed .item.fd-c .fd-rec, #feed .item.fd-c a { cursor: pointer; }
   /* (11/12/2026) "no underline when the pill is the link; the space under Show all is wrong": the boxes start 8 px under it and sit 8 px apart,
      as the cards do */
   #feed .fd-all:hover * { text-decoration: none; }
@@ -853,9 +840,15 @@
     #feed .fd-side .fd-cover > .fd-cv-f { margin-top: auto; padding-top: 22px; }
   }
   #feed .item.fd-c .c-pr > a.fd-shop::before { margin-right: 0; }
-  #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x { justify-content: center; position: relative; }
+  @media (hover:hover) and (pointer:fine) {
+    #feed #fdCards > .item.it-open > .r > .btn:hover { background: color-mix(in srgb, var(--hl) 82%, #fff); color: var(--on-hl, #000); opacity: 1; filter: none; }
+  }
+  html.brew-here body #fdCards .item.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
+  html.brew-here body #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
+  #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x { width: var(--pill-h, 50px); min-width: var(--pill-h, 50px); padding: 0; justify-content: center; font-size: 0; line-height: 1; box-shadow: none; position: relative; }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-more { grid-column: 1; }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-acts { order: 22; }
+  #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x { background: color-mix(in srgb, var(--ink) 13%, var(--wash)); color: var(--ink); }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew.gb-wait:not(.gd-bag) { padding: 0 18px 18px; }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) :is(.gb-what, .gb-now, .gb-row, .gb-clock, .gb-big, .gp-v) { color: var(--bg); }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) :is(.gb-step, .gb-note, .gb-foot, .gb-next, .gp-k, .gp-n) { color: color-mix(in srgb, var(--bg) 68%, var(--ink)); }
@@ -869,8 +862,9 @@
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-m.gd-it:not(.gd-brew):not(.gd-me):is(:last-child, :has( + #gdChips)) { display: block; margin: 0; padding: 13px 18px 18px;
     background: var(--wash); border-radius: calc(var(--pill-h, 50px) / 2); font: 500 var(--fs-big, 38px)/.98 var(--sans); letter-spacing: -.01em; color: var(--ink); max-width: none; }
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips:not(:empty) { display: flex; margin: 8px 0 0; padding: 0; }
-  @media (hover: hover) {
-    html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips > button:hover { background: color-mix(in srgb, var(--ink) 22%, var(--wash)); }
+  html.brew-here body #feed #fdCards > .item.it-brewing > .r { background: none; margin: 8px 0 0; padding: 0; border-radius: 0; }
+  @media (hover:hover) and (pointer:fine) {
+    #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x:hover { background: color-mix(in srgb, var(--ink) 24%, var(--wash)); filter: none; }
   }
   #feed #fdCards > .item.it-brewing > .r > a.buy-p.pill:not(.ro-all):is(a) { display: none; }
   #feed #fdCards > .item.it-brewing > .r { display: none; }
@@ -881,7 +875,6 @@
   #feed #fdCards > .item.it-open:not(.it-brewing) > .l .tags { justify-content: center; text-align: center; }
   #feed #fdCards > .item.it-open:not(.it-brewing) > .l .tags .tg { color: var(--ink); }
   #feed #fdCards > .item.it-open:not(.it-brewing) > .l > .name { text-align: center; }
-  #feed #fdCards > .item.it-open:not(.it-brewing) > .l > .name .ss-t { display: block; text-align: left; color: var(--ink); font-size: 15px; }
   /* (11/12/2026) "Slide to brew: if I click it I still see the bubble on top": the open recipe sits inside the home card, whose words were made
      selectable, so a press on the knob selected its words and the phone put up its bubble. Only the card's own words are selectable now; the
      recipe's pills, and Slide to brew above all, never are, and a long press brings no bubble */
@@ -891,8 +884,6 @@
      under them, as on a closed card */
   body :is(#shelves #shelf, #feed #fdCards) > .item:is(.it-open, .it-brewing) > .l > .c-pr { margin-top: 0; padding-top: 0; }
   .fd-sp-g { letter-spacing: -.04em; }
-  /* (11/12/2026) the splash's Goccio as the footer's: 39.27 px, -.04em, its line 11 px under it (as the footer's links are) */
-  body .fd-splash .fd-sp-in { gap: 0; }
   body header.top #askIn::placeholder { color: #767676; }
   /* (11/12/2026) "Remove holes from splashpage": the splash is one plain lime sheet, no windows onto the page */
   body .fd-splash { -webkit-mask: none; mask: none; }
@@ -903,13 +894,8 @@
   }
   /* (11/12/2026) "Space between notes and buy a proper line gap": one empty line of the notes' own height between them, not 8 px */
   #feed .item.fd-c .ss-t { margin-bottom: 8px; }
-  @media (hover: hover) {
-    #gdSay .gd-brew .gb-kit > .gb-sum:hover { filter: brightness(.95); }
-    html[data-theme="dark"] body #gdSay .gd-brew .gb-kit > .gb-sum:hover { filter: brightness(1.25); }
-  }
-  @media (hover: hover) {
-    body header.top #askForm .ask-go:is(button):hover { filter: brightness(.95); }
-  }
+  /* (11/12/2026) "Your kit pill needs cursor and hover effect like other pills that are link": the same as every pill that is a link */
+  #gdSay .gd-brew .gb-kit > .gb-sum { cursor: pointer; }
   /* (11/12/2026) "look at these spaces too": a closed box was 53 px with 18 px over its title and 16 under it. Now a pill like the rest:
      50 px tall, the title in the middle */
   #feed .fd-fold:not(.fd-open) > :is(.fd-box, .fd-cover) { height: 50px; min-height: 0; padding: 0 18px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
@@ -918,6 +904,7 @@
      fold) is not on the page, and Edit home is gone */
   #feed .fd-sec.fd-fold:not(.fd-open) { display: none; }
   html:is(.lv-page, .ro-page) body header.top .lv-mark { -webkit-backdrop-filter: none; }
+  body header.top #lvHome { box-shadow: none; }
   /* the footer's Goccio: the splash's kerning (-.04em) wherever it is drawn */
   body .foot-mark { letter-spacing: -.04em; }
   /* (12/12/2026) "The search, if I click it, it doesn't show hints any more": typing lifted the bar from the middle of the screen (the old home)
@@ -938,7 +925,8 @@
   /* the big type on the covers, Rare today / New roasters and New coffee alerts: ALT Riviera, the site's one font */
   #feed :is(.fd-al > p.fd-mu, .fd-cover .fd-cv-t, .fd-inl, .fd-inl a) { font-family: var(--sans); font-weight: 500; letter-spacing: normal; font-size: 39.27px; line-height: .95; }
   html:is(.lv-page, .ro-page) body header.top .lv-mark { box-shadow: none; }
-  #feed .fd-cover.fd-lime .fd-cv-t { font-size: 15px; line-height: 17.25px; text-align: center; }
+  html:is(.lv-page, .ro-page) body header.top #lvHome { box-shadow: none; }
+  #feed .fd-cover.fd-lime .fd-cv-t { font-size: 15px; line-height: 17.25px; }
   /* (12/12/2026) Goriffee: "Colombia / Kenya" and "Colombia +1" side by side: the origin tags are drawn as flex at more ids than the rule that
      hides the full list; the full list goes at any weight, and the third tag (the variety) is no longer pushed out by the hidden one */
   body :is(#shelves #shelf, #feed #fdCards) > .item .tags .tg.v-full:is(.tg) { display: none; }
@@ -978,8 +966,11 @@
   /* the first visit's line (.fd-intro, js/35-feed.js) is a sentence: it wraps, New today under it */
   #feed .fd-cover.fd-lime:not(.fd-intro) { flex-direction: row; flex-wrap: nowrap; justify-content: center; align-items: baseline; gap: .5em; white-space: nowrap; }
   #feed .fd-cover.fd-lime .fd-cv-f { flex: none; width: auto; margin: 0; }
+  /* (13/12/2026) "pills that appear on top of widgets after a long press all look the same, in a colour visible on every widget; hover too":
+     black with white words on every box (lime, lilac, red, blue, teal, white), white with black words in dark mode */
+  body :is(#feed, #shelf) .fd-lpm .fd-lpb { background: #000; color: #fff; box-shadow: none; }
 }
-@layer l2 {
+@layer strong {
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .name.sent { font: inherit; }
   body .gb-why-go { text-decoration-color: currentColor; }
   /* (11/12/2026) "remove the special effect around the search bar, keep it plain like the small pills next to it": the pills' grey, no line, no shadow */
@@ -995,10 +986,6 @@
   @media (hover: hover) {
     body :is(#feed :is(.fd-all, .fd-edb), .fd-lens, header.top .ask-go, #gdX):hover { background: color-mix(in srgb, var(--pill) 90%, var(--ink)); cursor: pointer; }
   }
-  /* (11/12/2026) "random, not just round": the two limes wander on their own paths at their own speeds, so the pattern never repeats in step */
-  @media (hover: hover) {
-    body .fd-g:hover { animation-duration: 2.4s, 3.9s; }
-  }
   /* (11/12/2026) "the recipe shows the old coffee card, and remove the background all around those pills": an open coffee's card is the new
      card (tags centred with their shapes, roaster and name big, black and centred, the name in italic, notes and price under them in ink),
      and the white sheet that held the card, the kit pill, the recipe and Slide to brew is gone: each stands on the page on its own */
@@ -1009,17 +996,26 @@
      card's choices, arrows and pills open inside a card and take the hand, not the text cursor ("all these need cursor pointer", 13/12/2026) */
   #feed .item.fd-c, #feed .item.fd-c :not(.fd-lpm, .fd-lpm *, a, a *, .fd-rec, .fd-rec *, button, button *, [role=button], [role=button] *), #shelves #shelf > .item :is(.tags, .name, .name *, .tg) { cursor: auto; -webkit-user-select: text; user-select: text; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay { position: static; height: auto; max-height: none; overflow: visible; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  @media (hover: hover) {
+    html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips > button:hover { background: color-mix(in srgb, var(--ink) 22%, var(--wash)); }
+  }
   #feed #fdCards > .item.it-open:not(.bag):not(.it-brewing) .c-top { padding-right: calc(var(--pill-h, 50px) / 2 + 10px + 4.4em + 4px); }
   #feed #fdCards > .item:is(.it-open, .it-brewing) { background: transparent; box-shadow: none; border: 0; }
   #feed #fdCards > .item.it-open:not(.it-brewing) > .l .tags { color: var(--ink); }
   #feed #fdCards > .item.it-open:not(.it-brewing) > .l > .name { margin: 18px 0 0; }
+  /* (11/12/2026) the splash's Goccio as the footer's: 39.27 px, -.04em, its line 11 px under it (as the footer's links are) */
+  body .fd-splash .fd-sp-in { gap: 0; }
   @media (hover: hover) {
-    #feed .fd-all:hover { background: color-mix(in srgb, #d4ff3a 88%, #000); }
+    #gdSay .gd-brew .gb-kit > .gb-sum:hover { filter: brightness(.95); }
+    html[data-theme="dark"] body #gdSay .gd-brew .gb-kit > .gb-sum:hover { filter: brightness(1.25); }
   }
   /* (11/12/2026) "Magnify pill white and black lens": the search bar's lens pill as the bar, white with a black lens, light and dark */
   body header.top #askForm .ask-go:is(*, :hover, :focus-visible):is(button) { background: #fff; color: #111; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  @media (hover: hover) {
+    body header.top #askForm .ask-go:is(button):hover { filter: brightness(.95); }
+  }
   body header.top :is(.lv-mark, #lvHome, .pill, .sq, #toolsBtn, #bagsTop, #journalTop) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  body header.top #lvHome { background: var(--pill); box-shadow: none; }
+  body header.top #lvHome { background: var(--pill); }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name { margin-top: 0; line-height: 17.25px; }
   /* it hangs from the line's foot: the 4 px of room under the letters taken back */
   /* (12/12/2026) "Is there an opacity in the brew widget? Check contrasts": no opacity: a running brew turns its card over (06/12, "the timer must
@@ -1029,10 +1025,13 @@
   html.brew-here body :is(#shelf, #fdCards) .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) :is(.gb-dots, .gb-bar) b { background: var(--hl); }
   html:is(.lv-page, .ro-page) body header.top .lv-mark { background: var(--pill); }
   html:not([data-theme="dark"]):is(.lv-page, .ro-page) body header.top .lv-mark { background: #fff; }
-  html:is(.lv-page, .ro-page) body header.top #lvHome { position: fixed; right: 8px; left: auto; width: 50px; height: 50px; min-width: 0; margin: 0; padding: 0; z-index: 3; background: transparent; box-shadow: none; display: flex; align-items: center; justify-content: center; color: var(--ink); }
-  /* the list's X: 6.5 px across, a 1.46 px line */
-  /* the header carries a transform, so "fixed" measures from it (7 px down): 1.5 px in it is 8.5 px on screen, level with the list's pill */
-  html:is(.lv-page, .ro-page) body header.top :is(.lv-mark, #lvHome) { top: 1.5px; }
+  html:is(.lv-page, .ro-page) body header.top #lvHome { background: transparent; }
+  /* (12/12/2026) "Pills that are links must have a hover; check and fix": the ones found without one (measured, every page at 1,280 px):
+     the home's covers, Join the waitlist, the app pages' top pill. A grey veil over the pill, so it shows on any of the palette's grounds
+     (darker on light ones, lighter on dark ones) */
+  @media (hover: hover) {
+    body :is(#feed .fd-cover, #feed .fd-join, header.top .lv-mark, header.top #lvHome, #feed .fd-tog):hover { box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / .16); cursor: pointer; }
+  }
   html.feed.has-q.ask-x:not(.gd-full) body header.top { left: 58px; width: calc(100% - 66px); }
   html.feed.has-q.ask-x body header.top #askForm .ask-box > .ask-hints { left: -58px; width: calc(100% + 58px); max-width: none; }
   @media (hover: hover) {
@@ -1040,20 +1039,22 @@
   }
   html[data-theme="dark"] body :is(#feed, #shelf) .fd-lpm .fd-lpb { background: #fff; color: #000; }
 }
-@layer l3 {
+@layer top {
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > :not(.gd-brew):not(#gdChips) { display: none; }
+  @media (hover: hover) {
+    #feed .fd-all:hover { background: color-mix(in srgb, #d4ff3a 88%, #000); }
+  }
   /* (11/12/2026) "search bar should always be white background": white in light and dark, the words in black */
   body header.top #askForm #askIn:is(*, :hover, :focus, :focus-visible):is(input) { background: #fff; color: #111; -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* (11/12/2026, later) "Put the notes back closer to buy. Same space as these blocks": 8 px, as between the setup steps */
   /* (11/12/2026) "When you click recipe keep G right where it was": opening a recipe in a home card neither hides the G nor moves it */
   html.feed:is(.mini-home, .has-q).brew-here body .fd-g { display: flex; position: fixed; top: 8px; left: 8px; right: auto; }
+  /* (11/12/2026) "keep single lens pill after scrolling white too": the lens pill the bar folds into is white with a black lens, light and dark */
+  body .fd-lens:is(*, :hover, :focus-visible) { background: #fff; color: #111; -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* (11/12/2026) "Look at all pages and uniform to new design. No more glass effect on pills, G to the left new accent, two font sizes only,
      Goccio at the bottom with right kerning": the pages inside the app (Privacy, About, Get listed, My bags, Journal, Roasters, a roaster) get
      the coffee pages' top: the lime G on the left, a solid pill with a lens and where you are, the solid X; no glass on any pill */
   html:is(.lv-page, .ro-page) body .fd-g { display: flex; position: fixed; top: 8px; left: 8px; right: auto; z-index: 1002; }
   html:is(.gd-open, .gd-full):is(.lv-page, .ro-page) body .fd-g { display: none; }
   html:is(.lv-page, .ro-page) body header.top .lv-mark { backdrop-filter: none; }
-  /* (13/12/2026) "pills that appear on top of widgets after a long press all look the same, in a colour visible on every widget; hover too":
-     black with white words on every box (lime, lilac, red, blue, teal, white), white with black words in dark mode */
-  body :is(#feed, #shelf) .fd-lpm .fd-lpb { background: #000; color: #fff; box-shadow: none; }
 }
