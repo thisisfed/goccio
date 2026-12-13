@@ -283,61 +283,6 @@
           if (r.kind === "other") return sayNow(T(`That looks like ${r.what}, not coffee. Send me a bag of coffee, or some beans on white paper.`, `Sembra ${r.what}, non caffè. Mandami un sacchetto di caffè, o dei chicchi su carta bianca.`), null, null);
           if (r.kind === "error" && r.load) return sayNow(T("I couldn't load my reader. Check your connection and try again.", "Non riesco a caricare il lettore. Controlla la connessione e riprova."), null, null);
           sayNow(T("I couldn't make it out. For a bag: the label flat, close and in good light. For beans: a small handful on white paper, in daylight.", "Non riesco a capirlo. Per un sacchetto: l'etichetta piatta, vicina e ben illuminata. Per i chicchi: una manciata su carta bianca, alla luce del giorno."), null, null); }); } }
-    // the little Goccio in the pill is alive too: it leans and looks towards the pointer (or your finger), blinks, and looks around when nobody moves
-    { const tb = $("askGoccio"), bo = tb && tb.querySelector(".ag-b"), ey = tb && tb.querySelector(".ag-e"), shy = tb && tb.querySelector(".ag-shy");
-      if (bo && ey && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        let tx = 0, ty = 0, x = 0, y = 0, blink = 1, hopT = 0, idle = -1e9, run = 0, wide = 1, wideTo = 1, lid = 1, lidTo = 1, st = 0, stTo = 0, gr = 0, grTo = 0, mo = null;   // st: a stretch, gr: a smile (27/11/2026)
-        let lt = 0; const loop = (t) => { const dt = lt ? Math.min(0.05, (t - lt) / 1000) : 0.016; lt = t; const f = 1 - Math.exp(-dt / 0.24); x += (tx - x) * f; y += (ty - y) * f;   /* eases where he looks, at the same pace on any screen */ const k = hopT ? Math.max(0, 1 - (t - hopT) / 520) : 0, up = k ? Math.sin((1 - k) * Math.PI) * 6 : 0;
-          if (!k) hopT = 0;
-          // squash a touch against the way it leans, like the big one
-          st += (stTo - st) * (1 - Math.exp(-dt / 0.22)); gr += (grTo - gr) * (1 - Math.exp(-dt / 0.12));
-          const lean = Math.hypot(x, y), sx = (1 + lean * .012 - up * .01) / Math.sqrt(1 + st), sy = (1 - lean * .01 + up * .02) * (1 + st);
-          bo.setAttribute("transform", `translate(${(x * .45).toFixed(2)} ${(y * .3 - up - 15 * st).toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
-          if (shy) shy.setAttribute("transform", `translate(0 ${(-up - 24 * st).toFixed(2)})`);   /* the light on his head stays put while he looks about: only a hop carries it */
-          // the little one at the top of the chat is the same Goccio: it looks about, blinks and hops with him
-          { const hd = document.querySelector(".gd-head svg"); if (hd) { const hb = hd.querySelector(".ag-b"), he = hd.querySelector(".ag-e"), hs = hd.querySelector(".ag-shy");
-              if (hb) hb.setAttribute("transform", bo.getAttribute("transform")); if (he) { he.setAttribute("transform", ey.getAttribute("transform")); he.style.visibility = ey.style.visibility; } if (hs && shy) hs.setAttribute("transform", shy.getAttribute("transform")); } }
-          wide += (wideTo - wide) * .2; lid += (lidTo - lid) * .08; ey.setAttribute("transform", `translate(${(x * 1.1).toFixed(2)} ${(y * 1.1 - .8 * gr).toFixed(2)}) translate(0 -1) scale(${(wide * (1 + .12 * gr)).toFixed(3)} ${Math.max(blink < 1 ? 0.07 : 0.26, blink * wide * Math.max(1, lid) * (1 + .12 * gr)).toFixed(3)}) translate(0 1)`);   /* a smile, in the eyes alone: they lift and narrow into happy slits */ ey.style.visibility = "";   /* shut eyes leave a thin black line */
-          
-          if (mo) { mo.setAttribute("d", `M -2.9 5.1 Q 0 ${(5.1 + 2.8 * gr).toFixed(2)} 2.9 5.1`); mo.setAttribute("transform", `translate(${(x * 1.1).toFixed(2)} ${(y * 1.1).toFixed(2)})`); mo.style.opacity = Math.min(1, gr).toFixed(2); }
-          if (Math.abs(tx - x) + Math.abs(ty - y) > .02 || Math.abs(wideTo - wide) > .01 || Math.abs(lidTo - lid) > .01 || Math.abs(stTo - st) > .003 || Math.abs(grTo - gr) > .01 || hopT) run = requestAnimationFrame(loop); else { run = 0; lt = 0; } };
-        const go = () => { if (!run) run = requestAnimationFrame(loop); };
-        const aim = (cx, cy) => { const r = tb.getBoundingClientRect(); if (!r.width) return; const dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 160) * 3.2;
-          tx = dx / d * m; ty = dy / d * m; idle = performance.now(); go(); };
-        addEventListener("pointermove", (e) => aim(e.clientX, e.clientY), { passive: true });
-        addEventListener("pointerdown", (e) => aim(e.clientX, e.clientY), { passive: true });
-        const blinkOnce = (sp) => { blink = sp ? Math.max(.05, sp.k * .5) : .05; go(); setTimeout(() => { blink = 1; go(); }, sp ? sp.C + sp.H + sp.O * .4 : 190); };   // a touch slower, like the big one; a pattern's step sets how long and how deep
-        const pats = window.__gdBlinks || (() => [{ C: 110, H: 70, O: 170, k: .1, gap: 150 }]);
-        (function nextBlink() { const pat = pats(); pat.ms = pat.ms || 400;   /* the same varied patterns as the big one: how many, how fast, how deep (27/11/2026) */
-          setTimeout(() => { nextBlink(); if (document.hidden) return; const r1 = Math.random();
-            // like the big one: now and then a smile, or a slow stretch that ends in one, instead of a blink
-            if (r1 < 0.16) return tb.grin();
-            let t = 0; pat.forEach((sp) => { setTimeout(() => blinkOnce(sp), t); t += sp.C + sp.H + sp.O + sp.gap; }); }, 1500 + Math.random() * 7500 + pat.ms); })();
-        tb.grin = () => { grTo = 1; go(); setTimeout(() => { grTo = 0; go(); }, 2000); }; tb.stretch = () => tb.grin();
-        // nobody about: look this way and that, then back to you
-        const filmOn = () => false;   /* (08/12/2026) no hero film any more */
-        // (28/11/2026) only for a minute after the last touch, scroll or key: a page left open no longer keeps him moving (and the phone awake) for hours. He still blinks
-        let used = performance.now(); ["pointerdown", "keydown", "wheel", "touchstart"].forEach((t) => addEventListener(t, () => { used = performance.now(); }, { passive: true })); addEventListener("scroll", () => { used = performance.now(); }, { passive: true });
-        setInterval(() => { if (document.hidden || performance.now() - idle < 4000 || performance.now() - used > 60000 || filmOn()) return; const a = Math.random() * Math.PI * 2; tx = Math.cos(a) * 2.6; ty = Math.sin(a) * 1.8; go(); setTimeout(() => { if (performance.now() - idle >= 4000) { tx = 0; ty = 0; go(); } }, 1400); }, 3500);
-        tb.hop = () => { hopT = performance.now(); go(); };
-        // no show on arrival: he is in his place, beside the box, from the first frame (26/11/2026)
-        // dozing: eyes close as its head drops, then it jerks awake
-        tb.doze = () => { lidTo = .1; tx = 0; ty = 2.8; go(); setTimeout(() => { if (lidTo > .5) return; lidTo = 1; ty = -1; wideTo = 1.3; tb.hop(); go(); setTimeout(() => { wideTo = 1; ty = 0; go(); }, 650); }, 1800); };
-        tb.look = (x, y) => { tx = x; ty = y; idle = performance.now(); go(); };   // the chat steers its eyes
-        // bored: heavy lids, eyes drift down to one side, then the other, then back
-        tb.bored = () => { const s = Math.random() < 0.5 ? -1 : 1; lidTo = .45; tx = s * 2.4; ty = 1.6; go(); setTimeout(() => { tx = -s * 2.4; go(); }, 1900);
-          setTimeout(() => { lidTo = 1; tx = 0; ty = 0; go(); }, 3600); };
-        addEventListener("pointermove", () => { if (lidTo < 1) { lidTo = 1; go(); } }, { passive: true });
-        // the little one has a life too: now and then a dance, a backflip, a spin, a double hop or a wink, never while you're moving the pointer
-        const svg = tb.querySelector("svg"), MOVES = [["ag-wink", 500, 16]];   // (01/12/2026) no dance, flip, spin or hops any more: he floats and blinks, that is all
-        tb.move = (name) => { if (!svg || svg.className.baseVal) return; const m = name ? MOVES.find((x) => x[0] === name) : null; let pickd = m;
-          if (!pickd) { let r = Math.random() * MOVES.reduce((a, x) => a + x[2], 0); pickd = MOVES.find((x) => (r -= x[2]) < 0) || MOVES[0]; }
-          if (pickd[0] === "ag-wink") { blink = 0.1; go(); setTimeout(() => { blink = 1; go(); }, 260); return; }
-          svg.classList.add(pickd[0]); setTimeout(() => svg.classList.remove(pickd[0]), pickd[1]); };
-        // kept simple (26/11/2026): no moves of his own, he only blinks
-        let tg0 = null; addEventListener("deviceorientation", (e) => { if (e.gamma == null || performance.now() - idle < 2500 || filmOn()) return; if (tg0 === null) tg0 = e.gamma; tg0 += (e.gamma - tg0) * 0.003;
-          const dx = e.gamma - tg0, db = (e.beta || 0) - 45; if (Math.abs(dx) < 4) return; const k = Math.max(-1, Math.min(1, dx / 30)); tx = k * 3.2; ty = Math.max(-1, Math.min(1, db / 40)) * 1.2; go(); }, { passive: true });
-        go(); } }
     // two Goccios never on screen at once: when the big one comes into view, the little one slides into the + and the + gulps it;
     // scroll the big one away and it pops back out
     { const tb = $("askGoccio"), plus = $("toolsBtn");
@@ -390,11 +335,6 @@
     const stick = () => { const b = el.querySelector(".gd-b"), sg = el.parentNode; if (!b || !sg || hint.hidden) return;
       const st = sg.getBoundingClientRect(), bt = b.getBoundingClientRect(); if (bt.height) hint.style.bottom = (st.bottom - bt.top + 9).toFixed(1) + "px"; requestAnimationFrame(stick); };
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    // as big as the G of the Goccio wordmark at the top, measured with the browser's own text metrics (the drop's body is about 50.4 px at --gs 1),
-    // with room made above it under Load more so the sign-off never moves
-    const sizeUp = () => { const w = $("wm"); if (!w) return; const cs = getComputedStyle(w), c = document.createElement("canvas").getContext("2d"); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const m = c.measureText("G"), g = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; if (!(g > 20)) return; document.documentElement.style.setProperty("--gs", (g / 50.4 * 1.15).toFixed(3)); };   /* a ball looks smaller than a letter of the same height, and its dark edge melts into the black page: 15% more makes it read as tall as the G */
-    sizeUp(); addEventListener("resize", sizeUp, { passive: true }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeUp);
     // its usual fall comes first (when it is well in view), then the hello
     const enter = async () => { await wait(1300); for (let i = 0; i < 60 && !D.landed(); i++) await wait(50); };
     // so people know he can be tapped (26/11/2026): the first time he's fully in view on this device, after his fall, he says hello

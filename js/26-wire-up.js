@@ -61,10 +61,7 @@
   // hero: play the scenes in turn like an Apple store attract loop, resting on the headline.
   // Pauses when the hero is off screen or the tab is hidden; reduced motion shows the headline only.
   // the wordmark is set exactly as wide as the page, whatever the font and the screen
-  (function markSwap() {
-    const w = $("wm"); if (!w || !("IntersectionObserver" in window)) { document.body.classList.add("mark-on"); return; }
-    new IntersectionObserver((es) => document.body.classList.toggle("mark-on", !es[0].isIntersecting), { rootMargin: "-48px 0px 0px 0px" }).observe(w);
-  })();
+  document.body.classList.add("mark-on");   /* (13/12/2026) the old hero and its name are gone: the bar always shows the short name */
   // the two ways in on the first screen: the list, or What's brewing with its box ready for the bag in your hand
   // Find a coffee: to the list, and the search box in the bar glows twice, so you see where to say what you like
   /* (01/12/2026) the hero's first button is Ask Goccio: it opens the chat (the list is right below, and the old Find a coffee only scrolled to it) */
@@ -189,161 +186,11 @@
     document.addEventListener("click", (e) => { if (e.isTrusted && e.target.closest && e.target.closest("#shelf .item .btn[data-i], #bags .btn, #wmBag, #suBag, #scanBtn")) off(); }, true); }
   // the two buttons exactly as far from the count's baseline as from the capitals of the text under the photo, in every browser:
   // measured from the letters themselves (a probe on each baseline, the font's own cap height), not from line boxes
-  (function evenCtas() {
-    const live = $("wmLive"), ctas = document.querySelector(".wm-more .wm-ctas"), lede = document.querySelector(".wm-screen + .hero-row .lede"), row = document.querySelector(".wm-screen + .hero-row");
-    if (!live || !ctas || !lede || !row) return;
-    const cv = document.createElement("canvas").getContext("2d");
-    const base = (el, end) => { const p = document.createElement("span"); p.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
-      end ? el.appendChild(p) : el.prepend(p); const y = p.getBoundingClientRect().bottom; p.remove(); return y; };
-    const fit = () => { if (ctas.nextElementSibling) { row.style.marginTop = ""; return; }   // the buttons are no longer the last thing on the first screen: the row under it keeps its own margin
-      if (live.hidden || !live.offsetHeight) return; row.style.marginTop = "";
-      const cs = getComputedStyle(lede); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const cap = cv.measureText("H").actualBoundingBoxAscent;
-      const r = ctas.getBoundingClientRect(), above = r.top - base(live.lastElementChild || live, true), below = (base(lede, false) - cap) - r.bottom;
-      const d = Math.round((above - below) * 2) / 2; if (Math.abs(d) >= 0.5) row.style.marginTop = (parseFloat(getComputedStyle(row).marginTop) + d) + "px"; };
-    fit(); addEventListener("resize", fit); if (document.fonts) document.fonts.ready.then(fit);
-    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(live);
-    [600, 1500, 3000].forEach((t) => setTimeout(fit, t)); })();   // the count arrives late (no observer on it: the probe would set it off)
-  (function fitMark() {
-    // Goccio is set at a size from the page's golden scale (15, 24, 39, 63, 102, 165, 267, 432): the biggest that fits between the page margins, with its letters' own ink, centred across the photo by that ink and
-    // sitting at its foot, as far above the bottom as from either side (the font's spacing and the line box don't count)
-    const w = $("wm"), p = w && w.parentElement, scr = p && p.parentElement; if (!scr) return;
-    const cv = document.createElement("canvas").getContext("2d");
-    const fitNow = () => {
-      // measured without the wordmark's own nudge onto the tagline (wmFit's translate, put back at the end): the two used to feed each other,
-      // so each one moved Goccio a little more on every load and resize (28/11/2026: the refresh jump)
-      const pt0 = p.style.translate; p.style.translate = "";
-      try { fit0(); } finally { p.style.translate = pt0; } };
-    // the later calls (the list, the count, the fonts, a resize) wait for the next frame and run once there, before it paints (28/11/2026):
-    // each call made the phone lay out the whole half-built page on the spot, about 70 ms a time on a slow one
-    let fitQ = 0; const fitSoon = () => { if (!fitQ) fitQ = requestAnimationFrame(() => { fitQ = 0; fitNow(); }); };
-    const fit0 = () => { if (!scr.getClientRects().length || !scr.offsetHeight) return; if (window.__heroLocked && window.__heroLocked()) return;   /* (30/11/2026) hidden behind a page in the page: left as it is, not wiped (it came back 90 px high for a frame or two) */
-      w.style.transform = ""; const cs = getComputedStyle(w), ss = getComputedStyle(scr);
-      cv.font = `${cs.fontWeight} 100px ${cs.fontFamily}`; const m = cv.measureText(w.textContent);
-      const room = scr.clientWidth - parseFloat(ss.paddingLeft) - parseFloat(ss.paddingRight);
-      const ls = parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize) || 0, gaps = w.textContent.length - 1;   // the tracking, as a share of the size
-      const ink = m.actualBoundingBoxLeft + m.actualBoundingBoxRight + ls * 100 * gaps; if (!ink || !room) return;
-      const SC = [39, 63, 102, 165, 267, 432, 699], nm = document.querySelector("#shelf .item .name, .shelf .item .name");
-      // never more than two golden steps above the page's biggest words (a coffee's name: 39 on a phone gives 102, 63 on a computer gives 165), as on a phone
-      const big = nm ? parseFloat(getComputedStyle(nm).fontSize) : (innerWidth >= 1000 ? 63 : 39), cap = SC[Math.min(SC.length - 1, (SC.findIndex((x) => x >= big - 0.5) + 1 || 1) + 1)];
-      const fitS = 100 * room / ink, size = Math.min(cap, SC.filter((x) => x <= fitS).pop() || fitS), k = size / 100; p.style.fontSize = size.toFixed(2) + "px";
-      const pr = document.createElement("span"); pr.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline"; w.prepend(pr);
-      const o = pr.getBoundingClientRect(); pr.remove();
-      const L = o.left - m.actualBoundingBoxLeft * k, R = o.left + (m.actualBoundingBoxRight + ls * 100 * gaps) * k;
-      const T = o.bottom - m.actualBoundingBoxAscent * k, B = o.bottom + m.actualBoundingBoxDescent * k, sr = scr.getBoundingClientRect();
-      const gap = (sr.width - (R - L)) / 2;   // the room left and right of the letters: the same room under them, at the foot of the photo
-      const more = scr.querySelector(".wm-more"), tg = more && more.querySelector(".wm-tagline"), ct = more && more.querySelector(".wm-ctas"), ld = more && more.querySelector(".wm-lead"), far = ct && ld ? ld.getBoundingClientRect().top - ct.getBoundingClientRect().bottom : 0,
-        lb = far > 4 ? far : tg ? parseFloat(getComputedStyle(tg).marginBottom) || 14 : 14, foot = more ? more.getBoundingClientRect().top - lb : sr.bottom - gap;   // as far over the tagline as the two buttons are over the text under them (20 px): set in the one place that puts the name, so it is there from the first frame
-      w.style.transform = `translate(${(sr.left + sr.width / 2 - (L + R) / 2).toFixed(2)}px, ${(foot - B).toFixed(2)}px)`; };
-    const fit = fitSoon; fitNow(); addEventListener("resize", fit); window.__wmFit = fitNow;
-    { const sh = document.getElementById("shelf"); if (sh && "MutationObserver" in window) { const mo = new MutationObserver(() => { if (sh.querySelector(".item .name")) { mo.disconnect(); fit(); } }); mo.observe(sh, { childList: true, subtree: true }); } }   // the coffees' names set the cap: fit again once they're in
-    { const more = scr.querySelector(".wm-more"); if (more && "ResizeObserver" in window) new ResizeObserver(() => fit()).observe(more); }   // the count arrives late
-    if (document.fonts) { document.fonts.load('100px "ALT Riviera Regular"').then(fit).catch(() => {}); document.fonts.ready.then(fit); }
-  })();
+     // the count arrives late (no observer on it: the probe would set it off)
+  
   // Buy as long as Back under it (28/11/2026), whatever set Back's length: measured from Back itself, whenever it changes
   { const sync = () => { const bk = document.querySelector('.botnav [data-bn="cancel"]'), w = bk && bk.offsetParent ? Math.round(bk.getBoundingClientRect().width) : 0;
       if (w) document.documentElement.style.setProperty("--buy-w", w + "px"); else document.documentElement.style.removeProperty("--buy-w"); };
     const go = () => { const bk = document.querySelector('.botnav [data-bn="cancel"]'); if (!bk) return setTimeout(go, 500); sync(); if ("ResizeObserver" in window) new ResizeObserver(sync).observe(bk); addEventListener("resize", sync, { passive: true }); };
     go(); }
-  // the wordmark animation. One animation for the big wordmark and the header's name,
-  // the same timing and curve, each to its exact width. The wordmark plays once the page shows and each time you scroll back
-  // up to it; the header's name each time it appears in the bar
-  const ABC_STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const abcShut = (el) => { if (!el || ABC_STILL) return; clearTimeout(el._abcT); abcChars(el); el.querySelectorAll(".r").forEach((r) => { r.style.transition = "none"; r.style.maxWidth = "0px"; r.style.overflow = "hidden"; r.style.opacity = "1"; }); el.querySelectorAll(".r .ch").forEach((c) => { c.style.transition = "none"; c.style.opacity = "0"; }); };
-  // two steps: A, B and C slide apart to where they will sit, then the missing letters fade in, one after another, in reading order
-  const abcChars = (el) => el.querySelectorAll(".r").forEach((r) => { if (!r.querySelector(".ch")) r.innerHTML = [...r.textContent].map((c) => `<span class="ch">${c}</span>`).join(""); });
-  function abcOpen(el) {
-    if (!el || ABC_STILL) return; abcChars(el); const rs = [...el.querySelectorAll(".r")], chs = [...el.querySelectorAll(".r .ch")];
-    clearTimeout(el._abcT);
-    rs.forEach((r) => { r.style.transition = "none"; r.style.maxWidth = "none"; r.style.overflow = "hidden"; r.style.opacity = "1"; });
-    const ws = rs.map((r) => r.getBoundingClientRect().width);
-    if (!ws.some(Boolean)) { rs.forEach((r) => { r.style.overflow = "visible"; }); chs.forEach((c) => { c.style.transition = "none"; c.style.opacity = "1"; }); return; }
-    rs.forEach((r) => { r.style.maxWidth = "0px"; }); chs.forEach((c) => { c.style.transition = "none"; c.style.opacity = "0"; }); void el.offsetWidth;
-    // 1. the gaps open: A, B and C move apart (1 s)
-    rs.forEach((r, i) => { r.style.transition = "max-width 1s cubic-bezier(.65,0,.35,1) .45s"; r.style.maxWidth = ws[i] + "px"; });
-    // 2. a breath with A, B and C in place (.5 s), then typed, in order: A Bag (long pause) to (short pause) a Cup
-    const seq = [...el.querySelectorAll(".i, .k, .r .ch")], at = new Map(); let full = "";
-    seq.forEach((n) => { if (n.classList.contains("ch")) at.set(full.length, n); full += n.textContent; });
-    // one even typing beat for every letter of a word being typed (a letter already in place, like the C of Cup, still takes its beat)
-    const wid = []; let w = 0; for (let k = 0; k < full.length; k++) { if (full[k] === " ") wid[k] = 0; else { if (!k || full[k - 1] === " ") w++; wid[k] = w; } }
-    const live = new Set([...at.keys()].map((k) => wid[k]).filter(Boolean));
-    const STEP = 0.075, PAUSE = { 2: 0.8 }; let t = 1.95;   // A Bag (a pause) to a Cup
-    for (let k = 0; k < full.length; k++) {
-      const c = at.get(k);
-      if (c) { c.style.transition = `opacity .18s ease ${t.toFixed(3)}s`; c.style.opacity = "1"; t += STEP; }
-      else if (live.has(wid[k])) t += STEP;
-      if (wid[k] && live.has(wid[k]) && (k + 1 === full.length || full[k + 1] === " ")) t += PAUSE[wid[k]] || 0;
-    }
-    el._abcT = setTimeout(() => rs.forEach((r) => { r.style.maxWidth = "none"; r.style.overflow = "visible"; }), 1500);   // whole again: nothing clipped (the p of Cup), and a resize keeps it right
-  }
-  (function abcMark() {
-    const w = $("wm"), m = document.querySelector(".mark.abc"); if (!w || ABC_STILL) return;
-    abcShut(w); abcShut(m);   // start shut, so the first thing seen is ABC
-    const go = () => { if (document.documentElement.classList.contains("wait")) return setTimeout(go, 80); abcOpen(w); };
-    go();   // once a visit: back at the top later, the name is simply there in full
-    // the header's short name; a tap opens it out. Back when it leaves the bar
-    if (m) { m.style.cursor = "pointer"; m.setAttribute("role", "button"); m.tabIndex = 0;
-      const tap = () => { if (!m._open) { m._open = true; abcOpen(m); } };
-      m.addEventListener("click", tap); m.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } });
-      new MutationObserver(() => { if (!document.body.classList.contains("mark-on")) setTimeout(() => { if (!document.body.classList.contains("mark-on")) { m._open = false; abcShut(m); } }, 260); })
-        .observe(document.body, { attributes: true, attributeFilter: ["class"] }); }
-  })();
-  (function heroLoop() {
-    const scenes = [...document.querySelectorAll("#stage .scene")];
-    // Nov 2026: the desktop intro no longer cycles (Love coffee?, the count, roasters, brewers, timer, Pour. Taste. Tweak.): it's the one headline, calm like the phone
-    if (scenes.length < 2) return;
-    const HOLD = [2200, 2400, 2900, 4600, 3400, 2900, 4800, 3400, 5200];
-    if (!scenes.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let i = scenes.length - 1, timer = null, visible = true;
-    const prep = (el) => {
-      if (el.id === "sceneStat") {
-        const n = shelf.length, roasters = new Set(shelf.map((x) => x.roaster)).size;
-        $("statS").textContent = roasters ? `From ${roasters} roasters.` : "From near and far.";
-        const to = n || 1000, t0 = performance.now();
-        const step = (t) => { const k = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - k, 4);
-          $("statN").textContent = Math.round(to * e).toLocaleString("en-GB"); if (k < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
-      }
-      if (el.id === "sceneGrind") {   // the clock runs up to a V60's 3:15, then flips through the other brewers' times
-        const T = 195, t0 = performance.now(), mm = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
-        // the clock's hands follow the time shown: 3:15 puts the long hand at a quarter turn past three full turns
-        // always forward, never more than a turn per change, so a jump to 18 h doesn't spin it wildly
-        let hs = 0, hm = 0;
-        const fwd = (cur, to) => cur + (((to - cur) % 360) + 360) % 360;
-        const hands = () => { const x = $("gT").textContent.trim(), h = /h$/.test(x) ? parseFloat(x) * 3600 : x.split(":").reduce((a, v) => a * 60 + Number(v), 0);
-          const svg = el.querySelector(".doodle"); if (!svg || !isFinite(h)) return;
-          hs = fwd(hs, h * 6); hm = fwd(hm, h / 10); svg.style.setProperty("--s", hs + "deg"); svg.style.setProperty("--m", hm + "deg"); };
-        const LAP = [["AeroPress", "3:00"], ["Origami", "2:40"], ["Kalita Wave", "3:30"], ["Clever Dripper", "4:00"], ["Chemex", "4:30"], ["Bialetti Moka Express", "5:00"], ["French Press", "12:00"], ["Cold Brew", "18 h"]];
-        const step = (t) => { const b = Math.min(1, Math.max(0, (t - t0 - 250) / 1300)), e = 1 - Math.pow(1 - b, 3);
-          if (!el.classList.contains("on")) return;
-          if (b < 1) { $("gT").textContent = mm(Math.round(T * e)); hands(); requestAnimationFrame(step); return; }
-          const k = Math.floor((t - t0 - 1850) / 450);
-          if (k >= 0 && k < LAP.length) { $("gB").textContent = LAP[k][0]; $("gT").textContent = LAP[k][1]; hands(); }
-          if (k < LAP.length) requestAnimationFrame(step); };
-        $("gB").textContent = "V60"; $("gT").textContent = "0:00"; { const svg = el.querySelector(".doodle"); if (svg) { svg.style.setProperty("--s", "0deg"); svg.style.setProperty("--m", "0deg"); } } requestAnimationFrame(step);
-      }
-      if (el.id === "sceneJust") {   // only the newest coffee on the list, word by word like the other lines
-        // the three newest, one roaster each, each line coming in after the one before
-        const seen = new Set(), three = [...shelf].sort((a, b) => (b.published || b.found || "").localeCompare(a.published || a.found || ""))
-          .filter((c) => !/\b\d{1,2}:\d{2}\b/.test(c.name) && !seen.has(c.roaster) && seen.add(c.roaster)).slice(0, 3);   // a lot number written as a time ("Auction 16:00") reads like a clock
-        $("justLn").innerHTML = (three.length ? three : [{ name: "Fresh every day", roaster: "" }]).map((c, k) =>
-          `<span class="ln">${`${calm(c.name)}${c.roaster ? ", " + c.roaster : ""}.`.split(/\s+/).map((w, j) => `<span class="w" style="--i:${4 + k * 6 + j * 0.4}">${esc(w)}</span>`).join(" ")}</span>`).join("");
-        // the big desktop size: keep as many of the three as fit the stage, newest first
-        { const lns = () => [...$("justLn").querySelectorAll(".ln")]; const over = () => { const l = lns().pop(); if (!l) return false; const b = l.getBoundingClientRect(), e = el.getBoundingClientRect(); return b.bottom > e.bottom + 1 || b.right > e.right + 1; };   // past the foot, or wrapped into a second column
-          while (lns().length > 1 && over()) lns().pop().remove(); }
-      }
-      if (el.id === "sceneIsland") {
-        // the five newest, one per roaster so the stack shows five different shops
-        const seen = new Set(), newest = [...shelf].sort((a, b) => (b.published || b.found || "").localeCompare(a.published || a.found || ""))
-          .filter((c) => !seen.has(c.roaster) && seen.add(c.roaster)).slice(0, 5);
-        $("islStack").innerHTML = newest.map((c, k) => { const o = (c.origin || "").split(" / ")[0];
-          return `<div class="island k${k}" style="--k:${k}">${k === 0 ? '<span class="isl-lbl">Just in</span>' : ""}<span class="isl-body"><span class="isl-dot" data-o="${esc(o)}"></span><b>${esc([c.name, o].filter(Boolean).join(", "))}</b><span class="isl-who">${esc(c.roaster)}</span></span></div>`; }).join("");
-      }
-    };
-    const show = (k) => scenes.forEach((el, j) => { if (j === k && !el.classList.contains("on")) prep(el); el.classList.toggle("on", j === k); });
-    if (window.__noHeroLoop) { window.__heroShow = show; return; }   // screenshot tests step through the scenes by hand
-    const next = () => { i = (i + 1) % scenes.length; show(i); timer = setTimeout(tick, HOLD[i]); };
-    const tick = () => { if (visible && !document.hidden) next(); else timer = setTimeout(tick, 600); };
-    timer = setTimeout(() => { i = -1; tick(); }, 3000);
-    new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe($("stage"));
-  })();
 

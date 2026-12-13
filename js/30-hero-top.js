@@ -1,81 +1,5 @@
-  // Goccio over the name (29/11/2026): a copy of the top bar's drop, hovering in the space above "Goccio"; tap it to talk
-  // (13/12/2026) "remove old hero and avatar from engine page": the hidden ?engine frame only works recipes out, so it draws no mascot
-  if (!window.__engineOnly) { const tb = $("askGoccio"), scr = document.querySelector(".wm-screen"), wm = document.querySelector(".wordmark");
-    if (tb && scr && wm && tb.querySelector("svg")) { const d = $("heroDrop") || document.createElement("button"); d.type = "button"; d.id = "heroDrop"; d.className = "hero-drop"; d.tabIndex = -1; d.setAttribute("aria-hidden", "true");   /* part of the logo (02/12/2026) */
-      { const cl = tb.querySelector("svg").cloneNode(true);   // its own names for its gradients and outline: two of the same name and Safari can draw one with the other's, or none (29/11/2026)
-        cl.querySelectorAll("[id]").forEach((e) => { const o = e.id, nw = "hd" + o; e.id = nw; cl.querySelectorAll("*").forEach((x) => [...x.attributes].forEach((at) => { if (at.value.includes("#" + o + ")")) x.setAttribute(at.name, at.value.split("#" + o + ")").join("#" + nw + ")")); })); });
-        d.appendChild(cl); } const sh = document.createElement("i"); sh.className = "hd-sh"; d.appendChild(sh); if (d.parentNode !== scr) scr.appendChild(d);
-      // (30/11/2026) the Goccio at the foot of the page is this one, copied: the same drawing, size, glow and bob, and no moves of his own.
-      // His old drawing stays underneath, hidden, so talking to him works as before; a tap still opens the chat
-      { const g = $("gdrop"); if (g && !g.querySelector(".fd-wrap")) { const w = document.createElement("span"); w.className = "hero-drop fd-wrap"; w.setAttribute("aria-hidden", "true"); g.appendChild(w);
-          // copied from the hero's own drawing once it is finished (glints, glare and glow are added to it after it is made), and again if it grows
-          let n0 = -1; const copy = () => { const src = d.querySelector("svg"); if (!src) return; const n = src.querySelectorAll("*").length; if (n === n0) return; n0 = n;
-            const c2 = src.cloneNode(true); c2.removeAttribute("style"); c2.querySelectorAll("[style]").forEach((e) => { if (/transform/.test(e.getAttribute("style"))) e.style.transform = ""; });
-            c2.querySelectorAll("[id]").forEach((e) => { const o = e.id, nw = "fd" + o; e.id = nw; c2.querySelectorAll("*").forEach((x) => [...x.attributes].forEach((at) => { if (at.value.includes("#" + o + ")") || at.value === "#" + o) x.setAttribute(at.name, at.value.split("#" + o + ")").join("#" + nw + ")").replace(new RegExp("^#" + o + "$"), "#" + nw)); })); });
-            w.replaceChildren(c2); };
-          copy(); [300, 1000, 2500, 5000].forEach((ms) => setTimeout(copy, ms));
-          // (30/11/2026) and every move the hero makes (blinks, looks, squashes), frame by frame, while the copy is on screen
-          let vis = false; d.__copyEl = w; try { new IntersectionObserver(([e]) => { vis = e.isIntersecting; d.__copySeen = vis; if (vis && d.__eyes) d.__eyes(); }).observe(w); } catch (e) { vis = true; d.__copySeen = true; }   /* (30/11/2026) his eyes keep moving while only the copy is on screen */
-          const mirror = () => { requestAnimationFrame(mirror); if (!vis) return; const a = d.querySelector("svg"), b = w.querySelector("svg"); if (!a || !b) return;
-            const A = a.querySelectorAll("*"), B = b.querySelectorAll("*"); if (A.length !== B.length) return copy();
-            // (30/11/2026) the bob in step with his too, and any squash or hop he's given by class: the two move as one
-            try { const ha = a.getAnimations().find((x) => x.animationName === "hd-bob"), ca = b.getAnimations().find((x) => x.animationName === "hd-bob");
-              if (ha && ca && ha.currentTime != null && Math.abs((ca.currentTime || 0) - ha.currentTime) > 16) ca.currentTime = ha.currentTime; } catch (e) {}
-            if ((d.getAttribute("class") || "") !== ("hero-drop " + (w.dataset.k || ""))) { const k = (d.getAttribute("class") || "").replace(/\bhero-drop\b/, "").trim(); w.dataset.k = k; w.className = "hero-drop fd-wrap" + (k ? " " + k : ""); }
-            for (let i = 0; i < A.length; i++) { const x = A[i], y = B[i]; const cx = x.getAttribute("class"); if (cx !== y.getAttribute("class")) { if (cx == null) y.removeAttribute("class"); else y.setAttribute("class", cx); } }
-            for (let i = 0; i < A.length; i++) { const x = A[i], y = B[i]; const st = x.getAttribute("style") || "", sy = y.getAttribute("style") || ""; if (st !== sy) { if (st) y.setAttribute("style", st); else y.removeAttribute("style"); }
-              const tr = x.getAttribute("transform"); if (tr !== y.getAttribute("transform")) { if (tr == null) y.removeAttribute("transform"); else y.setAttribute("transform", tr); }
-              for (const at of ["cx", "cy", "rx", "ry", "d", "opacity"]) { const v = x.getAttribute(at); if (v != null && v !== y.getAttribute(at)) y.setAttribute(at, v); } } };
-          requestAnimationFrame(mirror);
-          const sync = () => { const v = d.style.getPropertyValue("--hd"); if (v) w.style.setProperty("--hd", v); }; sync(); new MutationObserver(sync).observe(d, { attributes: true, attributeFilter: ["style"] }); } }
-      d.onclick = () => tb.click();
-      // as big as the big Goccio at the foot of the page (the drop itself, not its box), and just over the name (29/11/2026)
-      const body = (sv) => { const q = [...sv.querySelectorAll("path,ellipse,circle")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
-        return q.length ? { w: Math.max(...q.map((r) => r.right)) - Math.min(...q.map((r) => r.left)), h: Math.max(...q.map((r) => r.bottom)) - Math.min(...q.map((r) => r.top)), b: Math.max(...q.map((r) => r.bottom)) } : null; };
-      // a phone (29/11/2026): his round body in the very middle of the screen, sitting on the letters, the name and buttons hanging under
-      // him. Worked out once, from where things are laid out (never from the drawing, which bobs, so each measure came out a few pixels
-      // different and the whole hero twitched after loading), once the name's own font is in; the hero is shown only then
-      const phone = () => true;   /* (02/12/2026) every width is laid out by the page now, a computer's too: nothing below measures or moves the hero */
-      /* (30/11/2026) a phone's hero is laid out in CSS alone; all that's left here is to clear what older placing left behind and
-         tell the big Goccio at the foot of the page how big this one is */
-      const placePhone = () => { scr.style.removeProperty("--hero-lift"); scr.style.removeProperty("--hero-h"); scr.style.removeProperty("min-height"); d.style.top = "";
-        const fs = parseFloat(getComputedStyle(wm).fontSize) || 102; d.style.setProperty("--hd", Math.round(fs * 1.480) + "px"); document.documentElement.classList.add("hero-set"); };
-      let heroFit = 0, fitLast = null, fitStart = 0;
-    // the buttons sit as far over the tabs' rule as the rule sits over the top of the tab words (29/11/2026): measured from the first
-    // tab's own letters, so it holds whatever the font; 17 if the tabs aren't drawn yet
-    const heroGap = () => { try { const tb = document.querySelector(".co-tabs button"), rule = document.querySelector(".sec-head"), tn = tb && [...tb.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-      if (!tn || !rule || !tb.offsetHeight) return 17;
-      const rg = document.createRange(); rg.selectNodeContents(tn); const box = rg.getBoundingClientRect(), bs = getComputedStyle(tb), cv = document.createElement("canvas").getContext("2d");
-      cv.font = `${bs.fontWeight} ${bs.fontSize} ${bs.fontFamily}`; const m = cv.measureText(tn.textContent.trim());
-      const g = box.top + (m.fontBoundingBoxAscent - m.actualBoundingBoxAscent) - tb.getBoundingClientRect().top + parseFloat(getComputedStyle(rule).borderTopWidth || 0) / 2;   // from the tab's own top, as the tabs sit lower until the list has loaded; the rule ends right over them
-      return g > 6 && g < 40 ? g : 17; } catch (e) { return 17; } };
-      const place0 = () => { if (phone()) return placePhone(); scr.style.removeProperty("--hero-lift"); scr.style.removeProperty("--hero-h"); scr.style.removeProperty("min-height");   /* (30/11/2026) a phone's placing never carried into a wider window */ const st = scr.getBoundingClientRect(), wt = wm.getBoundingClientRect(), big = document.querySelector(".wb-sign .gdrop svg"), mine = d.querySelector("svg");
-        // his round body (not the tip) as tall as the wordmark's G (29/11/2026)
-        const cap0 = wm.querySelector("#wm") || wm, cs0 = getComputedStyle(cap0), cx = document.createElement("canvas").getContext("2d"); cx.font = `${cs0.fontStyle} ${cs0.fontWeight} ${cs0.fontSize} ${cs0.fontFamily}`;
-        const gm = cx.measureText("G"), gH = gm.actualBoundingBoxAscent + gm.actualBoundingBoxDescent, mb = body(mine), box = mine.getBoundingClientRect().width; const bp = mine.querySelector(".ag-b > path"), bw = bp ? bp.getBoundingClientRect().width : 0; if (!gH || !mb || !box || !bw) return;
-        const size = Math.round(d.getBoundingClientRect().width * gH / bw * 1.04 * 1.456);   /* (01/12/2026) 1.618 times (the golden ratio) the G's height (was about 1.1) */ d.style.setProperty("--hd", size + "px");   // from his own box (the drawing is a little smaller than it); 4% over, as his edge fades into the dark and reads smaller (29/11/2026)
-        requestAnimationFrame(() => { const m2 = body(mine), r2 = mine.getBoundingClientRect(); if (!m2) return; const under = r2.bottom - m2.b;   // the box's empty foot under the drop
-          const cap = wm.querySelector("#wm") || wm, ct = cap.getBoundingClientRect().top, ink = parseFloat(getComputedStyle(cap).fontSize) * .22;   // the letters' top, not the line's
-          let top = Math.round(ct + ink - st.top - size + under + 2 + gH * .14) + 10;   /* (04/12/2026) "is he covering too much?": over the top 14% of the letters (was 40%), so the name reads whole */   /* 10 px lower (02/12/2026) */   // (01/12/2026) he sits in front of the name, over the top 40% of its letters
-          const need = 10 - top;
-          if (need > 0) { scr.style.setProperty("min-height", Math.ceil(st.height + need) + "px", "important"); top += need; }   /* (01/12/2026) a short window: the hero grows taller and Goccio keeps his size (he was shrunk to 56 px, tiny over the name) */
-          d.style.top = top + "px";
-          }); };
-      // placed once the name's font has arrived, and again only when the screen's width changes (turning the phone): a height change
-      // is the browser's bars folding away, and nothing should move for that
-      /* (30/11/2026) once settled, the hero is locked: Goccio, the name and the buttons are put back exactly where they were and nothing is
-         measured again (opening a coffee, a page in the page, the list re-drawing, the bars folding), until the window's width changes */
-      let lockW = 0, lockUntil = performance.now() + 1500, lock = null;   /* (02/12/2026) "Weird hero move": on a short computer window the placing and the name's fitting fed each other for 8 s; locked once settled, after 1.5 s */
-      const wmEl = () => wm.querySelector("#wm") || wm;
-      const snap = () => { if (!scr.getClientRects().length || !scr.offsetHeight || !document.documentElement.classList.contains("hero-set")) return; lock = { css: scr.style.cssText, d: d.style.cssText, wm: wmEl().style.transform }; lockW = innerWidth; lockH = innerHeight; document.documentElement.classList.add("hero-shown"); };
-      setTimeout(() => document.documentElement.classList.add("hero-shown"), 2600);   /* never left hidden */
-      let lockH = 0; const locked = () => !phone() && !!lock && lockW === innerWidth && (lockH === innerHeight || matchMedia("(pointer:coarse)").matches) && performance.now() > lockUntil;   /* a computer's window changing height is laid out again; a phone needs no lock at all */
-      window.__heroLocked = () => locked();
-  const place = () => { if (locked()) { if (scr.style.cssText !== lock.css) scr.style.cssText = lock.css; if (d.style.cssText !== lock.d) d.style.cssText = lock.d; if (wmEl().style.transform !== lock.wm) wmEl().style.transform = lock.wm; document.documentElement.classList.add("hero-set"); return; }
-        if (lockW && (lockW !== innerWidth || lockH !== innerHeight)) { lock = null; lockUntil = performance.now() + 4000; } place0(); setTimeout(snap, 700); };
-      setTimeout(snap, 1400); setInterval(() => { if (performance.now() < lockUntil + 1000 && !locked()) snap(); }, 1000);
-      let lastW = innerWidth; const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-      ready.then(() => requestAnimationFrame(place)).catch(() => place());
+  // (13/12/2026) "get rid of old hero and mascot": Goccio over the name, his copy at the foot of the page, his eyes, blinks and moves are
+  // gone (none of it was on screen any more); what lived alongside them and still works for everything else stays below
   /* (30/11/2026) a big horizontal menu always shows its picked item at the start of the line: on first showing at once, after a
      tap gliding there from where the line was */
   { const ROWS = '.w-row:is([aria-label="Cup"],.pk-big), #detected .roast-ask.ro-levels, #bagList .bag-rorow.rl .rl-row, #journal #quickTaste .qt-btns', last = new Map();
@@ -96,142 +20,6 @@
     const pad = parseFloat(getComputedStyle(row).paddingLeft) || 0, cap = Math.max(0, Math.round(row.scrollLeft + last.getBoundingClientRect().left - row.getBoundingClientRect().left - pad));
     if (row.scrollLeft > cap + 1) row.scrollLeft = cap; }, true);
   { let rzT = 0; addEventListener("resize", () => { document.documentElement.classList.add("rz"); clearTimeout(rzT); rzT = setTimeout(() => document.documentElement.classList.remove("rz"), 900); }, { passive: true }); }
-  /* (30/11/2026) the big Goccio at the foot of the page on screen: the little one in the bar steps aside */
-  try { const big = document.getElementById("gdrop"); if (big && "IntersectionObserver" in window) { const sv = big.querySelector("svg") || big, H = document.documentElement;
-      /* (02/12/2026) on a refresh while scrolled the page passes by the big Goccio on its way back to where you were: only where you land counts */
-      const bigOn = () => { const r = sv.getBoundingClientRect(), dy = window.__landY != null ? Math.max(0, window.__landY - scrollY) : 0, t = r.top - dy, b = r.bottom - dy, vis = Math.min(b, innerHeight) - Math.max(t, 0); return r.height > 0 && vis >= r.height * 0.15; };
-      const apply = (on) => { if (H.classList.contains("gd-big-on") === on) return; H.classList.toggle("gd-big-on", on); try { window.__setTop && window.__setTop(); } catch (e) {} };
-      new IntersectionObserver((es) => apply(window.__landY != null ? bigOn() : es.some((e) => e.isIntersecting)), { threshold: 0.15 }).observe(sv);
-      new MutationObserver(() => { if (!H.classList.contains("landing")) apply(bigOn()); }).observe(H, { attributes: true, attributeFilter: ["class"] }); } } catch (e) {}
-      window.__heroPlace = () => { heroFit = 0; place(); };
-      /* (30/11/2026) checked again for a few seconds after it's placed (the list loading under it moves the tabs): the buttons off their
-         spot over the tabs' rule means everything is placed again, so Goccio, the name and the buttons always sit together */
-      const heal = () => { try { if (!phone() || !scr.getClientRects().length || !scr.offsetHeight || !document.documentElement.classList.contains("hero-set") || scrollY > scr.offsetHeight) return;
-          const c = wm.parentNode.querySelector(".wm-ctas"); if (!c || !c.offsetHeight) return; const over = scr.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom - heroGap();
-          const dt = d.style.top; heroFit = 0; fitLast = null; place(); void over; void dt; } catch (e) {} };
-      let heroSaved = null; const heals = () => [1800, 3500, 7000].forEach((t) => setTimeout(heal, t));
-      heals(); window.__heroHeal = heals;   /* (30/11/2026) placed again the moment the hero is back on screen */
-      let wasLv = document.documentElement.classList.contains("lv-page"); new MutationObserver(() => { const lv = document.documentElement.classList.contains("lv-page"); if (!wasLv && lv && document.documentElement.classList.contains("hero-set")) heroSaved = { w: innerWidth, h: innerHeight, css: scr.style.cssText, top: d.style.top, hd: d.style.getPropertyValue("--hd") };
-        /* (30/11/2026) back from a page in the page with the window as it was: the hero exactly as it was left, nothing measured while the page
-           is still settling (that measure came out 90 px too tall); a new window size is placed afresh. Checked again once all has settled */
-        if (wasLv && !lv) { const sv = heroSaved; heroSaved = null; try { if (window.__wmFit) window.__wmFit(); } catch (e) {}
-          if (!phone() && sv && sv.w === innerWidth && sv.h === innerHeight) { scr.style.cssText = sv.css; d.style.top = sv.top; if (sv.hd) d.style.setProperty("--hd", sv.hd); }
-          else { heroFit = 0; place(); }
-          heals(); }   /* (30/11/2026) placed before the first paint, and kept hidden until it is: no flicker back from a page in the page */ wasLv = lv; }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-      // (30/11/2026) only a touch phone's bars fold away: a narrow desktop window that changes height is placed again, or the hero kept
-      // its old height and the tagline and buttons sat below the window. And placed again once the list and fonts have settled: a
-      // first measure taken too early left the same tall hero
-      const touch = matchMedia("(pointer:coarse)").matches; let lastH = innerHeight;
-      let rzT = 0; addEventListener("resize", () => { if (phone() && innerWidth === lastW && (touch || innerHeight === lastH)) return; lastW = innerWidth; lastH = innerHeight; heroFit = 0;
-        try { window.__wmFit && window.__wmFit(); window.__wmW && window.__wmW(); } catch (e) {} place(); requestAnimationFrame(() => { try { window.__pull && window.__pull(); } catch (e) {} });   /* (01/12/2026) in order, on the same frame: the name's size, the buttons' width, Goccio, then the list under them */
-        clearTimeout(rzT); rzT = setTimeout(() => { heroFit = 0; fitLast = null; try { window.__wmFit && window.__wmFit(); } catch (e) {} place(); setTimeout(() => { heroFit = 0; place(); }, 250); }, 180); });   /* (30/11/2026) and once more when the window has stopped changing: a drag of the edge left Goccio sized for a width it had passed */
-      if (!phone()) { place(); [400, 1200, 3000].forEach((t) => setTimeout(place, t)); }
-      else [800, 2000, 4000].forEach((t) => setTimeout(() => { if (scrollY < 40) { heroFit = 0; place(); } }, t));
-      // every Goccio as a real drop of coffee (29/11/2026): darker towards its edge, amber light coming through its foot, a strip light's
-      // reflection curved over its crown (soft, with a sharp core), a faint window down its side, light bounced back under it, and a glint in each eye
-      const NS = "http://www.w3.org/2000/svg", mk = (h) => { const g = document.createElementNS(NS, "g"); g.innerHTML = h; g.setAttribute("pointer-events", "none"); return g; };
-      const real = (sv, o) => { if (!sv || sv.dataset.real || !o.body) return; sv.dataset.real = "1"; const u = Math.random().toString(36).slice(2, 7), R = o.R, X = (x) => (o.cx + x * R).toFixed(2), Y = (y) => (o.cy + y * R).toFixed(2), n = (v) => (v * R).toFixed(2);
-        let df = sv.querySelector("defs"); if (!df) { df = document.createElementNS(NS, "defs"); sv.prepend(df); }
-        df.appendChild(mk(`<radialGradient id="re${u}" gradientUnits="userSpaceOnUse" cx="${X(0)}" cy="${Y(0)}" r="${n(1.04)}"><stop offset="0" stop-opacity="0"/><stop offset=".52" stop-opacity="0"/><stop offset=".82" stop-opacity=".34"/><stop offset="1" stop-opacity=".78"/></radialGradient>
-          <radialGradient id="rs${u}"><stop offset="0" stop-color="#cc3626" stop-opacity=".22"/><stop offset=".2" stop-color="#c63424" stop-opacity=".19"/><stop offset=".4" stop-color="#bc2e20" stop-opacity=".13"/><stop offset=".6" stop-color="#b0281c" stop-opacity=".07"/><stop offset=".8" stop-color="#b0281c" stop-opacity=".025"/><stop offset="1" stop-color="#b0281c" stop-opacity="0"/></radialGradient>
-          <linearGradient id="rh${u}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".95"/><stop offset=".8" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <filter id="rb${u}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="${n(.045)}"/></filter><filter id="rc${u}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="${n(.014)}"/></filter>
-          <radialGradient id="rk${u}"><stop offset="0" stop-color="#e09468" stop-opacity=".55"/><stop offset=".45" stop-color="#c0703f" stop-opacity=".17"/><stop offset="1" stop-color="#c0703f" stop-opacity="0"/></radialGradient>
-          <radialGradient id="rd${u}"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".6" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-          <radialGradient id="rv${u}"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`));   /* the side window is a soft-edged ellipse, drawn with a gradient and no blur filter: Safari cut a tall thin blur off in a straight line (29/11/2026) */
-        // the shade is drawn in the drop's own outline where it has one, so it can never show as a square if Safari drops the clip (29/11/2026)
-        const shade = mk(`${o.clip && o.body.getAttribute("d") ? `<path d="${o.body.getAttribute("d")}" fill="url(#re${u})"/>` : `<rect x="${X(-1.6)}" y="${Y(-1.6)}" width="${n(3.2)}" height="${n(3.2)}" fill="url(#re${u})"/>`}
-          <ellipse cx="${X(.03)}" cy="${Y(.62)}" rx="${n(1.5)}" ry="${n(1.25)}" fill="url(#rs${u})"/>`);   /* (04/12/2026) the pin-point dot on his shoulder is gone again: it stayed put and blurred while his eyes moved. The sparkle he has is the glint in each eye, which moves with them */
-        // (07/12/2026) "without the neon reflection on his head, still very three-dimensional": no strip light over the crown; a soft warm
-        // (07/12/2026, later: "remove that yellow hint": back to the warm light he had) light falls on his upper left, his right side turns away into shade, and the light bounced back under him stays
-        const spec = mk(`<ellipse cx="${X(-.36)}" cy="${Y(-.36)}" rx="${n(.72)}" ry="${n(.66)}" fill="url(#rk${u})"/>
-          <ellipse cx="${X(.74)}" cy="${Y(.12)}" rx="${n(.34)}" ry="${n(.9)}" fill="url(#rd${u})"/>
-          <path d="M ${X(-.56)} ${Y(.68)} Q ${X(.05)} ${Y(1.06)} ${X(.66)} ${Y(.62)} Q ${X(.05)} ${Y(.93)} ${X(-.56)} ${Y(.68)} Z" fill="#ff9a86" opacity=".34" filter="url(#rb${u})"/>
-`);   /* the pin-point glint on his right shoulder is gone (29/11/2026: it sat on top of the eye when he looked that way) */
-        if (o.clip) { shade.setAttribute("clip-path", `url(#${o.clip})`); spec.setAttribute("clip-path", `url(#${o.clip})`); }
-        if (o.track) { shade.setAttribute("class", "re-shade"); spec.setAttribute("class", "re-spec"); }   /* (01/12/2026) the big Goccio's light rides on him: his own drawing loop moves, squashes and tilts these with his body (they were painted once where he stands still, and stayed there in the air when he hopped, leaned or squashed) */
-        if (o.track && o.clipAll) { const cw = document.createElementNS(NS, "g"); cw.setAttribute("clip-path", `url(#${o.clipAll})`); cw.setAttribute("pointer-events", "none"); o.eyes.parentNode.insertBefore(cw, o.eyes); cw.appendChild(shade); cw.appendChild(spec); }   /* cut to his outline as it is now, the cut itself left unmoved */
-        else { o.eyes.parentNode.insertBefore(shade, o.eyes); o.eyes.parentNode.insertBefore(spec, o.eyes); }   // the shine under the eyes: an eye is never covered by it
-        if (o.clip) o.eyes.querySelectorAll("ellipse").forEach((e) => { const pth = document.createElementNS(NS, "path"); let ex = +e.getAttribute("cx");   // the little ones' eyes: the same long, leaning shape
-          ex = ex < 0 ? -7.2 : 7.2;   // a touch further apart (29/11/2026)
-          pth.setAttribute("d", window.__eyeD(ex, +e.getAttribute("cy"), +e.getAttribute("rx"), +e.getAttribute("ry"), ex < 0 ? -1 : 1)); pth.dataset.cx = ex; pth.dataset.cy = e.getAttribute("cy"); pth.dataset.ry = e.getAttribute("ry"); e.replaceWith(pth); });
-        o.eyes.querySelectorAll(o.clip ? "path" : "ellipse:not(.re-glint)").forEach((e) => { const g = document.createElementNS(NS, "ellipse"), ex = +(e.dataset.cx || e.getAttribute("cx")), ey = +(e.dataset.cy || e.getAttribute("cy")), ry = 1.25 * +(e.dataset.ry || e.getAttribute("ry"));
-          g.setAttribute("cx", (ex - ry * .2).toFixed(2)); g.setAttribute("cy", (ey - ry * .45).toFixed(2)); g.setAttribute("rx", (ry * .17).toFixed(2)); g.setAttribute("ry", (ry * .22).toFixed(2)); g.setAttribute("fill", "#fff1c9"); g.setAttribute("opacity", ".85"); g.setAttribute("class", "re-glint"); g.setAttribute("pointer-events", "none"); o.eyes.appendChild(g); });
-        (o.hide || []).forEach((h) => h && h.style.setProperty("display", "none", "important")); };
-      const realAg = (sv) => sv && real(sv, { body: sv.querySelector(".ag-b > path"), eyes: sv.querySelector(".ag-e"), cx: 0, cy: 0, R: 15, clip: (sv.querySelector("clipPath") || {}).id || "agClip", hide: [sv.querySelector(".ag-shw")] });
-      const realAll = () => { try { realAg(d.querySelector("svg")); realAg(tb.querySelector("svg"));
-        const bs = document.querySelector(".wb-sign .gdrop svg"); if (bs && bs.querySelector(".gd-e")) real(bs, { body: bs.querySelector(".gd-b"), eyes: bs.querySelector(".gd-e"), cx: 0, cy: -15.5, R: 15.5, clip: null, hide: [bs.querySelector(".gd-h"), bs.querySelector(".gd-spec")], track: true, clipAll: (bs.querySelector('clipPath[id^="gdEyeClip"]') || {}).id || null }); } catch (e) {} };
-      realAll(); [600, 2000].forEach((t) => setTimeout(realAll, t));
-      // the big Goccio at the foot of the page, the same size as this one (29/11/2026)
-      const bodyH = (sv) => { const b = sv && (sv.querySelector(".gd-b") || sv.querySelector(".ag-b > path") || sv.querySelector("path")); return b ? b.getBoundingClientRect().height : 0; };   // the drop itself, not its shadow or props
-      const sameBig = () => { const gd = document.querySelector(".wb-sign .gdrop"), bs = gd && gd.querySelector("svg"), hh = bodyH(d.querySelector("svg")), bh = bodyH(bs); if (!hh || !bh) return;
-        const gs = parseFloat(getComputedStyle(gd).getPropertyValue("--gs")) || 1; if (Math.abs(hh / bh - 1) > .01) { const v = (gs * hh / bh).toFixed(3); gd.style.setProperty("--gs", v); const sg = gd.closest(".wb-sign"), sc = sg && sg.parentElement; if (sg) sg.style.setProperty("--gs", v); if (sc) sc.style.setProperty("--gs", v); document.documentElement.style.setProperty("--gs-foot", v);   /* (01/12/2026) his tag and the room over him follow his size, so he never sits on Load more */ try { dispatchEvent(new Event("resize")); } catch (e) {} } };
-      [900, 2500].forEach((t) => setTimeout(sameBig, t)); addEventListener("resize", () => setTimeout(sameBig, 300));
-      let seen = true; const H = document.documentElement;
-      // its eyes, as eyes move (29/11/2026): they jump from one thing to the next in a few hundredths of a second and rest there, never glide;
-      // while resting they drift and twitch a little; a blink shuts fast and opens slower, comes every few seconds, sometimes twice, and
-      // often with a big change of gaze. They follow your finger or pointer when it moves, look at you, glance away, and read the name
-      // under them in short hops from G to o with the odd look back
-      { const eg = d.querySelector(".ag-e"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (eg && !calm) { const P = [...eg.querySelectorAll("path")], bodyG = d.querySelector(".ag-b"), gl = eg.getElementsByClassName("re-glint"), R = (a, b) => a + Math.random() * (b - a);
-          let gx = 0, gy = 0, fx = 0, fy = 0, tx = 0, ty = 0, s0 = 0, sd = 0, nextFix = 0, plan = [], lid = 0, b0 = -1, bN = 1, nextBlink = performance.now() + R(1500, 3500), ptr = null, ptrAt = 0, raf = 0, lastRead = performance.now() - 15000;
-          const look = (x, y, now) => { x = Math.max(-2.7, Math.min(2.7, x)); y = Math.max(-1.7, Math.min(2.5, y)); const dist = Math.hypot(x - gx, y - gy); if (dist < .05) return;
-            fx = gx; fy = gy; tx = x; ty = y; s0 = now; sd = 150 + dist * 55;   // his eyes are on his face: to look somewhere he turns, as a head does, in a fifth to a half of a second
-            if (dist > 2.4 && b0 < 0 && Math.random() < .4) { b0 = now + 40; bN = 1; } };
-          /* (07/12/2026) "keep the blinking rhythm totally random": the wait to the next blink is drawn afresh each time from an exponential
-             spread (as unplanned events come), anything from a quarter of a second to about twelve, and a double blink now and then, at random too */
-          const blink = (now) => { b0 = now; bN = Math.random() < R(.05, .3) ? 2 : 1; nextBlink = now + Math.min(12000, 250 + -Math.log(1 - Math.random()) * R(2200, 4600)); };
-          /* (07/12/2026) "eyes that follow the search": a tap in the bar and he looks down at it; as you type he follows the caret along
-             the words, and a little after you stop he goes back to his own looking about */
-          const qi = document.getElementById("askIn"); let qAt = 0; const cv = document.createElement("canvas").getContext("2d");
-          const caret = () => { if (!qi) return null; const r = qi.getBoundingClientRect(); if (!r.width) return null; const cs = getComputedStyle(qi); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-            const w = cv.measureText((qi.value || "").slice(0, qi.selectionStart ?? (qi.value || "").length)).width, x = r.left + (parseFloat(cs.paddingLeft) || 0) + Math.min(w - qi.scrollLeft, r.width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
-            return [qi.value ? x : r.left + r.width * .35, r.top + r.height / 2]; };
-          const onQ = () => { if (document.activeElement !== qi) return; qAt = performance.now(); const c = caret(); if (c) { ptr = c; ptrAt = qAt; } if (qAt + 80 < nextFix) nextFix = qAt + R(40, 120); };
-          if (qi) ["focus", "input", "keyup", "click", "select"].forEach((ev) => qi.addEventListener(ev, onQ)); document.addEventListener("selectionchange", onQ);
-          const choose = (now) => { if (qi && document.activeElement === qi && now - qAt < 4000) { const c = caret(); if (c) { ptr = c; ptrAt = now; } }
-            if (plan.length) { const [x, y, hold] = plan.shift(); look(x, y, now); nextFix = now + hold; return; }
-            if (ptr && now - ptrAt < 1600) { const r = (!seen && d.__copySeen && d.__copyEl ? d.__copyEl : d).getBoundingClientRect(), vx = ptr[0] - (r.left + r.width / 2), vy = ptr[1] - (r.top + r.height * .5), k = 2.9 / (Math.hypot(vx, vy) + 110); look(vx * k, vy * k, now); nextFix = now + R(450, 800); return; }
-            const p = Math.random();
-            if (p < .42) { look(R(-.25, .25), R(-.15, .2), now); nextFix = now + R(900, 2800); }   // at you
-            else if (p < .64) { const sgn = Math.random() < .5 ? -1 : 1; look(sgn * R(1.6, 2.6), R(-.5, .5), now); nextFix = now + R(500, 1400); if (Math.random() < .5) plan.push([R(-.2, .2), R(-.1, .2), R(700, 1800)]); }   // a glance aside, and often back
-            else if (p < .84) { const ux = R(-1.6, 1.6); look(ux, R(-1.7, -1.1), now); nextFix = now + R(700, 1600);   // up: a thought, and now and then his eyes wander along up there before coming back
-              if (Math.random() < .4) plan.push([ux + (ux > 0 ? -1 : 1) * R(.9, 1.6), R(-1.7, -1.2), R(600, 1200)]); if (Math.random() < .6) plan.push([R(-.2, .2), R(-.1, .2), R(800, 1800)]); }
-            else if (p < .9 || now - lastRead < 25000) { look(R(-1.2, 1.2), R(1, 1.8), now); nextFix = now + R(400, 900); }   // down
-            else { lastRead = now; let x = -2.5; plan = []; while (x < 2.5) { plan.push([x, 2.3 + R(-.05, .05), R(420, 620)]); if (Math.random() < .12 && x > -1.5) plan.push([x - R(.6, 1), 2.3, R(380, 520)]); x += R(1.1, 1.6); }   // reading the name: hops, pauses, a look back now and then
-              plan.push([2.5, 2.3, R(260, 420)], [R(-.2, .2), R(-.1, .1), R(900, 2000)]); choose(now); } };
-          const frame = (now) => { raf = 0; if (!(seen || d.__copySeen) || document.hidden) return;
-            if (now >= nextFix && now - s0 > sd + 60) choose(now);
-            const u = sd ? Math.min(1, (now - s0) / sd) : 1, e = u * u * u * (u * (u * 6 - 15) + 10);   // eased out and in: no snap, no overshoot
-            gx = fx + (tx - fx) * e + (u >= 1 ? Math.sin(now / 1700) * .03 : 0); gy = fy + (ty - fy) * e + (u >= 1 ? Math.cos(now / 2300) * .02 : 0);
-            if (b0 < 0 && now > nextBlink) blink(now);
-            if (b0 >= 0 && now >= b0) { const t = now - b0, C = 70, Hd = 30, O = 150;   // shut in 70 ms, held 30, open in 150
-              lid = t < C ? Math.pow(t / C, 1.6) : t < C + Hd ? 1 : t < C + Hd + O ? 1 - Math.pow((t - C - Hd) / O, .6) : 0;
-              if (t >= C + Hd + O) { lid = 0; if (--bN > 0) b0 = now + R(60, 130); else b0 = -1; } } else if (b0 > now) lid = 0;
-            // the eyes sit on a ball (29/11/2026): as he turns, each slides round it. The one going towards the edge narrows and bends more,
-            // the one coming to the middle widens and straightens; looking up or down they shorten the same way. His body leans a little with the turn
-            const RB = 15, X0 = 7.2, Y0 = -0.97, f0 = Math.asin(X0 / RB), l0 = Math.asin(Y0 / RB), th = gx / 2.7 * .4, ps = gy / 2.5 * .27, lat = l0 + ps;
-            P.forEach((el, i) => { const sdn = i ? 1 : -1, a = sdn * f0 + th, x = RB * Math.sin(a), y = RB * Math.sin(lat) + lid * .5, rx = 2.32 * Math.max(.35, Math.cos(a) / Math.cos(f0)), ry = Math.max(.24, 3.29 * Math.cos(lat) / Math.cos(l0) * (1 - lid * .95));
-              el.setAttribute("d", window.__eyeD(x, y, rx, ry, Math.sin(a) / Math.sin(f0)));
-              const g = gl[i]; if (g) { g.setAttribute("cx", (x - rx * .28).toFixed(2)); g.setAttribute("cy", (y - ry * 1.4 * .5).toFixed(2)); g.setAttribute("rx", (.56 * rx / 2.32).toFixed(2)); g.style.opacity = lid > .4 ? 0 : .75; } });
-            if (bodyG) bodyG.style.transform = `rotate(${(th * 9).toFixed(2)}deg) translateX(${(th * .9).toFixed(2)}px)`;
-            raf = requestAnimationFrame(frame); };
-          const kick = () => { if (!raf && (seen || d.__copySeen) && !document.hidden) raf = requestAnimationFrame(frame); }; d.__eyes = kick; kick();
-          document.addEventListener("visibilitychange", kick);
-          const at = (e) => { const t = e.touches && e.touches[0] ? e.touches[0] : e; if (t && t.clientX != null) { ptr = [t.clientX, t.clientY]; ptrAt = performance.now(); if (performance.now() + 200 < nextFix) nextFix = performance.now() + R(60, 220); } };   // it notices, a beat later
-          addEventListener("pointermove", at, { passive: true }); addEventListener("touchstart", at, { passive: true }); addEventListener("touchmove", at, { passive: true }); } }
-      const upd = () => { let s = seen; if (window.__landY != null) { const r = d.getBoundingClientRect(); s = r.height > 0 && r.bottom - Math.max(0, window.__landY - scrollY) > 56; }   /* (02/12/2026) on a refresh: as it will be once the page is back where you were */
-        tb.classList.toggle("ag-hero", s && H.matches(".film-off, .hero-done") && !H.classList.contains("gd-full")); };
-      if ("IntersectionObserver" in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; upd(); if (d.__agChk) d.__agChk();   /* (02/12/2026) "If I refresh when scrolled down the small Goccio at the top doesn't appear": the newest entry, not the oldest (a refresh restores the scroll in jumps, and a stale "in view" kept him hidden) */
-        if (seen && d.__eyes) d.__eyes(); }, { rootMargin: "-56px 0px 0px 0px" }).observe(d);
-      /* (04/12/2026) "make little Goccio appear as soon as big Goccio has scrolled behind the search bar": his drawn body, not the box
-         round him (14px of empty room under him), against the top bar's real bottom, read on every scroll */
-      { let qd = 0; const body = () => d.querySelector(".ag-b > path") || d.querySelector("svg"), bar = () => document.querySelector("header.top") || document.querySelector(".top");
-        const chk = () => { qd = 0; if (window.__landY != null) return; const b = body(), t = bar(); if (!b || !t) return; const r = b.getBoundingClientRect(); if (!r.height) return;
-          // (06/12/2026) on the search-first home page the bar sits in the middle, under him: he is in view whenever he is on screen
-          const s = document.documentElement.classList.contains("mini-home") ? r.bottom > 0 && r.top < innerHeight : r.bottom > t.getBoundingClientRect().bottom + 1; if (s !== seen) { seen = s; upd(); if (s && d.__eyes) d.__eyes(); } };
-        d.__agChk = chk; addEventListener("scroll", () => { if (!qd) qd = requestAnimationFrame(chk); }, { passive: true }); addEventListener("resize", () => { if (!qd) qd = requestAnimationFrame(chk); }, { passive: true }); }
-      new MutationObserver(upd).observe(H, { attributes: true, attributeFilter: ["class"] }); upd(); } }
   { const ai = $("askIn"), top = document.querySelector(".top"); let offT = 0, raf = 0;
     // the necks: the box's round end to the little Goccio's pill, and that pill to the +, drawn with the same metaball bridge as the + uses
     const NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg"); sv.setAttribute("class", "drop-br ask-br"); sv.setAttribute("aria-hidden", "true");
@@ -271,8 +59,6 @@
   addEventListener("resize", later); addEventListener("load", later); try { document.fonts.ready.then(later); } catch (e) {}
   later();
 })();
-// (06/12/2026) "make the big mascot clickable and take it to the chat": a tap on the big Goccio over the name opens the chat, as Ask Goccio does
-document.addEventListener("click", (e) => { const d = e.target.closest && e.target.closest("#heroDrop"); if (!d) return; e.preventDefault(); e.stopPropagation(); const go = document.getElementById("wmFind"); if (go) setTimeout(() => go.click(), 0); }, true);   // capture, and after this click is done: the chat's own tap-outside close must not see it
 // (06/12/2026) "Use it as a Google of coffees": the home page is Goccio, Ask Goccio and Scan a bag, and under them one search bar. The coffees
 // are all still scanned and added daily; the list shows only once someone searches. html.mini-home is the home page with nothing searched
 (() => {
@@ -284,15 +70,7 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
     !/^\/(coffee|new|health)\//.test(location.pathname);
   // (06/12/2026) "Keep the search bar right in the middle of the page, always": the bar is fixed at the middle of the screen, the hero (Goccio,
   // his name and line) slides so it ends 16 px over the bar, and Ask Goccio lives in the footer, pinned at the bottom
-  let hsY = 0, mhDy = 0, dropK = null;
-  /* (07/12/2026) "This must never happen" (Goccio over the search bar): however he was placed, every 300 ms the home page checks where he is
-     actually drawn, at rest, against the line under him, and moves him by the difference: his body ends 9.5 px over the line. Never while the
-     bar travels or you type; never by more than the page allows */
-  setInterval(() => { try { const H2 = document.documentElement; if (!H2.classList.contains("mini-home") || H2.classList.contains("mh-mov") || H2.classList.contains("mh-typing") || document.hidden) return;
-    const bx = document.getElementById("heroDrop"), tg = document.querySelector(".wm-tagline"); if (!bx || !tg || !tg.offsetHeight || dropK == null) return;
-    const cs = getComputedStyle(bx); if (cs.transitionDuration.split(",").some((d) => parseFloat(d) > 0) && bx.getAnimations && bx.getAnimations().some((a) => a.playState === "running")) return;
-    const br = bx.getBoundingClientRect(); if (!br.height) return; const nat = br.bottom - dropK * br.height, d = Math.round(tg.getBoundingClientRect().top - 9.5 - nat);
-    if (Math.abs(d) > 2) { mhDy = Math.max(-320, Math.min(200, mhDy + d)); H2.style.setProperty("--mh-dy", mhDy + "px"); } } catch (e) {} }, 300);
+  let hsY = 0, mhDy = 0;
   let svP = null; const svhH = () => { if (!svP) { svP = document.createElement("div"); svP.style.cssText = "position:absolute;left:-9px;top:0;width:1px;height:100svh;visibility:hidden;pointer-events:none"; document.body.appendChild(svP); } return svP.offsetHeight || innerHeight; };
   const place = () => { if (H.classList.contains("mh-typing") || (window.__mhMove && performance.now() - window.__mhMove < 700)) return;   /* (07/12/2026) nothing is measured while the bar is away or on its way: Goccio travels with it */
     const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(svhH() / 2 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pill-h")) || 50) / 2);
@@ -302,17 +80,6 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
       // (06/12/2026) "the website gets stuck" (iPhone): measured with no shift on, in the same frame (nothing is painted in between), then
       // shifted once, so no guess is ever built on a guess and nothing can run away
       hs.style.transform = "none"; hsY = 0; }   // (06/12/2026) the name is gone from the home page: the hero no longer moves, Goccio alone is placed
-    // (06/12/2026) "Goccio higher, on top of the name": his drawn body ends 4 px over the top of the letters (the name's box less its
-    // empty room over the capitals, about a sixth of the font size)
-    { const wmE = document.getElementById("wm"), bd = document.querySelector("#heroDrop .ag-b > path");
-      if (wmE && bd) { const fs = parseFloat(getComputedStyle(wmE).fontSize) || 0, lt = wmE.getBoundingClientRect().top + fs * .17, off = lt - 4 - bd.getBoundingClientRect().bottom;
-        // measured on his box, which does not bob (his drawing does): the room under his drawing inside the box is read once, as a share of it
-        // (06/12/2026) he no longer floats on the home page, so his drawing is measured as it is: it ends 8 px over the bar
-        const g = bd, bx = document.getElementById("heroDrop"), sv = bx.querySelector("svg"); H.style.setProperty("--mh-dy", "0px");
-        // the room under his drawing inside his box (his body outline, not the group: the light around him reaches past it), read once with the float stopped (the float lifts the drawing, never the box)
-        if (dropK == null) { const a0 = sv.style.animation; sv.style.animation = "none"; const br0 = bx.getBoundingClientRect(); if (br0.height) dropK = (br0.bottom - g.getBoundingClientRect().bottom) / br0.height; sv.style.animation = a0; }
-        const br = bx.getBoundingClientRect(), nat = br.bottom - (dropK || 0) * br.height, th0 = (document.querySelector(".wm-tagline") || {}).offsetHeight || 0, th = th0 || window.__mhTagH || 0, want = Math.round(top - 9.5 - nat - th - 9.5); if (th0) window.__mhTagH = th0;   /* (07/12/2026) "back arrow: Goccio mispositioned": coming back, the line under him was still hidden (0 px tall) when he was placed, so he sat a line lower, over it. Its last real height is used */   /* 8 px to the letters, the line moved 2 px up over the bar */   /* (07/12/2026) the line now sits between him and the bar, 8 px each side */   // 8 px at the low point of his float (the squash adds a pixel or two)
-        mhDy = Math.max(-320, Math.min(200, want)); H.style.setProperty("--mh-dy", mhDy + "px"); } }
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   // (07/12/2026) "search results 8 px from the top bar" and "the line 8 px from the bar's bottom line": both measured from the bar as drawn,
   // not worked out from numbers that differ from screen to screen
