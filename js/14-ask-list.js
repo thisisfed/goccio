@@ -696,7 +696,7 @@
       const tagBits = [
         /* (11/12/2026) "Move roast in between price and recipe": it sits on the price's line (c-ro); in the tags only when there's no price */
         /* (08/12/2026) "Love it. And love that +1": a missing process or variety says nothing on the card; several varieties show the first and how many more */
-        r.process ? tg(esc(((x) => x.charAt(0).toUpperCase() + x.slice(1))(String(tr(r.process)))), procTone(r.process)) : "",
+        r.process ? procTag(esc(((x) => x.charAt(0).toUpperCase() + x.slice(1))(String(tr(r.process)))), procTone(r.process)) : "",
         r.variety && !/^\s*\d+\s?(?:g|gr|kg|oz|lb)\b/i.test(r.variety) ? (() => { const vs = String(r.variety).split(/\s*,\s*|\s+(?:and|&|e|y|und)\s+/).filter(Boolean); const t = varietyTag(vs[0] || r.variety); return vs.length > 1 && t ? t.replace(/<\/span>$/, ` +${vs.length - 1}</span>`).replace('class="tg vdot"', 'class="tg vdot v-short"') + t.replace(/>[^<]*<\/span>$/, `>${esc(vs.map(titleCase).join(", "))}</span>`).replace('class="tg vdot"', 'class="tg vdot v-full"') : t; })() : "",   /* opened, the card names them all */   // a bag size read as the variety ("250g") is not shown; unknown says so, as the process does (27/11/2026)
         r.url ? "" : roastTag(r),
       ];
