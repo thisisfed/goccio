@@ -1,0 +1,28 @@
+name: No new !important or #n0
+
+# (13/12/2026) "never add any new !important or #n0": the counts across css/, js/ and index.html may only go down. The ceiling is
+# css-budget.json; scripts/check_js.js checks the same before every merge and lowers the ceiling when a change takes some out.
+# This run is the backstop: a few seconds, no private repo needed
+on:
+  pull_request:
+    paths: ["css/**", "js/**", "index.html", "css-budget.json"]
+  push:
+    branches: [main]
+    paths: ["css/**", "js/**", "index.html", "css-budget.json"]
+
+permissions:
+  contents: read
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          imp=$(cat css/*.css index.html $(find js -name '*.js') | grep -oiE '!\s*important' | wc -l)
+          n0=$(cat css/*.css index.html $(find js -name '*.js') | grep -o '#n0' | wc -l)
+          bi=$(python3 -c "import json;print(json.load(open('css-budget.json'))['important'])")
+          bn=$(python3 -c "import json;print(json.load(open('css-budget.json'))['n0'])")
+          echo "!important $imp (ceiling $bi), #n0 $n0 (ceiling $bn)"
+          if [ "$imp" -gt "$bi" ] || [ "$n0" -gt "$bn" ]; then echo "::error::New !important or #n0 added: win with a more precise selector or by order"; exit 1; fi
