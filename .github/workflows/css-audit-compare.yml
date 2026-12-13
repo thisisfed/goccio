@@ -1,0 +1,65 @@
+name: CSS audit compare
+
+# (12/12/2026) on a css-audit-compare/* branch: the recordings of the old CSS (run in .github/css-audit/old_run) and the new CSS
+# (.github/css-audit/new_run) side by side: the winning value of every property of every element, and every screenshot pixel by pixel.
+# The report goes to css-audit-result/compare-<new run>
+on:
+  push:
+    branches: ["css-audit-compare/**"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - id: r
+        run: |
+          echo "old=$(cat .github/css-audit/old_run)" >> "$GITHUB_OUTPUT"; echo "new=$(cat .github/css-audit/new_run)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.r.outputs.old }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: old
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.r.outputs.new }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: new
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q pillow numpy
+          mkdir -p rep
+          python3 .github/css-audit/check.py old new > rep/values.txt 2>&1 || true
+          cp bad.json rep/ 2>/dev/null || true
+          python3 - > rep/shots.txt <<'PY'
+          import glob, os
+          from PIL import Image
+          import numpy as np
+          olds = {os.path.basename(p): p for p in glob.glob("old/**/shots/*.png", recursive=True)}
+          news = {os.path.basename(p): p for p in glob.glob("new/**/shots/*.png", recursive=True)}
+          os.makedirs("rep/diff", exist_ok=True)
+          for n in sorted(set(olds) | set(news)):
+              if n not in olds or n not in news: print(n, "only in", "old" if n in olds else "new"); continue
+              a = np.array(Image.open(olds[n]).convert("RGB")).astype(int); b = np.array(Image.open(news[n]).convert("RGB")).astype(int)
+              if a.shape != b.shape: print(n, "SIZE", a.shape[:2], b.shape[:2]); continue
+              d = np.abs(a - b).max(2)
+              if d.max() == 0: continue
+              ys, xs = np.where(d > 20)
+              print(n, "max", d.max(), "px>20", int((d > 20).sum()), (int(ys.min()), int(ys.max())) if len(ys) else "")
+              if len(ys):
+                  y0, y1 = max(0, ys.min() - 40), min(a.shape[0], ys.max() + 40)
+                  c = np.concatenate([a[y0:y1], np.full((y1 - y0, 8, 3), [255, 0, 0]), b[y0:y1]], 1).astype("uint8")
+                  Image.fromarray(c).save("rep/diff/" + n)
+          print("compared", len(set(olds) & set(news)))
+          PY
+          git config user.name "Federico R. T. Ferrari"; git config user.email "$(git log -1 --format=%ae)"
+          rm -rf .github/css-audit/report && mv rep .github/css-audit/report
+          git add .github/css-audit/report && git commit -qm "CSS audit: compare ${{ steps.r.outputs.old }} vs ${{ steps.r.outputs.new }}"
+          git push -q origin HEAD:refs/heads/css-audit-result/compare-${{ steps.r.outputs.new }}
