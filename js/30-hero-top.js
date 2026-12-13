@@ -1,5 +1,6 @@
   // Goccio over the name (29/11/2026): a copy of the top bar's drop, hovering in the space above "Goccio"; tap it to talk
-  { const tb = $("askGoccio"), scr = document.querySelector(".wm-screen"), wm = document.querySelector(".wordmark");
+  // (13/12/2026) "remove old hero and avatar from engine page": the hidden ?engine frame only works recipes out, so it draws no mascot
+  if (!window.__engineOnly) { const tb = $("askGoccio"), scr = document.querySelector(".wm-screen"), wm = document.querySelector(".wordmark");
     if (tb && scr && wm && tb.querySelector("svg")) { const d = $("heroDrop") || document.createElement("button"); d.type = "button"; d.id = "heroDrop"; d.className = "hero-drop"; d.tabIndex = -1; d.setAttribute("aria-hidden", "true");   /* part of the logo (02/12/2026) */
       { const cl = tb.querySelector("svg").cloneNode(true);   // its own names for its gradients and outline: two of the same name and Safari can draw one with the other's, or none (29/11/2026)
         cl.querySelectorAll("[id]").forEach((e) => { const o = e.id, nw = "hd" + o; e.id = nw; cl.querySelectorAll("*").forEach((x) => [...x.attributes].forEach((at) => { if (at.value.includes("#" + o + ")")) x.setAttribute(at.name, at.value.split("#" + o + ")").join("#" + nw + ")")); })); });
