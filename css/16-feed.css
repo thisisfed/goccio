@@ -202,7 +202,7 @@ html.feed.has-q body footer p.foot-links:is(p) { display: flex; }   /* the resul
 :root:not([data-theme="dark"]):root:root { --bg: #f2f2f2 !important; --card: #f2f2f2 !important; --wash: #fff !important; --pill: #fff !important; --rule: #e6e6e6 !important; }
 html:not([data-theme="dark"]) body, html:not([data-theme="dark"]) { background: #f2f2f2; }
 html:not([data-theme="dark"]) body #feed .item.fd-c { background: #fff; }
-html:not([data-theme="dark"]) body :is(#shelves #shelf#shelf > .item.item:not(.bag), .fd-box:not(.fd-al)):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #fff !important; }
+html:not([data-theme="dark"]) body :is(#shelves #shelf#shelf > .item.item:not(.bag), .fd-box:not([data-pal])):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #fff !important; }
 html:not([data-theme="dark"]) body #gdSay .gd-m:not(.gd-me):is(.gd-brew, .gd-co, .gd-it):is(*, #n0#n0#n0#n0#n0#n0#n0) { background: #fff; }
 /* the names now small, the five fit side by side on a computer again, 3:2 */
 @media (min-width: 1000px) { html:root body #feed .fd-cards > .item.fd-c:is(*, #n0#n0#n0) { aspect-ratio: 3 / 2; } }
@@ -296,7 +296,7 @@ html body #feed :is(.fd-li > :is(a, button) + :is(a, button), .fd-edl > label + 
 /* level with the other boxes' labels */
 /* (11/12/2026) "spaces inside pills and widgets all exactly the same" (the site's uniform spacing rule): every box has 18 px from its edge
    to its first and last line, as the coffee cards do. The last row of a list ends at its text; boxes keep their own height, never stretched */
-html body #feed .fd-box:is(*, #n0#n0#n0#n0) { padding: 18px !important; }
+html body #feed .fd-box:is(*, #n0#n0#n0#n0) { padding: var(--box-top, 18px) 18px 18px !important; }   /* --box-top: a box that opens and closes (below) */
 html body #feed .fd-rows > .fd-row:last-child { margin-bottom: 0; }
 html body #feed .fd-lbl:is(*, #n0) { padding-top: 0; }
 html body #feed .fd-side { align-items: start; }
@@ -354,9 +354,7 @@ html body #feed .fd-edl { max-width: none; }
    the coffee cards take none, their Recipe does (a pill of shade behind it) */
 @media (hover: hover) {
   html body :is(#feed :is(.fd-all, .fd-edb), .fd-lens, header.top .ask-go, #gdX):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { background: color-mix(in srgb, var(--pill) 90%, var(--ink)) !important; cursor: pointer; }
-  html body :is(#feed .fd-cover.fd-lime):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { background: color-mix(in srgb, #d4ff3a 88%, #000) !important; cursor: pointer; }
   html body #feed .fd-cover.fd-red:is(*, #n0#n0#n0#n0):hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, .1); }
-  html body #feed .fd-join:is(*, #n0#n0#n0#n0):hover { background: #2a2a2a !important; }
   html body #feed :is(.fd-meth > a, .fd-li > :is(a, button)):hover { opacity: .6; }
   html body #feed .item.fd-c .fd-rec:hover { opacity: .6; cursor: pointer; }   /* (11/12/2026) "Recipe: no weird background": it fades, as rows do */
 }
@@ -428,8 +426,8 @@ html:root body #shelves #shelf#shelf > .item.item.item:is(.it-open, .it-brewing)
   
 }
 /* (11/12/2026) "the cursor stays an arrow over the words in the coffee cards; they should be selectable": the words take the text cursor
-   and can be selected; Recipe and the price keep the hand */
-html body #feed .item.fd-c:is(*, #n0#n0#n0#n0#n0), html body #feed .item.fd-c :is(*, #n0#n0#n0#n0#n0), html:root body #shelves #shelf#shelf > .item :is(.tags, .name, .name *, .tg):is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { cursor: auto !important; -webkit-user-select: text !important; user-select: text !important; }
+   and can be selected; Recipe and the price keep the hand, and so do the long press's options (13/12/2026) */
+html body #feed .item.fd-c:is(*, #n0#n0#n0#n0#n0), html body #feed .item.fd-c :not(.fd-lpm, .fd-lpm *):is(*, #n0#n0#n0#n0#n0), html:root body #shelves #shelf#shelf > .item :is(.tags, .name, .name *, .tg):is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { cursor: auto !important; -webkit-user-select: text !important; user-select: text !important; }
 html body #feed .item.fd-c .fd-rec:is(*, #n0#n0#n0#n0#n0), html body #feed .item.fd-c a:is(*, #n0#n0#n0#n0#n0) { cursor: pointer !important; -webkit-user-select: none; user-select: none !important; }
 /* (11/12/2026) "no underline when the pill is the link; the space under Show all is wrong": the boxes start 8 px under it and sit 8 px apart,
    as the cards do */
@@ -451,7 +449,7 @@ html body #feed > :is(.fd-main, .fd-side) { flex: none; width: 100%; max-width: 
 @media (min-width: 1100px) { html body #feed .fd-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   html body #feed .fd-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 641px) { html body #feed .fd-side > .fd-sec:not([hidden]):is(*, #n0) { align-self: stretch; display: flex; flex-direction: column; }
-  html body #feed .fd-side > .fd-sec > :is(.fd-box, .fd-cover) { flex: 1 1 auto; display: flex; flex-direction: column; }
+  html body #feed .fd-side > .fd-sec:not(.fd-shut) > :is(.fd-box, .fd-cover) { flex: 1 1 auto; display: flex; flex-direction: column; }
   html body #feed .fd-al > .fd-join:is(*, #n0) { margin-top: auto; }
   html body #feed .fd-side .fd-cover > .fd-cv-f:is(*, #n0) { margin-top: auto; padding-top: 22px; } }
 html body #feed > .fd-side { margin-top: 0; }   /* the feed's own 8 px gap is the space under Show all */
@@ -494,7 +492,7 @@ html body .fd-g::after { position: absolute; inset: 0; border-radius: 50%; z-ind
 /* (11/12/2026) Brew by method left the home page (35-feed.js); its styles stay for the method pages */
 /* (11/12/2026) "this title is white, not sure why; titles centred": on the lime box every word is black in dark mode too (the label took the
    page's ink, white in the dark), and every box's label sits in the middle of its box */
-html body #feed :is(.fd-al, .fd-cover.fd-lime) :is(.fd-lbl, p, span) { opacity: 1; }
+html body #feed :is(.fd-al, .fd-cover.fd-lime):not(.fd-lp) :is(.fd-lbl, p, span) { opacity: 1; }
 html body #feed .fd-lbl:is(*, #n0) { justify-content: center; text-align: center; }
 /* (11/12/2026) "the recipe always opens under the coffee, as before the redesign": the home page's cards open their recipe inside them,
    as the list's do; these are the list's open-card rules, made for #fdCards by scripts (each line as the list's own, #shelf read as #fdCards) */
@@ -734,23 +732,14 @@ html body header.top :is(.lv-mark, #lvHome, .pill, .sq, #toolsBtn, #bagsTop, #jo
 html body header.top #lvHome:is(*, #n0#n0#n0#n0) { background: var(--pill) !important; box-shadow: none !important; }
 /* the footer's Goccio: the splash's kerning (-.04em) wherever it is drawn */
 html body .foot-mark:is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { letter-spacing: -.04em !important; }
-/* (12/12/2026) "New coffee alert widget grey background": the alerts box is a grey box like the others (white on the pale page);
-   its words are the ink, its Join pill carries the lime */
-html body #feed .fd-al .fd-join { background: var(--hl); color: #000; }
-html body #feed .fd-al:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { color: #000 !important; }
-@media (hover: hover) { html body #feed .fd-al:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join:hover { background: color-mix(in srgb, var(--hl) 88%, #000) !important; } }
-/* (12/12/2026) For you's open/close arrow: top right, 18 px in like the cards' Recipe arrow, level with the label; closed, the box is its label alone */
-html body #feed [data-w="fy"] > .fd-box { position: relative; }
-html body #feed .fd-fyt { top: 18px; right: 18px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-html body #feed .fd-fyt::after { content: ""; width: 8.25px; height: 8.25px; background: currentColor; transform: rotate(180deg); transition: transform .15s; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat; }
-html body #feed .fd-shut .fd-fyt::after { transform: none; }
-@media (hover: hover) { html body #feed .fd-fyt:hover { opacity: .6; } }
-html body #feed [data-w="fy"].fd-shut > .fd-box > :not(.fd-lbl, .fd-fyt):is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { display: none !important; }
-html body #feed [data-w="fy"].fd-shut > .fd-box:is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { flex: none !important; min-height: 0 !important; }
-html body #feed [data-w="fy"].fd-shut > .fd-box:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0) { height: 50px; padding: 0 18px !important; justify-content: center !important; box-sizing: border-box; }
-html body #feed [data-w="fy"].fd-shut .fd-lbl:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0) { margin: 0 !important; padding: 0 !important; }
-html body #feed [data-w="fy"].fd-shut .fd-fyt { top: calc(50% - 9.375px); }
-/* (12/12/2026) "New coffee alerts make it grey, it's white on light mode": on the pale page the alerts box is a light grey, not white */
+/* (13/12/2026) For you and New coffee alerts open and close from an arrow next to their title (js/35-feed.js, .fd-tog), and stay as you left
+   them. Shut, the box is one pill, 50 px, its contents clipped; the title sits 16.375 px down open or shut ((50 - 17.25) / 2), so it never moves */
+#feed .fd-sec:has(.fd-tog) > .fd-box { --box-top: 16.375px; }
+#feed .fd-sec.fd-shut > .fd-box { height: 50px; min-height: 0; overflow: hidden; box-sizing: border-box; }
+#feed .fd-sec:has(.fd-tog) .fd-lbl { display: flex; align-items: center; gap: 6px; line-height: 17.25px; cursor: pointer; }
+#feed .fd-tog { --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E"); width: 8.25px; height: 8.25px; flex: none; padding: 0; border: 0; background: currentColor; color: inherit; cursor: pointer; transform: rotate(180deg); transition: transform .15s;
+  -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+#feed .fd-shut .fd-tog { transform: none; }
 /* (12/12/2026) "The search, if I click it, it doesn't show hints any more": typing lifted the bar from the middle of the screen (the old home)
    to the top by --mh-top; on the feed the bar is already at the top, so the lift threw the bar and its hints off the screen. No lift here */
 html.feed.mini-home.mh-typing body header.top.top:is(*, #n0#n0#n0#n0#n0#n0) { translate: none !important; }
@@ -762,14 +751,6 @@ html.ab-on body footer :is(.fcol, .fcol3) > details.foot-x:is(*, #n0) { margin-t
    ends in an ellipsis */
 html:root body #feed .item.fd-c .c-top .tags { height: auto; max-height: none; }
 html:root body #feed .item.fd-c .c-top .tags > .tg::before { vertical-align: -.05em; }
-/* (12/12/2026) "For you arrow next to title, aligned with the text; when toggled do not move the text up and down": the arrow sits 6 px after
-   "For you", on its line; closed, the box keeps the open box's 18 px above the title, so the title stays put */
-html body #feed [data-w="fy"] .fd-lbl { display: flex; align-items: center; gap: 6px; }
-html body #feed [data-w="fy"] .fd-lbl .fd-fyt { position: static; width: 8.25px; height: 8.25px; flex: none; }
-html body #feed [data-w="fy"].fd-shut > .fd-box:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { height: auto !important; padding: 18px !important; justify-content: flex-start !important; }
-/* (12/12/2026) "Use this grey for the email alert: 373f43": the alerts box is #373f43 on both pages, its words white, the Join pill lime */
-html body #feed .fd-al:is(*, #n0) { background: #373f43; color: #fff; }
-html body #feed .fd-al :is(.fd-lbl, p, span):not(.fd-join *) { color: #fff; }
 /* (12/12/2026) pinch zoom back on the feed home (blocked on 07/12 for the old still home page) */
 html.feed.mini-home:not(.gd-open) body { touch-action: auto; }
 /* (12/12/2026) "Space between Goccio and the first line and between the two lines the same as between notes and Buy": Goccio, 8 px, the first
@@ -794,8 +775,6 @@ html:root body #shelves #shelf#shelf > .item.item:is(.it-open, .it-brewing) > .l
 html:root body #shelves #shelf#shelf > .item.item.item.it-brewing:not(.bag) > .l::after { right: 30px !important; bottom: 18px; top: auto; height: 17.25px; line-height: 17.25px; font-weight: 400; }
 html:root body #shelves #shelf#shelf > .item.item.item.it-brewing:not(.bag) > .l::before { right: 18px; bottom: 23.25px; top: auto; }
 html:root body #shelves #shelf#shelf > .item.item.it-brewing .tags:is(*, #n0#n0) { line-height: 17.25px; }
-/* (12/12/2026) "Join the waitlist text centred in the pill" */
-html body #feed .fd-al .fd-join { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 html:root body #shelves #shelf#shelf > .item.item.it-brewing .tags > .tg:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: flex; align-items: center; gap: 5.25px; }
 html:root body #shelves #shelf#shelf > .item.item.it-brewing .tags > .tg:not(.vdot)::before { margin: 0; }
 /* (12/12/2026) "All the little arrows exactly the same size everywhere": every small arrow is the cards' Recipe arrow, 8.25 px, the same
@@ -815,24 +794,13 @@ html body #gdSay .gd-brew .gb-big .gb-bn:not(.gb-bn ~ .gb-bn)::before { transfor
 html:root body :is(#feed .item.fd-c, #shelves #shelf#shelf > .item.item.item) :is(.c-pr, .c-pr .c-dt, .c-pr .fd-shop, .c-pr .c-pr-g):is(*, #n0#n0) { padding-bottom: 4px; margin-bottom: -4px; height: auto; }
 html:root body :is(#feed .item.fd-c, #shelves #shelf#shelf > .item.item.item) .c-pr:is(*, #n0) { align-items: flex-start; }
 html:root body #feed .item.fd-c .c-pr .fd-rec { translate: 0 -2px; }   /* it hangs from the line's foot: the 4 px of room under the letters taken back */
-/* (12/12/2026) "A different font in the home's widgets that are not coffee ones, just the big type; one that goes with ALT Riviera":
-   Instrument Serif (SIL Open Font Licence, fonts/instrument-serif-OFL.txt) for the big line of the new-today cover, the season's cover,
-   Rare today / New roasters and New coffee alerts. Coffee cards, labels, the small type and the pills stay ALT Riviera; the sizes stay the two */
-@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-/* (12/12/2026) "Instrument Serif must be visually as big as ALT": at 39.27 px its letters are already as tall as Riviera's (x-height 51 vs 52,
-   capitals 72 vs 71 at 100 px), but it runs 24% narrower and thinner, so it reads small. 45 px (x1.15, halfway between the two) evens it out
-   to the eye; the line height follows. "Join the waitlist centred" */
-html body #feed .fd-al > .fd-join:is(*, #n0) { align-self: center; margin-left: auto; margin-right: auto; }
 /* (12/12/2026) "Is there an opacity in the brew widget? Check contrasts": no opacity: a running brew turns its card over (06/12, "the timer must
    stand out": the ink as ground, the page's colour as words), but on the pale page the white of every chat card (8 ids, above) won over the
    ink ground, so the light words sat on white: "Pour to 45 g" and the clock at 1.1:1. The ink ground wins again */
 html.brew-here body :is(#shelf, #fdCards) .item.it-brewing > #gdTalk#gdTalk #gdSay#gdSay > .gd-brew.gd-brew:not(.gd-bag):not(.gb-wait):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: var(--ink) !important; color: var(--bg) !important; }
 html.brew-here body :is(#shelf, #fdCards) .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) :is(.gb-dots, .gb-bar) b { background: var(--hl) !important; }
-/* (12/12/2026) "Use the different font only for the seasonal widget and keep the same font size as ALT Riviera": Instrument Serif on the
-   season's cover alone, at 39.27 px; the new-today cover, Rare today / New roasters and New coffee alerts go back to ALT Riviera */
+/* the big type on the covers, Rare today / New roasters and New coffee alerts: ALT Riviera, the site's one font */
 html body #feed :is(.fd-al > p.fd-mu, .fd-cover .fd-cv-t, .fd-inl, .fd-inl a):is(*, #n0#n0#n0#n0#n0#n0#n0) { font-family: var(--sans); font-weight: 500; letter-spacing: normal !important; font-size: 39.27px; line-height: .95; }
-html body #feed [data-w="xmas"] .fd-cv-t:is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.01em !important; font-size: 39.27px; }
 /* (12/12/2026) "All pages' top part should look like this one (the list's): the X in the pill and the little arrow back next to the text":
    Privacy, About, Get listed, bags, journal and roasters: the G, then one pill from 66 px to the edge, the 8.25 px arrow back 21 px in,
    the words 44 px in, the X in the pill's right end (where the list's X sits), no lens */
@@ -879,49 +847,19 @@ html:root body #feed .item.fd-c > .l > .name :is(.ss-f, .ss-n, .ss-t) { white-sp
 /* (12/12/2026) "See them just a line break, no weird space": See them is the next line of the sentence, same line height, nothing between */
 html body #feed .fd-cover.fd-lime .fd-cv-f:is(*, #n0) { margin-top: 0; line-height: 17.25px; height: auto; }
 html body #feed .fd-cover.fd-lime .fd-cv-f .fd-go { line-height: 17.25px; height: 17.25px; }
-/* (12/12/2026) "A palette that goes with the lime accent; use those colours to rotate the widgets": Lime, Slate, Lilac, Forest, Clay, Bone
-   (js 35-feed.js sets data-pal, one turn a day). Light grounds take black words and a black pill with lime words; dark grounds white words
-   and the lime pill. Every pair passes 4.5:1 for the small type (Clay, the closest, 5.8:1). The same on the dark page */
-html body #feed [data-pal="lime"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #d4ff3a !important; color: #000 !important; box-shadow: none !important; }
-html body #feed [data-pal="lime"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) :is(p, span, b, i, a, h2, h3, .fd-lbl, .fd-mu, .fd-cv-t, .fd-go, .fd-inl, .fd-fyt):not(.fd-join):not(.fd-join *) { color: #000 !important; }
-html body #feed [data-pal="lime"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join, html body #feed [data-pal="lime"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { background: #000 !important; color: #d4ff3a !important; }
-html body #feed [data-pal="lime"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { background: transparent !important; }
-html body #feed [data-pal="slate"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #373f43 !important; color: #fff; box-shadow: none; }
-html body #feed [data-pal="slate"] :is(p, span, b, i, a, h2, h3, .fd-lbl, .fd-mu, .fd-cv-t, .fd-go, .fd-inl, .fd-fyt):not(.fd-join):not(.fd-join *) { color: #fff; }
-html body #feed [data-pal="slate"] .fd-join { background: #d4ff3a; color: #000; }
-html body #feed [data-pal="slate"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { color: #000 !important; background: transparent !important; }
-html body #feed [data-pal="lilac"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #cdbcff !important; color: #000; box-shadow: none; }
-html body #feed [data-pal="lilac"] :is(p, span, b, i, a, h2, h3, .fd-lbl, .fd-mu, .fd-cv-t, .fd-go, .fd-inl, .fd-fyt):not(.fd-join):not(.fd-join *) { color: #000; }
-html body #feed [data-pal="lilac"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join, html body #feed [data-pal="lilac"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { background: #000 !important; color: #d4ff3a !important; }
-html body #feed [data-pal="lilac"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { background: transparent !important; }
-html body #feed [data-pal="forest"]:is(*, #n0) { background: #1e3b2f; color: #fff; box-shadow: none; }
-html body #feed [data-pal="forest"] :is(p, span, b, i, a, h2, h3, .fd-lbl, .fd-mu, .fd-cv-t, .fd-go, .fd-inl, .fd-fyt):not(.fd-join):not(.fd-join *) { color: #fff; }
-html body #feed [data-pal="forest"] .fd-join { background: #d4ff3a; color: #000; }
-html body #feed [data-pal="forest"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { color: #000 !important; background: transparent !important; }
-html body #feed [data-pal="clay"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #e8553e !important; color: #000 !important; box-shadow: none !important; }
-html body #feed [data-pal="clay"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) :is(p, span, b, i, a, h2, h3, .fd-lbl, .fd-mu, .fd-cv-t, .fd-go, .fd-inl, .fd-fyt):not(.fd-join):not(.fd-join *) { color: #000 !important; }
-html body #feed [data-pal="clay"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join, html body #feed [data-pal="clay"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { background: #000 !important; color: #d4ff3a !important; }
-html body #feed [data-pal="clay"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { background: transparent !important; }
-html body #feed [data-pal="bone"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #efeadf !important; color: #000 !important; box-shadow: none !important; }
-html body #feed [data-pal="bone"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) :is(p, span, b, i, a, h2, h3, .fd-lbl, .fd-mu, .fd-cv-t, .fd-go, .fd-inl, .fd-fyt):not(.fd-join):not(.fd-join *) { color: #000 !important; }
-html body #feed [data-pal="bone"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join, html body #feed [data-pal="bone"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { background: #000 !important; color: #d4ff3a !important; }
-html body #feed [data-pal="bone"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { background: transparent !important; }
-/* (12/12/2026) "Add an extra colour": Cobalt #3047e0, white words 6.8:1, the lime pill on it 5.9:1 */
-html body #feed [data-pal="cobalt"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #3047e0 !important; color: #fff; box-shadow: none; }
-html body #feed [data-pal="cobalt"] :is(p, span, b, i, a, h2, h3, .fd-lbl, .fd-mu, .fd-cv-t, .fd-go, .fd-inl, .fd-fyt):not(.fd-join):not(.fd-join *) { color: #fff; }
-html body #feed [data-pal="cobalt"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join { background: #d4ff3a !important; color: #000 !important; }
-html body #feed [data-pal="cobalt"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { color: #000 !important; background: transparent !important; }
+/* (13/12/2026) The home boxes' palette (js/35-feed.js sets data-pal, one turn a day): each colour sets the box's ground and words, and the
+   words inside follow through --ink and --muted. Pills on a box (Join the waitlist, the long press's options) are the box's own colour, a
+   shade off it, in its words' colour. Teal replaces Slate ("too similar to the dark grey in dark mode"); every pair passes 4.5:1 */
+#feed [data-pal] { background: var(--pal); color: var(--pal-ink); --ink: var(--pal-ink); --muted: color-mix(in srgb, var(--pal-ink) 78%, var(--pal)); --pal-pill: color-mix(in srgb, var(--pal) 88%, var(--pal-ink)); box-shadow: none; }
+#feed [data-pal="teal"] { --pal: #12706b; --pal-ink: #fff; }
+#feed [data-pal="lilac"] { --pal: #cdbcff; --pal-ink: #000; --pal-pill: color-mix(in srgb, var(--pal) 70%, #fff); }
+#feed [data-pal="cobalt"] { --pal: #3047e0; --pal-ink: #fff; }
+#feed [data-pal="forest"] { --pal: #1e3b2f; --pal-ink: #fff; }
+#feed [data-pal="clay"] { --pal: #e8553e; --pal-ink: #000; --pal-pill: color-mix(in srgb, var(--pal) 70%, #fff); }
+#feed .fd-join { display: inline-flex; align-items: center; justify-content: center; align-self: center; margin: 0 auto; text-align: center; background: var(--pal-pill); color: var(--pal-ink); }
 /* (12/12/2026) "Seasonal widget: put a seasonal title or something at the top, small, centred": "Seasonal" over the season's line, in the small
    type, centred, as New coffee alerts sits over its box */
 html body #feed .fd-cover .fd-cv-l:is(*, #n0#n0#n0#n0#n0#n0#n0) { display: block; align-self: stretch; text-align: center; font: 500 15px/17.25px var(--sans); letter-spacing: normal !important; margin: 0 0 15px; color: inherit; position: relative; z-index: 4; }
-/* (12/12/2026) "Never use the accent as a background, use one of the new palette colours": the home boxes rotate through the palette without
-   Lime; before the rotation paints, the count box is Slate, not lime. Lime stays for pills, the G and marks */
-html body #feed .fd-cover.fd-lime:not([data-pal]) { background: #373f43; color: #fff; }
-html body #feed .fd-cover.fd-lime:not([data-pal]) * { color: #fff; }
-/* (12/12/2026) "When a box is one line keep it always the same height as a single pill": For you closed is 50 px, its title and arrow
-   centred, like the G and the search pill */
-html body #feed [data-w="fy"].fd-shut > .fd-box:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { height: 50px !important; min-height: 0 !important; padding: 0 18px !important; justify-content: center !important; box-sizing: border-box !important; }
-html body #feed [data-w="fy"].fd-shut .fd-lbl:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { margin: 0 !important; padding: 0 !important; line-height: 17.25px !important; }
 /* (12/12/2026) "The variety is too far from the diamond": the diamond (8.5 px turned 45°, 12 px across) had 2 px on its left and 7.25 px on
    its right plus the 5.25 px gap, so its words sat 23 px in against the others' 14.3. Now 1.76 px each side, the corners' own overhang:
    the same 5.25 px from the drawn diamond to the word as from a dot */
@@ -930,7 +868,7 @@ html:root body :is(#feed .item.fd-c, #shelves #shelf#shelf > .item.item.item) .t
    the home's covers, Join the waitlist, the app pages' top pill. A grey veil over the pill, so it shows on any of the palette's grounds
    (darker on light ones, lighter on dark ones) */
 @media (hover: hover) {
-  html body :is(#feed .fd-cover, #feed .fd-join, header.top .lv-mark, header.top #lvHome, #feed .fd-fyt):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / .16) !important; cursor: pointer; }
+  html body :is(#feed .fd-cover, #feed .fd-join, header.top .lv-mark, header.top #lvHome, #feed .fd-tog):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / .16) !important; cursor: pointer; }
 }
 /* (12/12/2026) "When the website first loads some widgets show one colour, then change. Stick to one": a box that takes a palette colour is
    not shown until it has it (js/35-feed.js paints it the moment it appears) */
@@ -941,58 +879,33 @@ html body #feed :is(.fd-cover, .fd-box) { transition-property: box-shadow, filte
    the card ends in an ellipsis */
 html:root body #shelves #shelf#shelf > .item.item.item .c-top .tags:is(*, #n0#n0) { flex-wrap: wrap; justify-content: center; row-gap: 6px; overflow: visible; height: auto; max-height: none; }
 html:root body #shelves #shelf#shelf > .item.item.item .c-top { height: auto; max-height: none; overflow: visible; }
-/* (12/12/2026) Long press on the home's boxes (js/35-feed.js): the box's words fade and its options sit in its middle, small pills side by side */
-html body #feed :is(.item.fd-c, .fd-cover, .fd-sec > .fd-box) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-html body #feed :is(.item.fd-c, .fd-cover, .fd-sec > .fd-box).fd-lp:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { position: relative !important; }
-html body #feed .fd-lp:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) > :not(.fd-lpm):not(canvas) { opacity: 0 !important; pointer-events: none !important; transition: opacity .15s; }
-html body #feed .fd-lpm:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { position: absolute; inset: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 8px; padding: 18px; box-sizing: border-box; }
-html body #feed .fd-lpm .fd-lpb:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { height: 50px; padding: 0 20px; border: 0; border-radius: 25px; display: inline-flex; align-items: center; gap: 10px; flex: none; background: #fff; color: #000 !important; font: 500 15px/20px var(--sans) !important; cursor: pointer; }
-html body #feed .fd-lpm .fd-lpb *:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { color: #000 !important; }
-html body #feed .item.fd-c .fd-lpm .fd-lpb:not(.fd-lpb-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #f2f2f2; }
-html[data-theme="dark"] body #feed .item.fd-c .fd-lpm .fd-lpb:not(.fd-lpb-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #333; color: #fff !important; }
-html[data-theme="dark"] body #feed .item.fd-c .fd-lpm .fd-lpb:not(.fd-lpb-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) * { color: #fff !important; }
-html body #feed .fd-lpm .fd-lpb-go:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #d4ff3a; }
-@media (hover: hover) { html body #feed .fd-lpm .fd-lpb:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / .16); } }
-html body #feed.fd-nocount .fd-cover.fd-lime:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: none !important; }
-html body #feed .fd-back:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { align-self: center; margin: 8px auto; padding: 0; border: 0; background: none; color: var(--ink); font: 500 15px/17.25px var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-@media (hover: hover) { html body #feed .fd-back:hover { text-decoration-color: transparent; } }
+/* (12/12/2026) Long press on the home's boxes and the list's cards (js/35-feed.js): the box's words fade and its options sit in its middle,
+   small pills side by side. (13/12/2026) "make the text not selected, cursor pointer": a hold selects nothing (the js stops it), the options
+   are never selectable and take the hand; a card's words can still be selected by dragging (11/12) */
+#feed :is(.item.fd-c, .fd-cover, .fd-sec > .fd-box), #shelf > .item:not(.bag) { -webkit-touch-callout: none; }
+#feed :is(.fd-cover, .fd-sec > .fd-box), .fd-lpm { -webkit-user-select: none; user-select: none; }
+.fd-lp { position: relative; }
+:is(#feed, #shelf) .fd-lp > :not(.fd-lpm, canvas), #shelf > .fd-lp::before, #shelf > .fd-lp::after { opacity: 0; pointer-events: none; transition: opacity .15s; }
+.fd-lpm { position: absolute; inset: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 8px; padding: 18px; box-sizing: border-box; }
+.fd-lpb { height: 50px; padding: 0 20px; border: 0; border-radius: 25px; flex: none; background: #f2f2f2; color: #000; font: 500 15px/20px var(--sans); cursor: pointer; }
+[data-theme="dark"] .fd-lpb { background: #333; color: #fff; }
+#feed [data-pal] .fd-lpb { background: var(--pal-pill); color: var(--pal-ink); }
+.fd-lpb.fd-lpb-go { background: #d4ff3a; color: #000; }
+@media (hover: hover) { .fd-lpb:hover { box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / .16); } }
+.fd-lph { flex: 0 0 100%; text-align: center; font: 500 15px/17.25px var(--sans); color: var(--muted); }
+#feed.fd-nocount .fd-cover.fd-lime { display: none; }
+#feed .fd-back { align-self: center; margin: 8px auto; padding: 0; border: 0; background: none; color: var(--ink); font: 500 15px/17.25px var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (hover: hover) { #feed .fd-back:hover { text-decoration-color: transparent; } }
+/* "Hold for Brew and Buy" on a home card tapped twice */
+#feed .item.fd-c > .fd-tip { position: absolute; left: 18px; right: 18px; top: 50%; transform: translateY(-50%); z-index: 5; text-align: center; font: 500 15px/17.25px var(--sans); color: var(--muted); pointer-events: none; animation: fdTip 3s ease forwards; }
+#feed .item.fd-c:has(> .fd-tip) { position: relative; }
+#feed .item.fd-c:has(> .fd-tip) > .l .name :is(.ss-f, .ss-n) { opacity: .06; transition: opacity .2s; }
+@keyframes fdTip { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 /* (12/12/2026) "Keep pills and input fields visible here" (Get listed, and the other app pages): fields and white pills sat white on the
    white card (and #222 on #1a1a1a at night). Inside a card they take the page's grey, so they read as pills */
 html:not([data-theme="dark"]):is(.lv-page, .ro-page) body main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, a.lv-pill:not(.mail), button.lv-pill):is(*, #n0#n0#n0) { background: #f2f2f2; }
 html[data-theme="dark"]:is(.lv-page, .ro-page) body main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, a.lv-pill:not(.mail), button.lv-pill):is(*, #n0#n0#n0) { background: #333; }
 @media (hover: hover) { html:is(.lv-page, .ro-page) body main :is(a.lv-pill, button.lv-pill, .lv-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / .16) !important; } }
-/* (12/12/2026) "For you long tap doesn't show text in the pills": the palette's white words (44 ids) reached into the option pills; the pills keep
-   their own words, black on white (white on the dark grey ones) */
-html body #feed .fd-lpm .fd-lpb:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0), html body #feed .fd-lpm .fd-lpb:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) * { color: #000 !important; }
-html[data-theme="dark"] body #feed .item.fd-c .fd-lpm .fd-lpb:not(.fd-lpb-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0), html[data-theme="dark"] body #feed .item.fd-c .fd-lpm .fd-lpb:not(.fd-lpb-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) * { color: #fff !important; }
-html body #feed .fd-lpm .fd-lpb:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) * { background: transparent !important; }
-/* (12/12/2026) "Brew and Buy pills on long press: no arrows, only text": words only in every long-press pill */
-html body #feed .fd-lpm .fd-lpb > span[aria-hidden]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: none !important; }
-/* (12/12/2026) "I like the background but it doesn't go with the pill link colours": on the light grounds (Lilac, Clay) the pill is white with
-   black words, not black with lime; the lime pill stays on the dark grounds (Slate, Cobalt, Forest), where it shows */
-html body #feed [data-pal="lilac"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join { background: #fff !important; color: #000 !important; }
-html body #feed [data-pal="lilac"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { color: #000 !important; background: transparent !important; }
-html body #feed [data-pal="clay"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join { background: #fff !important; color: #000 !important; }
-html body #feed [data-pal="clay"]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) .fd-join * { color: #000 !important; background: transparent !important; }
-/* (12/12/2026) "Keep the long press on all coffee pills": the list's cards take it too, with the home cards' look */
-html body #shelves #shelf > .item:not(.bag) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-html body #shelves #shelf > .item.fd-lp:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { position: relative !important; }
-html body #shelves #shelf > .item.fd-lp:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) > :not(.fd-lpm) { opacity: 0 !important; pointer-events: none !important; }
-html body #shelves #shelf > .item.fd-lp:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0)::before, html body #shelves #shelf > .item.fd-lp:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0)::after, html body #shelves #shelf > .item.fd-lp:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) > .l::after, html body #shelves #shelf > .item.fd-lp:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) > .l::before { opacity: 0 !important; }
-html body #shelves .fd-lpm:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { position: absolute; inset: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 8px; padding: 18px; box-sizing: border-box; }
-html body #shelves .fd-lpm .fd-lpb:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { height: 50px; padding: 0 20px; border: 0; border-radius: 25px; display: inline-flex; align-items: center; flex: none; background: #f2f2f2; color: #000 !important; font: 500 15px/20px var(--sans) !important; cursor: pointer; }
-html body #shelves .fd-lpm .fd-lpb:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) * { color: #000 !important; background: transparent !important; }
-html body #shelves .fd-lpm .fd-lpb.fd-lpb-go:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #d4ff3a; }
-html[data-theme="dark"] body #shelves .fd-lpm .fd-lpb:not(.fd-lpb-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { background: #333; }
-html[data-theme="dark"] body #shelves .fd-lpm .fd-lpb:not(.fd-lpb-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0), html[data-theme="dark"] body #shelves .fd-lpm .fd-lpb:not(.fd-lpb-go):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) * { color: #fff !important; }
-html body #shelves .fd-lpm .fd-lpb > span[aria-hidden]:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { display: none !important; }
-@media (hover: hover) { html body #shelves .fd-lpm .fd-lpb:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0):hover { box-shadow: inset 0 0 0 100vmax rgb(128 128 128 / .16); } }
-/* (12/12/2026) The long press's hints: the line under the first-visit demo, and the "Hold for Brew and Buy" line on a home card tapped twice */
-html body #feed .fd-lpm .fd-lph:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { flex: 0 0 100%; text-align: center; font: 500 15px/17.25px var(--sans) !important; color: var(--muted) !important; }
-html body #feed .item.fd-c > .fd-tip:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { position: absolute; left: 18px; right: 18px; top: 50%; transform: translateY(-50%); z-index: 5; text-align: center; font: 500 15px/17.25px var(--sans); color: var(--muted); pointer-events: none; animation: fdTip 3s ease forwards; }
-html body #feed .item.fd-c:has(> .fd-tip) { position: relative; }
-html body #feed .item.fd-c:has(> .fd-tip) > .l .name .ss-f, html body #feed .item.fd-c:has(> .fd-tip) > .l .name .ss-n { opacity: .06; transition: opacity .2s; }
-@keyframes fdTip { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 
 /* (13/12/2026) "remove old hero and avatar from engine page": the hidden ?engine frame a coffee's page uses for its recipe shows nothing of the
    old home page (Goccio's name, his line, Ask Goccio, Show all, the mascot at the foot) */
