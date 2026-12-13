@@ -123,6 +123,10 @@ jobs:
           pip install -q playwright==1.63.0
           python scripts/pages.py /tmp/site || { sleep 20; python scripts/pages.py /tmp/site; } || { echo "::error::Coffee pages failed twice: not publishing, the site stays as it was"; exit 1; }
           rm -f /tmp/site/data/past.json   # (09/12/2026) the sold-out list made its pages (pages.py); the list itself stays off the site
+          # (13/12/2026) the method pages rebuilt on every publish, from the page about to go live, so their top, footer and numbers never fall behind
+          # the app's (they were built by hand and kept an old footer). Should it fail, the pages in the repo go out as they are
+          (cd /tmp/site && python3 -m http.server 8799 --bind 127.0.0.1 >/dev/null 2>&1 &) && sleep 2
+          if python scripts/method_pages.py --site . --port 8799; then rm -rf /tmp/site/method && cp -r method /tmp/site/method; else echo "Method pages kept as they are this time"; fi
           # (01/12/2026) every coffee through every brewer, with the page about to go live: a recipe that is missing a number,
           # crashes or is impossible stops the publish (the live site keeps yesterday's). New coffees are checked the day they arrive
           COFFEE_AUDIT_OUT=/tmp/coffee_audit.json python scripts/coffee_audit.py /tmp/site || { echo "::error::A coffee's recipe is broken (see above): not publishing"; exit 1; }
