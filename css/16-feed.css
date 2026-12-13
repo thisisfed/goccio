@@ -437,11 +437,13 @@ html body #feed .fd-go { display: inline-flex; align-items: center; }
    squeezed. At every width now the coffees come first across the whole width, the boxes under them: two columns up to 1099 px, three after */
 html body #feed:is(*, #n0) { flex-direction: column; flex-wrap: nowrap; }
 html body #feed > :is(.fd-main, .fd-side) { flex: none; width: 100%; max-width: none; }
-@media (min-width: 641px) { html body #feed .fd-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html body #feed .fd-side > .fd-sec { grid-column: span var(--fill, 1); }   /* (13/12/2026) the last box fills its row (js/35-feed.js sets --fill) */
-  html body #feed .fd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { html body #feed .fd-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html body #feed .fd-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* (13/12/2026) "if you add a coffee, make it follow the coffees already there": from 641 px the coffees and the boxes are one grid, the feed's,
+   so a coffee that fills the boxes' last row (js/35-feed.js, .fd-spare) comes straight after the others. The count bar, a pinned box and
+   anything else outside the two lists take a whole row */
+@media (min-width: 641px) { html.feed.mini-home body #feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  html body #feed > :is(.fd-main, .fd-side), html body #feed .fd-cards { display: contents; }
+  html body #feed > .fd-main > :not(.fd-cards), html body #feed > :not(.fd-main, .fd-side) { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { html.feed.mini-home body #feed { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 641px) { html body #feed .fd-side > .fd-sec:not([hidden]):is(*, #n0) { align-self: stretch; display: flex; flex-direction: column; }
   html body #feed .fd-side > .fd-sec:not(.fd-shut) > :is(.fd-box, .fd-cover) { flex: 1 1 auto; display: flex; flex-direction: column; }
   html body #feed .fd-al > .fd-join:is(*, #n0) { margin-top: auto; }
