@@ -35,44 +35,39 @@ for f, t in rec.FILES:
         if sel.startswith('@') or not re.search(DYNP, sel): continue
         for part in split(sel):
             if not re.search(DYNP, part): continue
-            q = re.sub(r':not\([^()]*\)', '', part); q = re.sub(DYNP, '', q); q = re.sub(r'::[\w-]+(\([^()]*\))?', '', q).strip()
+            q = re.sub(r':not\([^()]*\)', '', part); q = re.sub(DYNP, '', q); q = re.sub(r'::[\w-]+(\([^()]*\))?', '', q)
+            q = re.sub(r'\(\s*(?:,\s*)+', '(', q); q = re.sub(r'(?:\s*,)+\s*\)', ')', q); q = re.sub(r',(\s*,)+', ',', q); q = re.sub(r':is\(\s*\)', '', q).strip()
             if q and not q.endswith(('>', '+', '~')): HSEL.add(q)
 def forced(r):
-    r.reg = {}
-    try: ns = r.nodes()
-    except Exception: return
+    """(13/12/2026) one document fetch for everything: each DOM.getDocument renumbers the nodes, so the targets, the signatures and the
+    parents must all come from the same one (they didn't, and nothing forced was ever recorded)"""
     import hashlib
-    sig = {nid: hashlib.md5((ch + "{" + "|".join(k) + "}").encode()).hexdigest()[:20] for nid, ch, k in ns}
-    root = r.cdp.send("DOM.getDocument", {"depth": 0})["root"]["nodeId"]
-    # querySelectorAll needs the full tree loaded under the session: getDocument(depth -1) above did that, so ids still hold
-    root = r.cdp.send("DOM.getDocument", {"depth": -1})["root"]["nodeId"]
-    ns = r.nodes(); parent = {}
-    tree = r.cdp.send("DOM.getDocument", {"depth": -1})["root"]
+    r.reg = {}
+    try: tree = r.cdp.send("DOM.getDocument", {"depth": -1})["root"]
+    except Exception: return
+    sig = {nid: hashlib.md5((ch + "{" + "|".join(k) + "}").encode()).hexdigest()[:20] for nid, ch, k in r.nodes(tree)}
+    parent = {}
     def walk(n):
         for k in n.get("children") or []: parent[k["nodeId"]] = n["nodeId"]; walk(k)
     walk(tree)
-    import hashlib as h
-    sig = {}
-    for nid, ch, k in r.nodes(): sig[nid] = h.md5((ch + "{" + "|".join(k) + "}").encode()).hexdigest()[:20]
-    rootid = tree["nodeId"]; targets = []
-    for q in HSEL:
-        try: targets += r.cdp.send("DOM.querySelectorAll", {"nodeId": rootid, "selector": q})["nodeIds"][:6]
-        except Exception: pass
-    for nid in dict.fromkeys(targets):
-        if nid not in sig or (sig[nid] + "H") in rec.SEEN: continue
-        chain = []; x = nid
-        while x in parent: chain.append(x); x = parent[x]
-        for c in chain:
-            try: r.cdp.send("CSS.forcePseudoState", {"nodeId": c, "forcedPseudoClasses": ["hover", "focus", "focus-within", "focus-visible", "active"]})
+    for q in sorted(HSEL):
+        try: targets = r.cdp.send("DOM.querySelectorAll", {"nodeId": tree["nodeId"], "selector": q})["nodeIds"][:6]
+        except Exception: continue
+        for nid in targets:
+            if nid not in sig or (sig[nid] + "H") in rec.SEEN: continue
+            chain = []; x = nid
+            while x in parent: chain.append(x); x = parent[x]
+            for c in chain:
+                try: r.cdp.send("CSS.forcePseudoState", {"nodeId": c, "forcedPseudoClasses": ["hover", "focus", "focus-within", "focus-visible", "active"]})
+                except Exception: pass
+            try:
+                m = r.cdp.send("CSS.getMatchedStylesForNode", {"nodeId": nid}); rec.SEEN.add(sig[nid] + "H"); rec.STORE["nodes"] += 1
+                r.resolve(sig[nid] + "H", m.get("inlineStyle"), m.get("matchedCSSRules", []))
+                for pe in m.get("pseudoElements", []) or []: r.resolve(sig[nid] + "H", None, pe.get("matches", []), pe.get("pseudoType"))
             except Exception: pass
-        try:
-            m = r.cdp.send("CSS.getMatchedStylesForNode", {"nodeId": nid}); rec.SEEN.add(sig[nid] + "H")
-            r.resolve(sig[nid] + "H", m.get("inlineStyle"), m.get("matchedCSSRules", []))
-            for pe in m.get("pseudoElements", []) or []: r.resolve(sig[nid] + "H", None, pe.get("matches", []), pe.get("pseudoType"))
-        except Exception: pass
-        for c in chain:
-            try: r.cdp.send("CSS.forcePseudoState", {"nodeId": c, "forcedPseudoClasses": []})
-            except Exception: pass
+            for c in chain:
+                try: r.cdp.send("CSS.forcePseudoState", {"nodeId": c, "forcedPseudoClasses": []})
+                except Exception: pass
 def main():
     import test_chat as T
     with sync_playwright() as p:

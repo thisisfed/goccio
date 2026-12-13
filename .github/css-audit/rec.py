@@ -45,8 +45,8 @@ class Rec:
         for a, b, f, fi in regs:
             if a <= off < b: return f, off - a, fi
         return None
-    def nodes(s):
-        root = s.cdp.send("DOM.getDocument", {"depth": -1})["root"]; out = []
+    def nodes(s, root=None):
+        root = root or s.cdp.send("DOM.getDocument", {"depth": -1})["root"]; out = []
         def own(n):
             a = n.get("attributes", []); at = dict(zip(a[::2], a[1::2]))
             st = at.get("style", "")
