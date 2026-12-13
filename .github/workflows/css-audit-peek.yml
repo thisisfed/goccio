@@ -1,0 +1,32 @@
+name: CSS audit peek
+
+# (13/12/2026) the swap differences of a run still going (its finished jobs), to css-audit-result/peek-<run>
+on:
+  push:
+    branches: ["css-audit-peek/**"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          r=$(cat .github/css-audit/runs)
+          for a in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts?per_page=50" --jq '.artifacts[].name'); do gh run download "$r" -n "$a" -D "res/$a" -R "$GITHUB_REPOSITORY" || true; done
+          python3 - <<'PY'
+          import json, gzip, glob
+          D = {}
+          for f in glob.glob("res/**/*.diff.json.gz", recursive=True):
+              d = json.load(gzip.open(f, "rt"))
+              for k, (st, n) in d["diff"].items(): D.setdefault(k, [st, 0])[1] += n
+          json.dump({"diff": D}, open("swap.json", "w")); print("differences", len(D))
+          PY
+          git config user.name "Federico R. T. Ferrari"; git config user.email "$(git log -1 --format=%ae)"
+          git checkout -q --orphan "css-audit-result/peek-$r"; git rm -rq --cached . ; git add -f swap.json; git commit -qm "peek $r"
+          git push -q -f origin "HEAD:refs/heads/css-audit-result/peek-$r"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
