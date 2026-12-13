@@ -311,7 +311,7 @@
       // each brew drawn like a coffee on the list (30/11/2026: "redesign according to website"): its tags, "Roaster: Name.", then
       // how it tasted in grey where the notes go, the numbers small under it, and the same grey buttons
       const bg = e.bag || {}, tg = (t, c = "") => `<span class="tg${c ? " " + c : ""}">${t}</span>`, pv = bg.process ? (PROCESS[bg.process] ? PROCESS[bg.process].label : String(bg.process)) : "";
-      const tags = [`<span class="j-when">${dmy(e.at)}</span>`, bg.origin ? originTag(bg.origin) : "", pv ? tg(esc(tr(pv.charAt(0).toUpperCase() + pv.slice(1))), procTone(pv)) : "", tg(esc((BREWERS[e.brewer] || BREWERS.v60).name), "j-br")].filter(Boolean).join("");
+      const tags = [`<span class="j-when">${dmy(e.at)}</span>`, bg.origin ? originTag(bg.origin) : "", pv ? procTag(esc(tr(pv.charAt(0).toUpperCase() + pv.slice(1))), procTone(pv)) : "", tg(esc((BREWERS[e.brewer] || BREWERS.v60).name), "j-br")].filter(Boolean).join("");
       const ro = String(bg.roaster || "").trim(), nm0 = String(bg.name || (e.title && e.title !== "Your coffee" ? e.title : "") || String(e.text || "").split(/[,\n]/)[0].trim() || e.title || "").replace(/[.!?]+$/, ""), nm = ro && nm0.toLowerCase().startsWith(ro.toLowerCase()) ? nm0.slice(ro.length).replace(/^[\s:,–-]+/, "") || nm0 : nm0;
       // (30/11/2026) each brew a few small lines at the foot of the Journal: the date and the coffee, the brew's numbers, how it tasted
       // and what to change, your note; Brew again and Delete as small links

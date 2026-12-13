@@ -219,7 +219,7 @@
     const BAG_PROC = { honeyd: "red or black honey", anwashed: "anaerobic washed", annatural: "anaerobic natural", cofer: "co-ferment", hulled: "wet-hulled", yeast: "yeast fermented", aerobic: "aerobic fermentation" };
     $("bagList").innerHTML = bags.map((b, i) => {
       const rk = bagRoastKey(b);
-      const tags = [originTag(b.origin), b.process ? `<span class="tg ${procTone(b.process)}">${esc(titleCase(BAG_PROC[b.process] || b.process))}</span>` : "", b.variety ? varietyTag(b.variety) : "",
+      const tags = [originTag(b.origin), b.process ? procTag(esc(titleCase(BAG_PROC[b.process] || b.process)), procTone(b.process)) : "", b.variety ? varietyTag(b.variety) : "",
         rk && !roEdit.has(b.id) ? `<button type="button" class="tg tg-ro" data-roedit="${i}" aria-label="${LANG === "it" ? "Cambia la tostatura" : "Change the roast level"}">${esc(cap1(ROAST[rk].label))} roast</button>` : ""].join("");   /* (30/11/2026) just the level ("Light"); while you pick again it leaves the tags */
       // (30/11/2026) the same card as the coffee list: the tags first, then "Roaster: Name." in big type with the roaster in the accent and the
       // tasting notes under it in grey (from today's listing, when the bag is on it); the bag's own rows under that

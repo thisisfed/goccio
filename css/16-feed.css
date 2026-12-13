@@ -832,9 +832,11 @@ html body #feed .fd-cover.fd-lime .fd-cv-f { justify-content: center; padding: 0
 html body #feed .fd-cover.fd-lime .fd-cv-f > span:not(.fd-go) { display: none; }
 /* (12/12/2026) "Make all coffee pills higher, keep the text stuck top and bottom and the roaster and coffee centred": every coffee card is at
    least 360 px tall; the tags stay at the top, the notes and the Buy line at the bottom, the roaster and the coffee's name in the middle of
-   what's between. Opened, a list card keeps the same top block */
-html:root body :is(#feed .item.fd-c, #shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing)):is(*, #n0) { min-height: 360px; }
-html:root body #shelves #shelf#shelf > .item.item.item:is(.it-open, .it-brewing) > .l { min-height: 360px; box-sizing: border-box; }
+   what's between. Opened, a list card keeps the same top block. (13/12/2026) On a phone 260 px, so two whole coffees fit under the bar */
+:root { --card-h: 360px; }
+@media (max-width: 640px) { :root { --card-h: 260px; } }
+html:root body :is(#feed .item.fd-c, #shelves #shelf#shelf > .item.item.item:not(.bag):not(.it-open):not(.it-brewing)):is(*, #n0) { min-height: var(--card-h); }
+html:root body #shelves #shelf#shelf > .item.item.item:is(.it-open, .it-brewing) > .l { min-height: var(--card-h); box-sizing: border-box; }
 html:root body :is(#feed .item.fd-c, #shelves #shelf#shelf > .item.item.item:not(.bag)) > .l > .name:is(*, #n0#n0) { flex: 1 1 auto; display: flex !important; flex-direction: column; }
 html:root body :is(#feed .item.fd-c, #shelves #shelf#shelf > .item.item.item:not(.bag)) > .l > .name > .ss-f:is(*, #n0) { margin-top: auto; }
 html:root body :is(#feed .item.fd-c, #shelves #shelf#shelf > .item.item.item:not(.bag)) > .l > .name > .ss-n:is(*, #n0) { margin-bottom: auto; }
@@ -914,8 +916,9 @@ html.feed.has-q.ask-x body .fd-g:is(*, #n0#n0#n0#n0#n0) { display: flex !importa
 html.feed.has-q.ask-x body header.top :is(#askForm, #askForm .ask-box, #askForm .ask-box #askIn):is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { width: 100% !important; max-width: 100% !important; }
 html.feed.has-q.ask-x body header.top #askForm .ask-box > .ask-hints:is(*, #n0#n0#n0#n0#n0#n0#n0#n0#n0#n0#n0) { left: -58px !important; width: calc(100% + 58px) !important; max-width: none !important; }
 /* (13/12/2026) "top bar: only how many new coffees, See them on the same line, always one line" */
-html body #feed .fd-cover.fd-lime:is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: center !important; align-items: baseline !important; gap: .5em !important; white-space: nowrap !important; }
-html body #feed .fd-cover.fd-lime .fd-cv-t:is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { width: auto !important; flex: 0 1 auto !important; align-self: auto !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* the first visit's line (.fd-intro, js/35-feed.js) is a sentence: it wraps, New today under it */
+html body #feed .fd-cover.fd-lime:not(.fd-intro):is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: center !important; align-items: baseline !important; gap: .5em !important; white-space: nowrap !important; }
+html body #feed .fd-cover.fd-lime:not(.fd-intro) .fd-cv-t:is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { width: auto !important; flex: 0 1 auto !important; align-self: auto !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 html body #feed .fd-cover.fd-lime .fd-cv-f:is(*, #n0#n0#n0#n0#n0#n0#n0#n0) { flex: none !important; width: auto !important; margin: 0 !important; }
 /* (13/12/2026) "pills that appear on top of widgets after a long press all look the same, in a colour visible on every widget; hover too":
    black with white words on every box (lime, lilac, red, blue, teal, white), white with black words in dark mode */
