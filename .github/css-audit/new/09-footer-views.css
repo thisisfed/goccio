@@ -1,0 +1,507 @@
+/* the footer's folds (Example, Disclaimer, Methods, Sources, Credits): 44 px line to line, as the top bar, the kinds row and the day band (27/11/2026) */
+@keyframes liveGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 55%,transparent),0 0 8px 1px color-mix(in srgb,var(--hl) 60%,transparent)}70%{box-shadow:0 0 0 9px color-mix(in srgb,var(--hl) 0%,transparent),0 0 8px 1px color-mix(in srgb,var(--hl) 60%,transparent)}100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 0%,transparent),0 0 8px 1px color-mix(in srgb,var(--hl) 60%,transparent)}}
+/* the roaster's name in white; "from", the city and the date stay grey */
+@keyframes specChg{0%,45%{color:var(--hl-t)}100%{color:inherit}}
+/* (30/11/2026) Scan a bag in the bar: it comes in from the right and leaves to the right, its room opening and closing as it goes,
+   so the search box grows and shrinks smoothly beside it; never into the box */
+@keyframes scIn2{0%,45%{opacity:0}to{opacity:1}}
+@keyframes scOut2{from{opacity:1}40%,to{opacity:0}}
+@keyframes barIn{0%{opacity:0;scale:.82}35%{opacity:0;scale:.82}100%{opacity:1;scale:1}}
+@keyframes barOut{0%{opacity:1;scale:1}40%,100%{opacity:0;scale:.82}}
+@keyframes rigidIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes rigidOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(12px)}}
+@layer l0 {
+  body details.foot-x > summary {height:var(--pill-h, 50px);min-height:0;padding-top:1px;padding-bottom:0;box-sizing:border-box;display:flex;align-items:center}
+  body .botnav .chip {height:var(--pill-h, 50px)}
+  body .gd-chips > button {height:var(--pill-h, 50px)}
+  /* every clickable pill: a squash when pressed (the rule above); on hover the grey ones lift to a clearly lighter grey (a deeper beige
+     in light), and the accent ones (Find a coffee, Send, Start brewing) fade a touch, as Find a coffee always has (27/11/2026) */
+  @media (hover:hover) {
+    body :is(.chip, .btn, .ro-pill, .hero-pill, .gear-dd, .gear-btn, .pill.bag-add, .shelf .item > .r > *, .botnav .chip, #toolsBtn, #langBtn, #themeBtn, .ask-go, .step button, .mill-btn, .bv-go, .bv-reset, .bv-x, .ask-goccio, .lv-home, .lv-pill, .lv-go, .lv-out, .gd-chips > button, #recipe .share > *, .fy-pill, .gd-offer, .gh-new, .bag-ro .ro-dd, .gd-talk button:not(.gd-x), .gd-ask button, #gdMic, #gdCam, #gdGo, .top .nav #langBtn, .wb-sign .gd-x, .lv-pill, .ro-shop-top, .ro-follow, .more-btn):hover:not(:disabled):not([aria-pressed="true"]):not(.wm-go):not(.lv-go):not(.bn-go):not(.armed):not(.in):not(.on) { opacity:1; filter:none; }
+    body :is(.wm-go, .lv-go, .bn-go):hover:not(:disabled) {opacity:.88}
+    body :is(#dockGo, #startBrew, .go-big):hover:not(:disabled) {background-color:color-mix(in srgb,var(--hl) 86%,#000);color:var(--on-hl);opacity:1;filter:none}
+  }
+  /* Start brewing stays orange with black words under the pointer (28/11/2026: it went grey, the words lost in it) */
+  /* the search's result line in a band like the day's count: 44 px line to line, small type, pinned under the kinds row; a long line slides sideways */
+  /* the pickers in place (28/11/2026): the brewer's name in the title and the grinder's over its clicks, each with a small chevron */
+  body .sp-pick[aria-expanded="true"] .pk-chev {transform:rotate(180deg)}
+  #pourRows + #whyBox + #expBox {margin-top:0}
+  @media (min-width:900px) {
+    body .botnav {justify-content:stretch}
+    body .botnav .chip:not([data-bn="cancel"]) { flex:1 1 0; }
+  }
+  /* wide screens: the bottom pills share the whole width, as the search bar does */
+  body .bv .bv-opts .bv-x {margin-right:0}
+  body .bv {padding-left:max(12px, env(safe-area-inset-left));padding-right:max(12px, env(safe-area-inset-right))}
+  /* the brewing page runs edge to edge as the bars do: 12 px each side, not 16 */
+  /* a coffee's row: Brew first, then Buy and Roaster */
+  /* Roast not sure carries the warning sign; the water line carries a drop */
+  /* links inside the pills and notes all look the same: white, under one thin white line */
+  body :is(#askNote, #fyNote, #consTop) a {color:var(--ink);text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:2px}
+  html.ro-page:not(.brew-in) .botnav [data-bn^="ro-"]:not([hidden]) {display:inline-flex;flex:1 1 0;min-width:0;justify-content:center}
+  html.ro-page .botnav [data-bn="ro-back"] {background:var(--hl);color:var(--on-hl)}
+  html.ro-page #roHead .ro-acts:has(#roBack) {display:none}
+  /* Adjust clicks: minus and plus are squares of their own, the number between them; the grinder pill above ends where the plus does */
+  /* the live dot glows and pulses as the one on the Opendoor page does, in the accent */
+  body .wm-more .wm-live {gap:9px}
+  /* only the dot changed: the line itself has no pill round it */
+  body .wm-live .live-dot {width:8px;height:8px;background:var(--hl);box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 55%,transparent),0 0 8px 1px color-mix(in srgb,var(--hl) 60%,transparent);animation:liveGlow 2.4s ease-out infinite}
+  body .wm-live .live-dot .lr, body .wm-live .live-dot::before, body .wm-live .live-dot::after {display:none}
+  @media (prefers-reduced-motion: reduce) {
+    body .wm-live .live-dot {animation:none}
+  }
+  body .spec b.dstep-b .chip.gear-more svg path {stroke-linejoin:round}
+  body .fy-pill[hidden] {display:none}
+  /* the search box has the same corners as every pill */
+  body .top .ask-box, body .top #askForm, body .top .ask-line, body .top #askIn, body .top .ask-go {border-radius:var(--r)}
+  body .shelf .item > .r > .ro-all {display:none}
+  /* the roaster's name over the coffee is the link: no second one under it */
+  html.brew-done .botnav [data-bn="coffee"].bn-go {display:none}
+  html.brew-done.brew-in .botnav [data-bn="cancel"] {flex:1 1 0;width:auto;max-width:none}
+  /* the brewing page's × is square too */
+  @media (min-width:900px) {
+    #shelves:not(.ro-on) .shelf > .item:not(.brewing), #shelves .shelf > .item:not(.brewing) {flex-direction:column}
+    body .shelf > .item:not(.brewing) > .r {align-self:stretch;}
+  }
+  body :is(#bagList .item, .shelf .item .bag-x) .c-where a.rn {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+  body :is(#bagList .item, .shelf .item .bag-x) > .r > .bag-fzp:not([aria-pressed="true"]) {border:0;outline:0;box-shadow:none;background:var(--pill);color:var(--ink)}
+  /* IT and the theme pill are square too */
+  body .top { position:fixed; left:0; right:0; }
+  body {padding-top:var(--top-h, 49px)}
+  /* one white thing per coffee: its name (and the roaster's name, the link). New, the tags and the notes are grey detail round it; the tags' shapes keep their colours */
+  body .shelf .item .c-where .ji {color:var(--muted)}
+  body .shelf .item .tags, body .shelf .item .tags > *, body .shelf .item .tags .tg {color:var(--muted)}
+  body .shelf .item .c-notes, body .shelf .item .c-notes:not(.c-typ) {color:var(--muted)}
+  #shelves.ro-on .item .c-where .ji {display:none}
+  /* on a roaster's page a row opens with "Released yesterday": no "New" before it */
+  body .item .c-where a.rn {transition:text-decoration-color .15s ease}
+  @media (hover:hover) {
+    body .item .c-where a.rn:hover, body :is(#bagList .item, .shelf .item .bag-x) .c-where a.rn:hover {text-decoration-color:transparent}
+  }
+  /* the roaster's line goes on hover, like the footer's links */
+  .sr-x { width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+  /* (01/12/2026) read aloud, not seen: which coffee a Buy pill buys */
+  /* pence: small, their top level with the top of the pounds */
+  #quickTaste .qt-more {display:none}
+  #quickTaste .qt-more a {text-decoration:underline;text-underline-offset:2px}
+  /* the whole list is on screen: no Back to top */
+  @media (max-width:899px) {
+    body .wm-more .wm-live {justify-content:center;text-align:center}
+  }
+  @media (max-width:899px) {
+    body .wm-more .wm-live .live-dot {margin-left:-17px}
+  }
+  /* centred lines: the live dot hangs in the margin, so the text itself is centred and the three lines taper evenly */
+  /* the line by the live dot, centred under the buttons on a phone; on a wide screen it lines up with the buttons on the left */
+  .wm-more .wm-tagline {text-wrap:balance}
+  body :is(#bagList .item, .shelf .item .bag-x) > .r > .bag-fzp[aria-pressed="true"] {border:0;outline:0;box-shadow:none;background:var(--ink);color:var(--bg)}
+  /* Frozen: the same pill, filled white like a picked brewer, no ring round it */
+  @media (max-width:899px) {
+    body .wm-more .wm-lead {text-align:center;text-wrap:balance}
+  }
+  /* on a phone, centred under the full-width buttons, like the line by the live dot */
+  body .wm-screen::after {background:linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%)}
+  /* light mode: the film stays as it was shot, dark, with the hero's words white over it, as in dark mode */
+  /* the film runs all the way down to the rule over Coffees, a little darker at the foot */
+  /* light mode, once the film has played (seen today, or just ended): the header turns to the page's light crema, its words dark */
+  html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-screen {color:var(--ink)}
+  /* (30/11/2026) and gone, not just see-through, once it has faded: an iPhone shows a hidden film again as a black box over the name and
+     the tagline when the page comes back from My bags (only the drop, drawn over it, was left) */
+  html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-screen .wordmark, html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-screen .wordmark *, html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-more .wm-live, html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-more .wm-lead, html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-more .wm-tagline, html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-more .wm-tot {color:var(--ink)}
+  /* the orange pills hover like every other one: a touch darker, never paler (28/11/2026) */
+  @media (hover:hover) {
+    body :is(#dockGo, #startBrew, .go-big, .dock .btn, .botnav .chip.bn-go, .botnav .chip.bn-ask, .wm-more .wm-go, .lv-go, #roBack, .botnav [data-bn="ro-back"], .wb-sign #gdGo.ready, .gd-intro-move button, .gd-tip, .bag-rm.armed, .gear-tools .chip.armed, .shelf .item > .r > .bag-add.armed, .entry button.del.armed, .wb-sign .gd-chips button.on, .gd-pick button.on):hover:not(:disabled) {background-color:color-mix(in srgb,var(--hl) 86%,#000);color:var(--on-hl);opacity:1;filter:none}
+  }
+  body .wm-more .wm-bag {white-space:nowrap}
+  @media (min-width:900px) {
+    body .wm-more .wm-bag {width:auto;min-width:0;max-width:none;flex:0 0 auto;padding-left:16px;padding-right:16px}
+  }
+  body .wm-more .wm-bag .wb-ico {width:18px;height:18px;flex:none;margin-right:8px}
+  /* the scan's corners, as on the scan pill (28/11/2026) */
+  body .wm-more .wm-bag .beta {display:inline;position:static;margin:0 0 0 8px;font:inherit;}
+  html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-more .wm-bag {background:var(--pill);color:var(--ink)}
+  /* the bottom bar's own grey (28/11/2026) */
+  /* over the milk splash, a deeper beige so it reads as a pill (27/11/2026) */
+  /* the still behind the header once the film has played (seen today): a coffee crown in dark, a milk crown in light, the two splashes
+     in the same place (27/11/2026) */
+  /* the splash a little higher (27/11/2026): the picture at least 720 px wide, so on a phone it's taller than the 360 px hero and its foot
+     sits on the hero's foot; and the hero meets the line under it (no 7 px of page between them: the .sec-head rule below) */
+  /* no picture behind the header (28/11/2026): plain page in dark and in light */
+  html.film-off:not([data-theme="light"]) body .wm-screen {background:#000}
+  html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-screen {background:var(--bg)}
+  html[data-theme="light"]:is(.film-off, .hero-done):not(.hero-still) body .wm-screen::after {opacity:0}
+  /* the milk melts into the page */
+  /* the film starts at the very top of the screen, under a see-through top bar, and ends on the rule over Coffees */
+  /* Methods: each brewer's name on its own line in white, what it's based on under it in grey, a gap between brewers */
+  body footer .refs.meth li {color:var(--muted);margin:0 0 12px}
+  body footer .refs.meth li:last-child {margin-bottom:0}
+  body footer .refs.meth .rt {display:block;color:var(--ink);margin-bottom:2px}
+  /* a roaster's page: its place and count, and Follow on the same line */
+  .ro-head .ro-line {display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .ro-head .ro-line .ro-v {margin:0}
+  #roFollow {flex:none;border:0;outline:0;box-shadow:none}
+  #followNote a {color:inherit;text-decoration:underline;text-underline-offset:2px}
+  /* Follow sits at the right of the roaster's name, on the line under the rule, like For you on the list */
+  #roFollow {display:none}
+  html.ro-page body #roFollow {align-self:flex-start}
+  html.ro-page body #shelves > .sec-head {flex-wrap:nowrap;align-items:flex-start;gap:12px}
+  html.ro-page body #shelves > .sec-head > #sh {flex:1 1 auto;min-width:0}
+  /* a long name wraps beside Follow, which stays top right */
+  #roHead {margin-top:-13px}
+  /* the place line as close under the roaster name as the notes are under the tags */
+  /* a roaster's page: Visit shop and Follow side by side at the top right; the bottom bar is one wide Back to all coffees */
+  html.ro-page body #shelves > .sec-head .ro-tools {display:inline-flex;gap:8px;flex:none;align-self:flex-start;margin-left:auto}
+  html:not(.ro-page) body .ro-tools {display:none}
+  html.ro-page body #roShopTop[hidden] {display:none}
+  #roShopTop {text-decoration:none;color:var(--ink)}
+  html.ro-page:not(.brew-in) body .botnav [data-bn="ro-back"] {max-width:none;width:100%}
+  /* the alert rides on top of the bottom bar, and comes down to the foot of the screen when the bar slides away */
+  #toast {transition:opacity .25s ease,translate .25s ease,bottom .6s cubic-bezier(.4,0,.2,1)}
+  /* a mouse over a coffee: the row lights up a touch, so you can feel which one you're on. Computers only: a phone has no hover, and a tapped row would stay lit */
+  @media (hover:hover) and (pointer:fine) {
+    body .shelf .item, body :is(#bagList .item, .shelf .item .bag-x) {position:relative;isolation:isolate}
+    body .shelf .item::before, body :is(#bagList .item, .shelf .item .bag-x)::before {content:"";position:absolute;inset:0 -8px;z-index:-1;border-radius:4px;background:var(--ink);opacity:0;transition:opacity .15s ease;pointer-events:none}
+    body .shelf .item:hover::before, body :is(#bagList .item, .shelf .item .bag-x):hover::before {opacity:0}
+    /* no longer lit on hover (asked 25/11/2026): the list sits still under the mouse, as on a phone */
+  }
+  /* Process not stated. / Roast not stated.: two lines set like the text under them (How to pour), no gap between them */
+  /* What's brewing?: an arrow in the box, bottom right, once there's something new to build: Enter isn't the only way */
+  #coffee .field {position:relative}
+  /* the drop over Brew something good.: one drop of coffee, seen from a little way off. It falls when it comes into view, lands,
+     rings and settles as a drop sitting on a surface; then it lives: blinks, looks, leans when you scroll, wobbles when touched */
+  #coffee > .wb-sign {position:relative}
+  /* the coffee at the top of a recipe (a /go/ link, a scanned bag) drawn exactly like its row on the list (30/11/2026) */
+  /* the journal, drawn like the list (30/11/2026) */
+  #journalList {display:block;padding:0;margin:0;border:0}
+  #journalList > .entry.item {display:block;padding:12px 0 16px;margin:0;border:0;border-bottom:1px solid var(--line);background:none}
+  #journalList > .entry.item .tags { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font:500 var(--fs-s)/1.35 var(--sans); color:var(--muted); }
+  #journalList > .entry.item .j-when {color:var(--muted)}
+  #journalList > .entry.item .tg.j-br::before {background:var(--muted);border-radius:3px}
+  #journalList > .entry.item .name.sent {margin:8px 0 0;font:500 var(--fs-big, 38px)/.98 var(--sans);letter-spacing:-.01em;color:var(--ink);text-wrap:pretty}
+  #journalList > .entry.item .name.sent .s-f {color:var(--hl-t)}
+  #journalList > .entry.item .name.sent .s-t {color:var(--muted-2, #bfbfbf)}
+  #journalList > .entry.item .j-note { font:500 var(--fs-s)/1.35 var(--sans); }
+  #journalList > .entry.item .j-note {color:var(--ink)}
+  #journalList > .entry.item .r { display:flex; flex-wrap:wrap; gap:6px 4px; }
+  #journalList > .entry.item .r .btn {height:var(--pill-h, 50px);padding:0 16px;border-radius:4px;font:500 var(--fs-s)/1 var(--sans);background:var(--pill, #222);color:var(--ink);border:0}
+  #journalList > .entry.item .r .btn.armed {background:var(--alert, #e5484d);color:#fff}
+  /* on a recipe and in the journal (30/11/2026: "keep Brew something good in the same position as the homepage"): Goccio and the
+     sign-off move to the foot of the page, after the recipe or the journal, as they close the list on the home page */
+  #outroSec > .wb-sign { position:relative; width:100%; text-align:center; font:500 var(--fs-m, 24px)/1.15 var(--sans); letter-spacing:-.02em; color:var(--ink); }
+  #outroSec:has( > .wb-sign) > :not(.wb-sign) {display:none}
+  html.brew-in body #outroSec:has( > .wb-sign) {display:grid}
+  html.brew-in body footer details.foot-x {display:block}
+  /* Buy a third of the row, and Back under it the same; Start brewing the other two thirds */
+  body .top .lv-mark .lv-crumb {color:var(--muted)}
+  /* (30/11/2026) no pinned title bar on Roasters A–Z, For roasters, Privacy: the title is in the top bar */
+  body :is(#listView, #pvView, #roView) h2.lv-title {display:none}
+  body :is(#listView, #pvView, #roView) > h2.lv-title + * {margin-top:14px}
+  body .top .lv-mark {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* (30/11/2026) For roasters: the paid-promotion line in a dark box, like the grind sum */
+  #listView p.lv-p.lv-box {background:var(--wash);border-radius:14px;padding:12px 14px;color:var(--ink)}
+  /* (30/11/2026) My bags: Remove on the right, as wide as two small pills side by side */
+  #bagList .item.bag > .r > .btn.bag-rmt {margin-left:auto;width:calc(2 * var(--pill-h, 50px) + 4px);padding:0;justify-content:center;order:9}
+  /* (30/11/2026) Journal after a brew: every horizontal row has its rule under it, 16 px clear; the drain hint sits under the time, left with its label */
+  #journal #logBox #quickTaste {border-bottom:1px solid var(--line);}
+  #journal #logBox #ddRow.opt {border-top:0}
+  #journal #logBox .opt:has(#tasteChips) {border-bottom:1px solid var(--line);}
+  #journal #logBox .opt:has(#tasteChips) {border-top:0}
+  #journal #logBox #ddHint:empty {display:none}
+  #journal #logBox:is(.saved, [hidden]) + #journalList .entry.j-small:first-child {border-top:0;margin-top:0}
+  /* (30/11/2026) the Journal's two rows of words as the brewer and grinder rows: same size, weight and spacing, grey till picked, nothing moves on a tap */
+  #journal :is(#quickTaste .qt-btns, #tasteChips) button.chip { font-size:var(--fs-big,39px); font-weight:500; line-height:1.15; color:var(--opt-dim); opacity:1; transform:none; animation:none; box-shadow:none; outline:0; }
+  #journal :is(#quickTaste .qt-btns, #tasteChips) button.chip:is(:active, :focus, :hover) {transform:none;color:var(--opt-dim)}
+  #journal :is(#quickTaste .qt-btns, #tasteChips) button.chip[aria-pressed="true"] {color:var(--ink)}
+  @media (min-width:1000px) {
+    #journal :is(#quickTaste .qt-btns, #tasteChips) button.chip {font-size:63px}
+  }
+  /* one rule between Anything else and the note, and Save to journal 16 px clear of the rules above and below it */
+  #journal #logBox #logNote {border-top:0}
+  #journal #logBox .share {padding:16px 0 0;margin:0}
+  #journal :is(#quickTaste .qt-btns, #tasteChips) {gap:1.6rem}
+  #journalList .entry.j-small .j-head .j-when {color:var(--muted)}
+  /* (30/11/2026) the time first, with its rule */
+  /* (30/11/2026) Goccio's own date picker for the roast date: the site's type, the footer's chevrons for months, orange for the day picked */
+  .bag-d {cursor:pointer}
+  .bag-d input[type="date"] {pointer-events:none}
+  .gcal {position:fixed;z-index:10000;background:var(--wash);border-radius:14px;padding:12px 12px 10px;width:280px;box-sizing:border-box;font:500 var(--fs-s)/1.2 var(--sans);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .gcal-h {display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;padding:0 2px}
+  .gcal-m {font-weight: 500}
+  .gcal-nav {display:flex;gap:4px}
+  .gcal button {border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .gcal-nav button {width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}
+  .gcal-nav button span {width:10px;height:10px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center/10px 10px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center/10px 10px no-repeat}
+  .gcal-nav button.up span {transform:rotate(180deg)}
+  .gcal-nav button:disabled {opacity:.3;cursor:default}
+  .gcal-g {display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .gcal-g .wd {color:var(--muted);padding:4px 0 6px}
+  .gcal-g button {height:34px;border-radius:8px;font-variant-numeric:tabular-nums}
+  .gcal-g button.out {color:var(--muted)}
+  .gcal-g button:disabled {opacity:.3;cursor:default}
+  .gcal-g button.today {text-decoration:underline;text-underline-offset:3px}
+  .gcal-g button.on {background:var(--hl);color:var(--on-hl)}
+  .gcal-f {display:flex;justify-content:space-between;margin:8px 2px 0}
+  .gcal-f button {text-decoration:underline;text-underline-offset:2px}
+  /* (30/11/2026) My bags: one rule under Roasted and Coffee left, the alerts under it; Scan the beans big, the only way to the roast level */
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f > .bag-rest.bag-top.bag-under:empty {display:none}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow .bag-ro .rp-go {font-size:var(--fs-big,39px);font-weight:500;letter-spacing:-.045em;line-height:1.15;height:auto;padding:0;gap:.25em;box-shadow:none;border:0;background:none;color:var(--ink)}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow .bag-ro {border-bottom:0;box-shadow:none}
+  @media (min-width:1000px) {
+    body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow .bag-ro .rp-go {font-size:63px}
+  }
+  /* (30/11/2026) My bags' Roast level: Scan the beans big, "or pick it yourself" small and grey under it, the levels a big row like the brewer's once opened.
+     Every block the same distance from its rules: 12.5 px over the first text, 7 px under big type, 12.5 px under small type */
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f > .bag-rorow.rl {display:block;grid-column:1 / -1;padding:12.5px 0 7px;margin:0;min-height:0}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-scan .rp-go { padding:0; margin:0; gap:.25em; box-shadow:none; border:0; background:none; color:var(--ink); display:inline-flex; align-items:center; }
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-pick {display:inline-block;text-decoration:underline;text-underline-offset:2px}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row {display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:4px -12px 0;padding:0 12px;mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row::-webkit-scrollbar {display:none}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row::after {content:"";flex:none;width:calc(100% - 2.2em)}
+  /* room after the last level, so it too can come to the start of the line */
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row button {flex:none;border:0;background:none;margin:0;font:500 var(--fs-big,39px)/1.15 var(--sans);color:var(--opt-dim);cursor:pointer;white-space:nowrap;height:auto;box-shadow:none}
+  @media (min-width:1000px) {
+    body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl :is(.rl-row button, .rl-scan .rp-go) {font-size:63px}
+  }
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f > .bag-rest.bag-top.bag-under {padding:12.5px 0 12.5px}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f > .bag-rorow.rl {border-top:1px solid var(--line);border-bottom:0}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f > label {border-top:1px solid transparent;position:relative}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-f > label:first-of-type::before {content:"";position:absolute;left:0;top:-1px;width:calc(200% + 12px);height:1px;background:var(--line);pointer-events:none}
+  /* (30/11/2026) Roasted and Coffee left always under a rule, Roast level row or not */
+  /* (30/11/2026) Roast level set like a coffee's name: its line height and letter spacing; no grey box on hover */
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl :is(.rl-scan .rp-go, .rl-row button):is(:hover, :active, :focus, :focus-visible) { outline:0; }
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row { font-size:var(--fs-s); }
+  body .top .nav :is(#langBtn, #themeBtn, #toolsBtn, #bagsTop, #journalTop)::after {animation:none;display:none}
+  body .top:is(.tools-open, .tools-closing) .ask-box {animation:none;transform:none}
+  #dropBr {display:none}
+  body .top.tools-open .nav #themeBtn svg {animation:none;opacity:1}
+  html.lv-page body > :is(main, footer, header) {width:100%;box-sizing:border-box;align-self:stretch}
+  /* (30/11/2026) full width as on any page: a column of flex items shrank the footer to its words */
+  html.lv-page body > main > * {width:100%;box-sizing:border-box}
+  html.lv-page body > main > .sec.lv-on {flex:1 0 auto}
+  /* (30/11/2026) the top bar: the appearance pill (light, auto, dark) itself, no + to open it */
+  body .top .nav #toolsBtn {display:none}
+  body .top .nav #themeBtn {opacity:1;transform:none;animation:none;visibility:visible;pointer-events:auto;position:static;width:var(--pill-h);min-width:var(--pill-h);height:var(--pill-h);align-items:center;justify-content:center}
+  body .top .nav #themeBtn svg {opacity:1;animation:none}
+  body .top .nav #themeBtn::before, body .top .nav #themeBtn::after {content:none;display:none}
+  /* Goccio's chat row: the box and its buttons the height of every other pill */
+  body .gd-talk .gd-ask {min-height:var(--pill-h);align-items:stretch}
+  body .gd-talk .gd-ask #gdIn {height:var(--pill-h);min-height:var(--pill-h);box-sizing:border-box;font-size:var(--fs-s)}
+  body .gd-talk .gd-ask :is(#gdMic, #gdCam, #gdGo) {height:var(--pill-h);min-height:var(--pill-h);width:var(--pill-h);min-width:var(--pill-h);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+  body .gd-talk .gd-ask :is(#gdCam, #gdGo) svg {width:16px;height:16px}
+  /* (30/11/2026) nothing in the bar or on the page squashes, springs or spins: slides and fades only */
+  body .top .nav #langBtn.as-scan:is(.sc-in, .sc-out) {animation-duration:.28s;animation-timing-function:ease}
+  body .top .nav #bagsTop .bt-n { position:static; color:var(--ink); }
+  html.lv-page body .top .nav #bagsTop.here {box-shadow:inset 0 0 0 1.5px var(--ink)}
+  /* (30/11/2026) the big Goccio at the foot of the page on screen: the little one in the bar steps aside, one Goccio at a time */
+  html.gd-big-on body .top .ask-line .ask-goccio {pointer-events:none}
+  /* (30/11/2026) the pill only fades, in its place: in once the box's edge has cleared it, out before the edge reaches it */
+  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-out {animation:scIn2 .28s ease both}
+  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-in {animation:scOut2 .28s ease both}
+  html:not(.gd-big-on) body .top:has(.nav #langBtn.as-scan:not(.sc-in)) .ask-line .ask-goccio:not(.ag-gone):not(.ag-hero) {translate:calc(var(--pill-h, 50px) + var(--nav-gap, 4px)) 0}
+  html:not(.gd-big-on) body .top:has(.ask-line .ask-goccio:not(.ag-gone):not(.ag-hero)) .nav #langBtn.as-scan:not(.sc-in) {translate:calc(-1 * (var(--pill-h, 50px) + var(--nav-gap, 4px))) 0}
+  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-out {animation:barIn .5s cubic-bezier(.4,0,.2,1) both}
+  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-in {animation:barOut .5s cubic-bezier(.4,0,.2,1) both}
+  @media (prefers-reduced-motion:reduce) {
+    body .top .nav #langBtn.as-scan:is(.sc-in, .sc-out) {animation:none}
+  }
+  /* in: the room opens first, then he appears in it */
+  /* (01/12/2026) SWIPE, rebuilt. A coffee's taste notes are one page and Brew, Buy, Save the next: pull the notes left and the buttons
+     come in from the right behind them, finger for finger, like turning a page. Nothing is measured or repainted while the finger moves
+     (two transforms and two opacities, all on the compositor); a flick counts as much as a long pull; a finger can catch it mid-glide.
+     A coffee with no notes turns whole, and the three wait in a row across its middle */
+  @media (hover:none) and (pointer:coarse) {
+    #shelf .item {touch-action:pan-y}
+  }
+  /* sideways is ours at once: the browser only ever scrolls up and down here */
+  body .shelf .item.sw-on {position:relative;overflow:visible;clip-path:inset(0 calc(-1 * var(--se-r,0px)) 0 calc(-1 * var(--se-l,0px)));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body .shelf .item.sw-on .sw-mv {will-change:transform;position:relative}
+  body .shelf .item .sw-acts {position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;will-change:transform,opacity}
+  body .shelf .item.sw-back .sw-mv, body .shelf .item.sw-back .sw-acts, body .shelf .item.sw-back .sw-fade {transition:transform var(--sw-ms,360ms) cubic-bezier(.22,.9,.28,1),opacity var(--sw-ms,360ms) cubic-bezier(.22,.9,.28,1)}
+  body .shelf .item.sw-back.sw-slow .sw-mv, body .shelf .item.sw-back.sw-slow .sw-acts, body .shelf .item.sw-back.sw-slow .sw-fade {transition-timing-function:cubic-bezier(.45,0,.3,1)}
+  /* the list's hint: a slow, even glide */
+  body .shelf .item .sw-acts .sw-a {position:absolute;display:inline-flex;align-items:center;height:var(--pill-h);padding:0 16px;border:0;border-radius:var(--r);background:var(--pill);color:var(--ink);font:500 var(--fs-s)/1 var(--sans);letter-spacing:normal;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .12s ease}
+  body .shelf .item.sw-open .sw-acts .sw-a {pointer-events:auto}
+  body .shelf .item.sw-open .sw-acts .sw-a:active {opacity:.55}
+  /* stacked under the right edge, in the middle of the coffee: Brew, Buy, then Save at the foot */
+  body .shelf .item .sw-acts .sw-a {right:0;bottom:auto}
+  body .shelf .item .sw-acts::before {content:"";position:absolute;top:0;bottom:0;right:calc(-1 * var(--se-r,0px));width:calc(var(--sw-w,140px) + var(--se-r,0px) + 24px);background:linear-gradient(90deg,transparent,var(--sw-bg,var(--bg)) 24px)}
+  /* the pills come in on a strip of the page's own colour, so the words they pass over never show between them */
+  body .shelf .item .sw-acts .sw-brew {top:calc(50% - 1.5*var(--pill-h) - 6px)}
+  body .shelf .item .sw-acts .sw-buy {top:calc(50% - var(--pill-h)/2)}
+  body .shelf .item .sw-acts .sw-save {top:calc(50% + var(--pill-h)/2 + 6px)}
+  /* the words fade out at the edge they leave by, as the horizontal menus do: a still veil over the edge, never a mask redrawn each frame */
+  body .shelf .item .sw-fade {position:absolute;z-index:3;pointer-events:none;left:calc(-1 * var(--se-l,0px));width:calc(var(--se-l,0px) + 30px);top:var(--nt,0px);height:var(--nh,100%);background:linear-gradient(90deg,var(--sw-bg,var(--bg)) 0,var(--sw-bg,var(--bg)) calc(var(--se-l,0px) * .6),transparent);opacity:0}
+  body .shelf .item .sw-acts .sw-save.done {color:var(--muted);cursor:default}
+  /* the hint, once, until the first swipe: a line under today's count */
+  /* (30/11/2026) Cup set as the Brewer and Grinder rows: big words, grey till picked, no underline, sideways only */
+  body .w-row:is([aria-label="Cup"], .pk-big) {display:flex;flex-wrap:nowrap;gap:1.6rem;overflow-y:hidden;margin:0 -12px;padding:0 12px;width:calc(100% + 24px);max-width:none;border:0;box-shadow:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+  body .w-row:is([aria-label="Cup"], .pk-big)::after {content:"";flex:none;width:calc(100% - 2.2em)}
+  /* room after the last cup, so Tea-like too can come to the start of the line, as the brewer row */
+  body .w-row:is([aria-label="Cup"], .pk-big) .w-opt {background:none;border:0;border-radius:0;box-shadow:none;padding:0 0 .04em;margin:0;height:auto;min-height:0;font:500 var(--fs-big,39px)/1.15 var(--sans);color:var(--opt-dim);text-decoration:none;transform:none}
+  body .w-row:is([aria-label="Cup"], .pk-big) .w-opt[aria-selected="true"] {color:var(--ink);border:0;box-shadow:none}
+  body .w-row:is([aria-label="Cup"], .pk-big) .w-opt::after {display:none}
+  /* (01/12/2026) Tea-like's Beta: as big as the word (the rule for every big menu's Beta, below) */
+  body .w-row:is([aria-label="Cup"], .pk-big) .w-opt .beta {font:inherit;color:color-mix(in srgb,var(--ink) 16%,var(--bg));margin-left:.2em;vertical-align:baseline}
+  @media (min-width:1000px) {
+    body .w-row:is([aria-label="Cup"], .pk-big) .w-opt {font-size:63px}
+  }
+  body .w-row:is([aria-label="Cup"], .pk-big) {margin-bottom:9px}
+  /* (30/11/2026) as far over its rule as the Brewer and Grinder rows are */
+  /* (30/11/2026) between a phone and a computer the hero keeps the phone's tidy form: the computer's intro under it only comes in at full width */
+  body .hero > .hero-row {display:none}
+  /* (01/12/2026) the second headline ("New coffees. The recipe for each bag.") and its paragraph are gone at every width: the hero says it once */
+  @media (min-width:761px) {
+    body .wm-more {justify-items:center}
+    body .wm-more .wm-ctas {width:min(100%, max(440px, var(--wm-w, 472px)));margin-left:auto;margin-right:auto}
+    body .wm-more .wm-lead {text-align:center;text-wrap:balance}
+  }
+  body :is(#detected .roast-scan, .bag-rorow.rl .rl-scan) .rp-go svg {font-size:inherit;width:.7em;height:.7em;min-width:.7em;align-self:center}
+  body :is(#detected .roast-scan, .bag-rorow.rl .rl-scan) .rp-go .beta {font:inherit;letter-spacing:normal;color:color-mix(in srgb,var(--ink) 16%,var(--bg));margin-left:.2em;vertical-align:baseline;background:none;border:0;padding:0}
+  /* (30/11/2026) the roast lines set as a coffee's name: lines as close (0.98), with room kept under them so a g or a y is never cut */
+  body :is(#detected .roast-scan .rp-go, #detected .roast-ask.ro-levels .w-opt, .bag-rorow.rl .rl-scan .rp-go, .bag-rorow.rl .rl-row button).rp-go, body :is(#detected .roast-ask.ro-levels .w-opt, .bag-rorow.rl .rl-row button) {line-height:.98;padding-bottom:.22em}
+  body :is(#detected .roast-ask.ro-levels, .bag-rorow.rl .rl-row) {margin-bottom:-.22em;padding-bottom:0}
+  body :is(#detected, #bagList) .rp-go:is(:active, :focus, :hover) {scale:none;transform:none;animation:none;transition:none}
+  #journal .j-hl, #journal #suggest .j-hl, #journal #suggest .j-hl b {color:var(--hl-t)}
+  #journal #logBox .dd-lead {margin:0;padding:12.5px 0;border-bottom:1px solid var(--line);font:500 var(--fs-s)/1.35 var(--sans);color:var(--muted)}
+  #journal #logBox:has(#ddLead:not([hidden])) #ddRow {display:none}
+  #journal #logBox #logNote {height:89px;min-height:89px;box-sizing:border-box}
+  /* as tall as How was it and Anything else */
+  /* (01/12/2026) the time is said in the line above */
+  body .rv-why {color:inherit;text-decoration:underline;text-underline-offset:2px}
+  /* (01/12/2026) a Beta in a big menu (Tea-like) is as big as its word, and almost invisible, as Scan beans' */
+  body :is(.w-row, .big-row, .rl-row) .beta {background:none;border:0;padding:0;text-transform:none}
+  @media (min-width:1000px) {
+    body .w-row:is([aria-label="Cup"], .pk-big) {margin-bottom:23px}
+  }
+  /* (30/11/2026, again) "Scan the beans" over the levels exactly as a coffee's name over its notes: baseline to baseline .98 of the size.
+     The levels row scrolls sideways, so its words keep room under them inside it (a g or a y is never cut); the line above gives that room back */
+  #bagList .item.bag .bag-rorow.rl .rl-scan {display:flex;align-items:flex-start;margin:0;line-height:normal}
+  /* (30/11/2026) the Journal's brews: small lines, one rule between brews */
+  #journalList .entry.j-small {display:block;}
+  #journalList .entry.j-small .j-l {margin:0;font:500 var(--fs-s)/1.35 var(--sans);color:var(--muted)}
+  #journalList .entry.j-small .j-head {color:var(--ink)}
+  #journalList .entry.j-small .j-link {cursor:pointer;}
+  #journalList .entry.j-small .j-link {border:0;box-shadow:none;outline:0}
+  #journalList .entry.j-small .j-link.armed {color:var(--warn)}
+  /* (30/11/2026) the small Scan a bag back in the top bar once the hero's own has gone by */
+  /* (30/11/2026) the top bar moves plainly: things slide and fade, nothing squashes, wobbles or springs */
+  body .top #toolsBtn:is(.spit, .gulp) {animation:none}
+  body .top .ask-line > .ask-box, body .top.ask-on .ask-line > .ask-box {transition:margin-right .28s ease}
+  body .top .nav #bagsTop.on.bt-bye {opacity:0}
+  html:not(.mine) body #shelves::after {height:calc(41px + 34px + max(0px, 97.5px * (var(--gs-foot, var(--gs, 1.45)) - 1.45)))}
+  /* (01/12/2026) a computer's bigger Goccio keeps clear of Load more */
+  @media (max-width:899px) {
+    html.brew-in body #shelves::after {height:17px}
+  }
+  /* a coffee open to brew: the page ends with its last row of pills as far above the bottom bar's rule as the bar's own pills sit below it (9 px) */
+  /* room for the drop, and for its greeting above it, below Load more */
+  /* a bigger drop at the foot grows up into this space, not down onto the sign-off */
+  /* the drop at the foot, as big to the eye as the Goccio wordmark's capitals on a phone; it grows up into the space under Load more, so the sign-off stays where it was */
+  body .wb-sign .gdrop {position:absolute;left:50%;width:calc(104px * var(--gs, 1));height:calc(97.5px * var(--gs, 1));margin:0 0 0 calc(-52px * var(--gs, 1));bottom:calc(100% - var(--cup-at, 21px) + 1px);color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+  body .wb-sign .gdrop svg {display:block;width:100%;height:100%;overflow:visible}
+}
+@layer l1 {
+  @media (hover:hover) {
+    body :is(.chip, .btn, .ro-pill, .hero-pill, .gear-dd, .gear-btn, .pill.bag-add, .shelf .item > .r > *, .botnav .chip, #toolsBtn, #langBtn, #themeBtn, .ask-go, .step button, .mill-btn, .bv-go, .bv-reset, .bv-x, .ask-goccio, .lv-home, .lv-pill, .lv-go, .lv-out, .gd-chips > button, #recipe .share > *, .fy-pill, .gd-offer, .gh-new, .bag-ro .ro-dd, .gd-talk button:not(.gd-x), .gd-ask button, #gdMic, #gdCam, #gdGo, .top .nav #langBtn, .wb-sign .gd-x, .lv-pill, .ro-shop-top, .ro-follow, .more-btn):hover:not(:disabled):not([aria-pressed="true"]):not(.wm-go):not(.lv-go):not(.bn-go):not(.armed):not(.in):not(.on) { background-color:color-mix(in srgb,var(--pill) 76%,var(--ink)); }
+  }
+  /* the last step as far over the rule under it as every step (28/11/2026: Why this recipe, gone, had held that room) */
+  /* Why these numbers says it, in view: the fold that said it again is gone (28/11/2026) */
+  /* the grinder's pills as wide as one column, the short rule over the grinder (28/11/2026) */
+  /* one paragraph (28/11/2026): each line a line down from the last, no gaps between, the word in ink then its line in grey */
+  /* What to expect, Dial it in and the clicks: read like Why these numbers (28/11/2026). Always open, a plain heading, a rule on top,
+     each line a word in ink then the rest in grey */
+  #rbody #clkHow + .tech {margin-top:0}
+  @media (min-width:900px) {
+    body .botnav .chip:not([data-bn="cancel"]) { min-width:0; }
+  }
+  /* a roaster's own page: the bottom bar carries Visit shop and Back to all coffees, and nothing else */
+  html:not(.ro-page) .botnav [data-bn^="ro-"], html.brew-in .botnav [data-bn^="ro-"] {display:none}
+  html.ro-page:not(.brew-in) .botnav .chip:not([data-bn^="ro-"]) {display:none}
+  /* the dose is stepped with < and >, in square pills the size of every other pill */
+  body .spec b.dstep-b .chip.gear-more {width:var(--pill-h);min-width:var(--pill-h);height:var(--pill-h);border-radius:var(--r);padding:0}
+  /* the recipe's actions: Use my own recipe, Buy, Save, Copy, Share */
+  body .shelf .item .c-where a.rn {color:var(--ink)}
+  /* (30/11/2026) Reserve and For you in the row's own grey, like every tab */
+  /* orange is for the thing to press: "New" is white. Icon buttons are square, as every other pill is */
+  body .shelf .item > .r > .bag-add.ico, body .chip.gear-more, #toolsBtn, body .bv-x {border-radius:var(--r)}
+  /* the roaster's name is a link and looks like one: the thin white line every link on the page has */
+  body .shelf .item .c-where a.rn {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;text-decoration-color:currentColor}
+  #bvClose {border-radius:var(--r)}
+  /* side by side, two coffees keep their buttons on one line whatever the length of their names */
+  /* a bag's roaster line is written as the list writes it: the name white and underlined, then the city in grey */
+  body :is(#bagList .item, .shelf .item .bag-x) .c-where .rn {color:var(--ink)}
+  /* Freeze looks like Brew and Remove until it is on */
+  /* the top bar is fixed to the screen, not stuck to the page: on an iPhone a stuck bar rides with the page when it bounces or the browser's own bars fold */
+  body .top .chip, body .top button {border-radius:var(--r)}
+  body .top { width:auto; }
+  .sr-x { position:absolute; }
+  #logBox:not(.quick) #quickTaste {display:none}
+  #shelfMore.fits {display:none}
+  #roFollow[aria-pressed="true"] {background:var(--ink);color:var(--bg)}
+  html.ro-page body .botnav [data-bn="ro-shop"] {display:none}
+  #journalList > .entry.item .tags { margin:0; }
+  #journalList > .entry.item .j-note { margin:10px 0 0; }
+  #journalList > .entry.item .r { margin:13px 0 0; }
+  #outroSec > .wb-sign { display:block; margin:0; padding-top:var(--cup-at, 21px); }
+  #outroSec:has( > .wb-sign) {border-top:0;padding-top:calc(var(--pill-h, 50px) + 98px * var(--gs, 1.45));padding-bottom:var(--pill-h, 50px)}
+  /* (30/11/2026) under the recipe: the Beta tag 16 px under the Buy row, Brew something good 16 px over the bottom bar, no empty band */
+  html.brew-in body #outroSec:has( > .wb-sign) {display:grid;min-height:0;height:auto;padding:61px 0 0;margin:0;align-content:start}
+  /* (30/11/2026) every page ends as My bags does: the big Goccio and Brew something good, then Example, Disclaimer, Methods, Sources, Credits and the links */
+  html.brew-in body #shelves ~ footer, html.brew-in body .page > footer, html.brew-in body footer {display:block}
+  #journal #quickTaste .qt-btns button[aria-pressed="true"] {color:var(--ink)}
+  #journal #logBox #ddRow #ddHint {margin:2px 0 0;text-align:left}
+  #journal :is(#quickTaste .qt-btns, #tasteChips) button.chip { transition:none; }
+  /* (30/11/2026) Journal rows spaced from their rules as the brew page's: 12.5 px over the label, 7 px under the big words; words 1.6 rem apart */
+  #journal #logBox #quickTaste {padding:12.5px 0 7px}
+  #journal #logBox #ddRow.opt {padding:12.5px 0 7px}
+  #journal #logBox .opt:has(#tasteChips) {padding:12.5px 0 7px}
+  #journal #logBox #ddRow.opt {border-bottom:1px solid var(--line)}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow .bag-ro .rp-go svg {width:.7em;height:.7em}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-scan .rp-go { font-size:var(--fs-big,39px); font-weight:500; }
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl :is(.rl-scan .rp-go, .rl-row button):is(:hover, :active, :focus, :focus-visible) { background:none; box-shadow:none; }
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row { gap:1.6rem; }
+  @media (hover:hover) and (pointer:fine) {
+    body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row button:hover {color:var(--ink)}
+  }
+  /* (30/11/2026) + and − in the top bar: plain and rigid, no liquid. The pills slide in and out, the box keeps its shape */
+  body .top:is(.tools-open, .tools-closing) .nav #langBtn {animation:none}
+  body .top.tools-open .nav #langBtn {animation:rigidIn .28s ease both}
+  body .top.tools-closing .nav #langBtn {animation:rigidOut .2s ease both}
+  /* (30/11/2026) a short page in the page keeps the footer at the foot of the window, as a long one does */
+  html.lv-page body {display:flex;}
+  /* (30/11/2026) the old tray's 90 px backdrop lay over Scan a bag and took its taps */
+  body .top .nav :is(#langBtn, #bagsTop, #journalTop, #themeBtn):is(:hover, :active, :focus) {scale:1;transform:none}
+  body .gd-talk .gd-ask :is(#gdMic, #gdCam, #gdGo)[hidden] {display:none}
+  /* leaves by fading where it is, never across the search box */
+  /* (30/11/2026) the My bags pill is its count alone: the number, no bookmark */
+  body .top .nav #bagsTop svg {display:none}
+  body .top .nav #bagsTop .bt-n { font:500 var(--fs-s)/1 var(--sans); }
+  /* (01/12/2026) the bar's pills and the search box on one slow clock as the hero scrolls away and back: .5 s, eased at both ends. The box's edge
+     and each pill's room move together; a pill fades up with a little growth as its room opens and fades out as it closes. No pops, no second thoughts */
+  /* (01/12/2026) the little Goccio always the furthest right in the bar: drawn after the scan pill, each moved by the other's width. The
+     room in the layout stays where it was (the search box's edge, the chat hanging from his pill, all measured from where he is drawn) */
+  body .top .ask-line .ask-goccio, body .top .nav #langBtn {transition-property:translate, width, margin, opacity, transform, scale, background-color}
+  /* (01/12/2026) Ask Goccio and Scan a bag in two equal halves, as wide as the name above them, centred like it */
+  /* (30/11/2026) the roast level, on the recipe as on My bags: Scan the beans big on its own line, the levels a big row under it.
+     Letters spaced as the brewer and grinder rows; room under the line so a g or a y is never cut; Beta as big, barely there */
+  body :is(#bagList, .shelf .item .bag-x) .bag-rorow.rl .rl-scan .rp-go {font:500 var(--fs-big,39px)/1.2 var(--sans);text-decoration:none}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row {padding-bottom:.08em}
+  body :is(#bagList .item.bag, .shelf .item .bag-x) .bag-rorow.rl .rl-row button {letter-spacing:normal;line-height:1.2;padding:0 0 .08em}
+  /* (01/12/2026) every horizontal menu lights up under the mouse as My bags' roast levels do: the grey word turns white */
+  /* (30/11/2026) the levels sit as far over their rule as Brewer, Grinder and Cup do (baseline to rule .44 of the size) */
+  #bagList .item.bag .bag-rorow.rl .rl-row > button {margin-bottom:-.047em}
+  @media (min-width:1000px) {
+    #bagList .item.bag .bag-rorow.rl .rl-row > button {margin-bottom:-.07em}
+  }
+  #bagList .item.bag .bag-rorow.rl .rl-scan .rp-go {line-height:.98;height:auto;min-height:0;padding-top:0;padding-bottom:.22em;margin-bottom:-.22em}
+  #bagList .item.bag .bag-rorow.rl .rl-row {height:auto;min-height:0;padding-top:0;margin-top:0;align-items:flex-start}
+  #bagList .item.bag .bag-rorow.rl .rl-row > button {line-height:.98;height:auto;min-height:0;padding-top:0;padding-bottom:.22em;margin-top:0}
+  html.lv-page:has(:is(#journal, #listView, #pvView, #roView).lv-on) body main > #outroSec {padding-top:61px}
+  body .ask-line .ask-goccio.ag-out svg {animation:none}
+  body .top.tools-open .nav #themeBtn {animation:rigidIn .28s ease both}
+  body .top.tools-closing .nav #themeBtn {animation:rigidOut .2s ease both}
+  body .top:is(.tools-open, .tools-closing) .nav #toolsBtn {animation:none}
+}
+@layer l2 {
+  body .top .ask-line {transition:opacity .25s,transform .25s,right .28s ease,visibility 0s linear}
+}
