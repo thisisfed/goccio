@@ -55,6 +55,7 @@ jobs:
           MODE=$(cat .github/css-audit/mode)
           if [ "$MODE" = "both" ]; then if [ "$SHARD" -lt 8 ]; then MODE=flows; else MODE=tests; SHARD=$((SHARD-8)); fi; fi
           if [ "$MODE" = "flows" ] && [ "$SHARD" -ge 8 ]; then exit 0; fi
+          if [ "$MODE" = "mobile" ]; then if [ "$SHARD" -ge 2 ]; then exit 0; fi; MODE=flows; SHARD=$((SHARD+8)); fi
           if [ "$MODE" = "tests" ]; then
             names=$(python3 -c "
           import sys; sys.path.insert(0,'scripts'); import test_chat as T

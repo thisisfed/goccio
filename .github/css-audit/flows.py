@@ -6,8 +6,12 @@ sys.path.insert(0, "scripts"); sys.path.insert(0, os.path.dirname(os.path.abspat
 import rec
 from playwright.sync_api import sync_playwright
 B = "http://127.0.0.1:8765"
-CONF = [(390, "light", None), (390, "dark", "it"), (700, "dark", None), (820, "light", "it"), (950, "dark", None), (1100, "light", "it"), (1440, "dark", None), (360, "light", None)]
-w, cs, lang = CONF[int(sys.argv[1])]; TAGC = f"{w}{cs}{lang or ''}"
+CONF = [(390, "light", None), (390, "dark", "it"), (700, "dark", None), (820, "light", "it"), (950, "dark", None), (1100, "light", "it"), (1440, "dark", None), (360, "light", None),
+        (390, "light", None), (390, "dark", "it")]
+# (13/12/2026) 8 and 9: a phone (iPhone, touch, no hover), so what only phones see (the home-screen nudge, coarse-pointer rules) is in the record too
+MOBILE = int(sys.argv[1]) >= 8
+w, cs, lang = CONF[int(sys.argv[1])]; TAGC = f"{w}{cs}{lang or ''}" + ("m" if MOBILE else "")
+UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
 SHOTS = os.path.join(rec.OUT, "shots"); os.makedirs(SHOTS, exist_ok=True)
 SEED = "(()=>{let s=42;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};})();"
 FREEZE = "(()=>{const st=document.createElement('style');st.id='__frz';st.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}.fd-snow,.xmas-snow,canvas{visibility:hidden!important}';document.head.appendChild(st)})()"
@@ -78,7 +82,7 @@ def main():
     with sync_playwright() as p:
         br = p.chromium.launch()
         def ctx_page(extra=""):
-            ctx = br.new_context(viewport={"width": w, "height": 900}, color_scheme=cs)
+            ctx = br.new_context(viewport={"width": w, "height": 900}, color_scheme=cs, **({"is_mobile": True, "has_touch": True, "user_agent": UA, "device_scale_factor": 3} if MOBILE else {}))
             ctx.add_init_script(SEED + "try{localStorage.setItem('goccio.splash','" + time.strftime("%Y-%m-%d") + "')}catch(e){}" + ("try{localStorage.setItem('v60.lang','it')}catch(e){}" if lang else "") + extra)
             return ctx, ctx.new_page()
         def go(pg, u, wait=4000): pg.goto(B + u, wait_until="load"); pg.wait_for_timeout(wait)
@@ -104,6 +108,7 @@ def main():
         for h in ("journal", "bags", "roasters", "about", "privacy"):
             step(pg, r, h, lambda h=h: go(pg, "/?nocount#" + h, 3000), True)
         step(pg, r, "engine", lambda: go(pg, "/?engine", 3000))
+        if MOBILE: step(pg, r, "homescreen", lambda: go(pg, "/?nocount&hs", 4000), True)
         step(pg, r, "splash", lambda: (pg.evaluate("localStorage.removeItem('goccio.splash')"), go(pg, "/?splash", 900)))
         ctx.close()
         ctx, pg = ctx_page("try{localStorage.setItem('goccio.fold','[\"rare\",\"ro\",\"ex\"]')}catch(e){}"); r = rec.Rec(pg)
