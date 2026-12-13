@@ -44,8 +44,9 @@
   .bv .bv-now {grid-row:2}
   .bv .bv-ctrls {grid-row:3}
   @media (orientation: landscape) and (max-height: 560px) {
-    .bv .bv-opts { align-self:start; }
-    .bv .bv-ctrls { align-self:end; }
+    .bv .bv-now {grid-row:1 / 4;grid-column:1}
+    .bv .bv-opts {grid-row:1;grid-column:2;align-self:start}
+    .bv .bv-ctrls {grid-row:3;grid-column:2;align-self:end}
   }
   /* recipe: the brewer on one full-width line, as big as the figures; a name too long for the line ends in an ellipsis */
   .specs .spec.brewer {grid-column:1 / -1;order:0}
@@ -95,11 +96,18 @@
     .kit-mill .zr-ctl { justify-content: space-between; }
     .kit-mill .zr-ctl .step { flex: 0 0 auto; justify-content: flex-start; }
   }
+  /* footer: Credits sits under Sources, always open, in the footer's own size */
+  /* every size on the scale (15 · 24 · 39 · 63 · 102 · 165): what used to shrink to fit now takes the largest step that fits */
+  .scene.roasters, .scene.just { font-size: var(--hs2); }
+  .scene.one-line { font-size: min(24px, 7.4cqi); }
+  @container (min-width: 527px) {
+    .scene.one-line { font-size: var(--fs-big,39px); }
+  }
   /* desktop: every scene of the hero in the one big size; the roasters run on as lines of text so they still fit */
   @media (min-width: 1000px) {
-    .scene.roasters, .scene.just { line-height: 1.05; }
-    .scene.one-line { flex-wrap: wrap; white-space: normal; }
-    .scene.roasters { align-content: flex-start; }
+    .scene.roasters, .scene.just { font-size: var(--hs); line-height: 1.05; }
+    .scene.one-line { font-size: var(--hs); flex-wrap: wrap; white-space: normal; }
+    .scene.roasters { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 0 .3em; }
   }
   .spec.time b { font-size: 24px; }
   @container (min-width: 300px) {
@@ -160,6 +168,10 @@
   :root[data-theme="dark"], .cam {--warn:#ff5f52}
   /* alerts stay red (28/11/2026): the warning triangles, running low, over time, a form's error. Red on the pale page 4.8:1, on black 6.6:1 */
   :root[data-theme="dark"] {--go:#12b052}
+  /* (01/12/2026) the accent at full brilliance: pure orange (saturation 100%). Buttons #ff5f00 on the pale page (black on it 6.9:1), #ff7a1a on dark (8:1 on black).
+     The big roaster names on the pale page take the same #ff5f00 (3:1, enough for type this size); small accent words keep the deeper #c94700 so they stay readable */
+  /* (05/12/2026) "keep accent same in light and dark mode": one #ff5f00 in both (5.7:1 on the dark page, black on it 6.9:1). Only small orange words on the pale page keep the deeper #b03e00 of the same hue: #ff5f00 there is 2.8:1, too faint to read */
+  html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f, html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f a, html:not([data-theme="dark"]) body .bag-card .name.sent .s-f, html:not([data-theme="dark"]) body .bag-card .name.sent .s-f a {color:var(--hl-t)}
   .dock .btn {background:var(--hl);color:var(--on-hl)}
   /* Start brewing: the one main action */
   .bv .bv-drain {background:var(--go);color:#000}
@@ -225,6 +237,7 @@
   html[lang="it"] .bag-d.empty::before {content:"Aggiungi"}
   /* the list's size on the line under "Updated every day": same type, same grey, a dot the size of the tag dots that breathes */
   .hero-live {display:flex;align-items:center;gap:8px}
+  .hero-live[hidden] {display:none}
   .hero-live {color:var(--hl-t)}
   .live-dot {position:relative;flex:none;width:12px;height:12px;border-radius:50%;background:var(--hl)}
   /* the roaster line: one even gap between Just in, the roaster, the city and the date */
@@ -350,6 +363,9 @@
   @media (max-width: 360px) {
     .top-in { gap: 8px; }
   }
+  @media (max-width: 340px) {
+    .nav button, .nav .theme-btn { padding: 0 5px; }
+  }
   /* You'll [heart] every cup: the heart draws itself in ink */
   .scene .hw { vertical-align: -.08em; }
   .heart { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; overflow: visible; display: block; }
@@ -377,24 +393,7 @@
   #journal[hidden], [data-jump="journal"][hidden] {display:none}
   #journalList .entry .when {grid-column:1}
   #journalList .entry .what {gap:4px}
-  @media (orientation: landscape) and (max-height: 560px) {
-    .bv .bv-now {grid-row:1 / 4;grid-column:1}
-    .bv .bv-opts { grid-row:1; grid-column:2; }
-    .bv .bv-ctrls { grid-row:3; grid-column:2; }
-  }
   .shelf-tools.compact .opt.open > .chips { display:flex; }
-  /* footer: Credits sits under Sources, always open, in the footer's own size */
-  /* every size on the scale (15 · 24 · 39 · 63 · 102 · 165): what used to shrink to fit now takes the largest step that fits */
-  .scene.roasters, .scene.just { font-size: var(--hs2); }
-  .scene.one-line { font-size: min(24px, 7.4cqi); }
-  @container (min-width: 527px) {
-    .scene.one-line { font-size: var(--fs-big,39px); }
-  }
-  @media (min-width: 1000px) {
-    .scene.roasters, .scene.just { font-size: var(--hs); }
-    .scene.one-line { font-size: var(--hs); }
-    .scene.roasters { flex-direction: row; flex-wrap: wrap; gap: 0 .3em; }
-  }
   @container (min-width: 150px) and (min-height: 170px) {
     .bv-big { font-size: 63px; }
   }
@@ -406,10 +405,6 @@
       .bv-big { font-size: 165px; }
     }
   }
-  /* (01/12/2026) the accent at full brilliance: pure orange (saturation 100%). Buttons #ff5f00 on the pale page (black on it 6.9:1), #ff7a1a on dark (8:1 on black).
-     The big roaster names on the pale page take the same #ff5f00 (3:1, enough for type this size); small accent words keep the deeper #c94700 so they stay readable */
-  /* (05/12/2026) "keep accent same in light and dark mode": one #ff5f00 in both (5.7:1 on the dark page, black on it 6.9:1). Only small orange words on the pale page keep the deeper #b03e00 of the same hue: #ff5f00 there is 2.8:1, too faint to read */
-  html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f, html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f a, html:not([data-theme="dark"]) body .bag-card .name.sent .s-f, html:not([data-theme="dark"]) body .bag-card .name.sent .s-f a {color:var(--hl-t)}
   /* For you: the accent */
   /* Beta tags, the accent */
   /* no accent ring on focus: a field you type in shows its cursor, nothing round it; keys still get the plain ring on buttons */
@@ -419,7 +414,6 @@
   /* What’s brewing?: the text sits as far from the edges as the text in a pill (10 px across, 6 px down) */
   .field {padding:0}
   .bv .bv-ctrls > [hidden] {display:none}
-  .hero-live[hidden] {display:none}
   /* every grey pill darkens a touch on hover, the same as the chips: Brew, Save, Buy, the price, Remove, Buy again, grams left, freezer, grinder, theme */
   .theme-btn:hover, .shelf .item > .r > .btn:hover, :is(#bagList .item, .shelf .item .bag-x) > .r > .btn:hover, .shelf .item > .r > .buy-pill:not(.armed):hover, .shelf .item > .r > .bag-add:not(.in):not(.armed):hover, .bag-f .bag-g:hover, .bag-buy:hover, :is(#bagList .item, .shelf .item .bag-x) .bag-rm:not(.armed):hover {
     opacity:.88;filter:none}
@@ -439,7 +433,6 @@
     .nav button, .nav .theme-btn { padding: 0 7px; }
   }
   @media (max-width: 340px) {
-    .nav button, .nav .theme-btn { padding: 0 5px; }
     .nav { gap: 3px; }
     .top-in { gap: 6px; }
   }

@@ -85,6 +85,9 @@
   #feed .item.fd-c .tags > .tg.oc::before { background: var(--oc); }
   #feed .item.fd-c .tags > .tg.p-nat::before { background: #bf5af2; }
   #feed .item.fd-c .tags > .tg.p-wash::before { background: #00c7ff; }
+  #feed .item.fd-c .tags > .tg.p-honey::before { background: #ff9f0a; }
+  #feed .item.fd-c .tags > .tg.p-exp::before { background: #ff2d92; }
+  #feed .item.fd-c .tags > .tg.p-decaf::before { background: #5e5ce6; }
   #feed .item.fd-c .tags > .tg.vdot::before { background: var(--vc); }
   .fd-h #wmToday:is(a) { width: auto; text-align: left; }
   body footer .foot-mark:is(p) { flex: 0 0 100%; width: 100%; grid-column: 1 / -1; text-align: center; margin: 0 0 8px; padding-top: 40px; }
@@ -109,6 +112,7 @@
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .c-top .tags > .tg:last-child { flex: 0 1 auto; }
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .c-pr { display: flex; padding-right: 4.6em; overflow: hidden; }
   #feed .item.fd-c .c-pr .fd-rec { margin: 0; }
+  :root, :root[data-theme="dark"], :root[data-theme="light"] { --mark: currentColor; }
   /* (11/12/2026) "fillets in the example and the methods": the rules between the pours and between the methods drawn so they show on the card */
   #feed :is(.fd-rows > .fd-row, .fd-meth > a + a) { border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
   #feed .fd-rows { border-bottom: 0; }
@@ -306,6 +310,8 @@
   #feed .fd-side > .fd-sec { width: 100%; min-width: 0; align-self: start; }
   /* each box as wide as its column, never as wide as its longest row */
   html.feed.mini-home body #feed { padding-top: 16.5px; }
+  /* the lime cover 8 px under the bar, as the cards are apart */
+  body header.top #askForm .ask-box > .ask-go:is(button) { top: 0; right: 0; width: 50px; height: 50px; }
   /* (11/12/2026) "no symbol before the titles": the labels alone */
   #feed .fd-lbl::before { display: none; }
   /* (11/12/2026) "show them all, with the total": the pill closing New today, white, as tall as the bar, the words in the middle */
@@ -354,6 +360,7 @@
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l { background: var(--pill); border-radius: 25px; padding: 18px; box-shadow: none; border: 0; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > :is(.c-top, .name) { opacity: 1; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l .tags .tg { color: var(--ink); }
+  #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name { text-align: center; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name .ss-t { display: block; text-align: left; color: var(--ink); font-size: 15px; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .c-pr .c-pr-g { color: var(--ink); }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l { height: auto; display: flex; flex-direction: column; }
@@ -436,7 +443,12 @@
   @media all {
     #feed #fdCards > .item.it-open::after { transform: rotate(180deg); }
   }
-  html.brew-here body #fdCards .item.it-brewing > #gdTalk.gd-talk { position: static; inset: auto; transform: none; translate: none; height: auto; max-height: none; min-height: 0; margin: 18px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: auto; display: block; opacity: 1; overflow: visible; grid-column: 1 / -1; order: 99; flex: 0 0 100%; --gd-card: transparent; }
+  @media all {
+    #feed #fdCards > .item.it-open > .r > .btn { background: var(--hl); color: var(--on-hl, #000); }
+  }
+  html.brew-here body #fdCards .item.it-brewing > #gdTalk.gd-talk { position: static; inset: auto; transform: none; translate: none; height: auto; max-height: none; min-height: 0; margin: 18px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; z-index: auto; display: block; opacity: 1; overflow: visible; grid-column: 1 / -1; order: 99; flex: 0 0 100%; --gd-card: transparent; }
+  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay { position: static; height: auto; max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
+  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew.gd-bag { display: none; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag):not(:last-of-type) { display: none; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag) { margin: 0; box-shadow: none; max-width: none; width: 100%; }
   html.brew-here body #fdCards .item.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
@@ -481,11 +493,13 @@
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew.gb-wait:not(.gd-bag) { background: none; }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew.gb-wait::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; background: var(--brew-bg); border-radius: calc(var(--pill-h, 50px) / 2); pointer-events: none; }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-kit > .gb-sum { margin: 0 -18px; }
+  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) { background: var(--ink); color: var(--bg); box-shadow: 0 6px 24px rgb(0 0 0 / .18); }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) .gb-acts .gb-pause { outline: 0; }
   html.brew-here body #fdCards > .item:not(.it-brewing) { opacity: .1; }
   @media (hover: hover) {
     html.brew-here body #fdCards > .item:not(.it-brewing):hover { opacity: .6; }
   }
+  #feed #fdCards > .item.it-open > .r { margin: 8px 0 0; padding: 0; }
   #feed #fdCards > .item.it-open > .r > :is(.btn, .pill) { box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent); }
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips:not(:empty) { flex-wrap: wrap; gap: 8px; }
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips > button { box-sizing: border-box; height: var(--pill-h, 50px); padding: 0 18px; margin: 0; border: 0; border-radius: calc(var(--pill-h, 50px) / 2);
@@ -666,6 +680,7 @@
   #shelves #shelf > .item.it-brewing .tags > .tg:not(.vdot)::before { margin: 0; }
   body footer summary.refs-h::after { width: 8.25px; height: 8.25px; -webkit-mask-size: contain; mask-size: contain; }
   #askForm .ask-box .ask-back svg { width: 8.25px; height: 8.25px; }
+  #gdSay .gd-brew .gb-big .gb-bn { display: inline-flex; align-items: center; justify-content: center; }
   #gdSay .gd-brew .gb-big .gb-bn::before { content: ""; flex: none; width: 8.25px; min-width: 8.25px; height: 8.25px; background: currentColor;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 2.5 8 6l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 2.5 8 6l-3.5 3.5'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -674,7 +689,7 @@
   /* (12/12/2026) "All pages' top part should look like this one (the list's): the X in the pill and the little arrow back next to the text":
      Privacy, About, Get listed, bags, journal and roasters: the G, then one pill from 66 px to the edge, the 8.25 px arrow back 21 px in,
      the words 44 px in, the X in the pill's right end (where the list's X sits), no lens */
-  html:is(.lv-page, .ro-page) body header.top .lv-mark { position: fixed; left: 66px; right: 8px; width: auto; max-width: none; margin: 0; height: 50px; padding: 0 58px 0 44px; border-radius: 25px; -webkit-backdrop-filter: none; display: flex; align-items: center; gap: 0; font: 500 15px/20px var(--sans); color: var(--ink); }
+  html:is(.lv-page, .ro-page) body header.top .lv-mark { position: fixed; left: 66px; right: 8px; width: auto; max-width: none; margin: 0; height: 50px; padding: 0 58px 0 44px; border-radius: 25px; display: flex; align-items: center; gap: 0; font: 500 15px/20px var(--sans); color: var(--ink); }
   html:is(.lv-page, .ro-page) body header.top .lv-mark .lv-back { position: absolute; left: 20.9px; top: calc(50% - 4.125px); width: 8.25px; height: 8.25px; }
   html:is(.lv-page, .ro-page) body header.top .lv-mark .lv-crumb { margin: 0; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font: inherit; }
   html:is(.lv-page, .ro-page) body header.top #lvHome { position: fixed; right: 8px; left: auto; width: 50px; height: 50px; min-width: 0; margin: 0; padding: 0; z-index: 3; display: flex; align-items: center; justify-content: center; color: var(--ink); }
@@ -754,8 +769,6 @@
   #fdCards > .item #gdTalk .gd-m.gd-brew { animation: none; }
   /* (13/12/2026) "try G inside the small pill at the top: 24.27px" */
   body .fd-g { font-size: 24.27px; }
-  html.feed.has-q.ask-x body .fd-g { display: flex; }
-  html.feed.has-q.ask-x body header.top :is(#askForm, #askForm .ask-box, #askForm .ask-box #askIn) { width: 100%; max-width: 100%; }
   #feed .fd-cover.fd-lime:not(.fd-intro) .fd-cv-t { width: auto; flex: 0 1 auto; align-self: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @media (hover: hover) {
     html[data-theme="dark"] body :is(#feed, #shelf) .fd-lpm .fd-lpb:hover { background: #d6d6d6; color: #000; }
@@ -772,15 +785,11 @@
   /* the notes, then the roaster and the coffee centred */
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .name.sent { margin: .75em 0 0; padding: 0; color: var(--ink); }
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .c-pr .c-pr-g { font: inherit; color: var(--ink); }
-  #feed .item.fd-c .tags > .tg.p-honey::before { background: #ff9f0a; }
-  #feed .item.fd-c .tags > .tg.p-exp::before { background: #ff2d92; }
-  #feed .item.fd-c .tags > .tg.p-decaf::before { background: #5e5ce6; }
   /* the search bar's own lens, at its size */
   /* searching: the bar and its hints take the whole width, as Reddit's search does; the pills step aside */
   html.feed.mini-home body header.top:is(:focus-within, .mh-x) { width: calc(100% - 16px); }
   html.feed.mini-home body:has(header.top:focus-within) :is(.fd-pills, .fd-lens, .fd-g) { display: none; }
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .c-top .tags { column-gap: 16px; }
-  :root, :root[data-theme="dark"], :root[data-theme="light"] { --mark: currentColor; }
   /* (11/12/2026) "Remove orange accent": the little marks (the price arrow, the › after a link) are the words own colour */
   /* (11/12/2026) "a weird top extra 3D border, remove and keep simple": a coffee's card is a flat grey shape, no edge, no line */
   body :is(#shelves #shelf > .item:not(.bag), #feed .item.fd-c) { box-shadow: none; border: 0; }
@@ -803,8 +812,7 @@
   #feed .fd-edl[hidden] { display: none; }
   /* (11/12/2026) "Slide to brew in the middle of the pill": the words centred on the whole pill, the knob over its left end */
   body .gd-brew.gb-wait > .gb-acts .gb-pause:is(button) { padding: 0 var(--pill-h, 50px); justify-content: center; text-align: center; }
-  /* the lime cover 8 px under the bar, as the cards are apart */
-  body header.top #askForm .ask-box > .ask-go:is(button) { top: 0; right: 0; width: 50px; height: 50px; border-radius: 25px; }
+  body header.top #askForm .ask-box > .ask-go:is(button) { border-radius: 25px; }
   /* the sheet's slide moved the X 4 px as it ended: the chat opens in place */
   /* (11/12/2026) "Recipe is sending me to the roaster's website": on the list's cards the price link ran the whole last line, under Recipe; it
      now ends at its own words, and Recipe opens the recipe */
@@ -822,7 +830,7 @@
      of its own, so the browser slants the upright letters) */
   body :is(#shelves #shelf > .item, #feed .item.fd-c) .ss-n { font-style: italic; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l .tags { justify-content: center; text-align: center; color: var(--ink); }
-  #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name { text-align: center; margin: 18px 0 0; }
+  #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name { margin: 18px 0 0; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name :is(.ss-f, .ss-f .rn, .ss-n) { display: block; font-size: 39.27px; line-height: .95; color: var(--ink); }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > .name .ss-n { font-style: italic; }
   #feed .item.fd-c .fd-rec, #feed .item.fd-c a { cursor: pointer; }
@@ -834,13 +842,10 @@
     #feed .fd-side .fd-cover > .fd-cv-f { margin-top: auto; padding-top: 22px; }
   }
   #feed .item.fd-c .c-pr > a.fd-shop::before { margin-right: 0; }
-  @media all {
-    #feed #fdCards > .item.it-open > .r > .btn { background: var(--hl); color: var(--on-hl, #000); }
-  }
   @media (hover:hover) and (pointer:fine) {
     #feed #fdCards > .item.it-open > .r > .btn:hover { background: color-mix(in srgb, var(--hl) 82%, #fff); color: var(--on-hl, #000); opacity: 1; filter: none; }
   }
-  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew.gd-bag { display: none; }
+  html.brew-here body #fdCards .item.it-brewing > #gdTalk.gd-talk { -webkit-backdrop-filter: none; }
   html.brew-here body #fdCards .item.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
   html.brew-here body #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
   #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x { width: var(--pill-h, 50px); min-width: var(--pill-h, 50px); padding: 0; justify-content: center; font-size: 0; line-height: 1; box-shadow: none; position: relative; }
@@ -848,7 +853,6 @@
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-acts { order: 22; }
   #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x { background: color-mix(in srgb, var(--ink) 13%, var(--wash)); color: var(--ink); }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew.gb-wait:not(.gd-bag) { padding: 0 18px 18px; }
-  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) { background: var(--ink); color: var(--bg); box-shadow: 0 6px 24px rgb(0 0 0 / .18); }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) :is(.gb-what, .gb-now, .gb-row, .gb-clock, .gb-big, .gp-v) { color: var(--bg); }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) :is(.gb-step, .gb-note, .gb-foot, .gb-next, .gp-k, .gp-n) { color: color-mix(in srgb, var(--bg) 68%, var(--ink)); }
   html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) :is(.gb-dots, .gb-bar) i { background: color-mix(in srgb, var(--bg) 22%, transparent); }
@@ -858,7 +862,6 @@
   @media (hover: hover) {
     html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) .gb-acts .gb-stop:hover { background: color-mix(in srgb, var(--bg) 26%, var(--ink)); }
   }
-  #feed #fdCards > .item.it-open > .r { margin: 8px 0 0; padding: 0; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-m.gd-it:not(.gd-brew):not(.gd-me):is(:last-child, :has( + #gdChips)) { display: block; margin: 0; padding: 13px 18px 18px;
     background: var(--wash); border-radius: calc(var(--pill-h, 50px) / 2); font: 500 var(--fs-big, 38px)/.98 var(--sans); letter-spacing: -.01em; color: var(--ink); max-width: none; }
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips:not(:empty) { display: flex; margin: 8px 0 0; padding: 0; }
@@ -917,14 +920,14 @@
   body :is(#shelves #shelf, #feed #fdCards) > .item > .l::before { width: 8.25px; height: 8.25px; -webkit-mask-size: contain; mask-size: contain; }
   #gdSay .gd-brew .gb-kit > .gb-sum::after { width: 8.25px; height: 8.25px; -webkit-mask-size: contain; mask-size: contain; }
   body :is(#shelves #shelf > .item, #feed .item.fd-c) .c-pr .c-pr-a { width: 8.25px; height: 8.25px; -webkit-mask-size: contain; mask-size: contain; }
-  #gdSay .gd-brew .gb-big .gb-bn { font-size: 0; display: inline-flex; align-items: center; justify-content: center; }
+  #gdSay .gd-brew .gb-big .gb-bn { font-size: 0; }
   /* (12/12/2026) "The g is cut at the bottom": the price line hides what overflows sideways, and at 17.25 px a line the g's and y's tails went
      with it. 4 px more room under the letters, given back below, so nothing moves */
   body :is(#feed .item.fd-c, #shelves #shelf > .item) :is(.c-pr, .c-pr .fd-shop, .c-pr .c-pr-g) { padding-bottom: 4px; margin-bottom: -4px; height: auto; }
   body :is(#feed .item.fd-c, #shelves #shelf > .item) .c-pr { align-items: flex-start; }
   /* the big type on the covers, Rare today / New roasters and New coffee alerts: ALT Riviera, the site's one font */
   #feed :is(.fd-al > p.fd-mu, .fd-cover .fd-cv-t, .fd-inl, .fd-inl a) { font-family: var(--sans); font-weight: 500; letter-spacing: normal; font-size: 39.27px; line-height: .95; }
-  html:is(.lv-page, .ro-page) body header.top .lv-mark { box-shadow: none; }
+  html:is(.lv-page, .ro-page) body header.top .lv-mark { box-shadow: none; -webkit-backdrop-filter: none; }
   html:is(.lv-page, .ro-page) body header.top #lvHome { box-shadow: none; }
   #feed .fd-cover.fd-lime .fd-cv-t { font-size: 15px; line-height: 17.25px; }
   /* (12/12/2026) Goriffee: "Colombia / Kenya" and "Colombia +1" side by side: the origin tags are drawn as flex at more ids than the rule that
@@ -962,13 +965,11 @@
   html[data-theme="dark"]:is(.lv-page, .ro-page) body main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, a.lv-pill:not(.mail), button.lv-pill) { background: #333; }
   /* (13/12/2026) "space under Slide to brew too big": the pill hangs 8px under the recipe and the next card follows at the usual 8px, not 16 */
   body .gd-brew.gb-wait:has( > .gb-acts .gb-pause) { margin-bottom: calc(var(--pill-h, 50px) + 8px); }
+  html.feed.has-q.ask-x body header.top :is(#askForm, #askForm .ask-box, #askForm .ask-box #askIn) { width: 100%; max-width: 100%; }
   /* (13/12/2026) "top bar: only how many new coffees, See them on the same line, always one line" */
   /* the first visit's line (.fd-intro, js/35-feed.js) is a sentence: it wraps, New today under it */
   #feed .fd-cover.fd-lime:not(.fd-intro) { flex-direction: row; flex-wrap: nowrap; justify-content: center; align-items: baseline; gap: .5em; white-space: nowrap; }
   #feed .fd-cover.fd-lime .fd-cv-f { flex: none; width: auto; margin: 0; }
-  /* (13/12/2026) "pills that appear on top of widgets after a long press all look the same, in a colour visible on every widget; hover too":
-     black with white words on every box (lime, lilac, red, blue, teal, white), white with black words in dark mode */
-  body :is(#feed, #shelf) .fd-lpm .fd-lpb { background: #000; color: #fff; box-shadow: none; }
 }
 @layer strong {
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .name.sent { font: inherit; }
@@ -978,7 +979,6 @@
   /* (11/12/2026) the results' bar and G plain too, the pills' grey (they were see-through glass) */
   html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio) { background: var(--pill); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-color: transparent; }
   html.feed:is(.mini-home, .has-q) body .fd-g { display: flex; position: fixed; top: 8px; left: 8px; right: auto; z-index: 1002; }
-  html.feed:is(.mini-home, .has-q) body:has(header.top:focus-within) :is(.fd-pills, .fd-lens, .fd-g) { display: none; }
   html:is(.gd-open, .gd-full) body :is(.fd-pills, .fd-lens, .fd-g), body:has(#gdTalk:not([hidden])) :is(.fd-pills, .fd-lens, .fd-g) { display: none; }
   /* (11/12/2026) "remove the gradient, let these horizontal menus scroll the whole width of the widget": the brewer, grinder, coffee, cup, water and
      roast rows run edge to edge of the card (out over its 18 px padding), no fade at the end */
@@ -995,7 +995,7 @@
      here, so Buy shows the hand, words and arrow alike ("be sure Buy has cursor pointer", 13/12/2026), and so are buttons: the brew
      card's choices, arrows and pills open inside a card and take the hand, not the text cursor ("all these need cursor pointer", 13/12/2026) */
   #feed .item.fd-c, #feed .item.fd-c :not(.fd-lpm, .fd-lpm *, a, a *, .fd-rec, .fd-rec *, button, button *, [role=button], [role=button] *), #shelves #shelf > .item :is(.tags, .name, .name *, .tg) { cursor: auto; -webkit-user-select: text; user-select: text; }
-  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay { position: static; height: auto; max-height: none; overflow: visible; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay { margin: 0; padding: 0; }
   @media (hover: hover) {
     html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips > button:hover { background: color-mix(in srgb, var(--ink) 22%, var(--wash)); }
   }
@@ -1039,7 +1039,8 @@
   }
   html[data-theme="dark"] body :is(#feed, #shelf) .fd-lpm .fd-lpb { background: #fff; color: #000; }
 }
-@layer top {
+@layer higher {
+  html.feed:is(.mini-home, .has-q) body:has(header.top:focus-within) :is(.fd-pills, .fd-lens, .fd-g) { display: none; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > :not(.gd-brew):not(#gdChips) { display: none; }
   @media (hover: hover) {
     #feed .fd-all:hover { background: color-mix(in srgb, #d4ff3a 88%, #000); }
@@ -1057,4 +1058,10 @@
   html:is(.lv-page, .ro-page) body .fd-g { display: flex; position: fixed; top: 8px; left: 8px; right: auto; z-index: 1002; }
   html:is(.gd-open, .gd-full):is(.lv-page, .ro-page) body .fd-g { display: none; }
   html:is(.lv-page, .ro-page) body header.top .lv-mark { backdrop-filter: none; }
+  /* (13/12/2026) "pills that appear on top of widgets after a long press all look the same, in a colour visible on every widget; hover too":
+     black with white words on every box (lime, lilac, red, blue, teal, white), white with black words in dark mode */
+  body :is(#feed, #shelf) .fd-lpm .fd-lpb { background: #000; color: #fff; box-shadow: none; }
+}
+@layer top {
+  html.feed.has-q.ask-x body .fd-g { display: flex; }
 }
