@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@v5
+      - run: |   # (13/12/2026) while FREEZE.md is here only the rewrite's branches may change the page
+          if [ -f FREEZE.md ] && [ "${{ github.event_name }}" = pull_request ] && [[ "${{ github.head_ref }}" != rewrite* ]]; then echo "::error::Frozen: the CSS rewrite is under way (FREEZE.md)"; exit 1; fi
       - run: |
           imp=$(cat css/*.css index.html $(find js -name '*.js') | grep -oiE '!\s*important' | wc -l)
           n0=$(cat css/*.css index.html $(find js -name '*.js') | grep -o '#n0' | wc -l)
