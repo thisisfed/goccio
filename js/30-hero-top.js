@@ -593,12 +593,6 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     else if (e.key === "Enter" && cur >= 0) { e.preventDefault(); e.stopImmediatePropagation(); go(bs[cur]); }
     else if (e.key === "Escape") { el.hidden = true; } }, true);
 })();
-// (06/12/2026) "the footer we had before, worth re-adding?" / "keep these like the ones we had on the home page": the footer's own sections
-// (Disclaimer, Methods, Sources, Credits, as they looked) show on the About page only; everywhere else the footer is just its links
-(() => {
-  const set = () => document.documentElement.classList.toggle("ab-on", location.hash === "#about");
-  set(); addEventListener("hashchange", set); addEventListener("popstate", set);
-})();
 // (07/12/2026) "when I tap the search bar on mobile, go to the top like Google does": on a phone the bar slides to the top of the screen,
 // Goccio, his line and the footer step aside, and the hints have the room under it; leaving the box brings the home page back
 (() => {

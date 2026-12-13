@@ -280,17 +280,17 @@
       const VIEWS = [...document.querySelectorAll("main > .sec.lv")], ROUTES = { "#list": ["listView"], "#remove": ["listView", "lvRemove"], "#privacy": ["pvView"], "#about": ["abView"], "#bags": ["bags"], "#journal": ["journal"] };
       let yBack = 0;
       const open = (id, at) => { if (!H.classList.contains("lv-page")) yBack = scrollY;
-        VIEWS.forEach((x) => { const on = x.id === id; x.hidden = !on; x.classList.toggle("lv-on", on); }); H.classList.add("lv-page");
+        VIEWS.forEach((x) => { const on = x.id === id; x.hidden = !on; x.classList.toggle("lv-on", on); }); H.classList.add("lv-page"); H.classList.toggle("ab-on", id === "abView");
         requestAnimationFrame(() => window.__setTop && window.__setTop());
         requestAnimationFrame(() => { const h = at && $(at); if (h) h.scrollIntoView({ block: "start" }); else scrollTo(0, 0); }); };
-      const close = () => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); }); requestAnimationFrame(() => window.__setTop && window.__setTop());
+      const close = () => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page", "ab-on"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); }); requestAnimationFrame(() => window.__setTop && window.__setTop());
         if (ROUTES[location.hash]) history.replaceState(null, "", location.pathname + location.search); requestAnimationFrame(() => scrollTo(0, yBack)); };
       /* (02/12/2026) "If I click the top pill that shows my bags open chat. Hide my bags page from everywhere": #bags opens the chat on your bags */
       /* (08/12/2026) "add these research features to the homepage search bar and delete the A/Z page": an old /#roasters link lands on the
          homepage, whose search finds a roaster by name, town or country */
       const route = () => { if (location.hash === "#roasters") { history.replaceState(null, "", location.pathname + location.search); close(); return; } if (location.hash === "#bags") { history.replaceState(null, "", location.pathname + location.search); close(); setTimeout(() => { try { window.__bagsChat && window.__bagsChat(); } catch (e) {} }, 60); return; } const r = ROUTES[location.hash]; if (r) open(r[0], r[1]); else close(); };
       // (30/11/2026) shut from the page itself (Brew on My bags): the address loses its #bags without waiting for the browser
-      window.__lvClose = (stay) => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); });
+      window.__lvClose = (stay) => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page", "ab-on"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); });
         if (ROUTES[location.hash]) history.replaceState(null, "", location.pathname + location.search); requestAnimationFrame(() => window.__setTop && window.__setTop()); if (!stay) requestAnimationFrame(() => scrollTo(0, yBack)); };
       // and never both at once: a coffee opening to brew always shuts a page in the page
       new MutationObserver(() => { if (H.classList.contains("brew-in") && H.classList.contains("lv-page") && location.hash !== "#journal") window.__lvClose(true); }).observe(H, { attributes: true, attributeFilter: ["class"] });
