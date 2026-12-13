@@ -62,7 +62,7 @@
       shelfRo = roParam();
       scanDay = (d.updated || "").slice(0, 10);
       { const nR = part && d.roasters_n ? d.roasters_n : new Set(shelf.map((x) => x.roaster)).size, nC = part && d.total ? d.total : shelf.length;   // roasters with at least one coffee on the list today
-        if (shelf.length && nR && $("heroLive")) { $("heroLiveT").textContent = `${nR.toLocaleString("en-GB")} roasters, ${nC.toLocaleString("en-GB")} coffees`; $("heroLive").hidden = false;
+        if (shelf.length && nR) {   /* (13/12/2026) the old hero's live line is gone; the counts it gated are the whole site's */
           // how many coffees the last scan added, and when: "732 roasters, 202 coffees added today."
           const aDay = part && d.added_day ? d.added_day : shelf.reduce((m, x) => (x.found || "") > m ? x.found : m, ""), aN = part && d.added_n != null ? d.added_n : shelf.filter((x) => x.found === aDay).length;
           const ymd0 = (k) => { const t = new Date(); t.setDate(t.getDate() - k); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
@@ -76,14 +76,13 @@
           if (window.__searchHint) try { window.__searchHint(); } catch (e) {}
           // the totals sit on a second line under today's news, now that a phone's search box no longer shows them
           const g0 = { useGrouping: "always" }, tot = it0 ? `${nC.toLocaleString(loc0, g0)} caffè, ${nR.toLocaleString(loc0, g0)} torrefazioni in totale.` : `${nC.toLocaleString(loc0, { useGrouping: "always" })} coffees, ${nR.toLocaleString(loc0, { useGrouping: "always" })} roasters in total.`;
-          if ($("wmTot")) $("wmTot").hidden = true;   // the totals live in the search box now (25/11/2026), not under the slogan
           // what a newcomer needs: how many shops are read, and that it happens daily ("792 roasters checked every morning."), not the day's joiners
           // one promise with the scale in it, no dot line under it: "Every new coffee from 792 roasters, with its recipe before you buy."
           { const ld = document.querySelector(".wm-more .wm-tagline"); const lt = ld && (ld.querySelector(".tg-t") || ld); if (lt) lt.textContent = it0 ? "il tuo caffè, preparato bene." : "your coffee, brewed right."; }   /* (06/12/2026) the line for the search-first home page */   /* 26/11/2026: the promise is the line under the name now, "Read the bag" closes the first screen */   // short (26/11/2026): the roaster count is already in the search box above it
           /* (03/12/2026) the big screens' second line counts from the live list, to the thousand below: "2,000+", never stale */
           /* (06/12/2026) "add current numbers": the count itself, as the search box says it ("New coffees from 3,228 roasters"), not "3,000+" */
           { const ld2 = document.querySelector(".wm-more .wm-lead"); if (ld2 && nR >= 100) ld2.textContent = it0 ? `Caffè nuovi da ${nR.toLocaleString(loc0, g0)} torrefazioni, ogni giorno e gratis` : `New coffees from ${nR.toLocaleString(loc0, { useGrouping: "always" })} roasters, daily and free`; }
-          if ($("wmLive")) $("wmLive").hidden = true; } }
+          } }
       renderShelfV();
       renderShelf();
       document.documentElement.classList.remove("wait");
@@ -157,24 +156,6 @@
 
 
   // ---------- For roasters: Get your roastery listed and Ask to be removed, a page in the page (27/11/2026) ----------
-  // the hero's first band (27/11/2026): Goccio's foot 16 px over the tagline's capitals, as every band is 16 + its words + 16
-  { const wmFit = () => { const w = document.querySelector(".wm-screen > .wordmark"), sp = $("wm"), tg = document.querySelector(".wm-more .wm-tagline"); if (!w || !sp || !tg || !w.offsetHeight) return;
-      const met = (e) => { const cs = getComputedStyle(e), c = document.createElement("canvas").getContext("2d"); c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        const m = c.measureText("Hxgy"), h = c.measureText("H"), r = document.createRange(); r.selectNodeContents(e); const q = r.getClientRects(); return q.length ? { top: q[0].top + m.fontBoundingBoxAscent - h.actualBoundingBoxAscent, base: q[q.length - 1].top + m.fontBoundingBoxAscent, ink: q[q.length - 1].top + m.fontBoundingBoxAscent + Math.max(0, c.measureText(e.textContent).actualBoundingBoxDescent) } : null; };
-      // measured with no transition running: mid-slide, the computed place was the old one, so each fit added its own 3 px (the refresh jump)
-      const tr0 = w.style.transition; w.style.transition = "none"; w.style.removeProperty("translate"); void w.offsetHeight;
-      const a = met(sp), t = met(tg); if (!a || !t) { w.style.transition = tr0; return; } const base0 = getComputedStyle(w).translate; const y0 = base0 && base0 !== "none" ? parseFloat(base0.split(" ")[1] || "0") : 0;
-      let yy = +(y0 + (t.top - 16.5 - a.ink)).toFixed(2);   // (02/12/2026) from the foot of the letters as drawn (the round ones dip under the line), 16.5 px: the line sits in a 44 px band like the kinds row
-      // (30/11/2026) a measure taken mid-load (the tagline not laid out yet, a font still coming) once moved the name out of sight, the
-      // drop and the tagline on screen with nothing between them: a move bigger than the name itself is never right, so it stays put
-      const bad = !isFinite(yy) || Math.abs(yy) > w.offsetHeight * .6; if (bad) yy = 0;
-      w.style.translate = `0 ${yy}px`; void w.offsetHeight; w.style.transition = tr0;
-      // kept for the next visit, so the wordmark starts where it ends up and never jumps on a refresh (28/11/2026)
-      try { if (bad) localStorage.removeItem("v60.wmY"); else if (document.fonts && document.fonts.status === "loaded") localStorage.setItem("v60.wmY", JSON.stringify({ w: innerWidth, h: innerHeight, y: yy })); } catch (e) {} };
-    if (document.fonts) document.fonts.ready.then(wmFit); [600, 1500, 4000].forEach((ms) => setTimeout(wmFit, ms));
-    // a window made wider or narrower: fitted again once the page has settled into its new width, not mid-resize (28/11/2026:
-    // the wordmark kept the old width's place, too high on a phone width, over the tagline when made wide again)
-    { let rt2 = 0; addEventListener("resize", () => { clearTimeout(rt2); requestAnimationFrame(wmFit); rt2 = setTimeout(wmFit, 700); }); } }   /* (01/12/2026) fitted on the frame itself, not 120 ms later: the name jumped after every drag */
   // the coffees' rag (28/11/2026): each card's two lines of type broken by hand, the way a typesetter would, not word by word as they
   // fill: no word left alone on a line, no line ending on "and", the last line never a stub, the lines' ends free to vary. Every gap
   // inside a line becomes a non-breaking space and the chosen breaks stay spaces, worked out again when the column changes width
