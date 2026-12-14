@@ -15,6 +15,7 @@
 @property --gl { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes gBand { 0%, 100% { transform: rotate(-10deg) scaleX(.95); opacity: .9; } 30% { transform: rotate(6deg) scaleX(.7) translateY(-3px); opacity: .6; } 55% { transform: rotate(14deg) scaleX(1) translateY(2px); opacity: 1; } 80% { transform: rotate(-4deg) scaleX(.8); opacity: .75; } }
 @keyframes gGlint { to { --gl: 360deg; } }
+@keyframes fd-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @layer base {
   :root { --cfs: 15px; --cpad: 18px; }
   /* (11/12/2026) "two font sizes everywhere only": 16 px, and 25.89 px for the roaster and the coffee; 18 px padding on every side of every card */
@@ -770,6 +771,11 @@
   @media (hover: hover) {
     html[data-theme="dark"] body :is(#feed, #shelf) .fd-lpm .fd-lpb:hover { background: #d6d6d6; color: #000; }
   }
+  /* (14/12/2026) the fold (js/chat/05-brew-start.js): while a home card folds into its pill, nothing spills out of it, and the recipe rises
+     into place under it once the pill has nearly closed */
+  #feed .item.fd-c.fd-folding > .l { overflow: hidden; }
+  #feed .item.fd-c.fd-folding #gdTalk { animation: fd-rise 420ms cubic-bezier(.2, .8, .2, 1) 300ms both; }
+  @media (prefers-reduced-motion: reduce) { #feed .item.fd-c.fd-folding #gdTalk { animation: none; } }
 }
 @layer raised {
   /* (14/12/2026) the redesign: with The pours and why under the card, the card's white is its ::before (it stops 8 px above that row) */
