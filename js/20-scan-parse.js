@@ -291,7 +291,7 @@
     // A country is never the roaster (the Decaf's "Colombia" is not Colombia Coffee Roasters), the title isn't either (Broadway
     // Blend is Climpson's, not Broadway Coffee Roasters'), and short or everyday names (Bay, Red, Origin) need "coffee" beside them
     const known = knownRoasterKeys();
-    const HEADISH = /^(origin|notes|process|method|proper|quality|simply|smooth|balance|broadway|common|little|standout|extract|workshop|scenery|leaves|mellow)$/;   // words a label uses for itself
+    const HEADISH = /^(origin|notes|process|method|proper|quality|simply|smooth|balance|broadway|common|little|standout|extract|workshop|scenery|leaves|mellow|limited|edition|reserve|special|seasonal|exclusive|release|selection|collection|premium|original)$/;   // words a label uses for itself ((14/12/2026) "LIMITED" on a Colombia Coffee Roasters bag was Limited Coffee, new on the list)
     const plain = L.filter((l) => l.conf >= 60 && /[a-z]{3}/.test(l.n)), hTop = Math.max(1, ...plain.map((l) => l.h)), isTitle = (l) => l.h >= hTop * 0.75;
     const SUFFIX = /\b(coffee|roasters?|roastery|roasting|co|company|torrefazione|tostadores|kaffeerosterei|rosterei|torrefaction)\b/;
     const bodyH = (() => { const hs = plain.map((l) => l.h).sort((a, b) => a - b); return hs.length ? hs[hs.length >> 1] : 1; })();   // the small print's size: half the lines are no bigger
@@ -816,6 +816,7 @@
       if (!cur || !onList(cur)) { let hit = null, why = "";
         const SUFW = ["coffee", "roasters", "roaster", "roastery", "roasting"], sufNear = (w) => SUFW.some((x) => w === x || (w.length >= 4 && w.length < x.length && x.startsWith(w)) || (w.length >= 6 && Math.abs(w.length - x.length) <= 1 && lev(w, x) <= 2));
         const sq = (t) => norm(t).replace(/\b(coffees?|roasters?|roastery|roasting|co|company)\b/g, " ").replace(/ /g, "");
+        const SHOP_WORD = /^(specialty|speciality|special|craft|artisan|artisanal|fresh|freshly|roasted|premium|gourmet|fine|organic|small|batch|micro|independent|local|single|origin|the|our|your)$/;
         const one = (a) => a.length === 1 ? a[0] : null;
         // their name as far as the read goes: all of it, or its first two words or more ("Fonzie Abbott" of Fonzie Abbott … Brewing Company)
         const forms = (r) => { const ws = r.k.split(" "), o = [ws.join("")]; for (let n = 2; n < ws.length; n++) o.push(ws.slice(0, n).join("")); return o; };
@@ -828,6 +829,7 @@
           // a line that ends in "coffee" or "roasters", read badly or not: what stands before it
           for (const l of L) { if (hit || (l.conf || 0) < 60) continue; const ws = l.n.split(" "); if (ws.length < 2 || ws.length > 6) continue;
             let n = ws.length; while (n > 0 && sufNear(ws[n - 1])) n--; if (n === ws.length || n === 0) continue;
+            if (ws.slice(0, n).every((w) => SHOP_WORD.test(w))) continue;   /* (14/12/2026) "Specialty Coffee Roastery" under Goût's logo was Z3 Specialty Coffee, its start "off the label": words any roaster prints name nobody */
             hit = fuzzy(ws.slice(0, n).join("")); if (hit) why = `their name, “${l.text.trim()}”`; }
           // another roaster's coffee of that name ("Dark Matter", "Java Blend") is a coffee, not the roaster
           const coffeeToo = (r) => { const k = " " + r.k + " "; return shelf.some((x) => x.roaster !== r.name && (" " + norm(x.name) + " ").includes(k)); };
