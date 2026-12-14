@@ -119,12 +119,10 @@
      page (brewer first), laid out by order: the kit pill and the grams on the first line, the rows under them */
   #gdSay .gd-brew.gb-wait.gb-prepd .gb-kit { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
   #gdSay .gd-brew .gb-kit > .gb-sum { order: 0; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: var(--pill-h, 50px); flex: 0 1 auto; min-width: 0; overflow: hidden; margin: 0; padding: 15px 16px 15px 18px; border-radius: calc(var(--pill-h, 50px) / 2); font: 500 var(--fs-s)/var(--fs-s) var(--sans); -webkit-tap-highlight-color: transparent; user-select: none; }
-  #gdSay .gd-brew .gb-kit > .gb-sum .gb-st { display: grid; gap: 8px; min-width: 0; line-height: 20px; }
+  #gdSay .gd-brew .gb-kit > .gb-sum .gb-st { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 20px; }   /* (14/12/2026) the redesign: the kit in one line, whose recipe under it */
   /* (13/12/2026) "line by line, the most readable version": a line a part */
-  #gdSay .gd-brew .gb-kit > .gb-sum .gb-st > .gb-sl { display: grid; grid-template-columns: 80px minmax(0, 1fr); }
-  #gdSay .gd-brew .gb-kit > .gb-sum .gb-st > .gb-sl > .gb-sk { color: var(--muted); }
   /* (13/12/2026) the kit with its grams, cup and roast can run to two lines: the pill grows, nothing is cut */
-  #gdSay .gd-brew .gb-kit > .gb-sum::after { content: ""; flex: none; background: currentColor; transition: transform .25s ease;
+  #gdSay .gd-brew .gb-kit > .gb-sum::after, .gd-brew > .gb-pw > summary > .gbo-pws::after { content: ""; flex: none; background: currentColor; transition: transform .25s ease;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / 10px 10px no-repeat; }
   #gdSay .gd-brew.gb-keys-open .gb-kit > .gb-sum::after { transform: rotate(180deg); }
@@ -575,7 +573,7 @@
   html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-prep > .gb-big:not([data-k="cup"]):not([data-k="method"]) { order: 9; }
   html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-prep > :is(.gb-why, .gp-tip) { order: 10; }
   html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-prep > .gp-setup { order: 11; }
-  html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > :not(.gb-kit):not(.gb-prep) { order: 20; }
+  html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > :not(.gb-kit):not(.gb-prep):not(.gb-pw):not(.gb-first) { order: 20; }
   html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-more { order: 21; }
   /* Why this recipe and Start on one line, as before */
   /* the arrows of every line in one column, as on the coffee's page */
@@ -1236,6 +1234,8 @@
   html.brew-here body #shelf .item.it-brewing { --brew-bg: var(--pill); }
   /* the page's white, taken outside the chat, whose --pill is grey */
   html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait:is(.gd-brew)::before { top: 0; }
+  html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait:has(> .gb-pw)::before { bottom: calc(var(--pw-h, 50px) + 8px); }
+  html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-pw { margin: 3px -18px -13px; }   /* (14/12/2026) the row's words 15 px under Start's line, the card's foot 8 px above the row */
   html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-kit > .gb-sum { background: transparent; min-height: 0; padding-top: 14px; padding-bottom: 0; align-items: flex-start; }
   /* the kit line 18 px in from the top, the grid's gap under it, as between every row */
   html.brew-here body #shelf .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-kit > .gb-sum::after { margin-top: 5px; }
@@ -1357,8 +1357,42 @@
   /* (11/12/2026) "make the camera appear only when requested and how about removing arrow?": the chat's bar is the box and the mic. The
      camera comes as Goccio's own pill when a photo helps (Scan the bag, the beans' photo); the keyboard's Send key sends */
   #gdTalk .gd-ask > :is(#gdCam, #gdGo) { display: none; }
-}
+  /* (14/12/2026) the brewing redesign, the first screen (canvas "Goccio Recipe expand"): the kit in one line with whose recipe it is under it,
+     "Before you start" and the grind big, one line, the four numbers in a row, Start in the card with what it does under it, and the pours,
+     the set-up in full and why these numbers folded under one row, "The pours and why", a card of its own 8 px under. Change opens the kit
+     rows as before, the coffee's grams among them */
+  .gd-brew .gb-kit > .gb-sum .gb-st > .gb-sl { color: var(--ink); }
+  .gd-brew .gb-kit > .gb-sum .gb-st > .gb-sk { color: var(--muted); }
+  #gdSay .gd-brew.gb-wait:not(.gb-keys-open) .gb-kit > .gb-big.gb-always, #gdSay .gd-brew.gb-wait:not(.gb-keys-open) .gb-prep > .gp-r:is(.gp-dose, .gp-grind, .gp-heat, .gp-h2o) { display: none; }
+  .gd-brew.gb-keys-open :is(.gb-open, .gb-pw), .gd-brew:not(.gb-wait) :is(.gb-open, .gb-pw) { display: none; }
+  .gd-brew .gb-open { display: flex; flex-direction: column; gap: 8px; }
+  .gd-brew .gb-open > .gbo-lab, .gd-brew .gb-open .gbo-k { color: var(--muted); font-size: 15px; line-height: 20px; }
+  .gd-brew .gb-open > .gbo-big { font-size: var(--fs-big, 39.27px); line-height: .95; letter-spacing: normal; }
+  .gd-brew .gb-open > .gbo-line { font-size: 15px; line-height: 20px; color: var(--ink); }
+  .gd-brew .gb-open > .gbo-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; font-size: 15px; line-height: 20px; }
+  .gd-brew .gb-open .gbo-n > span { display: block; }
+  #gdSay > .gd-brew:not(.gd-bag).gb-wait > .gb-acts { flex-direction: column; width: auto; }
+  #gdSay > .gd-brew:not(.gd-bag).gb-wait > .gb-acts .gb-pause { width: 100%; background: var(--hl); color: #000; }
+  .gd-brew > .gb-first { order: 23; grid-column: 1 / -1; margin-top: 8px; text-align: center; color: var(--muted); font-size: 15px; line-height: 20px; }
+  .gd-brew:not(.gb-wait) > .gb-first, .gd-brew.gb-keys-open > .gb-first { display: none; }
+  .gd-brew > .gb-pw { order: 99; grid-column: 1 / -1; margin: 3px -18px -13px; background: var(--brew-bg, var(--pill)); border-radius: calc(var(--pill-h, 50px) / 2); font-size: 15px; line-height: 20px; }
+  .gd-brew > .gb-pw > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: var(--pill-h, 50px); padding: 0 18px; cursor: pointer; }
+  .gd-brew > .gb-pw > summary::-webkit-details-marker { display: none; }
+  .gd-brew > .gb-pw > summary > .gbo-pws { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+  .gd-brew > .gb-pw > summary > .gbo-pws::after { width: 8.25px; height: 8.25px; -webkit-mask-size: contain; mask-size: contain; }
+  .gd-brew > .gb-pw[open] > summary > .gbo-pws::after { transform: rotate(180deg); }
+  .gd-brew > .gb-pw > .gbo-pwb { display: flex; flex-direction: column; gap: 18px; padding: 0 18px 18px; }
+  .gd-brew > .gb-pw .gbo-why { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .gd-brew > .gb-pw .gbo-pwb :is(ol, ul) { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .gd-brew > .gb-pw .gbo-pwb ol.gp-pours > li { display: grid; grid-template-columns: 48px 72px minmax(0, 1fr); }
+  .gd-brew > .gb-pw .gbo-pwb ol.gp-pours > li.gp-pend { grid-template-columns: 120px minmax(0, 1fr); }
+  .gd-brew > .gb-pw .gbo-pwb ol.gp-steps > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); }
+  .gd-brew > .gb-pw .gbo-pwb :is(.gp-pt, .gp-pn, .gp-sn) { color: var(--muted); }
+  .gd-brew > .gb-pw .gbo-pwb .gp-r { display: block; padding: 0; margin: 0; }
+  .gd-brew > .gb-pw .gbo-pwb .gp-setup > span.gp-n { display: none; }}
 @layer raised {
+  /* (14/12/2026) the redesign: with The pours and why under the card, the card's white is its ::before (it stops 8 px above that row) */
+  html:not([data-theme="dark"]) body #shelf .item.it-brewing #gdSay .gd-m.gd-brew.gb-wait:has(> .gb-pw) { background: none; }
   @media (hover:hover) {
     body .ss .ss-f a:hover {text-decoration-color:transparent}
   }
@@ -1637,17 +1671,8 @@
   #shelves #shelf .grp.day-g:is(.grp), #shelves .grp.day-g:is(.grp) { display: none; }
   /* (07/12/2026) "Back to top, not in the accent colour": the end of a list is a grey pill like the others */
   #shelves #shelfMore[data-top="1"]:is(button) { background: var(--pill); color: var(--ink); box-shadow: none; outline: none; border: 0; }
-  /* (07/12/2026) "Why this recipe and Start out of the recipe card, aligned, Start longer": before Start they sit under the card, side by side,
-     half the width each (Why on the left, Start on the right), 8 px below it */
-  body .gd-brew.gb-wait:has( > .gb-acts .gb-pause) { position: relative; margin-bottom: calc(var(--pill-h, 50px) + 16px); overflow: visible; }
-  body .gd-brew.gb-wait > .gb-acts:is(.gb-acts), body .gd-brew.gb-wait:has( > .gb-acts .gb-pause) > .gb-more:is(.gb-more) { position: absolute; bottom: calc(-8px - var(--pill-h, 50px)); margin: 0; height: var(--pill-h, 50px); display: flex; }
-  body .gd-brew.gb-wait > .gb-acts .gb-pause:is(button), body .gd-brew.gb-wait:has( > .gb-acts .gb-pause) > .gb-more > button { justify-content: center; }
   #shelves #shelf > .item:not(.bag) .c-top .tags .tg.c-buy { height: 20px; line-height: 20px; }
   html:is(.has-q, .lv-page) body header.top .nav :is(#journalTop, #bagsTop).on:is(button) { border-radius: 50%; box-shadow: none; -webkit-backdrop-filter: none; }
-  body .gd-brew.gb-wait > .gb-acts:is(.gb-acts) { max-width: none; min-width: 0; }
-  body .gd-brew.gb-wait:has( > .gb-acts .gb-pause) > .gb-more:is(.gb-more) { left: 0; right: calc(50% + 4px); width: auto; max-width: none; }
-  body .gd-brew.gb-wait > .gb-acts .gb-pause:is(button), body .gd-brew.gb-wait:has( > .gb-acts .gb-pause) > .gb-more > button { width: 100%; min-width: 0; max-width: none; flex: 1 1 100%; margin: 0; }
-  body .gd-brew.gb-wait > .gb-acts:is(.gb-acts), body .gd-brew.gb-wait:has( > .gb-acts .gb-pause) > .gb-more:is(.gb-more) { grid-area: auto; }
   /* the search hint as faint as it can be and still read (07/12/2026) */
   /* (07/12/2026) "why is Caturra not next to Honey": the room for Recipe was kept on every tag line; now only the first line leaves it */
   #shelves #shelf > .item:not(.bag) .c-top .tags:is(.tags)::before { float: right; width: var(--rc-w, 96px); height: 20px; }
