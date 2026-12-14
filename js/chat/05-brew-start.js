@@ -37,7 +37,27 @@
         const hs = document.querySelector(".hero-sec"); if (hs && !hs.dataset.brewH && hs.offsetHeight) { hs.dataset.brewH = hs.style.height || "-"; hs.style.height = hs.offsetHeight + "px";
           const un = new MutationObserver(() => { if (document.documentElement.classList.contains("brew-here")) return; un.disconnect(); hs.style.height = hs.dataset.brewH === "-" ? "" : hs.dataset.brewH; delete hs.dataset.brewH; });
           un.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); }
+        /* (14/12/2026) "transition between click recipe, coffee pill getting smaller and recipe appearing should be smoother, otherwise I do
+           not understand what happened and I do not see the coffee name any more" (canvas, Transition): on a home card the card folds into
+           its pill over 0.42 s, the big name shrinking towards where the small one sits and fading as the small one fades in, and the
+           recipe rises 16 px into place under it (CSS, .fd-folding). Not with reduced motion */
+        const fold = (() => { try { if (!here.matches("#feed .item.fd-c") || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+          const l = here.querySelector(":scope > .l"), nm = l && l.querySelector(".name"); if (!l || !nm) return null;
+          const r0 = here.getBoundingClientRect(), n0 = nm.getBoundingClientRect(), g = nm.cloneNode(true), cs = getComputedStyle(nm);
+          /* the ghost wears the name's own look, copied from the page (outside the card the feed's rules don't reach it) */
+          const K = ["display", "flex-direction", "align-items", "justify-content", "gap", "font-size", "line-height", "font-style", "font-weight", "letter-spacing", "text-align", "text-decoration", "color", "margin", "padding", "width"];
+          const src = [nm, ...nm.querySelectorAll("*")], dst = [g, ...g.querySelectorAll("*")];
+          src.forEach((e, i) => { const c2 = getComputedStyle(e), d = dst[i]; if (!d) return; d.removeAttribute("id"); d.style.cssText = K.map((k) => `${k}:${c2.getPropertyValue(k)}`).join(";"); });
+          const big = nm.querySelector(".ss-n, .ss-f") || nm, fs = parseFloat(getComputedStyle(big).fontSize) || 39;
+          g.classList.add("fd-ghost"); g.setAttribute("aria-hidden", "true"); g.style.cssText += `;position:absolute;left:${n0.left + scrollX}px;top:${n0.top + scrollY}px;width:${n0.width}px;height:${n0.height}px;margin:0;z-index:30;pointer-events:none;transform-origin:0 0;background:none`;
+          return { l, nm, r0, n0, g, fs }; } catch (e) { return null; } })();
         document.documentElement.classList.add("brew-here"); mark(here);
+        if (fold) try { const { l, nm, r0, n0, g, fs } = fold, r1 = l.getBoundingClientRect(), n1 = nm.getBoundingClientRect(), fs1 = parseFloat(getComputedStyle(nm.querySelector(".ss-n, .ss-f") || nm).fontSize) || 15, E = "cubic-bezier(.4, 0, .2, 1)", D = 450;
+          here.classList.add("fd-folding"); document.body.appendChild(g);
+          l.animate([{ height: r0.height + "px" }, { height: r1.height + "px" }], { duration: D, easing: E });
+          g.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${n1.left - n0.left}px, ${n1.top - n0.top}px) scale(${fs1 / fs})`, opacity: 0 }], { duration: D, easing: E, fill: "forwards" }).onfinish = () => g.remove();
+          nm.animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { duration: D + 60, easing: "ease" });
+          setTimeout(() => { here.classList.remove("fd-folding"); g.remove(); }, 1400); } catch (e) {}
         /* the list is drawn again while the recipe is worked out (and later, by a new day's list): the brew follows its coffee into the new card,
            which keeps its place on the screen */
         /* (06/12/2026) "when I click Brew, the coffee scrolls up to 8 px from the horizontal menu on top, then it toggles down and shows the
