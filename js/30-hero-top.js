@@ -506,5 +506,14 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   document.addEventListener("focusout", (e) => log("  focus went to " + name(e.relatedTarget) + ", page hidden=" + document.hidden + ", input shown=" + (() => { const i = document.getElementById("askIn"); if (!i) return "?"; const r = i.getBoundingClientRect(), st = getComputedStyle(i); return r.width + "x" + r.height + " at " + Math.round(r.top) + " " + st.visibility + " " + st.display; })()), true);
   addEventListener("scroll", () => { if (!log.s) { log.s = 1; setTimeout(() => { log.s = 0; log("scrolled to " + Math.round(scrollY)); }, 150); } }, { passive: true });
   new MutationObserver(() => log("html: " + document.documentElement.className.split(" ").filter((c) => /mh-|gd-|has-q|ask/.test(c)).join(" "))).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  /* (14/12/2026) "the box loses its focus 1.5 to 2 s after the tap": every add, remove or toggle on the page's classes (even one that changes
+     nothing still reaches every watcher), with the code that called it, and every scroll the code asks for, and every resize */
+  const where = () => (new Error().stack || "").split("\n").slice(2, 4).map((x) => x.trim().replace(/^at /, "").replace(/https?:\/\/[^/]+\//, "").replace(/\?[^:]*/, "").slice(0, 46)).join(" < ");
+  const hl = document.documentElement.classList;
+  for (const m of ["add", "remove", "toggle"]) { const o = hl[m].bind(hl); hl[m] = (...a) => { const before = document.documentElement.className, r = o(...a);
+    if (!(m === "toggle" && document.documentElement.className === before) && (document.activeElement && document.activeElement.id === "askIn" || performance.now() - (window.__tdTap || 0) < 4000)) log(`cls ${m}(${a.map(String).join(",")})${document.documentElement.className === before ? " (no change)" : ""} ← ${where()}`); return r; }; }
+  const st = window.scrollTo.bind(window); window.scrollTo = (...a) => { if (performance.now() - (window.__tdTap || 0) < 4000) log("scrollTo(" + JSON.stringify(a).slice(1, -1) + ") ← " + where()); return st(...a); };
+  document.addEventListener("touchstart", () => { window.__tdTap = performance.now(); }, true);
+  addEventListener("resize", () => log("window resize " + innerWidth + "×" + innerHeight));
   if (window.visualViewport) visualViewport.addEventListener("resize", () => log("viewport " + Math.round(visualViewport.height) + " (keyboard " + (innerHeight - visualViewport.height > 120 ? "up" : "down") + ")"));
 })();
