@@ -490,7 +490,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
 (() => {
   if (!/[?&]tapdebug\b/.test(location.search)) return;
   const box = document.createElement("pre"); box.id = "tapLog";
-  box.style.cssText = "position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:6px;font:11px/1.3 monospace;background:#000;color:#0f0;opacity:.85;pointer-events:none;white-space:pre-wrap";
+  box.style.cssText = "position:fixed;left:4px;right:4px;top:66px;z-index:99999;max-height:32vh;overflow:auto;margin:0;padding:6px;font:11px/1.3 monospace;background:#000;color:#0f0;opacity:.85;pointer-events:none;white-space:pre-wrap";
   document.addEventListener("DOMContentLoaded", () => document.body.appendChild(box));
   const t0 = performance.now(), name = (e) => !e || !e.tagName ? String(e) : e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (e.classList && e.classList.length ? "." + [...e.classList].slice(0, 2).join(".") : "");
   const log = (s) => { box.textContent = (Math.round(performance.now() - t0) + " " + s + "\n" + box.textContent).slice(0, 4000); }; window.__tapLog = log;
