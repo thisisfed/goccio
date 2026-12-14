@@ -1,0 +1,26 @@
+# Goccio: rules for every change
+
+Full rules: the project doc goccio-rules.md. `node scripts/check_js.js /tmp/page.html` enforces the countable ones
+(css-budget.json: the counts may only go down). Never raise a number in css-budget.json to make a change pass.
+
+Ship: `python3 scripts/assemble.py . /tmp/page.html`, `node scripts/check_js.js /tmp/page.html`, the relevant tests
+(scripts/test_chat.py, scripts/test_scan.py, `node scripts/test_marks.mjs lib/marks.js`), a pull request, squash merge.
+Branch from a fresh origin/main. No Claude co-author line, session link or "Generated with" line. Never handle keys or passwords.
+
+Look
+- Dates DD/MM/YY. × for multiplication. No middle dots. Uniform spacing. Alerts stay red. Never hide the hero logo or its pills.
+- Clean CSS: no !important, no #n0, no doubled classes. Inline styles only for numbers worked out at runtime. Delete what a change makes dead.
+- Arrows: one SVG chevron everywhere, 8.25 × 8.25 px (path M2.5 4.5 6 8l3.5-3.5 in a 12-unit box, stroke 1.8), turned for
+  other directions, centred on its text within 1 px. Never a text › or ▾.
+- Close: one X (path M4 4l8 8M12 4l-8 8 in a 16-unit box, 13 px, stroke 1.8, 18 px from the pill's edge).
+- Hover: one rule, a 9% shade of currentColor (css/16-feed.css): add new clickables to its list, never a hover of their own.
+  The Christmas card has none.
+- Every link and button: pointer cursor, no text selection. Never italic.
+- Coffee card: tags on one line, the name alone in the middle, taste notes centred 8 px above Buy and Recipe. 7 coffees on home.
+- Opening a recipe folds the card into a pill with an X, in its own column, on home and list alike; Load more hides meanwhile.
+- Footer: the mark and links only.
+
+Content
+- Specialty roasters only, in their own wording. A shop with no coffees appears nowhere. No sites that sell several brands.
+- Scan the bag is free and on the phone: no bag photo leaves it, Claude never reads bags, nobody else's photos or artwork are stored.
+- Scraping: respect robots.txt and a shop's refusal, 2 s between pages, free ways first. Reddit and Instagram's internal API are off limits.
