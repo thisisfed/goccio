@@ -107,10 +107,11 @@
     return { T: o.T + Math.trunc((ROAST[n.to].T - ROAST[n.of].T) / 2), C: o.C + Math.trunc((ROAST[n.to].dC - ROAST[n.of].dC) / 2) }; };
   // the roast's ceiling; an unknown roast stops at 95°C (93 when it is sold for espresso, none when sold for filter)
   const capRoast = (c) => c.roast === "unsure" ? (c.lean === "espresso" ? 93 : c.lean === "filter" ? 0 : 95) : T_CAP_ROAST[c.roast];
-  /* (01/12/2026) the roast level as a tag, where the roaster itself says it (its feed or its page), never a guess */
+  /* (01/12/2026) the roast level as a tag, where the roaster itself says it (its feed or its page). (14/12/2026) Or its usual one, said as such
+     ("Usually light"): the roaster states the same roast on 9 in 10 of its other filter coffees (roast_usual, scan.py) */
   const roastTag = (r) => { const k = r && r.roast; if (!k || !{ vlight: 1, light: 1, medium: 1, mdark: 1, dark: 1 }[k]) return "";
-    const it = typeof LANG !== "undefined" && LANG === "it", en = { vlight: "Very light", light: "Light", medium: "Medium", mdark: "Medium-dark", dark: "Dark" }[k] + " roast";
-    return `<span class="tg lbl tg-roast" style="--vc:${{ vlight: "#e2c08f", light: "#c8925a", medium: "#9c6236", mdark: "#7a4524", dark: "#5c3018" }[k]}">${it ? "Tostatura " + { vlight: "molto chiara", light: "chiara", medium: "media", mdark: "medio-scura", dark: "scura" }[k] : en}</span>`; };
+    const it = typeof LANG !== "undefined" && LANG === "it", u = !!r.roast_usual, en = u ? "Usually " + { vlight: "very light", light: "light", medium: "medium", mdark: "medium-dark", dark: "dark" }[k] : { vlight: "Very light", light: "Light", medium: "Medium", mdark: "Medium-dark", dark: "Dark" }[k] + " roast";
+    return `<span class="tg lbl tg-roast" style="--vc:${{ vlight: "#e2c08f", light: "#c8925a", medium: "#9c6236", mdark: "#7a4524", dark: "#5c3018" }[k]}">${it ? (u ? "Di solito tostatura " : "Tostatura ") + { vlight: "molto chiara", light: "chiara", medium: "media", mdark: "medio-scura", dark: "scura" }[k] : en}</span>`; };
   const ROAST = {
     vlight: { label: "very light",  T: 96, dC: -1 },
     light:  { label: "light",       T: 94, dC: 0 },
