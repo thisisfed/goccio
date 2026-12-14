@@ -373,7 +373,10 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     H.classList.add("caret-kick"); requestAnimationFrame(() => requestAnimationFrame(() => H.classList.remove("caret-kick"))); };   // a repaint of the caret
   window.__askCaret = caret;
   const mov = () => { H.classList.add("mh-mov"); clearTimeout(mov.t); mov.t = setTimeout(() => { H.classList.remove("mh-mov"); caret(); }, 800); };
-  const on = () => { if (!H.classList.contains("mini-home")) return; window.__mhMove = performance.now(); mov(); H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120); setTimeout(() => { scrollTo(0, 0); caret(); }, 380); };
+  /* (14/12/2026) ?noglide, a test: the bar stays still when tapped (no glide, no scrolling back to the top), to see whether the glide is what
+     makes an iPhone drop the box's focus. Kept for the session of that page */
+  const noGlide = /[?&]noglide\b/.test(location.search); if (noGlide) H.classList.add("no-glide");
+  const on = () => { if (!H.classList.contains("mini-home") || noGlide) return; window.__mhMove = performance.now(); mov(); H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120); setTimeout(() => { scrollTo(0, 0); caret(); }, 380); };
   // (07/12/2026) "can't tap the hints in the phone app": tapping a hint takes the focus off the box first, and the bar glided back down under
   // the finger before the tap landed; a tap that starts on the hints keeps search mode until it has done its work
   document.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest(".ask-hints")) window.__hintPress = Date.now(); }, { passive: true, capture: true });
@@ -398,6 +401,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   { const ob = inp.blur.bind(inp); inp.blur = () => { byCode = performance.now(); return ob(); }; }
   inp.addEventListener("focus", () => { if (performance.now() - fAt > 4000) { fAt = performance.now(); kept = false; } });
   inp.addEventListener("focusout", (e) => { const now = performance.now();
+    if (noGlide) { try { window.__tapLog && window.__tapLog("noglide: focus lost " + Math.round(now - fAt) + " ms after the tap, not taken back"); } catch (er) {} return; }   /* the test sees the real behaviour */
     if (kept || e.relatedTarget || document.hidden || now - fAt > 4000 || now - fAt < 300 || now - touchAt < 700 || now - byCode < 100) return;
     kept = true; try { inp.focus({ preventScroll: true }); } catch (er) {}
     try { window.__tapLog && window.__tapLog("focus lost by itself " + Math.round(now - fAt) + " ms after the tap: taken back, now on " + (document.activeElement && document.activeElement.id || "nothing")); } catch (er) {} });
@@ -419,7 +423,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   inp.addEventListener("touchend", (e) => { if (!tStart) return; tStart = null; if (document.activeElement === inp) return;
     try { inp.focus({ preventScroll: true }); } catch (er) { try { inp.focus(); } catch (er2) {} }
     if (document.activeElement === inp) { e.preventDefault(); try { const n = inp.value.length; inp.setSelectionRange(n, n); } catch (er) {} } }, { passive: false });
-  if (window.visualViewport) visualViewport.addEventListener("scroll", () => { if (H.classList.contains("mh-typing") && (scrollY || visualViewport.offsetTop)) scrollTo(0, 0); });
+  if (window.visualViewport) visualViewport.addEventListener("scroll", () => { if (!noGlide && H.classList.contains("mh-typing") && (scrollY || visualViewport.offsetTop)) scrollTo(0, 0); });
   new MutationObserver(() => { if (!H.classList.contains("mini-home") && H.classList.contains("mh-typing")) H.classList.remove("mh-typing"); })   /* only when it is there: removing an absent class still counts as a change, and looped */.observe(H, { attributes: true, attributeFilter: ["class"] });
 })();
 // (07/12/2026) "if I search a roastery, show me the roastery's page": a search that is exactly a roaster's name (or that name without
