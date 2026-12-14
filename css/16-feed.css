@@ -15,6 +15,8 @@
 @property --gl { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes gBand { 0%, 100% { transform: rotate(-10deg) scaleX(.95); opacity: .9; } 30% { transform: rotate(6deg) scaleX(.7) translateY(-3px); opacity: .6; } 55% { transform: rotate(14deg) scaleX(1) translateY(2px); opacity: 1; } 80% { transform: rotate(-4deg) scaleX(.8); opacity: .75; } }
 @keyframes gGlint { to { --gl: 360deg; } }
+/* (14/12/2026) the Christmas cover's snow, five drifts of flakes each falling one tile per loop */
+@keyframes fd-snow { to { background-position: 13px 96px, 41px 82px, 77px 198px, 5px 120px, 59px 159px, 31px 214px, 89px 115px; } }
 @keyframes fd-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @layer base {
   :root { --cfs: 15px; --cpad: 18px; }
@@ -405,9 +407,17 @@
   #feed > .fd-side { margin-top: 0; }
   /* the feed's own 8 px gap is the space under Show all */
   #feed > .fd-edit { margin-top: 0; }
-  /* (11/12/2026) the Christmas cover's snow: a canvas filling the cover behind its words */
+  /* (11/12/2026) the Christmas cover's snow; (14/12/2026) "Can't see snow in Safari": drawn by CSS, not a canvas, so every browser shows it.
+     It falls behind the words (13/12/2026 "snow away from the words") and stands still for anyone who asks for less motion */
   #feed .fd-cover.fd-red { overflow: hidden; }
-  #feed .fd-cover > canvas.fd-snow { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #feed .fd-cover.fd-snowy::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgb(255 255 255 / .9) 1.3px, transparent 1.9px), radial-gradient(circle, rgb(255 255 255 / .55) 1px, transparent 1.5px),
+      radial-gradient(circle, rgb(255 255 255 / .75) 2px, transparent 2.6px), radial-gradient(circle, rgb(255 255 255 / .6) 1.2px, transparent 1.8px), radial-gradient(circle, rgb(255 255 255 / .8) 1.6px, transparent 2.2px),
+      radial-gradient(circle, rgb(255 255 255 / .5) 1.1px, transparent 1.7px), radial-gradient(circle, rgb(255 255 255 / .7) 1.4px, transparent 2px);
+    background-size: 97px 89px, 61px 53px, 151px 137px, 113px 113px, 173px 157px, 211px 199px, 131px 103px; background-position: 13px 7px, 41px 29px, 77px 61px, 5px 7px, 59px 2px, 31px 15px, 89px 12px;
+    animation: fd-snow 11s linear infinite; }
+  #feed .fd-cover.fd-snowy > * { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) { #feed .fd-cover.fd-snowy::before { animation: none; } }
   /* (11/12/2026) "the little arrow next to Recipe isn't aligned to the text any more": on the home page's cards the arrow is now part of Recipe
      itself, centred on its letters, 6 px after them (the card's own corner arrow steps aside) */
   #feed .item.fd-c::after { display: none; }
@@ -624,9 +634,7 @@
   html.brew-here body :is(#shelf, #fdCards) .item.it-brewing #gdSay > .gd-brew.gb-wait { column-gap: 36px; }
   html.brew-here body :is(#shelf, #fdCards) .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-prep > .gp-r { min-width: 0; }
   html.brew-here body :is(#shelf, #fdCards) .item.it-brewing #gdSay > .gd-brew.gb-wait > .gb-prep > .gp-dose { overflow: hidden; }
-  /* (11/12/2026) "Make the snow flakes pass in front of the text in christmas widget": the snow falls over the words, never catching a tap */
   #feed .fd-cover { position: relative; isolation: isolate; }
-  #feed .fd-cover > canvas.fd-snow { z-index: 3; pointer-events: none; }
   #feed .fd-edit { display: none; }
   /* (11/12/2026) "All this scrolling arrows closer to each other and closer to title still all aligned": one column for every row, 12 px after
      the longest title (Coffee ( g )), the two arrows 28 px apart */
