@@ -410,7 +410,10 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   const f = document.getElementById("askForm"), inp = document.getElementById("askIn"); if (!f || !inp) return;
   const fold = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9& ]/g, " ").replace(/\s+/g, " ").trim();
   const short = (t) => fold(t).replace(/\s+(coffee|coffees|roasters?|roastery|roasting|company|co|ltd)(\s+(coffee|roasters?|roastery|roasting|company|co|ltd))*$/, "").trim();
-  f.addEventListener("submit", (e) => { try { const q = fold(inp.value); if (q.length < 3 || typeof shelf === "undefined" || !Array.isArray(shelf) || typeof window.openRoaster !== "function") return;
+  // (14/12/2026) "Climpson & Sons" from the hints showed "Nothing for climpson & sons" on iPhone: Safari ran the plain search's own submit
+  // listener before this one (on the form itself, the order they were added in), so both ran. Caught on the way down, at the document,
+  // it runs first everywhere
+  document.addEventListener("submit", (e) => { if (e.target !== f) return; try { const q = fold(inp.value); if (q.length < 3 || typeof shelf === "undefined" || !Array.isArray(shelf) || typeof window.openRoaster !== "function") return;
     let hit = null; for (const r of shelf) { if (!r.roaster) continue; if (fold(r.roaster) === q || (short(r.roaster).length >= 4 && short(r.roaster) === q)) { hit = r.roaster; break; } }
     if (!hit) return; e.preventDefault(); e.stopImmediatePropagation();
     try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([hit, ...rc.filter((t) => t.toLowerCase() !== hit.toLowerCase())].slice(0, 10))); } catch (er) {}
