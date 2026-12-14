@@ -198,7 +198,7 @@
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .name.sent > .ss-t { order: 3; margin: 0 0 8px; color: var(--ink); text-align: left; }
   /* (11/12/2026) "footer visible only when scrolling to the bottom, no gradient": Goccio and the links at the end of the page, in the page's flow;
      on a short page the footer still sits at the foot of the screen */
-  body footer p.foot-links { padding: 40px 8px 16px; }
+  body footer p.foot-links { position: static; inset: auto; background: none; padding: 40px 8px 16px; }
   body footer p.foot-links::after { content: none; display: none; }
   body { padding-bottom: 0; }
   html.feed.mini-home body #feed { padding-bottom: 0; }
@@ -443,12 +443,8 @@
   @media all {
     #feed #fdCards > .item.it-open::after { transform: rotate(180deg); }
   }
-  @media all {
-    #feed #fdCards > .item.it-open > .r > .btn { background: var(--hl); color: var(--on-hl, #000); }
-  }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk.gd-talk { position: static; inset: auto; transform: none; translate: none; height: auto; max-height: none; min-height: 0; margin: 18px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; z-index: auto; display: block; opacity: 1; overflow: visible; grid-column: 1 / -1; order: 99; flex: 0 0 100%; --gd-card: transparent; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay { position: static; height: auto; max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
-  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew.gd-bag { display: none; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag):not(:last-of-type) { display: none; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag) { margin: 0; box-shadow: none; max-width: none; width: 100%; }
   html.brew-here body #fdCards .item.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
@@ -499,7 +495,6 @@
   @media (hover: hover) {
     html.brew-here body #fdCards > .item:not(.it-brewing):hover { opacity: .6; }
   }
-  #feed #fdCards > .item.it-open > .r { margin: 8px 0 0; padding: 0; }
   #feed #fdCards > .item.it-open > .r > :is(.btn, .pill) { box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent); }
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips:not(:empty) { flex-wrap: wrap; gap: 8px; }
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips > button { box-sizing: border-box; height: var(--pill-h, 50px); padding: 0 18px; margin: 0; border: 0; border-radius: calc(var(--pill-h, 50px) / 2);
@@ -807,7 +802,7 @@
   html.feed.has-q:not(.gd-full) body header.top:not(:focus-within) { left: 58px; width: calc(100% - 66px); }
   html:not([data-theme="dark"]) body #gdSay .gd-m:not(.gd-me):is(.gd-brew, .gd-co, .gd-it) { background: #fff; }
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .name.sent { margin-top: 0; }
-  body footer p.foot-links { position: static; inset: auto; background: none; margin: 0; }
+  body footer p.foot-links { margin: 0; }
   #feed .fd-sec[hidden], #feed .fd-main[hidden] { display: none; }
   #feed .fd-edl[hidden] { display: none; }
   /* (11/12/2026) "Slide to brew in the middle of the pill": the words centred on the whole pill, the knob over its left end */
@@ -842,10 +837,14 @@
     #feed .fd-side .fd-cover > .fd-cv-f { margin-top: auto; padding-top: 22px; }
   }
   #feed .item.fd-c .c-pr > a.fd-shop::before { margin-right: 0; }
+  @media all {
+    #feed #fdCards > .item.it-open > .r > .btn { background: var(--hl); color: var(--on-hl, #000); }
+  }
   @media (hover:hover) and (pointer:fine) {
     #feed #fdCards > .item.it-open > .r > .btn:hover { background: color-mix(in srgb, var(--hl) 82%, #fff); color: var(--on-hl, #000); opacity: 1; filter: none; }
   }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk.gd-talk { -webkit-backdrop-filter: none; }
+  html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-brew.gd-bag { display: none; }
   html.brew-here body #fdCards .item.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
   html.brew-here body #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i] { background: var(--pill); color: var(--ink); }
   #feed #fdCards > .item.it-open.it-brewing > .r > .btn[data-i].it-x { width: var(--pill-h, 50px); min-width: var(--pill-h, 50px); padding: 0; justify-content: center; font-size: 0; line-height: 1; box-shadow: none; position: relative; }
@@ -862,6 +861,7 @@
   @media (hover: hover) {
     html.brew-here body #fdCards .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) .gb-acts .gb-stop:hover { background: color-mix(in srgb, var(--bg) 26%, var(--ink)); }
   }
+  #feed #fdCards > .item.it-open > .r { margin: 8px 0 0; padding: 0; }
   html.brew-here body #fdCards .item.it-brewing > #gdTalk #gdSay > .gd-m.gd-it:not(.gd-brew):not(.gd-me):is(:last-child, :has( + #gdChips)) { display: block; margin: 0; padding: 13px 18px 18px;
     background: var(--wash); border-radius: calc(var(--pill-h, 50px) / 2); font: 500 var(--fs-big, 38px)/.98 var(--sans); letter-spacing: -.01em; color: var(--ink); max-width: none; }
   html.brew-here body #fdCards .item.it-brewing #gdChips.gd-chips:not(:empty) { display: flex; margin: 8px 0 0; padding: 0; }
@@ -927,7 +927,7 @@
   body :is(#feed .item.fd-c, #shelves #shelf > .item) .c-pr { align-items: flex-start; }
   /* the big type on the covers, Rare today / New roasters and New coffee alerts: ALT Riviera, the site's one font */
   #feed :is(.fd-al > p.fd-mu, .fd-cover .fd-cv-t, .fd-inl, .fd-inl a) { font-family: var(--sans); font-weight: 500; letter-spacing: normal; font-size: 39.27px; line-height: .95; }
-  html:is(.lv-page, .ro-page) body header.top .lv-mark { box-shadow: none; -webkit-backdrop-filter: none; }
+  html:is(.lv-page, .ro-page) body header.top .lv-mark { box-shadow: none; }
   html:is(.lv-page, .ro-page) body header.top #lvHome { box-shadow: none; }
   #feed .fd-cover.fd-lime .fd-cv-t { font-size: 15px; line-height: 17.25px; }
   /* (12/12/2026) Goriffee: "Colombia / Kenya" and "Colombia +1" side by side: the origin tags are drawn as flex at more ids than the rule that
@@ -970,6 +970,9 @@
   /* the first visit's line (.fd-intro, js/35-feed.js) is a sentence: it wraps, New today under it */
   #feed .fd-cover.fd-lime:not(.fd-intro) { flex-direction: row; flex-wrap: nowrap; justify-content: center; align-items: baseline; gap: .5em; white-space: nowrap; }
   #feed .fd-cover.fd-lime .fd-cv-f { flex: none; width: auto; margin: 0; }
+  /* (13/12/2026) "pills that appear on top of widgets after a long press all look the same, in a colour visible on every widget; hover too":
+     black with white words on every box (lime, lilac, red, blue, teal, white), white with black words in dark mode */
+  body :is(#feed, #shelf) .fd-lpm .fd-lpb { background: #000; color: #fff; box-shadow: none; }
 }
 @layer strong {
   body :is(#shelves #shelf > .item:not(.bag):not(.it-open):not(.it-brewing), #feed .item.fd-c:not(.it-brewing)) .name.sent { font: inherit; }
@@ -1023,7 +1026,7 @@
      ink ground, so the light words sat on white: "Pour to 45 g" and the clock at 1.1:1. The ink ground wins again */
   html.brew-here body :is(#shelf, #fdCards) .item.it-brewing > #gdTalk #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) { background: var(--ink); color: var(--bg); }
   html.brew-here body :is(#shelf, #fdCards) .item.it-brewing #gdSay > .gd-brew:not(.gd-bag):not(.gb-wait) :is(.gb-dots, .gb-bar) b { background: var(--hl); }
-  html:is(.lv-page, .ro-page) body header.top .lv-mark { background: var(--pill); }
+  html:is(.lv-page, .ro-page) body header.top .lv-mark { background: var(--pill); -webkit-backdrop-filter: none; }
   html:not([data-theme="dark"]):is(.lv-page, .ro-page) body header.top .lv-mark { background: #fff; }
   html:is(.lv-page, .ro-page) body header.top #lvHome { background: transparent; }
   /* (12/12/2026) "Pills that are links must have a hover; check and fix": the ones found without one (measured, every page at 1,280 px):
@@ -1058,9 +1061,6 @@
   html:is(.lv-page, .ro-page) body .fd-g { display: flex; position: fixed; top: 8px; left: 8px; right: auto; z-index: 1002; }
   html:is(.gd-open, .gd-full):is(.lv-page, .ro-page) body .fd-g { display: none; }
   html:is(.lv-page, .ro-page) body header.top .lv-mark { backdrop-filter: none; }
-  /* (13/12/2026) "pills that appear on top of widgets after a long press all look the same, in a colour visible on every widget; hover too":
-     black with white words on every box (lime, lilac, red, blue, teal, white), white with black words in dark mode */
-  body :is(#feed, #shelf) .fd-lpm .fd-lpb { background: #000; color: #fff; box-shadow: none; }
 }
 @layer top {
   html.feed.has-q.ask-x body .fd-g { display: flex; }
