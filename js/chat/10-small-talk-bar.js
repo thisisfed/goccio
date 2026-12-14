@@ -150,15 +150,15 @@
     const fullMQ = matchMedia("(max-width: 640px)"), isFull = () => fullMQ.matches;
     let pinY = null;
     const pin = (on) => { const b = document.body.style, H = document.documentElement;
-      if (on && pinY === null) { pinY = scrollY; b.position = "fixed"; b.top = -pinY + "px"; b.left = "0"; b.right = "0"; b.width = "100%"; }
-      else if (!on && pinY !== null) { const y = pinY; pinY = null; b.position = b.top = b.left = b.right = b.width = ""; const sb = H.style.scrollBehavior; H.style.scrollBehavior = "auto"; scrollTo(0, y); H.style.scrollBehavior = sb; } };
-    const fullFit = () => { if (!document.documentElement.classList.contains("gd-full")) { talkEl.style.top = ""; talkEl.style.height = ""; return; } const vv = window.visualViewport; if (vv) { talkEl.style.top = (vv.offsetTop + Math.max(0, scrollY)) + "px"; talkEl.style.height = vv.height + "px"; document.documentElement.classList.toggle("gd-kb", vv.height < innerHeight - 150); } toBottom(); };   /* gd-kb: the keyboard is up */   /* iPhone can still scroll the pinned page to show the box, and the sheet goes with it: the scroll is added back */
+      if (on && pinY === null) { pinY = scrollY; H.classList.add("gd-pin"); b.top = -pinY + "px"; b.left = "0"; b.right = "0"; b.width = "100%"; }   /* (13/12/2026) fixed by the class (css), so the home page's own rule can keep it relative */
+      else if (!on && pinY !== null) { const y = pinY; pinY = null; H.classList.remove("gd-pin"); b.top = b.left = b.right = b.width = ""; const sb = H.style.scrollBehavior; H.style.scrollBehavior = "auto"; scrollTo(0, y); H.style.scrollBehavior = sb; } };
+    const fullFit = () => { if (!document.documentElement.classList.contains("gd-full")) { talkEl.style.top = ""; talkEl.style.height = ""; return; } const vv = window.visualViewport; if (vv) { talkEl.style.height = vv.height + "px"; document.documentElement.classList.toggle("gd-kb", vv.height < innerHeight - 150); } toBottom(); };   /* gd-kb: the keyboard is up */   /* iPhone can still scroll the pinned page to show the box, and the sheet goes with it: the scroll is added back */
     // iPhone: as the keyboard comes up, Safari slides what you see down the page to show the box, and it doesn't always say when it
     // has finished (the last slide can come after its own events). So while you type, and for a moment after the keyboard comes or
     // goes, the sheet is checked against what you can see every frame and moved to match: it never ends up above the screen
     { const inF = $("gdIn"); let fr = 0, until = 0, lastK = "";
       const loop = () => { fr = 0; if (!document.documentElement.classList.contains("gd-full")) return; const vv = window.visualViewport;
-        if (scrollY > 0 && document.body.style.position === "fixed") scrollTo(0, 0);   /* the page behind is pinned: any scroll iPhone gives it to show the box is taken back */
+        if (scrollY > 0 && document.documentElement.classList.contains("gd-pin")) scrollTo(0, 0);   /* the page behind is pinned: any scroll iPhone gives it to show the box is taken back */
         if (vv) { const k = Math.round(vv.offsetTop) + "|" + Math.round(vv.height) + "|" + Math.round(scrollY); if (k !== lastK) { lastK = k; fullFit(); } }
         if (document.activeElement === inF || performance.now() < until) fr = requestAnimationFrame(loop); };
       window.gdFitWatch = (ms) => { until = Math.max(until, performance.now() + (ms || 1200)); if (!fr) fr = requestAnimationFrame(loop); };
