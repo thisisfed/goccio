@@ -9,7 +9,7 @@ document.documentElement.classList.add("wait");
 document.documentElement.classList.add("film-off");   /* (08/12/2026) the hero film is gone; the styles still read film-off as "the page as it is" */
 /* the Italian words, only for the Italian page: goccio.co.uk/it, or Italian picked on this device */
 try { if (/^\/it(\/|$)/.test(location.pathname) || localStorage.getItem("v60.lang") === "it") document.write('<script src="/lib/it.js?v=11"><\/script>'); } catch (e) {}
-setTimeout(() => document.documentElement.classList.remove("wait"), 6000);
+setTimeout(() => { if (document.documentElement.classList.contains("wait")) document.documentElement.classList.remove("wait"); }, 6000);   /* (14/12/2026) only when still there: a removal that changes nothing still wakes every watcher of the page's classes, and on an iPhone the search box lost its focus at that moment */
 /* nothing slides into place as the page appears: no transitions until it has been on screen for two frames (26/11/2026) */
 document.documentElement.classList.add("boot");
 new MutationObserver(function (m, o) { var h = document.documentElement; if (h.classList.contains("wait")) return; o.disconnect(); window.__shownAt = performance.now(); requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.remove("boot"); }); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });

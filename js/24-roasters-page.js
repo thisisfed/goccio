@@ -286,7 +286,7 @@
             /* (11/12/2026) "uniform to new design": as on the coffee, roaster and method pages, the pill is a lens and where you are */
             /* (12/12/2026) "all pages' top like the list's: the little arrow back next to the text, the X in the pill" */
             const LENS = '<svg class="lv-back" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-            const want = LENS + `<span class="lv-crumb">${esc1(w || "Goccio")}</span>`; if (mk.innerHTML !== want) mk.innerHTML = want; };
+            const want = LENS + `<span class="lv-crumb">${esc1(w || "Goccio")}</span>`; if (mk.dataset.was !== want) { mk.dataset.was = want; mk.innerHTML = want; } };   /* (14/12/2026) the browser writes the drawing back differently, so comparing with innerHTML rewrote the pill, beside the search box, at every change of the page's classes */
           new MutationObserver(crumb).observe(H, { attributes: true, attributeFilter: ["class"] }); addEventListener("hashchange", crumb);
           document.querySelectorAll(".lv-title").forEach((h) => new MutationObserver(crumb).observe(h, { childList: true, characterData: true, subtree: true })); crumb(); } }
       { const jt = $("journalTop"); if (jt) { jt.onclick = () => { if (location.hash === "#journal" && H.classList.contains("lv-page") && !$("journal").hidden) close(); else if (location.hash === "#journal") { route(); requestAnimationFrame(() => scrollTo(0, 0)); } else {   /* (01/12/2026) the address could say #journal with the page shut (after a brew in the chat): open it, don't "close" it */ location.hash = "#journal"; requestAnimationFrame(() => scrollTo(0, 0)); } };
