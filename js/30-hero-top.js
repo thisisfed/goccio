@@ -459,3 +459,18 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   const wait = (n) => { const ok = put(); if ((!ok || !full()) && n < 600) setTimeout(() => wait(n + 1), 100); }; wait(0);
   /* (07/12/2026) "show me New today, not this week": the line opens the day's arrivals */
   el.addEventListener("click", (e) => { e.preventDefault(); const a = document.getElementById("askIn"); if (!a) return; window.__noRecent = true; a.value = LANG === "it" ? "Nuovi oggi" : "New today"; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); setTimeout(() => { window.__noRecent = false; }, 800); }); })();
+// (14/12/2026) "on iPhone, tapping the search bar doesn't bring the keyboard": with ?tapdebug in the address, a small log at the foot of the
+// screen lists each touch, click, focus and blur, what they landed on and what has the focus, so a screenshot shows where the tap goes
+(() => {
+  if (!/[?&]tapdebug\b/.test(location.search)) return;
+  const box = document.createElement("pre"); box.id = "tapLog";
+  box.style.cssText = "position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:6px;font:11px/1.3 monospace;background:#000;color:#0f0;opacity:.85;pointer-events:none;white-space:pre-wrap";
+  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(box));
+  const t0 = performance.now(), name = (e) => !e || !e.tagName ? String(e) : e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (e.classList && e.classList.length ? "." + [...e.classList].slice(0, 2).join(".") : "");
+  const log = (s) => { box.textContent = (Math.round(performance.now() - t0) + " " + s + "\n" + box.textContent).slice(0, 4000); };
+  for (const ev of ["touchstart", "touchend", "touchcancel", "pointerdown", "click", "focusin", "focusout"])
+    document.addEventListener(ev, (e) => { const t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0];
+      log(ev + " on " + name(e.target) + (t ? " @" + Math.round(t.clientX) + "," + Math.round(t.clientY) : "") + " prevented=" + e.defaultPrevented + " active=" + name(document.activeElement)
+        + (t ? " hit=" + name(document.elementFromPoint(t.clientX, t.clientY)) : "")); }, true);
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => log("viewport " + Math.round(visualViewport.height) + " (keyboard " + (innerHeight - visualViewport.height > 120 ? "up" : "down") + ")"));
+})();
