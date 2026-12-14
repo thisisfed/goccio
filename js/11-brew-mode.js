@@ -187,7 +187,7 @@
       .observe($("startBrew")); }
   { const vis = new Set();   // entries only report what changed, so keep track of every target still on screen
     const io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)); $("dock").classList.toggle("end", vis.size > 0); });
-    io.observe($("credit")); io.observe(document.querySelector("footer")); }
+    io.observe(document.querySelector("footer")); }   /* (14/12/2026) the footer folds (and the credit line in them) are gone */
   { // and while you're back up above Coffees (the top of the page), as at the footer
     const upd = () => $("dock").classList.toggle("up", $("sh").getBoundingClientRect().top > (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top-h")) || 49));
     addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd); upd(); }
