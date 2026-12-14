@@ -366,17 +366,11 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   const inp = document.getElementById("askIn"), H = document.documentElement; if (!inp || !matchMedia("(pointer:coarse)").matches) return;
   // (07/12/2026) "make this move as smooth as Google's, if not better": the bar glides (moved by the graphics layer, not re-laid out each
   // frame) on the keyboard's own curve; the rest fades out at once and comes back only when the bar has landed; nothing is measured mid-flight
-  /* (14/12/2026) "If I click the search bar I need to see the blinking typing bar": on an iPhone the caret is drawn where the box was when
-     it took the focus, and stays hidden while the bar glides up; once it has landed (and after each nudge back to the top) the caret is put
-     back at the end of what is typed, which has Safari draw it again in the right place */
-  const caret = () => { if (document.activeElement !== inp) return; try { const n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) {}
-    H.classList.add("caret-kick"); requestAnimationFrame(() => requestAnimationFrame(() => H.classList.remove("caret-kick"))); };   // a repaint of the caret
-  window.__askCaret = caret;
-  const mov = () => { H.classList.add("mh-mov"); clearTimeout(mov.t); mov.t = setTimeout(() => { H.classList.remove("mh-mov"); caret(); }, 800); };
+  const mov = () => { H.classList.add("mh-mov"); clearTimeout(mov.t); mov.t = setTimeout(() => H.classList.remove("mh-mov"), 800); };
   /* (14/12/2026) ?noglide, a test: the bar stays still when tapped (no glide, no scrolling back to the top), to see whether the glide is what
      makes an iPhone drop the box's focus. Kept for the session of that page */
   const noGlide = /[?&]noglide\b/.test(location.search); if (noGlide) H.classList.add("no-glide");
-  const on = () => { if (!H.classList.contains("mini-home") || noGlide) return; window.__mhMove = performance.now(); mov(); H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120); setTimeout(() => { scrollTo(0, 0); caret(); }, 380); };
+  const on = () => { if (!H.classList.contains("mini-home") || noGlide) return; window.__mhMove = performance.now(); mov(); H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120); setTimeout(() => scrollTo(0, 0), 380); };
   // (07/12/2026) "can't tap the hints in the phone app": tapping a hint takes the focus off the box first, and the bar glided back down under
   // the finger before the tap landed; a tap that starts on the hints keeps search mode until it has done its work
   document.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest(".ask-hints")) window.__hintPress = Date.now(); }, { passive: true, capture: true });
@@ -392,19 +386,6 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     const wait = () => { if (document.activeElement === inp) return; if (!vv.offsetTop || performance.now() - t0 > 300) { requestAnimationFrame(down); return; } requestAnimationFrame(wait); };
     wait(); }, 30);
   inp.addEventListener("focus", on); inp.addEventListener("blur", off);
-  /* (14/12/2026) "If I click the search bar … I see a blank bar": on Federico's iPhone the box lost its focus by itself 1.5 to 2.3 s after
-     the tap (four ?tapdebug logs: no touch, no blur() from the code, no scroll, no change of the page's classes before it; the keyboard
-     then closed). Until the cause is known the box takes its focus straight back, while the keyboard is still up (the only moment a phone
-     lets a script do that): once per tap, only within 4 s of it, and never when a finger or the code took the focus away */
-  let fAt = -1e9, touchAt = -1e9, byCode = -1e9, kept = false;
-  document.addEventListener("touchstart", () => { touchAt = performance.now(); }, { passive: true, capture: true });
-  { const ob = inp.blur.bind(inp); inp.blur = () => { byCode = performance.now(); return ob(); }; }
-  inp.addEventListener("focus", () => { if (performance.now() - fAt > 4000) { fAt = performance.now(); kept = false; } });
-  inp.addEventListener("focusout", (e) => { const now = performance.now();
-    if (noGlide) { try { window.__tapLog && window.__tapLog("noglide: focus lost " + Math.round(now - fAt) + " ms after the tap, not taken back"); } catch (er) {} return; }   /* the test sees the real behaviour */
-    if (kept || e.relatedTarget || document.hidden || now - fAt > 4000 || now - fAt < 300 || now - touchAt < 700 || now - byCode < 100) return;
-    kept = true; try { inp.focus({ preventScroll: true }); } catch (er) {}
-    try { window.__tapLog && window.__tapLog("focus lost by itself " + Math.round(now - fAt) + " ms after the tap: taken back, now on " + (document.activeElement && document.activeElement.id || "nothing")); } catch (er) {} });
   // (07/12/2026) "the move to the top is still not right": the phone scrolled the page to keep the box above its keyboard while the bar was
   // also gliding up, two moves at once. Now the glide starts at the touch itself, before the keyboard, so the box is already on its way to
   // the top when the phone looks for it and the page itself never scrolls; the keyboard is opened without a scroll of its own
@@ -421,8 +402,11 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   inp.addEventListener("touchmove", (e) => { if (!tStart) return; const t = e.touches[0]; if (Math.abs(t.clientX - tStart.x) > 10 || Math.abs(t.clientY - tStart.y) > 10) tStart = null; }, { passive: true });
   inp.addEventListener("touchcancel", () => { tStart = null; }, { passive: true });
   inp.addEventListener("touchend", (e) => { if (!tStart) return; tStart = null; if (document.activeElement === inp) return;
-    try { inp.focus({ preventScroll: true }); } catch (er) { try { inp.focus(); } catch (er2) {} }
-    if (document.activeElement === inp) { e.preventDefault(); try { const n = inp.value.length; inp.setSelectionRange(n, n); } catch (er) {} } }, { passive: false });
+    /* (14/12/2026) "I see a blank bar", and the box dropped its focus 1.5 to 5 s later with nothing in the page doing it (?noglide too): the
+       tap's touchend was cancelled after a focus from the script, so iPhone never ran its own tap on the box. The keyboard came, but
+       not the caret, and Safari let the focus go soon after. The phone's own tap now always goes through; the focus here only starts
+       the glide a frame earlier */
+    try { inp.focus({ preventScroll: true }); } catch (er) { try { inp.focus(); } catch (er2) {} } }, { passive: true });
   if (window.visualViewport) visualViewport.addEventListener("scroll", () => { if (!noGlide && H.classList.contains("mh-typing") && (scrollY || visualViewport.offsetTop)) scrollTo(0, 0); });
   new MutationObserver(() => { if (!H.classList.contains("mini-home") && H.classList.contains("mh-typing")) H.classList.remove("mh-typing"); })   /* only when it is there: removing an absent class still counts as a change, and looped */.observe(H, { attributes: true, attributeFilter: ["class"] });
 })();
