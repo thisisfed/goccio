@@ -76,10 +76,19 @@ jobs:
           python3 scripts/test_chat.py
       # (02/12/2026) the bag scanner on the 207 real bag photos kept in the private repo: what the reader saw on each is replayed through
       # the page, and the counts (roasters read right, sure matches, wrong offers) must hold their floor. Counts only in the log
+      # (14/12/2026) the floor is measured on a list kept still (the list of 11/12/26, list_pinned.json.gz), so it measures the scanner and not
+      # which coffees sold out or which roasters joined; the same bags against today's list are printed after it, never failing. Both run
+      # even when a chat test failed: twice a broken floor sat hidden behind red chat tests (11/12, 14/12)
       - uses: actions/checkout@v5
+        if: ${{ !cancelled() }}
         with:
           repository: thisisfed/goccio-private
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: .bagphotos
           sparse-checkout: data/bagphotos
-      - run: python3 scripts/bag_check.py --photos .bagphotos/data/bagphotos --floor
+      - if: ${{ !cancelled() }}
+        run: |
+          pgrep -f "serve.py 8765" > /dev/null || { python3 scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 & sleep 2; }
+          python3 scripts/bag_check.py --photos .bagphotos/data/bagphotos --pinned .bagphotos/data/bagphotos/list_pinned.json.gz --floor
+          echo "The same bags against today's list (not the floor):"
+          python3 scripts/bag_check.py --photos .bagphotos/data/bagphotos || true
