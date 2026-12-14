@@ -429,6 +429,19 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     if (sq.value.trim() === q0) return; window.__noRecent = true; inp.value = q0; inp.dispatchEvent(new Event("input", { bubbles: true })); window.__gdSearching = true; f.requestSubmit(); window.__gdSearching = false;   /* (11/12/2026) a search opened from a link is a search: /?q=Ethiopia natural started a brew in the chat (type first) */ inp.blur(); };
   go();
 })();
+// (14/12/2026) "when I click results in the search bar, instead of opening the page it shrinks the search bar and hints": on iPhone a touch
+// on the hints takes the focus off the box first, so the bar went back to its resting width under the finger and the tap landed on nothing.
+// The bar's searching shape now follows html.ask-on, which stays on through a tap on the hints and goes when the search is really left
+(() => {
+  const inp = document.getElementById("askIn"), H = document.documentElement; if (!inp) return;
+  let press = 0;
+  document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("header.top")) press = Date.now(); }, true);
+  document.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest("header.top")) press = Date.now(); }, { passive: true, capture: true });
+  inp.addEventListener("focus", () => H.classList.add("ask-on"));
+  const leave = () => { if (document.activeElement === inp || !H.contains(inp)) return; if (Date.now() - press < 700) { setTimeout(leave, 120); return; } H.classList.remove("ask-on"); };
+  inp.addEventListener("blur", () => setTimeout(leave, 0));
+  if (document.activeElement === inp) H.classList.add("ask-on");
+})();
 /* (07/12/2026) "add the arrow" (as Google does): while you search, a ‹ at the start of the box closes the search; tapping the page still does too */
 (() => { const b = document.getElementById("askBack"), inp = document.getElementById("askIn"); if (!b || !inp) return;
   b.addEventListener("pointerdown", (e) => e.preventDefault());
