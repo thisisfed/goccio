@@ -389,6 +389,18 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     const wait = () => { if (document.activeElement === inp) return; if (!vv.offsetTop || performance.now() - t0 > 300) { requestAnimationFrame(down); return; } requestAnimationFrame(wait); };
     wait(); }, 30);
   inp.addEventListener("focus", on); inp.addEventListener("blur", off);
+  /* (14/12/2026) "If I click the search bar … I see a blank bar": on Federico's iPhone the box lost its focus by itself 1.5 to 2.3 s after
+     the tap (four ?tapdebug logs: no touch, no blur() from the code, no scroll, no change of the page's classes before it; the keyboard
+     then closed). Until the cause is known the box takes its focus straight back, while the keyboard is still up (the only moment a phone
+     lets a script do that): once per tap, only within 4 s of it, and never when a finger or the code took the focus away */
+  let fAt = -1e9, touchAt = -1e9, byCode = -1e9, kept = false;
+  document.addEventListener("touchstart", () => { touchAt = performance.now(); }, { passive: true, capture: true });
+  { const ob = inp.blur.bind(inp); inp.blur = () => { byCode = performance.now(); return ob(); }; }
+  inp.addEventListener("focus", () => { if (performance.now() - fAt > 4000) { fAt = performance.now(); kept = false; } });
+  inp.addEventListener("focusout", (e) => { const now = performance.now();
+    if (kept || e.relatedTarget || document.hidden || now - fAt > 4000 || now - fAt < 300 || now - touchAt < 700 || now - byCode < 100) return;
+    kept = true; try { inp.focus({ preventScroll: true }); } catch (er) {}
+    try { window.__tapLog && window.__tapLog("focus lost by itself " + Math.round(now - fAt) + " ms after the tap: taken back, now on " + (document.activeElement && document.activeElement.id || "nothing")); } catch (er) {} });
   // (07/12/2026) "the move to the top is still not right": the phone scrolled the page to keep the box above its keyboard while the bar was
   // also gliding up, two moves at once. Now the glide starts at the touch itself, before the keyboard, so the box is already on its way to
   // the top when the phone looks for it and the page itself never scrolls; the keyboard is opened without a scroll of its own
@@ -493,7 +505,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   box.style.cssText = "position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:6px;font:11px/1.3 monospace;background:#000;color:#0f0;opacity:.85;pointer-events:none;white-space:pre-wrap";
   document.addEventListener("DOMContentLoaded", () => document.body.appendChild(box));
   const t0 = performance.now(), name = (e) => !e || !e.tagName ? String(e) : e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (e.classList && e.classList.length ? "." + [...e.classList].slice(0, 2).join(".") : "");
-  const log = (s) => { box.textContent = (Math.round(performance.now() - t0) + " " + s + "\n" + box.textContent).slice(0, 4000); };
+  const log = (s) => { box.textContent = (Math.round(performance.now() - t0) + " " + s + "\n" + box.textContent).slice(0, 4000); }; window.__tapLog = log;
   for (const ev of ["touchstart", "touchend", "touchcancel", "pointerdown", "click", "focusin", "focusout"])
     document.addEventListener(ev, (e) => { const t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0];
       log(ev + " on " + name(e.target) + (t ? " @" + Math.round(t.clientX) + "," + Math.round(t.clientY) : "") + " prevented=" + e.defaultPrevented + " active=" + name(document.activeElement)
