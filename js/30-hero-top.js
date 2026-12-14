@@ -366,8 +366,14 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   const inp = document.getElementById("askIn"), H = document.documentElement; if (!inp || !matchMedia("(pointer:coarse)").matches) return;
   // (07/12/2026) "make this move as smooth as Google's, if not better": the bar glides (moved by the graphics layer, not re-laid out each
   // frame) on the keyboard's own curve; the rest fades out at once and comes back only when the bar has landed; nothing is measured mid-flight
-  const mov = () => { H.classList.add("mh-mov"); clearTimeout(mov.t); mov.t = setTimeout(() => H.classList.remove("mh-mov"), 800); };
-  const on = () => { if (!H.classList.contains("mini-home")) return; window.__mhMove = performance.now(); mov(); H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120); setTimeout(() => scrollTo(0, 0), 380); };
+  /* (14/12/2026) "If I click the search bar I need to see the blinking typing bar": on an iPhone the caret is drawn where the box was when
+     it took the focus, and stays hidden while the bar glides up; once it has landed (and after each nudge back to the top) the caret is put
+     back at the end of what is typed, which has Safari draw it again in the right place */
+  const caret = () => { if (document.activeElement !== inp) return; try { const n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) {}
+    H.classList.add("caret-kick"); requestAnimationFrame(() => requestAnimationFrame(() => H.classList.remove("caret-kick"))); };   // a repaint of the caret
+  window.__askCaret = caret;
+  const mov = () => { H.classList.add("mh-mov"); clearTimeout(mov.t); mov.t = setTimeout(() => { H.classList.remove("mh-mov"); caret(); }, 800); };
+  const on = () => { if (!H.classList.contains("mini-home")) return; window.__mhMove = performance.now(); mov(); H.classList.add("mh-typing"); requestAnimationFrame(() => scrollTo(0, 0)); setTimeout(() => scrollTo(0, 0), 120); setTimeout(() => { scrollTo(0, 0); caret(); }, 380); };
   // (07/12/2026) "can't tap the hints in the phone app": tapping a hint takes the focus off the box first, and the bar glided back down under
   // the finger before the tap landed; a tap that starts on the hints keeps search mode until it has done its work
   document.addEventListener("touchstart", (e) => { if (e.target.closest && e.target.closest(".ask-hints")) window.__hintPress = Date.now(); }, { passive: true, capture: true });
