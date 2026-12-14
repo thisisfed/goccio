@@ -50,11 +50,11 @@ on:
         required: false
         default: ""
       ect:
-        description: "Instead: the roasters on European Coffee Trip not on the list yet (and cities for those that are). Type yes."
+        description: "Instead: the roasters on European Coffee Trip (refuses Goccio's scanner since 14/12/2026: it stops at once). Type yes."
         required: false
         default: ""
       lists:
-        description: "Every list in turn, as on Sundays (Light Roast Coffee Guide, coffi.com, Cup of Excellence, European Coffee Trip, UK directory). Type yes."
+        description: "Every list in turn, as on Sundays (Light Roast Coffee Guide, coffi.com, Cup of Excellence, UK directory). Type yes."
         required: false
         default: ""
       machines:
@@ -125,8 +125,8 @@ jobs:
           A="$A --shard ${{ matrix.k }}/${{ needs.plan.outputs.n }}"
           # (05/12/2026) the Sunday run: every list in turn (Light Roast Coffee Guide, coffi.com, Cup of Excellence buyers, then the UK
           # directory); a list that fails doesn't stop the others. (14/12/2026) Cup of Excellence: every buyer of every year (each machine its share
-          # of the names), and European Coffee Trip's roaster pages
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "$LISTS" = "yes" ]; then for X in "--lrg" "--coffi" "--coe all@0x2000" "--ect" ""; do python scripts/discover.py $X $A || echo "::warning::discover.py $X failed"; done; exit 0; fi
+          # of the names). European Coffee Trip refuses Goccio's scanner (its robots.txt answers 403), so it is not read
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "$LISTS" = "yes" ]; then for X in "--lrg" "--coffi" "--coe all@0x2000" ""; do python scripts/discover.py $X $A || echo "::warning::discover.py $X failed"; done; exit 0; fi
           if [ -n "$RRANK" ]; then python scripts/discover.py --rrank "$RRANK" $A; exit 0; fi
           if [ -n "$COE" ]; then python scripts/discover.py --coe "$COE" $A; exit 0; fi
           if [ -n "$HANDLES" ]; then python scripts/discover.py --handles "$HANDLES" $A; exit 0; fi
