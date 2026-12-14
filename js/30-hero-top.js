@@ -417,7 +417,8 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     let hit = null, whole = false; for (const r of shelf) { if (!r.roaster) continue; if (fold(r.roaster) === q) { hit = r.roaster; whole = true; break; } if (!hit && short(r.roaster).length >= 4 && short(r.roaster) === q) hit = r.roaster; }
     // (14/12/2026) "Gesha" (typed, or tapped under Try) opened Gesha Coffee Co's eight coffees, not the 800 Geshas; "typica", "java", "blend",
     // "origin" and 80 more the same. A roaster's short name opens its page only when the word is not one other roasters' coffees carry
-    if (hit && !whole) { const w = " " + q + " "; let n = 0; for (const r of shelf) { if (r.roaster !== hit && [r.name, r.origin, r.variety, r.process].some((x) => (" " + fold(x) + " ").includes(w)) && ++n >= 3) { hit = null; break; } } }
+    // (second look) the same for a roaster whose whole name is one word (Origin, Rose, Stone), and the word counts in tasting notes too
+    if (hit && (!whole || !/ /.test(q))) { const w = " " + q + " "; let n = 0; for (const r of shelf) { if (r.roaster !== hit && [r.name, r.origin, r.variety, r.process, (r.notes || []).join(" ")].some((x) => (" " + fold(x) + " ").includes(w)) && ++n >= 3) { hit = null; break; } } }
     if (!hit) return; e.preventDefault(); e.stopImmediatePropagation();
     try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([hit, ...rc.filter((t) => t.toLowerCase() !== hit.toLowerCase())].slice(0, 10))); } catch (er) {}
     inp.value = ""; inp.blur(); const sq = document.getElementById("shelfQ"); if (sq && sq.value) { sq.value = ""; sq.dispatchEvent(new Event("input")); }
