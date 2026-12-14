@@ -472,5 +472,13 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     document.addEventListener(ev, (e) => { const t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0];
       log(ev + " on " + name(e.target) + (t ? " @" + Math.round(t.clientX) + "," + Math.round(t.clientY) : "") + " prevented=" + e.defaultPrevented + " active=" + name(document.activeElement)
         + (t ? " hit=" + name(document.elementFromPoint(t.clientX, t.clientY)) : "")); }, true);
+  // who takes the focus away: a blur() from the code shows the lines that called it
+  const ob = HTMLElement.prototype.blur;
+  HTMLElement.prototype.blur = function () { log("blur() of " + name(this) + " from " + (new Error().stack || "").split("\n").slice(1, 5).map((x) => x.trim().replace(/https?:\/\/[^/]+\//, "").slice(0, 70)).join(" < ")); return ob.apply(this, arguments); };
+  const of = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function () { if (this.id !== "askIn") log("focus() of " + name(this) + " from " + (new Error().stack || "").split("\n").slice(1, 3).map((x) => x.trim().slice(0, 60)).join(" < ")); return of.apply(this, arguments); };
+  document.addEventListener("focusout", (e) => log("  focus went to " + name(e.relatedTarget) + ", page hidden=" + document.hidden + ", input shown=" + (() => { const i = document.getElementById("askIn"); if (!i) return "?"; const r = i.getBoundingClientRect(), st = getComputedStyle(i); return r.width + "x" + r.height + " at " + Math.round(r.top) + " " + st.visibility + " " + st.display; })()), true);
+  addEventListener("scroll", () => { if (!log.s) { log.s = 1; setTimeout(() => { log.s = 0; log("scrolled to " + Math.round(scrollY)); }, 150); } }, { passive: true });
+  new MutationObserver(() => log("html: " + document.documentElement.className.split(" ").filter((c) => /mh-|gd-|has-q|ask/.test(c)).join(" "))).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   if (window.visualViewport) visualViewport.addEventListener("resize", () => log("viewport " + Math.round(visualViewport.height) + " (keyboard " + (innerHeight - visualViewport.height > 120 ? "up" : "down") + ")"));
 })();
