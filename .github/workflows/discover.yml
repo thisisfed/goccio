@@ -49,8 +49,12 @@ on:
         description: "Instead: why the scanner can't read these shops (comma-separated links): home page, platform, feeds, sitemaps. Nothing saved."
         required: false
         default: ""
+      ect:
+        description: "Instead: the roasters on European Coffee Trip not on the list yet (and cities for those that are). Type yes."
+        required: false
+        default: ""
       lists:
-        description: "Every list in turn, as on Sundays (Light Roast Coffee Guide, coffi.com, Cup of Excellence, UK directory). Type yes."
+        description: "Every list in turn, as on Sundays (Light Roast Coffee Guide, coffi.com, Cup of Excellence, European Coffee Trip, UK directory). Type yes."
         required: false
         default: ""
       machines:
@@ -112,6 +116,7 @@ jobs:
           HANDLES: ${{ github.event.inputs.handles }}
           RRANK: ${{ github.event.inputs.rrank }}
           COE: ${{ github.event.inputs.coe }}
+          ECT: ${{ github.event.inputs.ect }}
           SHOPDIAG: ${{ github.event.inputs.shopdiag }}
           PYTHONUNBUFFERED: "1"   # each line in the log as it happens, so a long run can be followed
         run: |
@@ -119,11 +124,13 @@ jobs:
           A=""; [ "$ADD" = "yes" ] && A="--add"
           A="$A --shard ${{ matrix.k }}/${{ needs.plan.outputs.n }}"
           # (05/12/2026) the Sunday run: every list in turn (Light Roast Coffee Guide, coffi.com, Cup of Excellence buyers, then the UK
-          # directory); a list that fails doesn't stop the others
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "$LISTS" = "yes" ]; then for X in "--lrg" "--coffi" "--coe yes" ""; do python scripts/discover.py $X $A || echo "::warning::discover.py $X failed"; done; exit 0; fi
+          # directory); a list that fails doesn't stop the others. (14/12/2026) Cup of Excellence: every buyer of every year (each machine its share
+          # of the names), and European Coffee Trip's roaster pages
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "$LISTS" = "yes" ]; then for X in "--lrg" "--coffi" "--coe all@0x2000" "--ect" ""; do python scripts/discover.py $X $A || echo "::warning::discover.py $X failed"; done; exit 0; fi
           if [ -n "$RRANK" ]; then python scripts/discover.py --rrank "$RRANK" $A; exit 0; fi
           if [ -n "$COE" ]; then python scripts/discover.py --coe "$COE" $A; exit 0; fi
           if [ -n "$HANDLES" ]; then python scripts/discover.py --handles "$HANDLES" $A; exit 0; fi
+          if [ "$ECT" = "yes" ]; then python scripts/discover.py --ect $A; exit 0; fi
           if [ "$GUIDE" = "yes" ]; then python scripts/discover.py --lrg $A; exit 0; fi
           if [ "$COFFI" = "yes" ]; then python scripts/discover.py --coffi $A; exit 0; fi
           if [ -n "$CONTACTS" ]; then python scripts/discover.py --contacts "$CONTACTS"; exit 0; fi
@@ -145,6 +152,8 @@ jobs:
               l = l.strip()
               if not l: continue
               r = json.loads(l)
+              old = next((x for x in cur if x["shop"].rstrip("/").lower() == r["shop"].rstrip("/").lower()), None)
+              if old is not None and r.get("city") and not old.get("city"): old["city"] = r["city"]   # (14/12/2026) a city found for a roaster already on the list
               if r["shop"].rstrip("/").lower() in have or r["name"].lower() in have: continue
               cur.append(r); have.add(r["shop"].rstrip("/").lower())
           p.write_text("[\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in cur) + "\n]\n")
