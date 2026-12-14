@@ -41,18 +41,22 @@
            not understand what happened and I do not see the coffee name any more" (canvas, Transition): on a home card the card folds into
            its pill over 0.42 s, the big name shrinking towards where the small one sits and fading as the small one fades in, and the
            recipe rises 16 px into place under it (CSS, .fd-folding). Not with reduced motion */
-        const fold = (() => { try { if (!here.matches("#feed .item.fd-c") || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+        const fold = (() => { try { if (!here.matches("#feed .item.fd-c, #shelf > .item:not(.bag)") || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;   /* (14/12/2026) the list folds as the home page does */
           const l = here.querySelector(":scope > .l"), nm = l && l.querySelector(".name"); if (!l || !nm) return null;
-          const r0 = here.getBoundingClientRect(), n0 = nm.getBoundingClientRect(), g = nm.cloneNode(true), cs = getComputedStyle(nm);
+          /* (14/12/2026) the name's box is only its roaster and coffee now (the notes moved under the tags; .name has no box of its own) */
+          const parts = [nm.querySelector(".ss-f"), nm.querySelector(".ss-n")].filter((e) => e && e.getClientRects().length); if (!parts.length) return null;
+          const rs = parts.map((e) => e.getBoundingClientRect()), n0 = { left: Math.min(...rs.map((q) => q.left)), top: Math.min(...rs.map((q) => q.top)), right: Math.max(...rs.map((q) => q.right)), bottom: Math.max(...rs.map((q) => q.bottom)) };
+          n0.width = n0.right - n0.left; n0.height = n0.bottom - n0.top;
+          const r0 = here.getBoundingClientRect(), g = document.createElement("div");
           /* the ghost wears the name's own look, copied from the page (outside the card the feed's rules don't reach it) */
-          const K = ["display", "flex-direction", "align-items", "justify-content", "gap", "font-size", "line-height", "font-style", "font-weight", "letter-spacing", "text-align", "text-decoration", "color", "margin", "padding", "width"];
-          const src = [nm, ...nm.querySelectorAll("*")], dst = [g, ...g.querySelectorAll("*")];
-          src.forEach((e, i) => { const c2 = getComputedStyle(e), d = dst[i]; if (!d) return; d.removeAttribute("id"); d.style.cssText = K.map((k) => `${k}:${c2.getPropertyValue(k)}`).join(";"); });
-          const big = nm.querySelector(".ss-n, .ss-f") || nm, fs = parseFloat(getComputedStyle(big).fontSize) || 39;
+          const K = ["display", "font-size", "line-height", "font-style", "font-weight", "letter-spacing", "text-align", "text-decoration", "color", "margin", "padding", "width"];
+          parts.forEach((e) => { const c = e.cloneNode(true); g.appendChild(c); [[e, c], ...[...e.querySelectorAll("*")].map((x, i) => [x, c.querySelectorAll("*")[i]])].forEach(([a, d]) => { if (!d) return; const c2 = getComputedStyle(a); d.removeAttribute("id"); d.style.cssText = K.map((k) => `${k}:${c2.getPropertyValue(k)}`).join(";"); }); });
+          g.style.cssText = "display:flex;flex-direction:column;align-items:center;text-align:center";
+          const big = parts[parts.length - 1], fs = parseFloat(getComputedStyle(big).fontSize) || 39;
           g.classList.add("fd-ghost"); g.setAttribute("aria-hidden", "true"); g.style.cssText += `;position:absolute;left:${n0.left + scrollX}px;top:${n0.top + scrollY}px;width:${n0.width}px;height:${n0.height}px;margin:0;z-index:30;pointer-events:none;transform-origin:0 0;background:none`;
           return { l, nm, r0, n0, g, fs }; } catch (e) { return null; } })();
         document.documentElement.classList.add("brew-here"); mark(here);
-        if (fold) try { const { l, nm, r0, n0, g, fs } = fold, r1 = l.getBoundingClientRect(), n1 = nm.getBoundingClientRect(), fs1 = parseFloat(getComputedStyle(nm.querySelector(".ss-n, .ss-f") || nm).fontSize) || 15, E = "cubic-bezier(.4, 0, .2, 1)", D = 450;
+        if (fold) try { const { l, nm, r0, n0, g, fs } = fold, r1 = l.getBoundingClientRect(), n1 = (nm.querySelector(".ss-f") || nm).getBoundingClientRect(), fs1 = parseFloat(getComputedStyle(nm.querySelector(".ss-n, .ss-f") || nm).fontSize) || 15, E = "cubic-bezier(.4, 0, .2, 1)", D = 450;
           here.classList.add("fd-folding"); document.body.appendChild(g);
           l.animate([{ height: r0.height + "px" }, { height: r1.height + "px" }], { duration: D, easing: E });
           g.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${n1.left - n0.left}px, ${n1.top - n0.top}px) scale(${fs1 / fs})`, opacity: 0 }], { duration: D, easing: E, fill: "forwards" }).onfinish = () => g.remove();

@@ -782,9 +782,9 @@
   }
   /* (14/12/2026) the fold (js/chat/05-brew-start.js): while a home card folds into its pill, nothing spills out of it, and the recipe rises
      into place under it once the pill has nearly closed */
-  #feed .item.fd-c.fd-folding > .l { overflow: hidden; }
-  #feed .item.fd-c.fd-folding #gdTalk { animation: fd-rise 420ms cubic-bezier(.2, .8, .2, 1) 300ms both; }
-  @media (prefers-reduced-motion: reduce) { #feed .item.fd-c.fd-folding #gdTalk { animation: none; } }
+  :is(#feed .item.fd-c, #shelf > .item).fd-folding > .l { overflow: hidden; }
+  :is(#feed .item.fd-c, #shelf > .item).fd-folding #gdTalk { animation: fd-rise 420ms cubic-bezier(.2, .8, .2, 1) 300ms both; }
+  @media (prefers-reduced-motion: reduce) { :is(#feed .item.fd-c, #shelf > .item).fd-folding #gdTalk { animation: none; } }
 }
 @layer raised {
   /* (14/12/2026) the redesign: with The pours and why under the card, the card's white is its ::before (it stops 8 px above that row) */
@@ -1110,6 +1110,17 @@
   :is(#feed .item.fd-c, #shelves #shelf > .item:not(.bag)):not(.it-brewing):not(.it-open) > .l > .c-pr { order: 4; }
   :is(#feed .item.fd-c, #shelves #shelf > .item:not(.bag)):not(.it-brewing):not(.it-open) > .l > .c-top .tags { flex-wrap: nowrap; white-space: nowrap; }
   :is(#feed .item.fd-c, #shelves #shelf > .item:not(.bag)):not(.it-brewing):not(.it-open) > .l > .c-top .tags > .tg { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* (14/12/2026) "Recipe version same for homepage and rest of the website after search where the coffee card shrinks": on the list too the
+     open coffee folds into one pill, the roaster and the coffee's name on a line and Close, the recipe under it */
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l { flex-direction: row; align-items: center; gap: 16px; min-height: var(--pill-h, 50px); height: auto; padding: 15px 18px; border-radius: calc(var(--pill-h, 50px) / 2); }
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l > :is(.c-top, .c-pr) { display: none; }
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l > .name.sent { display: block; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 5.5em 0 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; line-height: 20px; }
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l > .name.sent > :is(.ss-f, .ss-n) { display: inline; margin: 0; padding: 0; font-size: 15px; line-height: 20px; letter-spacing: normal; color: var(--ink); }
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l > .name.sent > .ss-f :is(a, .rn) { display: inline; font-size: 15px; line-height: 20px; text-decoration: none; color: inherit; }
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l > .name.sent > .ss-f::after { content: ","; }
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l > .name.sent > :is(.ss-t, .ss-d) { display: none; }
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l::after { bottom: 15px; height: 20px; line-height: 20px; font-weight: 500; }
+  html.brew-here body #shelves #shelf > .item.it-brewing:not(.bag) > .l::before { bottom: 21px; }
   /* (14/12/2026) "Are there rules for the hover effect? … keep one rule": there were 281 hover settings (fades, brightness, grey washes, colour
      mixes) and some barely showed. Now one: every pill, button and fold takes a shade of its own text colour, so a light pill darkens, a dark
      one (and every pill at night) lightens, lime and blue deepen. The words-only controls (Change, the rows in Change, Close, footer links)
