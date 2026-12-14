@@ -859,10 +859,13 @@
   /* (06/12/2026) "Goccio 3 times the search bar": his drawing 150 px tall over a 50 px bar (the drawing is 0.838 of his box) */
   html.mini-home body .hero .wm-screen > #heroDrop.hero-drop { width: var(--hd); height: var(--hd); scale: none; }
   /* (06/12/2026) "before the S in the search bar, a blinking type bar": with the box empty and not in use, a caret blinks where the typing
-     starts, as in a text field waiting for you; it goes as soon as the real one is there */
-  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus))::after { content: ""; position: absolute; left: 16px; top: 50%; width: 1.5px; height: 1.25em;
+     starts, as in a text field waiting for you; it goes at the first letter typed */
+  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown)::after { content: ""; position: absolute; left: 16px; top: 50%; width: 1.5px; height: 1.25em;
     translate: -3px -50%; background: var(--ink); border-radius: 1px; pointer-events: none; z-index: 3; font-size: var(--fs-s, 15px); animation: ask-caret 1.06s steps(1, end) infinite; }
   html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus)) #askIn::placeholder { text-indent: 3px; }
+  /* (14/12/2026) "I just wanted a blinking type hint vertical bar": the drawn caret stays once the box is tapped, until the first letter
+     (an iPhone did not always draw its own in the empty box); the box's own caret is hidden meanwhile, so there are never two */
+  html.mini-home body #askForm #askIn:placeholder-shown:focus { caret-color: transparent; }
   /* (06/12/2026) "hide Italiano from the footer links": the link goes (the Italian page stays at /it/) */
   body footer #langLink { display: none; }
   /* (06/12/2026) the results' bar: 8 px from the top of the screen and 8 px over the first coffee, with no band behind it (the coffees pass under) */
@@ -925,7 +928,7 @@
   html:not(.mini-home) body footer p.foot-links::after { position: absolute; left: 0; right: 0; top: 100%; height: 40px; background: var(--bg); }
   /* (07/12/2026) "the blinking bar where the real one appears once I tap": at the start of the typing (the box's 1 px border and 16 px padding in),
      the hint not pushed aside for it, as when the real one is there */
-  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus))::after { left: 17px; translate: 0 -50%; width: 1px; height: 1.15em; }
+  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown)::after { left: 17px; translate: 0 -50%; width: 1px; height: 1.15em; }
   /* (07/12/2026) with no band behind the results' bar, the bar itself is filled, so the coffees pass under it and never show through its words */
   /* (07/12/2026) the price on the card: the last tag, the text's own colour so it reads as the thing to tap, with an arrow out to the shop */
   #shelves #shelf > .item .c-top .tags .tg.c-buy { text-decoration: none; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
@@ -1042,7 +1045,6 @@
   #askForm .ask-box:has(#askIn:focus) .ask-back { opacity: 1; pointer-events: auto; }
   /* (13/12/2026) "if I click the search bar I see this mess": on an iPhone the hint stayed under the ‹. The box has the focus: no hint, whatever the js did */
   #askForm .ask-box:has(#askIn:focus) .ask-ph { visibility: hidden; }
-  #askForm .ask-box:has(#askIn:focus)::after { opacity: 0; }
   /* (07/12/2026) "avoid tags sliding under Recipe": every tag line keeps clear of Recipe's column again, but only as wide as the word itself
      (82 px, it was 109), so short tags still sit side by side (Honey and Caturra, Parainema) */
   #shelves #shelf > .item:not(.bag) .c-top .tags:is(.tags) { box-sizing: border-box; }
@@ -1759,6 +1761,7 @@
   html, html * { -webkit-tap-highlight-color: transparent; }
   #shelves #shelf > .item:not(.bag) .c-top .tags > .tg.c-buy { white-space: nowrap; }
   #askForm .ask-box:has(#askIn:focus) #askIn { padding-left: 44px; }
+  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:focus)::after { left: 44px; }   /* the drawn caret where the typing starts, after the arrow back */
   #shelves #shelf > .item:not(.bag) .c-top .tags:is(.tags)::before { content: none; display: none; }
   #shelves #shelf > .item:not(.bag) .c-top .tags > .tg.c-buy { white-space: nowrap; }
   :root[data-theme="light"] body #gdTalk.gd-talk, :root[data-theme="light"].gd-full body #gdTalk.gd-talk { --gd-card: #ebebeb; }
