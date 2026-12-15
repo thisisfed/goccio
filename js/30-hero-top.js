@@ -431,11 +431,17 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
 // a refresh, a link or the back button lands on the same results; clearing the search takes it out again
 (() => {
   const inp = document.getElementById("askIn"), f = document.getElementById("askForm"), sq = document.getElementById("shelfQ"); if (!inp || !f || !sq) return;
-  const write = () => { try { const u = new URL(location.href), v = sq.value.trim(); if (v) u.searchParams.set("q", v); else u.searchParams.delete("q");
-      if (u.href !== location.href) history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {} };
+  /* (15/12/2026) "fix the going back absolutely": results are a step of their own after the home page, so the browser's Back returns home.
+     Another search on the results takes the place of the last one (typing would leave a step a letter), and the bar's X is that same Back */
+  const asked = () => { try { return (new URLSearchParams(location.search).get("q") || "").trim(); } catch (e) { return ""; } };
+  const write = () => { try { const u = new URL(location.href), v = sq.value.trim(), was = asked(); if (v === was) return;
+      if (v) u.searchParams.set("q", v); else u.searchParams.delete("q"); const to = u.pathname + u.search + u.hash;
+      if (v && !was) history.pushState({ search: 1 }, "", to); else if (!v && (history.state || {}).search) history.back(); else history.replaceState(history.state, "", to); } catch (e) {} };
   sq.addEventListener("input", () => setTimeout(write, 0)); f.addEventListener("submit", () => setTimeout(write, 50));
-  const q0 = (() => { try { return new URLSearchParams(location.search).get("q") || ""; } catch (e) { return ""; } })().trim(); if (!q0) return;
-  let tries = 0; const go = () => { tries++; if (typeof shelf === "undefined" || !Array.isArray(shelf) || !shelf.length) { if (tries < 100) setTimeout(go, 100); return; }
+  /* Back and Forward: the page follows the address */
+  addEventListener("popstate", () => { if (asked() === sq.value.trim()) return; { const x = document.getElementById("gdX"); if (x && document.querySelector(".it-brewing")) x.click(); } if (asked()) { tries = 0; go(); return; }
+    inp.value = ""; delete inp.dataset.fy; inp.blur(); sq.value = ""; sq.dispatchEvent(new Event("input")); if (window.syncAskGo) window.syncAskGo(); inp.dispatchEvent(new Event("blur")); scrollTo(0, 0); });
+  let tries = 0; const go = () => { const q0 = asked(); tries++; if (!q0) return; if (typeof shelf === "undefined" || !Array.isArray(shelf) || !shelf.length) { if (tries < 100) setTimeout(go, 100); return; }
     if (sq.value.trim() === q0) return; window.__noRecent = true; inp.value = q0; inp.dispatchEvent(new Event("input", { bubbles: true })); window.__gdSearching = true; f.requestSubmit(); window.__gdSearching = false;   /* (11/12/2026) a search opened from a link is a search: /?q=Ethiopia natural started a brew in the chat (type first) */ inp.blur(); };
   go();
 })();
@@ -459,8 +465,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
      on the home page it just closes the search */
   const back = (e) => { e.preventDefault(); e.stopPropagation(); window.__hintPress = 0; const H = document.documentElement;
     if (H.classList.contains("ro-page") && document.getElementById("roBack")) { inp.blur(); document.getElementById("roBack").click(); }
-    if (H.classList.contains("has-q") || H.classList.contains("ro-page")) { window.__keepQ = false; inp.value = ""; const sq = document.getElementById("shelfQ"); if (sq) { sq.value = ""; sq.dispatchEvent(new Event("input", { bubbles: true })); }
-      try { const u = new URL(location.href); u.searchParams.delete("q"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (er) {} }
+    if (H.classList.contains("has-q") || H.classList.contains("ro-page")) { window.__keepQ = false; inp.value = ""; const sq = document.getElementById("shelfQ"); if (sq) { sq.value = ""; sq.dispatchEvent(new Event("input", { bubbles: true })); } }
     inp.blur(); requestAnimationFrame(() => scrollTo(0, 0)); };
   b.addEventListener("click", back); b.addEventListener("touchend", (e) => { if (e.cancelable) back(e); }, { passive: false }); })();
 /* (07/12/2026) "show the living catalogue on the home page": under the bar, how many coffees came in on the last day the scan ran and from how
