@@ -164,7 +164,9 @@
     } catch (e) {}
     return m;
   }
-  function shelfMatch(f) { return learnedFix(f, shelfMatchBase(f)); }
+  /* (15/12/2026) a roaster known only by its label's form, by a bag this phone remembers or by its drawing is a likely one (soft): a coffee
+     found through it is offered, never shown as a match, whatever the corrections have taught the other rules */
+  function shelfMatch(f) { const m = learnedFix(f, shelfMatchBase(f)); return m && m.pick && m.sure && f && f.roaster && f.roaster.soft ? { ...m, sure: false } : m; }
   function shelfMatchBase(f) {
     const now = shelfMatchNow(f); if (now && now.many) return null; if (now && (now.pick || now.choices) || !PAST_ROWS.length) return now;
     const keep = shelf, idx = findIdx; let got = null;

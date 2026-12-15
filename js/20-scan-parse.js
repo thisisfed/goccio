@@ -578,6 +578,9 @@
       HOUSE.push(["Miro", [/(?:^| \| )manufactura(?: \| |$)/, /(?:^| \| )de cafe(?: \| |$)/, /(?:^| \| )mir[o0]?(?: \| |$)/], 2]);
       for (const [name, rxs, need] of HOUSE) if (rxs.filter((rx) => rx.test(all)).length >= (need || 3) && knownRoasterKeys().some((k) => k.name === name)
         && (!roaster || (roasterKey(name) !== roasterKey(roaster.name) && roasterKey(name).endsWith(roasterKey(roaster.name))))) { roaster = { name, s: 0.6, l: { text: name, conf: 60 }, i: -1, house: true }; break; } }
+    /* (15/12/2026) no name read: the label's form, how its words are laid out (labelForm, js/36-scan-forms.js). A likely roaster and no more:
+       marked soft, so the scan asks and a coffee found through it is offered, never shown as a match (shelfMatch) */
+    if (!roaster) { const fm = labelForm(ocr); if (fm && known.some((k) => k.name === fm.name)) roaster = { name: fm.name, s: 0.6, l: { text: fm.name, conf: 60 }, i: -1, house: true, soft: "form" }; }
     if (!roaster && (ocr.logo || []).length) { const votes = new Map();
       [...new Set(ocr.logo.map((t) => norm(t).replace(/ /g, "")))].filter((t) => t.length >= 4).forEach((t) => knownRoasterKeys().forEach(({ k, name }) => { const kk = k.replace(/ /g, "");
         if (kk.length < 5 || Math.abs(kk.length - t.length) > 1) return; const d = lev(t, kk); if (d <= 2) votes.set(name, (votes.get(name) || 0) + 3 - d); }));
@@ -589,6 +592,7 @@
         why: roaster.whole ? `their name, “${roaster.l.text}”` : roaster.house ? "their label’s house style" : roaster.web ? `their ${roaster.web} “${roaster.l.text}”` : roaster.brand ? "a supermarket brand" : roaster.logo ? "the logo looks like it" : roaster.faint ? `“${roaster.l.text}” printed on the bag` : roaster.side ? "the name down the side of the bag" : roaster.cut === "round" ? "the start of their name round their logo" : roaster.cut ? "the start of their name, cut off by the edge of the photo" : roaster.logoNear ? "the logo reads “" + roaster.l.text + "”, a letter out" : "“" + roaster.l.text + "”" }
       : { v: null, why: "No roaster name found: it’s often a logo, or on the back" };
     if (roaster && roaster.brand) Object.defineProperty(out, "brand", { value: roaster.name, enumerable: false });
+    if (roaster && roaster.soft && out.roaster.v) out.roaster.soft = roaster.soft;
     // coffee name: the biggest print, with the short lines it's set in (THE / ESTATE, BROADWAY / BLEND). Never the small line
     // over it (THE SIGNATURE, SINGLE ORIGIN), a line of flavours, a place, boilerplate or the roaster. A title can be a process
     // word (THE DECAF), so a big line is only a field line when it's small print
