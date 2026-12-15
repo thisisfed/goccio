@@ -18,7 +18,7 @@ Look
 - Every link and button: pointer cursor, no text selection. Never italic.
 - Coffee card: tags on one line, the name alone in the middle, taste notes centred 18 px above Buy and Recipe (as the pills sit over the card's foot), no full stop after them. Home: 7 coffees, then Load 20 more (N left). The Seasonal card sits at a random place among them.
 - Opening a recipe folds the card into a pill with an X, in its own column, on home and list alike; Load more hides meanwhile.
-- Footer: the mark and links only.
+- Footer: the mark and links only. Disclaimer, Methods, Sources and Credits live on About (`.ab-fold`) and stay there: t_about_sections checks.
 
 Content
 - Specialty roasters only, in their own wording. A shop with no coffees appears nowhere. No sites that sell several brands.
