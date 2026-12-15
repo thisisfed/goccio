@@ -892,7 +892,23 @@
   html.lv-page body header.top, html.lv-page body header.top :is(.top-in, .top-in::before, .top-in::after), html.lv-page body header.top::before, html.lv-page body header.top::after { box-shadow: none; backdrop-filter: none; -webkit-mask: none; mask: none; }
   /* (06/12/2026) "remove the footer from all the pages, leave the links": its sections only on About, where they keep their old look */
   
-  #abView .ab-cols { display: none; }
+  /* (15/12/2026) "add these back": Disclaimer, Methods, Sources and Credits on About, each a pill that opens */
+  .ab-folds { display: grid; gap: 8px; }
+  .ab-fold { padding: 0 18px; border-radius: calc(var(--pill-h, 50px) / 2); background: var(--wash); font-size: 15px; line-height: 1.35; }
+  .ab-fold[open] { padding-bottom: 17px; }
+  .ab-fold > summary { display: flex; align-items: center; justify-content: space-between; height: var(--pill-h, 50px); margin: 0 -18px; padding: 0 18px; border-radius: calc(var(--pill-h, 50px) / 2); list-style: none; }
+  .ab-fold > summary::-webkit-details-marker { display: none; }
+  .ab-fold > summary::after { content: ""; flex: none; width: 8.25px; height: 8.25px; background: currentColor; transition: transform .15s;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ab-fold[open] > summary::after { transform: rotate(180deg); }
+  .ab-fold :is(p, ul, ol) { max-width: 760px; margin: 0; padding: 0; }
+  .ab-fold p + p { margin-top: 8px; }
+  .ab-meth p::first-letter { text-transform: uppercase; }
+  .ab-fold :is(ul, ol) { display: grid; gap: 12px; list-style: none; color: var(--muted); }
+  .ab-fold li > span { color: var(--ink); }
+  .ab-fold .ab-meth span { display: block; }
+  .ab-fold a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
   
   html.ab-on body #abView { margin-bottom: 0; padding-bottom: 0; min-height: 0; }
   html.ab-on body footer { flex-direction: column; }
