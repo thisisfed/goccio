@@ -68,7 +68,7 @@ jobs:
           python3 scripts/test_scan.py > /tmp/tests.log 2>&1 && tail -n 1 /tmp/tests.log || { grep '^FAIL' /tmp/tests.log | cut -c1-80; tail -n 1 /tmp/tests.log; exit 1; }
       - name: Photo reader, for ocr:<url>
         if: startsWith(github.event.inputs.inspect, 'ocr:')
-        run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ita tesseract-ocr-fra tesseract-ocr-deu tesseract-ocr-spa tesseract-ocr-swe tesseract-ocr-nld tesseract-ocr-dan tesseract-ocr-nor > /dev/null 2>&1 || true
+        run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ita tesseract-ocr-fra tesseract-ocr-deu tesseract-ocr-spa tesseract-ocr-swe tesseract-ocr-nld tesseract-ocr-dan tesseract-ocr-nor tesseract-ocr-kor tesseract-ocr-jpn > /dev/null 2>&1 || true
       - name: Inspect pages (nothing is saved)
         if: github.event.inputs.inspect != ''
         env:
@@ -96,7 +96,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Photo reader (notes printed only on a coffee's label, read from the shop's photos)
-        run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-ita tesseract-ocr-spa tesseract-ocr-swe tesseract-ocr-nld tesseract-ocr-dan tesseract-ocr-nor > /dev/null 2>&1 || echo "No photo reader this time"
+        run: sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-ita tesseract-ocr-spa tesseract-ocr-swe tesseract-ocr-nld tesseract-ocr-dan tesseract-ocr-nor tesseract-ocr-kor tesseract-ocr-jpn > /dev/null 2>&1 || echo "No photo reader this time"
       # (06/12/2026) the pages read last time, so a page that hasn't changed isn't opened again (scan.py PAGE_CACHE); kept by GitHub, never in a repo
       - uses: actions/cache/restore@v4
         with:
