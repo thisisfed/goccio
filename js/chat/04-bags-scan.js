@@ -122,7 +122,19 @@
       scanAsk = { mt: mt || null, line, ff: ff || {}, at: Date.now() };
       nextPills = [[T("Yes, that's it", "Sì, è lui"), "__scanyes"], [T("No", "No"), "__scanno"], [T("Scan again", "Scansiona ancora"), "__scanagain"]];
       say(mt ? T(`Is it ${shownName(mt)} from ${roasteryName(mt.roaster)}?`, `È ${shownName(mt)} di ${roasteryName(mt.roaster)}?`) : T(`I read: ${line}. Is that right?`, `Ho letto: ${line}. Giusto?`), null, curious); };
-      if (mt && sure) matchSplash(mt, go); else setTimeout(go, 350); };
+      /* (15/12/2026) "After match take me to the coffee card so that I can brew from there rather than chat": a sure match is kept in your bags,
+         then the list shows that coffee with its recipe open in its card, as Recipe does; if it can't be found there, the chat as before */
+      const toCard = () => { const u = listed(mt), a = $("askIn"), f = $("askForm"); if (!u || !a || !f || typeof shelf === "undefined" || !Array.isArray(shelf) || !shelf.some((r) => r && r.url === u)) return go();
+        try { document.documentElement.classList.remove("mine", "bag-review", "bag-read"); } catch (e) {}
+        scanAsk = null; scanFix("sure", ff); const had = window.__bagHas ? window.__bagHas(mt) : true;
+        try { const b = had ? null : window.__bagAdd(mt), d = ff && ff.date && window.__parseDay ? window.__parseDay(String(ff.date)) : null; if (b && d && !b.roasted) { b.roasted = d; saveBags(); renderBags(); } window.__ghBags && window.__ghBags(); } catch (e) {}
+        { const tk = { done: false }; setTimeout(() => { try { if (u && !had && !tk.done && window.__bagHas && !window.__bagHas(mt)) { tk.done = true; scanFix("undo", ff, { offered: u, sure: 1 }); } } catch (e) {} }, 120000); }
+        a.value = [mt.roaster, mt.name].filter(Boolean).join(" "); a.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit();
+        let k = 0; const look = () => { const sh = $("shelf"), btn = sh && [...sh.querySelectorAll("button[data-i]")].find((x) => { const r = shelf[+x.dataset.i]; return r && r.url === u; });
+          if (btn) { const it = btn.closest(".item"); if (it) it.scrollIntoView({ block: "start" }); btn.click(); return; }
+          if (++k < 60) setTimeout(look, 100); };
+        setTimeout(look, 150); };
+      if (mt && sure) matchSplash(mt, toCard); else setTimeout(go, 350); };
     const scanCmd = (q) => { if (q === "__scanagain") { scanAsk = null; setTimeout(() => window.__scanBag && window.__scanBag(), 250); return true; }
       if (scanJust && Date.now() < scanJust.until && (q === "__scannot" || /^(not this one|that'?s (not it|wrong|the wrong)|wrong (one|coffee|bag)|non [eè] (questo|lui|quello))\b/i.test(q))) { const j = scanJust; scanJust = null;
         const b = bagFind(j.id), i = b ? bags.indexOf(b) : -1; if (i >= 0) { bags.splice(i, 1); saveBags(); renderBags(); try { window.__ghBags && window.__ghBags(); } catch (e) {} }
