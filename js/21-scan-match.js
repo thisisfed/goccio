@@ -31,6 +31,8 @@
     if (!NS) return { rows };
     const sc = rows.map((r) => ({ r, n: NS.count(r), h: NS.hits(r) })).sort((a, b) => b.h - a.h), top = sc[0];
     if (top && top.h >= 2 && sc.every((x) => x === top || x.r.roaster === top.r.roaster || x.h === 0)) return { pick: top.r, h: top.h, n: top.n };
+    // (15/12/2026) or every one of its notes is on the label, three or more, and no other roaster's coffee of that name comes within two (Codos's Carambolo among six)
+    if (top && top.h >= 3 && top.h === top.n && sc.every((x) => x === top || x.r.roaster === top.r.roaster || x.h <= top.h - 2)) return { pick: top.r, h: top.h, n: top.n };
     return { rows: sc.filter((x) => !(x.n >= 2 && x.h === 0)).map((x) => x.r) };
   }
   let findIdx = null;
@@ -166,7 +168,11 @@
   }
   /* (15/12/2026) a roaster known only by its label's form, by a bag this phone remembers or by its drawing is a likely one (soft): a coffee
      found through it is offered, never shown as a match, whatever the corrections have taught the other rules */
-  function shelfMatch(f) { const m = learnedFix(f, shelfMatchBase(f)); return m && m.pick && m.sure && f && f.roaster && f.roaster.soft ? { ...m, sure: false } : m; }
+  function shelfMatch(f) { const m = learnedFix(f, shelfMatchBase(f));
+    /* (15/12/2026) no roaster read, but one coffee on the list is offered and all of its own tasting notes, three or more, are on the label: its roaster
+       is a likely one (soft, as below). A name alone never does it: a farm's or a producer's name is on many roasters' lists */
+    try { if (m && m.pick && !m.sure && f && f.roaster && !f.roaster.v) { const NS = noteSight(f); if (NS && NS.hits(m.pick) >= 3 && NS.hits(m.pick) === NS.count(m.pick)) f.roaster = { v: m.pick.roaster, c: "medium", why: "their coffee, by its name and its notes", soft: "coffee" }; } } catch (e) {}
+    return m && m.pick && m.sure && f && f.roaster && f.roaster.soft ? { ...m, sure: false } : m; }
   function shelfMatchBase(f) {
     const now = shelfMatchNow(f); if (now && now.many) return null; if (now && (now.pick || now.choices) || !PAST_ROWS.length) return now;
     const keep = shelf, idx = findIdx; let got = null;

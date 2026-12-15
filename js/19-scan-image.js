@@ -10,7 +10,7 @@
     sc.src = OCR.src; sc.onload = () => ok(window.Tesseract); sc.onerror = () => { ocrLib = null; no(new Error("load")); }; document.head.appendChild(sc); }));
   const newWorker = async (T, logger) => { const w = await T.createWorker("eng", 1, { ...OCR.opts, ...(logger ? { logger } : {}) });
     await w.setParameters({ tessedit_pageseg_mode: "11", preserve_interword_spaces: "1" }); return w; };   // 11 = sparse text: labels are blocks, not paragraphs
-  const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
+  const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/œ/g, "oe").replace(/ł/g, "l").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, " ").trim();   // (15/12/2026) letters that have no accent to drop: Langøra is LANGORA on its bag
 
   // ---- 1. image clean-up. Each step targets one failure: uneven light and glare, light-on-dark foil, tilt, faint print ----
   function loadImg(file) { return new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = URL.createObjectURL(file); }); }
