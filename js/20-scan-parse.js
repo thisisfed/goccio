@@ -883,6 +883,9 @@
       const mine = [...shelf, ...PAST_ROWS].filter((r) => sameRo(r.roaster, out.roaster.v)).map((r) => core(r.name)).filter((n) => n.length >= 5);
       const sl = (ocr.rot || []).find((l) => (l.conf || 0) >= 80 && !l.alt && mine.includes(norm(l.text)));
       if (sl) out.name = { v: calm(sl.text.trim()), c: "high", why: "the label down the side" }; }
+    /* (15/12/2026) no roaster read, but this phone was once told whose label is laid out like this one (formRecall, js/36-scan-forms.js): that
+       roaster again, as a likely one the scan asks about ("Dak again?"). Only with the phone's own memory: the bag check's replay has none */
+    if (mem && !out.roaster.v) { const fr = formRecall(ocr); if (fr) out.roaster = { v: fr.name, c: "medium", why: "like a bag you scanned before", soft: "again" }; }
     // your earlier scans of this bag fill what this photo is missing
     if (mem && out.roaster.v && out.name.v) { const k = norm(out.roaster.v) + "|" + norm(out.name.v), hit = Object.entries(mem).find(([mk]) => mk === k || lev(mk, k) <= 2);
       if (hit) Object.entries(hit[1]).forEach(([f, v]) => { if (v && out[f] && (!out[f].v || out[f].c === "low" || f === "roast")) out[f] = { v, c: "high", why: "from your last scan of this bag" }; }); }

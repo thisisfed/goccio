@@ -121,7 +121,11 @@
       scanFix(mt ? "asked" : "read", ff);
       scanAsk = { mt: mt || null, line, ff: ff || {}, at: Date.now() };
       nextPills = [[T("Yes, that's it", "Sì, è lui"), "__scanyes"], [T("No", "No"), "__scanno"], [T("Scan again", "Scansiona ancora"), "__scanagain"]];
-      say(mt ? T(`Is it ${shownName(mt)} from ${roasteryName(mt.roaster)}?`, `È ${shownName(mt)} di ${roasteryName(mt.roaster)}?`) : T(`I read: ${line}. Is that right?`, `Ho letto: ${line}. Giusto?`), null, curious); };
+      /* (15/12/2026) "Dak again?": no roaster read, but this phone remembers a label laid out like this one and whose it was (js/36-scan-forms.js).
+         Asked, never assumed; the rest of the reading follows without the roaster in it */
+      const again = ff && ff.soft === "again" && ff.roaster ? roasteryName(ff.roaster) : "", rest = !again ? line : line === ff.roaster ? "" : line.startsWith(ff.roaster + ", ") ? line.slice(ff.roaster.length + 2) : line;
+      say(again ? (mt ? T(`${again} again? Is it ${shownName(mt)}?`, `Ancora ${again}? È ${shownName(mt)}?`) : rest ? T(`${again} again? I read: ${rest}.`, `Ancora ${again}? Ho letto: ${rest}.`) : T(`${again} again?`, `Ancora ${again}?`))
+        : mt ? T(`Is it ${shownName(mt)} from ${roasteryName(mt.roaster)}?`, `È ${shownName(mt)} di ${roasteryName(mt.roaster)}?`) : T(`I read: ${line}. Is that right?`, `Ho letto: ${line}. Giusto?`), null, curious); };
       /* (15/12/2026) "After match take me to the coffee card so that I can brew from there rather than chat": a sure match is kept in your bags,
          then the list shows that coffee with its recipe open in its card, as Recipe does; if it can't be found there, the chat as before */
       const toCard = () => { const u = listed(mt), a = $("askIn"), f = $("askForm"); if (!u || !a || !f || typeof shelf === "undefined" || !Array.isArray(shelf) || !shelf.some((r) => r && r.url === u)) return go();
@@ -135,6 +139,9 @@
           if (++k < 60) setTimeout(look, 100); };
         setTimeout(look, 150); };
       if (mt && sure) matchSplash(mt, toCard); else setTimeout(go, 350); };
+    /* (15/12/2026) what the phone remembers of a label: when the scan read no roaster and you say whose bag it is (a yes to the coffee offered, a yes
+       to "Dak again?", the roaster typed, the coffee picked), the label's form is kept under that roaster, on this phone only (formLearn). Nothing is sent */
+    const scanKept = (r, ff) => { try { if (ff && ff.form && !ff.roRead && ff.soft !== "form" && r && r.roaster) formLearn(r.roaster, ff.form); } catch (e) {} scanKeep(r, ff); };
     const scanCmd = (q) => { if (q === "__scanagain") { scanAsk = null; setTimeout(() => window.__scanBag && window.__scanBag(), 250); return true; }
       if (scanJust && Date.now() < scanJust.until && (q === "__scannot" || /^(not this one|that'?s (not it|wrong|the wrong)|wrong (one|coffee|bag)|non [eè] (questo|lui|quello))\b/i.test(q))) { const j = scanJust; scanJust = null;
         const b = bagFind(j.id), i = b ? bags.indexOf(b) : -1; if (i >= 0) { bags.splice(i, 1); saveBags(); renderBags(); try { window.__ghBags && window.__ghBags(); } catch (e) {} }
@@ -144,8 +151,12 @@
       if (!scanAsk || Date.now() - scanAsk.at > 10 * 60000) return false; const a = scanAsk;
       if (q === "__scanyes" || /^(yes|yep|yeah|correct|right|s[iì]|esatto|giusto)(?![\wà-ÿ])/i.test(q)) { scanAsk = null;
         if (a.typed) { /* nothing was offered: the word is not an answer to a question */ } else if (a.mt) scanFix("yes", a.ff, { offered: listed(a.mt), chosen: listed(a.mt) }); else scanFix("readok", a.ff);
-        scanKeep(a.mt || { text: a.line, roaster: a.ff.roaster || "", name: a.ff.name || "", origin: a.ff.origin || "", variety: a.ff.variety || "", process: a.ff.process || "", roast: a.ff.roast || null }, a.ff); return true; }
+        scanKept(a.mt || { text: a.line, roaster: a.ff.roaster || "", name: a.ff.name || "", origin: a.ff.origin || "", variety: a.ff.variety || "", process: a.ff.process || "", roast: a.ff.roast || null }, a.ff); return true; }
       if (q === "__scanno" || /^(no|nope|wrong|sbagliato)\b/i.test(q)) {
+        /* (15/12/2026) no to "Dak again?": not that roaster. The reading goes on without it, and a second no in a row forgets that roaster's form */
+        if (!a.typed && a.ff && a.ff.soft === "again" && a.ff.roaster) { const ro = a.ff.roaster; try { formForget(ro); } catch (e) {}
+          a.line = a.line === ro ? "" : a.line.startsWith(ro + ", ") ? a.line.slice(ro.length + 2) : a.line; a.ff = Object.assign({}, a.ff, { roaster: "", soft: null });
+          if (!a.mt && a.line) { scanAsk = { mt: null, line: a.line, ff: a.ff, at: Date.now() }; nextPills = [[T("Yes, that's it", "Sì, è lui"), "__scanyes"], [T("No", "No"), "__scanno"], [T("Scan again", "Scansiona ancora"), "__scanagain"]]; say(T(`Then is this what the bag says: ${a.line}?`, `Allora il sacchetto dice: ${a.line}?`), null, curious); return true; } }
         if (a.mt) scanFix("no", a.ff, { offered: listed(a.mt) });
         if (a.mt && a.line) { scanAsk = { mt: null, line: a.line, ff: a.ff, was: listed(a.mt), at: Date.now() }; nextPills = [[T("Yes, that's it", "Sì, è lui"), "__scanyes"], [T("No", "No"), "__scanno"], [T("Scan again", "Scansiona ancora"), "__scanagain"]]; say(T(`Then is this what the bag says: ${a.line}?`, `Allora il sacchetto dice: ${a.line}?`), null, curious); return true; }
         scanAsk = { typed: true, ff: a.ff, was: a.was || listed(a.mt), at: Date.now() }; const i = $("gdIn"); if (i) { i.placeholder = T("Roaster and coffee name", "Torrefazione e nome del caffè"); i.focus(); }
@@ -171,10 +182,10 @@
             say(!nm ? T(`${roasteryName(ro) || ro}, got it. And the coffee's name on the bag?`, `${roasteryName(ro) || ro}, capito. E il nome del caffè sul sacchetto?`) : T(`${nm}, got it. And who roasted it?`, `${nm}, capito. E chi l'ha tostato?`), null, curious); return true; }
           scanAsk = null; const co = (() => { try { const c = findCo(`${ro} ${nm}`); return c && nk(c.roaster) === nk(ro) ? c : null; } catch (e) { return null; } })();
           if (listed(co)) scanFix("pick", a.ff, { offered: a.was || "", chosen: listed(co) }); else scanFix("typed", a.ff);
-          scanKeep(co || { text: `${ro}, ${nm}`, roaster: ro, name: nm, origin: f0.origin || "", variety: f0.variety || "", process: f0.process || "", roast: f0.roast || null }, a.ff); return true; }
+          scanKept(co || { text: `${ro}, ${nm}`, roaster: ro, name: nm, origin: f0.origin || "", variety: f0.variety || "", process: f0.process || "", roast: f0.roast || null }, a.ff); return true; }
         scanAsk = null; const co = (() => { try { return findCo(q); } catch (e) { return null; } })();
         if (listed(co)) scanFix("pick", a.ff, { offered: a.was || "", chosen: listed(co) }); else scanFix("typed", a.ff);   /* the coffee picked from the list, never the words typed */
-        scanKeep(co || { text: q, name: q }, a.ff); return true; }
+        scanKept(co || { text: q, name: q }, a.ff); return true; }
       return false; };
     const bagCmd = (q) => { const m = /^__bag (.+) ([\w-]+)$/.exec(q);   /* (02/12/2026) a typed or scanned bag's id has spaces in it ("t:climpson sons the showstopper"): its pills did nothing and it never got a card */ if (!m) return false; const b = bagFind(m[1]), k = m[2];
       if (k === "no" || !b) { bagWait = null;   /* (02/12/2026) "if I click not now give me the option to help with anything else" */

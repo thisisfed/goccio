@@ -88,7 +88,9 @@
     const roastKnown = f.roast && f.roast.v && (f.roast.src === "list" || /last scan/.test(f.roast.why || "")) ? f.roast.v : null;
     const line = [v("roaster"), v("name"), v("origin"), v("variety"), v("process") ? PL[v("process")] : null, roastKnown ? ROAST[roastKnown].label + " roast" : null].filter(Boolean).join(", ");
     if (!line.trim()) { $("scanMsg").textContent = "Nothing to use yet. Type the coffee, or scan again."; return false; }
-    if (window.__bagHook && window.__bagHook.until > Date.now()) { const h = window.__bagHook, mt = review.match || null, sure = !!review.sure, ff = { roaster: v("roaster"), name: v("name"), origin: v("origin"), variety: v("variety"), process: v("process"), roast: roastKnown, date: v("date"), fix: review.fix || null }; window.__bagHook = null; closeReview(); $("scanMsg").textContent = ""; h(line, mt, sure, ff); return true; }   // asked by the chat: the reading goes back there
+    if (window.__bagHook && window.__bagHook.until > Date.now()) { const h = window.__bagHook, mt = review.match || null, sure = !!review.sure, ff = { roaster: v("roaster"), name: v("name"), origin: v("origin"), variety: v("variety"), process: v("process"), roast: roastKnown, date: v("date"), fix: review.fix || null,
+        /* (15/12/2026) for what the phone remembers of a label (js/36-scan-forms.js): whether the roaster is only a likely one, the roaster the scan read for itself, and the label's form */
+        soft: (v("roaster") && f.roaster.soft) || null, roRead: v("roaster") && !f.roaster.soft ? v("roaster") : "", form: formSig(review.raw) }; window.__bagHook = null; closeReview(); $("scanMsg").textContent = ""; h(line, mt, sure, ff); return true; }   // asked by the chat: the reading goes back there
     // (30/11/2026) what you confirmed is a coffee on the list (its roaster and name): it opens as it does from the list, not as typed words
     { const sm = v("roaster") && v("name") ? shelfMatch(f) : null, pk = sm && sm.pick;
       if (pk && sameRo(pk.roaster, v("roaster")) && (sm.sure || coreWords(pk.name).join(" ") === coreWords(v("name")).join(" ") || norm(calm(pk.name)).includes(norm(v("name"))))) {
@@ -335,6 +337,7 @@
       use: () => { $("wmBag").click(); setTimeout(() => { useBeans(b, "rpMsgOpts"); try { renderAllOpts(); render(); } catch (e) {} }, 350); } };
     try {
       const ocr = await readPhoto(file, onStep); let f = readFields(ocr, scanMem());
+      if (f.roaster && f.roaster.soft === "again") f.roaster = { v: null, why: "No roaster name found: it’s often a logo, or on the back" };   // (15/12/2026) a remembered roaster is a question ("Dak again?"), asked where scans are answered; here the chat asks who roasted it, as before
       const other = notCoffee(ocr, f); if (other) return { kind: "other", what: other };
       f = await withMark(file, f);
       if (!Object.values(f).some((x) => x && x.v)) return { kind: "none", beans: b && b.err };
@@ -397,6 +400,7 @@
   if (/[?&]scantest\b/.test(location.search)) window.__ppRaw = async (blob, long, opt) => { const P = await loadPP(), img = await loadImg(blob), base = toCanvas(img, long || 2048); return ppRun(P, base, opt || {}); };
   // (test hooks) the photo's read on its own, and the fields from a read: the slow half is done once, the parsing tried many times
   if (/[?&]scantest\b/.test(location.search)) { window.__ocr = async (blob) => readPhoto(blob);
+    window.__scanAs = (ocr) => { const f = readFields(ocr, scanMem()); showReview(f, ocr); return { ro: (f.roaster && f.roaster.v) || null, soft: (f.roaster && f.roaster.soft) || null }; };   // (15/12/2026) a made-up read taken the way a photo's is, the phone's memory included, and on to the chat
     window.__fields = (ocr) => { const f = readFields(ocr, null), m = shelfMatch(f); return { fields: f, brand: f.brand || null, other: notCoffee(ocr, f),
       match: !m ? null : m.pick ? m.pick.roaster + " | " + m.pick.name + (m.sure ? "" : " (?)") : "choose: " + m.choices.map((r) => r.roaster).join(", ") }; }; }
   if (/[?&]scantest\b/.test(location.search)) window.__scan = async (blob) => { const ocr = await readPhoto(blob); return { logo: ocr.logo, faint: ocr.faint, rot: (ocr.rot || []).map((l) => [l.text, Math.round(l.conf)]), fields: readFields(ocr, null), other: notCoffee(ocr, readFields(ocr, null)), lines: ocr.lines.map((l) => [l.text, Math.round(l.conf), l.h]), rot: (ocr.rot || []).map((l) => [l.text, Math.round(l.conf)]), angle: ocr.angle, inverted: ocr.inverted, match: (() => { const m = shelfMatch(readFields(ocr, null)); return !m ? null : m.pick ? m.pick.roaster + " | " + m.pick.name + (m.sure ? "" : " (?)") : "choose: " + m.choices.map((r) => r.roaster).join(", "); })(),
