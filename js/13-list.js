@@ -252,7 +252,8 @@
         process: r.process || "", roast: r.roast || null, roast_level: r.roast_level || null, notes: Array.isArray(r.notes) ? r.notes.slice(0, 8) : [] }, buy: 0, start: 0, open: 0 });
       e[kind] = Math.min(9, (e[kind] || 0) + 1); e.at = Date.now();
       const ks = Object.keys(o); if (ks.length > 200) ks.sort((a, b) => (o[a].at || 0) - (o[b].at || 0)).slice(0, ks.length - 200).forEach((x) => delete o[x]);
-      localStorage.setItem(FYS_KEY, JSON.stringify(o)); fyHoldReset(); } catch (e) {} };
+      localStorage.setItem(FYS_KEY, JSON.stringify(o)); fyHoldReset(); fyMemo = null;
+      try { dispatchEvent(new Event("goccio:fy")); } catch (e2) {} } catch (e) {} };   /* (15/12/2026) the home page's For you appears the moment the third coffee counts, no reload */
   function fyHoldReset() { try { if (typeof fyHold !== "undefined" && !shelfY) fyHold = null; } catch (e) {} }
   // how far For you is from starting: the weight of what it has (a save, a Buy or a started brew 1, a logged brew 1.5, an open a quarter), of 3
   let fyPMemo = null;
@@ -277,7 +278,7 @@
      It is kept for 30 s, or until the list or what you saved, brewed or opened changes */
   let fyMemo = null;
   function fyProfile() { const ls = (k) => { try { return (localStorage.getItem(k) || "").length; } catch (e) { return 0; } };
-    const key = [shelf.length, ls("v60.log"), ls("v60.picks"), ls("v60.peeked"), ls("v60.swiped"), ls("mine"), ls("v60.bags")].join("|");
+    const key = [shelf.length, ls("v60.log"), ls("v60.picks"), ls("v60.peeked"), ls("v60.swiped"), ls("mine"), ls("v60.bags"), ls(FYS_KEY)].join("|");
     if (fyMemo && fyMemo.k === key && performance.now() - fyMemo.t < 30000) return fyMemo.v;
     const v = fyProfile0(); fyMemo = { k: key, v, t: performance.now() }; return v; }
   function fyProfile0() {
