@@ -658,6 +658,7 @@
     // already shown; it keeps that place until you search or filter
     { const pin = window.__pinCo; if (pin && (pin.q !== q || shelfRo)) window.__pinCo = null;
       else if (pin) { const i = list.findIndex((r) => r.url === pin.url); if (i > 0) list = [list[i], ...list.slice(0, i), ...list.slice(i + 1)]; } }   // first, right under the Coffees title
+    shelfN = Math.ceil(shelfN / shelfCols()) * shelfCols();
     let shown = list.slice(0, shelfN);
     // paid promotion: each promoted roaster's newest coffees that pass the filters, pinned first and labelled
     // (06/12/2026) a search keeps them too: a promoted roaster's coffees that match the search come first, labelled
@@ -778,7 +779,7 @@
           return `<p class="muted no-res" style="padding:12px 0 16px;margin:0">${msg}</p>`; })();
     const left = list.length - Math.min(shelfN, list.length);
     $("shelfMore").hidden = false; $("shelfMore").removeAttribute("aria-hidden");
-    $("shelfMore").textContent = left > 0 ? (() => { const whole = !q && !wk && !qActive() && !shelfRo;   /* a roaster's page counts its own coffees, not the whole list (27/11/2026) */ const more = Math.max(left, (shelfPart && whole ? shelfPart : list.length) - Math.min(shelfN, list.length)); const total = whole ? (window.__coN || shelfPart || list.length) : list.length; return `Load ${Math.min(20, more)} more (${Math.max(0, total - Math.min(shelfN, list.length)).toLocaleString("en-GB")} ${LANG === "it" ? "rimasti" : "left"})`;   /* (10/12/2026) "write next to total left" */ /* (09/12/2026) "the total changes every 20 I load": in brackets, how many are still to come */ })() : !list.length && q ? "Clear search" : !list.length && qActive() && !shelfRo ? "Clear the filters" : "Back to top";   // the end of the list: a way back up
+    $("shelfMore").textContent = left > 0 ? (() => { const whole = !q && !wk && !qActive() && !shelfRo;   /* a roaster's page counts its own coffees, not the whole list (27/11/2026) */ const more = Math.max(left, (shelfPart && whole ? shelfPart : list.length) - Math.min(shelfN, list.length)); const total = whole ? (window.__coN || shelfPart || list.length) : list.length; return `Load ${Math.min(shelfStep(), more)} more (${Math.max(0, total - Math.min(shelfN, list.length)).toLocaleString("en-GB")} ${LANG === "it" ? "rimasti" : "left"})`;   /* (10/12/2026) "write next to total left" */ /* (09/12/2026) "the total changes every 20 I load": in brackets, how many are still to come */ })() : !list.length && q ? "Clear search" : !list.length && qActive() && !shelfRo ? "Clear the filters" : "Back to top";   // the end of the list: a way back up
     $("shelfMore").dataset.top = left > 0 ? "" : "1"; $("shelfMore").dataset.clear = !list.length && q ? "1" : ""; $("shelfMore").dataset.unfilter = !list.length && !q && qActive() && !shelfRo ? "1" : "";
     /* (07/12/2026) "specialty only": under the list, its size and that it is specialty only, in one grey line ("1,783 coffees. Specialty only.") */
     { let sp = document.getElementById("shelfSpec"); if (!sp) { sp = document.createElement("p"); sp.id = "shelfSpec"; sp.className = "shelf-spec"; $("shelfMore").before(sp); }

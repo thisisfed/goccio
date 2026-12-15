@@ -11,7 +11,9 @@
   let knownRoasters = [];   // every roaster we follow, for reading their names off a bag
   let shelfDayN = null, shelfDayRo = null, shelfSibs = [];   // set while only the first part of the list is in
   let shelfPart = 0;   // while only today's coffees are in: how many the full list holds
-  let shelf = [], shelfF = "all", shelfR = "all", shelfAll = false, shelfV = "all", shelfO = "all", shelfRo = "", shelfN = 10;   // (05/12/2026) ten first again (the masonry list on a computer has no rows to fill); one list: every coffee
+  let shelf = [], shelfF = "all", shelfR = "all", shelfAll = false, shelfV = "all", shelfO = "all", shelfRo = "", shelfN = 10;   // (05/12/2026) ten first again; one list: every coffee
+  /* (15/12/2026) "fill gap and load multiples of three in big screen": the list's columns (16-feed.css), so its last row is always full, and how many a tap adds */
+  const shelfCols = () => matchMedia("(min-width: 1100px)").matches ? 3 : matchMedia("(min-width: 641px)").matches ? 2 : 1, shelfStep = () => shelfCols() === 3 ? 21 : 20;
   // Made for, picked by you (Everything until you do). Filter: roasted for filter or omni, single origins, and blends
   // only when the roaster says filter. Espresso & moka: espresso roasts, blends, coffees named espresso, medium and darker,
   // or listed for moka or espresso. A medium-roast single origin fits both.

@@ -297,7 +297,9 @@
     window.checkShelfWrap = checkWrap;
     checkWrap(); addEventListener("resize", checkWrap); if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkWrap);
     addEventListener("scroll", syncShelfBar, { passive: true }); }
-  const loadMore = () => { shelfN += 20; renderShelf(); };
+  const loadMore = () => { shelfN += shelfStep(); renderShelf(); };
+  /* a window made wider or narrower: the rows fill again, unless a recipe is open in one */
+  ["(min-width: 1100px)", "(min-width: 641px)"].forEach((q) => matchMedia(q).addEventListener("change", () => { if (shelf.length && !document.querySelector("#shelf > :is(.it-open, .it-brewing)")) renderShelf(); }));
   /* Clear search with the keyboard out: the tap is taken as the finger lifts, on the button it went down on. Waiting for the click lost the
      first tap (the keyboard folding moved the button away) and let the second fall through onto a coffee's Brew once the list came back */
   { const m = $("shelfMore"); let dn = null, eat = 0;
