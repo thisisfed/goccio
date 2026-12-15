@@ -323,10 +323,10 @@
     // (01/12/2026) translated first, then put in lower case: the Italian came back with its own capital ("Albicocca, Pesca e Lampone")
     const lc = (t) => t.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
     const low = (n, k) => { const t = lc(itNote(lc(n))); return k ? t : t.charAt(0).toUpperCase() + t.slice(1); };
-    const top = ns.slice(0, 3), rest = ns.slice(3), and = LANG === "it" ? " e " : " and ";
+    const top = ns.slice(0, 3), rest = ns.slice(3);
     return { line: `<p class="c-notes nb-line">${top.map((n, k) => lit(low(n, k))).join(", ")}${rest.length ? `<span class="nb-more">, ${rest.map((n) => lit(low(n, 1))).join(", ")}</span>` : ""}</p>`,
       big: top.map((n, k) => `<span class="nb${k + 1}">${lit(low(n, k))}${k < top.length - 1 ? "," : ""}</span>`).join(" "),
-      rest: rest.length ? `<p class="c-notes">${LANG === "it" ? "Anche " : "Also "}${rest.map((n) => lit(low(n, 1))).reduce((a, b, i, A) => a + (i ? (i === A.length - 1 ? and : ", ") : "") + b, "")}</p>` : "" }; };
+      rest: rest.length ? `<p class="c-notes">${LANG === "it" ? "Anche " : "Also "}${rest.map((n) => lit(low(n, 1))).join(", ")}</p>` : "" }; };
   const cardNotes = (r) => { const ns = (Array.isArray(r.notes) ? r.notes : []).filter((n) => !NOTE_JUNK.test(n) && !NOTE_BREW.test(String(n).trim()) && !NOTE_BADGE.test(String(n).trim()) && !NOTE_SENT.test(String(n))).map(noteClean).filter((n) => /\p{L}/u.test(n)); if (!ns.length) return cardTypical(r);   // every note the roaster lists, not the first three
     if (ns.length === 1 && !/\s/.test(ns[0].trim())) { const t = cardTypical(r); if (t) return t; }   // a single word ("Nuts") says less than what the origin usually gives; a phrase ("Frosted Cinnamon Bun") is the roaster's own and stays
     const reE = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -337,8 +337,7 @@
     // one style for every card: the first note starts with a capital, the others in lower case; a word all in capitals or with
     // digits (SL28, EA) and a name inside a note keep theirs only when the whole word is capitals
     const low = (n, k) => { const t = itNote(n.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ")); return k ? t : t.charAt(0).toUpperCase() + t.slice(1); };
-    const w = ns.map((n, k) => lit(low(n, k))), and = LANG === "it" ? " e " : " and ";
-    return `<p class="c-notes">${w.length > 1 ? w.slice(0, -1).join(", ") + and + w[w.length - 1] : w[0]}</p>`; };   // the last one joined with "and"
+    return `<p class="c-notes">${ns.map((n, k) => lit(low(n, k))).join(", ")}</p>`; };
   /* (01/12/2026) where it was roasted, small and grey under the notes: "Roasted in London, England". The city and the nation (England,
      Scotland, Wales) or the country; a roaster with no city on file, the country alone. Never mixed up with where the coffee grew */
   const NATION_IT = { England: "Inghilterra", Scotland: "Scozia", Wales: "Galles", "Northern Ireland": "Irlanda del Nord" };
@@ -412,20 +411,20 @@
     [/silky|smooth|creamy|velvety|round|setos|vellutat|cremos/, "#f0e0d0"], [/balanced|equilibrat|complex|compless|rich|ricc/, "#e0b890"], [/delicate|delicat|light|legger/, "#f0e8e0"], [/syrupy|sciropp|bold|full|intens|heavy/, "#c89060"]
   ];
   const noteColour = window.__noteColour = (t) => { t = String(t || "").toLowerCase(); for (const [re, c] of NOTE_C) if (re.test(t)) return c; return ""; };
-  const sentenceHTML = window.__sentence = (r, o = {}) => { r = r || {}; const it = LANG === "it", and = it ? " e " : " and ";
+  const sentenceHTML = window.__sentence = (r, o = {}) => { r = r || {}; const it = LANG === "it";
     const nm0 = o.name != null ? String(o.name) : esc(capName(calm(shownName(r) || r.name || ""))); const nm = nm0.replace(/[.!?…]+$/, "") || (it ? "Il tuo caffè" : "Your coffee");
     const nameH = o.href ? `<a class="pl" href="${o.href}"${o.attrs || ""}>${nm}</a>` : nm;
     const ro = String(r.roaster || "").replace(/[\s.!:]+$/, ""), cc = r.roaster_country === "GB" ? "UK" : r.roaster_country;
     const place = o.place === false ? "" : `${r.roaster_city ? ", " + esc(cityL(r.roaster_city)) : ""}${cc ? ` (${esc(cc)})` : ""}`;
     const roH = !ro ? "" : o.roLink === false ? `<span class="rn">${esc(ro)}</span>` : `<a class="rn" href="#roaster=${encodeURIComponent(r.roaster)}" data-ro="${esc(r.roaster)}">${esc(ro)}</a>`;
-    const ts = (o.tastes || []).filter(Boolean), tl = ts.length > 1 ? ts.slice(0, -1).join(", ") + and + ts[ts.length - 1] : ts[0] || "";
+    const ts = (o.tastes || []).filter(Boolean), tl = ts.join(", ");   /* (15/12/2026) "remove the and before the last note": commas only */
     /* (06/12/2026) "Roaster: coffee. Taste notes." (card B on the design canvas): "Light Up Coffee: Chelchele Tariku." in the big type, the
        roaster first in grey and underlined (its page), no "from", no city; the notes on their own line in the small type, no "Tastes like".
        On a roaster's own page the roaster drops out and the name stands alone */
     const tx = String(tl).replace(/[\s.!:]+$/, ""), tc0 = tx ? tx.charAt(0).toUpperCase() + tx.slice(1) : "";
     const tc = !tc0 || o.colour === false ? tc0 : (() => { const cs = ts.map((t, i) => { const w = String(t).replace(/[\s.!:]+$/, ""), w1 = i ? w : w.charAt(0).toUpperCase() + w.slice(1), c = noteColour(w.replace(/&[a-z#0-9]+;/gi, "'"));
-        return c ? `<span class="nc" style="--nc:${c}">${w1}</span>` : w1; });   /* each note in its own colour; the commas and "and" stay grey */
-      return cs.length > 1 ? cs.slice(0, -1).join(", ") + and + cs[cs.length - 1] : cs[0]; })();
+        return c ? `<span class="nc" style="--nc:${c}">${w1}</span>` : w1; });   /* each note in its own colour; the commas stay grey */
+      return cs.join(", "); })();
     return `${roH ? `<span class="ss-f">${roH}</span> ` : ""}<span class="ss-n"${o.heading ? ' role="heading" aria-level="3"' : ""}>${nameH}</span><span class="ss-d ss-on">.</span>${tc ? `<span class="ss-t ss-tb">${tc}</span>` : o.dash ? '<span class="ss-t ss-tb ss-none">—</span>' : ""}`; };   /* (11/12/2026) "If notes are missing use a —, so all pills keep the same height" */
   // the notes a sentence names: three, the concrete ones first, in the roaster's order, lower case after the first word
   const sentenceNotes = window.__sentenceNotes = (ns) => { const low = (n) => String(n).trim().split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
@@ -737,7 +736,7 @@
           ${/* the tags on top: origin, process, variety (27/11/2026) */ ""}<div class="c-top"><p class="tags">${[isK ? `<span class="tg lbl tg-kept" style="--vc:var(--go)">${LANG === "it" ? "Nei tuoi sacchetti" : "In your bags"}</span>` : "", /* (07/12/2026) "put Buy somewhere else": the price is the Buy, on the card itself, straight to the roaster's shop */ place, ...tagBits].filter(Boolean).join("")}</p></div>
           ${/* one sentence in three greys (27/11/2026): the name; who roasted it and where; how it tastes. Guessed notes stay a small line under it */ ""}${(() => { const ns = noteList(r), real = ns.length && !(ns.length === 1 && /^(?:fruity|fruit|sweet|floral|nutty|chocolatey|chocolaty|spicy|juicy|clean|balanced|bright|smooth|complex|rich|round|delicate|vibrant|silky|elegant|lively|crisp|intense|fresh|soft|mild|bold|light|heavy|syrupy|creamy|acidity|body)$/i.test(ns[0].trim()))   /* (07/12/2026) "look into this coffee's notes" (The Proper Coffee Co, Inzovu): its one note, Cranberries, was hidden because it is one word. One word hides only when it says nothing on its own (Fruity, Sweet) */, it = LANG === "it";
             // the roaster's words as written: "Rich chocolate" stays rich (29/11/2026)
-            const low = (n) => n.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" "), and = it ? " e " : " and ";
+            const low = (n) => n.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
             const place = "";   /* just the roaster, no town or country: the lightest line (27/11/2026) */
             // three notes, the concrete ones first (27/11/2026, research: foods and flowers sell, "juicy" or "clean" say little);
             // the roaster's own words, never ours; a grind or a brewer isn't a taste
@@ -748,7 +747,6 @@
             const ro = (w) => `<span class="s-f">${w} <a class="rn" href="#roaster=${encodeURIComponent(r.roaster)}" data-ro="${esc(r.roaster)}">${esc(String(r.roaster).replace(/[\s.!:]+$/, ""))}</a>${place}.</span>`;   /* the roaster's own name, no "Roastery" added (27/11/2026) */
             // what a buyer asks first, brightest first (27/11/2026): how it tastes; who roasted it (the link); then its name, dimmest.
             // No notes: the roaster leads. Three statements, one size; the order read aloud is the order seen
-            const tl = tastes.length > 1 ? tastes.slice(0, -1).join(", ") + and + tastes[tastes.length - 1] : tastes[0] || "";
             const nm = esc(capName(calm(shown))).replace(/[.!?…]+$/, "");
             // "Volcán Azul: coffee blossom, grapefruit and apricot. Roasted by: Poma, Copenhagen (DK)." (27/11/2026): the name, then how it
             // tastes, then who roasted it. No notes: "Volcán Azul. Roasted by: …". Read aloud in the order it's seen
