@@ -124,7 +124,8 @@ jobs:
           # (15/12/2026) the guides (/guide/), written before the coffee pages so the sitemap lists them
           python scripts/guide_pages.py /tmp/site || echo "Guides skipped this time"
           python scripts/pages.py /tmp/site || { sleep 20; python scripts/pages.py /tmp/site; } || { echo "::error::Coffee pages failed twice: not publishing, the site stays as it was"; exit 1; }
-          rm -f /tmp/site/data/past.json   # (09/12/2026) the sold-out list made its pages (pages.py); the list itself stays off the site
+          # (15/12/2026) the sold-out list goes out as scripts/consent.py left it above: only the coffees of roasters who said yes (none yet, so an
+          # empty file). Scan the bag fetches it to know a bag bought before its coffee sold out; from 09/12 it was taken off here and every scan asked for a file that was not there
           # (13/12/2026) the method pages rebuilt on every publish, from the page about to go live, so their top, footer and numbers never fall behind
           # the app's (they were built by hand and kept an old footer). Should it fail, the pages in the repo go out as they are
           (cd /tmp/site && python3 -m http.server 8799 --bind 127.0.0.1 >/dev/null 2>&1 &) && sleep 2

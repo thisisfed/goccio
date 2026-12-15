@@ -141,7 +141,9 @@
   }
   const notCoffeeMsg = (what) => `That’s ${what}, not a coffee bag. Scan a bag of coffee, or type it.`;
   function readFields(ocr, mem) {
-    const L = ocr.lines.filter((l) => /[a-z]{2}/i.test(l.text) || /\d{5}/.test(l.text)).map((l) => { const text = l.text.replace(/\b(coffee)(co|company|roasters)\b/i, "$1 $2").replace(/\b(ROASTED ?ON|ROAST DATE)(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/i, "$1 $2"); return { ...l, text, n: norm(text) }; });   // "PAPER PLANE COFFEECO.": two words read as one; "ROASTED ONJAN 25 2026"
+    /* (15/12/2026) a listed roaster's name run into the word after it, the whole line one word ("MYTHICALCOFFEE"): two words again */
+    const gluedRo = (t) => t.replace(/^(\s*)([a-z]{4,20}?)(coffee ?roasters|coffee|roasters|roastery)(\s*)$/i, (m, a, h, sfx, b) => knownRoasterKeys().some((r) => r.k === h.toLowerCase() && !r.geo) ? `${a}${h} ${sfx}${b}` : m);
+    const L = ocr.lines.filter((l) => /[a-z]{2}/i.test(l.text) || /\d{5}/.test(l.text)).map((l) => { const text = gluedRo(l.text).replace(/\b(coffee)(co|company|roasters)\b/i, "$1 $2").replace(/\b(ROASTED ?ON|ROAST DATE)(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/i, "$1 $2"); return { ...l, text, n: norm(text) }; });   // "PAPER PLANE COFFEECO.": two words read as one; "ROASTED ONJAN 25 2026"
     // a word broken over two lines with a hyphen ("HACHI-" over "AMANE (甘音)"): one line, read as one name (30/11/2026)
     for (let i = 0; i < L.length; i++) { const l = L[i]; if (!/[a-z]-$/i.test(l.text.trim())) continue;
       const j = L.findIndex((u, k) => k !== i && u.y > l.y && u.y - l.y < l.h * 2.2 && Math.abs(u.x - l.x) < l.h * 1.5 && u.h > l.h * 0.7 && u.h < l.h * 1.4 && /^[a-z]/i.test(u.text.trim()));
@@ -299,6 +301,12 @@
     // (0) first of all, their web address or their handle, printed somewhere on most bags: matched to the shops we follow
     { const web = webRoaster([...ocr.lines, ...(ocr.rot || [])].filter((l) => (l.conf == null || l.conf >= 35)).map((l) => l.text).join("\n"), !!ocr.pp);
       if (web) roaster = { name: web.name, s: 1.2, l: { text: web.seen, conf: 95 }, i: -1, web: web.how }; }
+    /* (15/12/2026) their postal address in the small print: a listed roaster's whole name, a comma or a dash, then a house number and a street
+       ("Scenery, 171 Union Street,"). Nobody prints another roaster's address, so an everyday name counts here too; a country never */
+    if (!roaster) for (const l of ocr.lines) { if ((l.conf || 0) < 80) continue;
+      const m = /^\s*([\p{L}][\p{L}&'’. ]{2,40}?)\s*[,\-–—:]\s*(?:unit |arch )?\d{1,4}[a-z]?,? (?:[\p{L}.'’]+ ){0,3}(?:street|st|road|rd|lane|ln|avenue|ave|way|place|square|row|yard|court|drive|mews|terrace|close|quay|wharf|boulevard|blvd|rue|via|calle|stra(?:ss|ß)e|straat|gade|vej|gatan)\b/iu.exec(String(l.text || ""));
+      const r = m && known.find((x) => !x.geo && x.k.length >= 4 && (x.k === roasterKey(m[1]) || norm(x.name) === norm(m[1])));
+      if (r) { roaster = { name: r.name, s: 1.1, l: { text: l.text, conf: l.conf }, i: -1, whole: true }; break; } }
     /* (05/12/2026) a roaster's own motto printed where its name isn't: Saint Frank's small bags say only EVERYDAY EXTRAORDINARY (it was read as
        Everyday Coffee Roasters). Only when that roaster is on the list. Subtext's labels: SBTXT, or RESERVE FILTER beside VARIETIES */
     if (!roaster) { const all = [...ocr.lines, ...(ocr.rot || [])].map((l) => String(l.text || "").toLowerCase()).join(" ");
@@ -383,7 +391,11 @@
       /* (05/12/2026) a name that starts with The, read with its The ("THE BARN", "THEBARN"): the The makes an everyday word (Barn) a name */
       const ckThe = new Map(known.filter((r) => /^the /.test(norm(r.name))).map((r) => [norm(r.name).replace(/\b(coffee|roasters?|roastery|co|company)\b/g, " ").replace(/ /g, ""), r]).filter(([k]) => k.length >= 6));
       for (const l of L) { if ((l.conf || 0) < 80) continue; const t = norm(String(l.text || "").replace(/⊥/g, "T")).replace(/ /g, ""); let r = ck.get(t), viaThe = false; if (!r && ckThe.has(t)) { r = ckThe.get(t); viaThe = true; } if (!r) continue;
-        if ((r.everyday || r.geo) && l.h < bodyH * (viaThe ? 1.4 : 2)) continue;
+        /* (15/12/2026) an everyday word that is a roaster's whole name is its logo at twice the small print, or at 1.6 times when it is the
+           label's biggest print by a third, in capitals, read without doubt, at the very head of a label of six lines or more (WORKSHOP) */
+        const headLogo = !r.geo && !viaThe && l.h >= bodyH * 1.6 && (l.conf || 0) >= 95 && plain.length >= 6 && l.text.trim() === l.text.trim().toUpperCase()
+          && plain.every((m) => m === l || (m.h * 1.3 <= l.h && m.y > l.y));
+        if ((r.everyday || r.geo) && l.h < bodyH * (viaThe ? 1.4 : 2) && !headLogo) continue;
         if (GENERIC_PHRASE.test(r.k) && l.h < bodyH * 1.8) continue;
         if (named && named !== r && !/ /.test(r.k)) continue;
         /* (04/12/2026) "DISCOVER" in a bag's small print ("... industry partnerships. DISCOVER") read as Discover Coffee: a one-word name
@@ -408,19 +420,22 @@
       if (/^(tast(e|ing)s? ?notes?|cup ?score|score)$/.test(n)) return;   /* (07/12/2026) Vero's "TASTE NOTE" heading down the side was Taster's Coffee, a letter out */   /* (03/12/2026) Offshoot's slanted "FILTER" tag read as Ffilter Coffee Roaster: a brew word is never a near-spelt name */
       if (n.split(" ").length > 5 || /,\s*\S/.test(l.text)) return;   // a sentence read sideways ("…specialty coffee revolution, we have…"), not the name
       // two of its rare words when the name has two: "East London since 2002" is not London Calling Coffee
-      known.forEach((r) => { if (!r.long.length) { if (n === r.k && r.k.length >= 6 && !HEADISH.test(r.k) && (l.conf || 0) >= 55 && (!roaster || 1 > roaster.s)) roaster = { name: r.name, s: 1, l: { text: l.text, conf: l.conf }, i: -1, side: true }; return; }   // the logo alone down the side: an everyday word that is a roaster's whole name (Assembly)
+      known.forEach((r) => { if (!r.long.length) { if (n === r.k && r.k.length >= 6 && !HEADISH.test(r.k) && !GENERIC_PHRASE.test(r.k) && (l.conf || 0) >= 55 && (!roaster || 1 > roaster.s)) roaster = { name: r.name, s: 1, l: { text: l.text, conf: l.conf }, i: -1, side: true }; return; }   // the logo alone down the side: an everyday word that is a roaster's whole name (Assembly)
         if (n.split(" ").length > r.k.split(" ").length + 4) return;   // the name with a word or two round it, not a sentence
         const hits = r.long.map((t) => findTerm(n, t)).filter((x) => x >= 0.8);
         if (hits.length < Math.min(2, r.long.length)) return; const sc = Math.max(...hits);
         // a near miss on a place name is the place: "London" read sideways is not Lonton Coffee Co
         if (sc < 1 && r.long.some((t) => PLACE_NEAR.some((g) => g !== t && lev(g, t) <= 1) && findTerm(n, t) < 1)) return;
+        // (15/12/2026) nor is a near miss on a word every bag carries: "ROASTED COFFEE" down the side is not Mcoffee
+        if (sc < 1 && r.long.some((t) => findTerm(n, t) < 1 && n.split(" ").some((w) => dullWord(w) && lev(w, t) <= 1))) return;
         if (!roaster || sc > roaster.s) roaster = { name: r.name, s: sc, l: { text: l.text, conf: l.conf }, i: -1, side: true }; }); });
     // a name down the side with its first letters under a thumb or off the edge, a word per line ("IMPSON" / "SONS"): every word
     // of a two-word name is there, whole or as its ending (5+ letters, at most 3 missing), and only one roaster fits
     if (!roaster) { const rw = [...new Set((ocr.rot || []).filter((l) => (l.conf || 0) >= 25).flatMap((l) => norm(l.text).split(" ")).filter((w) => w.length >= 4))];
       // whole (2), whole but for a stray letter ("ICLIMPSON": 1.5), or its ending (1)
       const fits = (t) => rw.some((w) => w === t) ? 2 : rw.some((w) => w.length >= 7 && Math.abs(w.length - t.length) <= 1 && lev(w, t) <= 1) ? 1.5 : rw.some((w) => w.length >= 5 && t.length - w.length >= 1 && t.length - w.length <= 3 && (t.endsWith(w) || (w.length >= 6 && lev(t.slice(-w.length), w) <= 1))) ? 1 : 0;
-      const cand = known.filter((r) => { const ws = norm(r.name).split(" ").filter((w) => w.length >= 4 && !/^(coffee|roasters?|roastery|company)$/.test(w)); if (ws.length < 2) return false;
+      // (15/12/2026) two different words, and never the words any bag carries: "WHOLE BEAN COFFEE" is not Bean & Bean, "SMALL BATCH" not Small Batch Coffee
+      const cand = known.filter((r) => { const ws = norm(r.name).split(" ").filter((w) => w.length >= 4 && !/^(coffee|roasters?|roastery|company)$/.test(w)); if (new Set(ws).size < 2 || GENERIC_PHRASE.test(r.k)) return false;
         const f = ws.map(fits); return f.every(Boolean) && f.some((x) => x >= 1.5); });
       if (cand.length === 1) roaster = { name: cand[0].name, s: 0.9, l: { text: cand[0].name, conf: 60 }, i: -1, side: true };
       // the other end missing ("CLIMP", the rest past the top of the photo): the start, five letters or more and all but three, of
@@ -499,7 +514,9 @@
     // a logo in script or huge letters read a letter out ("eoppi" for Koppi): by far the biggest print, one word, and only one
     // roaster's uncommon name within a letter of it
     if (!roaster) { const big = L.filter((l) => l.conf >= 60 && l.h >= bodyH * 2.5 && /^[a-z]{5,12}$/.test(l.n) && !dullWord(l.n)).sort((a, b) => b.h - a.h)[0];
-      if (big) { const near = known.filter((r) => !r.geo && !r.everyday && !/ /.test(r.k) && r.k.length >= 5 && Math.abs(r.k.length - big.n.length) <= 1 && lev(r.k, big.n) === 1);
+      if (big) { let near = known.filter((r) => !r.geo && !r.everyday && !/ /.test(r.k) && r.k.length >= 5 && Math.abs(r.k.length - big.n.length) <= 1 && lev(r.k, big.n) === 1);
+        // (15/12/2026) or the one uncommon word of a two-word name, the other word everyday or unread ("JUNDRED": the HUNDRED of Hundred House)
+        if (!near.length && big.n.length >= 6 && big.conf >= 90) near = known.filter((r) => !r.geo && r.k.split(" ").length === 2 && r.long.length === 1 && r.long[0].length === big.n.length && lev(r.long[0], big.n) === 1);   // one letter misread, none missing or added ("PICKERS" off Handpickers is not Cloud Picker)
         if (near.length === 1) roaster = { name: near[0].name, s: 0.7, l: big, i: L.indexOf(big), logoNear: true }; } }
     if (!roaster) { const i = L.findIndex((l) => l.conf >= 60 && /\b(coffee roasters?|roastery|roasting co|coffee co|kaffeerosterei|rosterei|torrefaction|tostadores|torrefazione)\b/.test(l.n) && l.n.split(" ").length <= 6);
       const nm = i >= 0 ? titleCase(L[i].n.replace(/\b(coffee roasters?|roastery|roasting co|coffee co|kaffeerosterei|rosterei|torrefaction|tostadores|torrefazione)\b/g, "").trim()) : "";
@@ -540,6 +557,15 @@
       if (hit.length === 1 && hit[0].k !== big.l.n) { roaster = { name: hit[0].name, s: 0.8, l: big.l, i: big.i, logoNear: true }; return true; }
       const cut = hit.length ? [] : known.filter((r) => !/ /.test(r.k) && r.k.length > big.l.n.length && r.k.length - big.l.n.length <= 3 && r.k.endsWith(big.l.n));
       if (cut.length === 1) { roaster = { name: cut[0].name, s: 0.8, l: big.l, i: big.i, logoNear: true }; return true; } return false; });
+    /* (15/12/2026) a listed roaster's one-word name a letter out, in a word that stands alone on its line and is read without doubt: one letter
+       wrong, missing or added ("subtevt" for Subtext, "MYTHICA" for Mythical). Only when one roaster alone is that close, the word is not a
+       word of Goccio's own list (a coffee, a place, a variety, a flavour), and it is bigger than the small print or one of the label's three
+       biggest lines. Never the name with an ending added or dropped (workshops for Workshop) */
+    if (!roaster) { const top3 = plain.slice().sort((a, b) => b.h - a.h).slice(0, 3), V2 = scanVocab();
+      for (const l of L) { if ((l.conf || 0) < 90 || !/^[a-z]{7,}$/.test(l.n) || SUFFIX.test(l.n) || HEADISH.test(l.n) || dullWord(l.n) || V2.has(l.n) || /:\s*$/.test(l.text) || !(l.h >= bodyH * 1.3 || top3.includes(l))) continue;
+        const hit = known.filter((r) => !r.geo && /^[a-z]{7,}$/.test(r.k) && r.k !== l.n && Math.abs(r.k.length - l.n.length) <= 1 && lev(r.k, l.n) <= 1
+          && !((l.n.startsWith(r.k) || r.k.startsWith(l.n)) && /^(s|d|e|y|r)$/.test(l.n.length > r.k.length ? l.n.slice(r.k.length) : r.k.slice(l.n.length))));
+        if (hit.length === 1) { roaster = { name: hit[0].name, s: 0.8, l, i: L.indexOf(l), logoNear: true }; break; } } }
     /* the house style also wins over a name that is only the tail of that roaster's own ("OLOR", a Berlin roaster, read off Color's clipped COLOR) */
     { const all = L.map((l) => l.n).join(" | ");
       const HOUSE = [["Square Mile", [/\bin london\b/, /\b[bp]atch\b/, /\b\d{3}\s?g net ?l\b|\bnet ?l\b|\b3[5b][0o]\s?g\s?net\b/, /\b[rhm]oa[sb]te[d0]\b/, /\b\d\d \d\d \d\d\b/]]];   /* small print read badly ("HOASTED", "PATCH#1", "3BOgNET") still counts; their 350 g bag and DD/MM/YY date (30/11/2026) */
