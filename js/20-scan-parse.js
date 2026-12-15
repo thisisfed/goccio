@@ -76,6 +76,9 @@
       if (hit) return { name: hit.name, seen: "@" + m[1], how: "handle" }; }
     return null;
   }
+  // every coffee's own name on the list (the part before a colon, a bracket or a dash), for telling a coffee's name from a roaster's
+  let coffeeNamesCache = null;
+  const coffeeNamed = (n) => { if (!coffeeNamesCache || coffeeNamesCache.n !== shelf.length) coffeeNamesCache = { n: shelf.length, s: new Set(shelf.map((r) => norm(String(r.name || "").split(/:|\(| [-–—|] /)[0]))) }; return !!n && coffeeNamesCache.s.has(n); };
   let knownKeysCache = null;
   function knownRoasterKeys() {
     const names = [...knownRoasters, ...shelf.map((r) => r.roaster), ...ROASTERS.map(titleCase)];
@@ -481,6 +484,9 @@
       // a near miss that's the name grown into an English word ("balanced" is not Balance, "methods" not Method)
       if (sc0 < 1 && l.n.split(" ").some((w) => w.startsWith(r.k) && /^(s|es|d|ed|ing|er|ers|ly|y|ness)$/.test(w.slice(r.k.length)))) return;
       const ownNear = lk !== r.k && !r.everyday && r.k.length >= 9 && Math.abs(lk.length - r.k.length) <= 2 && lev(lk, r.k) <= (r.k.length >= 12 ? 2 : 1);   // the whole line is their name, a letter out
+      /* (15/12/2026) but a line that is, word for word, a coffee on the list is that coffee, not a roaster a letter away from it: JELLY BEAN on a
+         Dak box was read as Jolly Bean Roastery */
+      if (ownNear && coffeeNamed(l.n)) return;
       const own = roasterKey(l.text) === r.k || ownNear, suffix = SUFFIX.test(l.n);
       // "coffee" counts only right beside the name: "good coffee to the world" is not World Coffee
       const nextTo = new RegExp(`\\b${r.k}\\s+(cof+e+|roasters?|roastery|roasting|co|company)\\b|\\b(cof+e+|roasters?|roastery)\\s+${r.k}\\b`).test(l.n);   // (07/12/2026) "SHAVI COFFE ROASTERS": coffee read a letter short
