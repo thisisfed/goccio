@@ -264,12 +264,13 @@
       const w = setInterval(() => { if (pc >= 99.9) { clearInterval(w); clearInterval(tick); pc = 100; show(); setTimeout(ok, 300); } }, 60); });
     show();
     try {
+      const markP = startMark(file);   // (15/12/2026) the drawing is looked for while the label is read
       const ocr = await readPhoto(file, (t) => { if (/^Getting/.test(t)) { load = t.replace("Getting the reader…", "Getting the reader (once)…"); return; } if (load) { load = ""; t0 = Date.now(); }
         stage(/^Cleaning/.test(t) ? 0 : /^Reading/.test(t) ? 1 : /^Looking/.test(t) ? 2 : st); });
       await finishBar();
       let f = readFields(ocr, scanMem());
       const other = notCoffee(ocr, f); if (other) { msg.textContent = notCoffeeMsg(other); return; }
-      f = await window.__withMark(file, f);
+      f = await withMark(markP, f);
       if (review && review.adding && review.fields) f = mergeFields(review.fields, f);   // the back of the bag adds to the front
       if (!Object.values(f).some((x) => x && x.v)) { msg.textContent = "Couldn’t make out the label. Try flat, close and in good light, or type it."; return; }
       if (!["roaster", "name", "origin", "process", "variety"].some((k) => f[k] && f[k].v)) { msg.textContent = "Couldn’t find a coffee label in that photo. Try the front of the bag, or type it."; return; }
@@ -303,19 +304,30 @@
      on the phone itself (lib/marks.js, fetched only then). No photo leaves the phone any more: Claude no longer reads bags (Goccio's eyes,
      03/12/2026, are gone). A mark found is a likely roaster, to be checked like any other; a miss, or the matcher not loading, leaves the
      scan as it was */
-  let marksLib = null, lastMark = null;
+  /* (15/12/2026) the marks are a list of their own, /data/marks.json: only roasters who ticked "Recognise our bags by this drawing" on their
+     claim page are in it (scripts/consent.py takes every other mark off at publish), and with none in it, as today, nothing more is fetched
+     or run. The search starts with the scan and runs in a worker (lib/marks.js) beside the label's read, where it used to hold the page
+     after it; the page's own thread does it only where a worker can't be had. A roaster found this way is soft: asked about, never a match */
+  let markList = null, marksLib = null, lastMark = null;
+  const loadMarkList = () => markList || (markList = fetch("/data/marks.json").then((x) => x.ok ? x.json() : []).then((d) => Array.isArray(d) ? d.filter((m) => m && m.name) : []).catch(() => { markList = null; return []; }));
   const loadMarks = () => marksLib || (marksLib = new Promise((ok) => { if (window.GoccioMarks) return ok(window.GoccioMarks);
-    const sc = document.createElement("script"); sc.src = "/lib/marks.js?v=1"; sc.onload = () => ok(window.GoccioMarks || null); sc.onerror = () => { marksLib = null; ok(null); }; document.head.appendChild(sc); }));
-  const findMark = async (file) => { try { const M = await loadMarks(); if (!M) return null;
-    const img = await loadImg(file), w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, 1000 / Math.max(w0, h0)), c = document.createElement("canvas");
-    c.width = Math.round(w0 * k); c.height = Math.round(h0 * k); const cx = c.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0, c.width, c.height);
-    const d = cx.getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
-    const m = M.match(g, c.width, c.height); return m ? { ...m, canvas: c } : null; } catch (e) { return null; } };
-  const withMark = async (file, f) => { lastMark = null;
-    if (!f || (f.roaster && f.roaster.v)) return f;
-    const m = await findMark(file); if (!m || !((roShops && roShops.has(m.name)) || shelf.some((r) => r.roaster === m.name))) return f;   // only a roaster on the list
-    lastMark = m; f.roaster = { v: m.name, c: "medium", why: "known by its drawing", mark: true }; return f; };
-  window.__withMark = withMark;
+    const sc = document.createElement("script"); sc.src = "/lib/marks.js?v=2"; sc.onload = () => ok(window.GoccioMarks || null); sc.onerror = () => { marksLib = null; ok(null); }; document.head.appendChild(sc); }));
+  const startMark = (file) => (async () => { try { const marks = await loadMarkList(); if (!marks.length) return null;
+      const img = await loadImg(file), w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, 1000 / Math.max(w0, h0)), c = document.createElement("canvas");
+      c.width = Math.round(w0 * k); c.height = Math.round(h0 * k); const cx = c.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0, c.width, c.height); try { URL.revokeObjectURL(img.src); } catch (e) {}
+      const d = cx.getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+      const here = async () => { const M = await loadMarks(); if (!M) return null; M.set(marks); return M.match(g, c.width, c.height); };
+      const m = await new Promise((ok) => { let w = null, t = 0, over = false; const done = (r) => { if (over) return; over = true; clearTimeout(t); try { w && w.terminate(); } catch (e) {} ok(r || null); };
+        try { w = new Worker("/lib/marks.js?v=2"); w.onmessage = (e) => done(e.data); w.onerror = () => { try { w.terminate(); } catch (e) {} w = null; here().then(done, () => done(null)); };
+          t = setTimeout(() => done(null), 20000); w.postMessage({ marks, gray: g, w: c.width, h: c.height }); }
+        catch (e) { here().then(done, () => done(null)); } });
+      return m ? { ...m, canvas: c } : null; } catch (e) { return null; } })();
+  // the search's answer is waited for only when the label named no roaster (a roaster this phone remembers gives way to a drawing found)
+  const withMark = async (pending, f) => { lastMark = null;
+    if (!f || (f.roaster && f.roaster.v && f.roaster.soft !== "again")) return f;
+    const m = await pending; if (!m || !((roShops && roShops.has(m.name)) || shelf.some((r) => r.roaster === m.name))) return f;   // only a roaster on the list
+    lastMark = m; f.roaster = { v: m.name, c: "medium", why: "known by its drawing", mark: true, soft: "mark" }; return f; };
+  window.__withMark = (file, f) => withMark(startMark(file), f);   // (for the tests: the search and its answer in one go)
   // the find, shown: the bag where the drawing sits, and the drawing traced over it from the top down, the way it was found
   const showMark = () => { const m = lastMark, box = $("scanReview"); if (!m || !box || box.hidden) return;
     const pad = 0.14, bw = m.box[2] - m.box[0], bh = m.box[3] - m.box[1], x0 = Math.max(0, m.box[0] - bw * pad), y0 = Math.max(0, m.box[1] - bh * pad), x1 = Math.min(m.canvas.width, m.box[2] + bw * pad), y1 = Math.min(m.canvas.height, m.box[3] + bh * pad);
@@ -336,10 +348,10 @@
     if (b && !b.err && b.roast && b.roast.key) return { kind: "beans", key: b.roast.key, label: ROAST[b.roast.key].label, why: b.roast.why || "",
       use: () => { $("wmBag").click(); setTimeout(() => { useBeans(b, "rpMsgOpts"); try { renderAllOpts(); render(); } catch (e) {} }, 350); } };
     try {
-      const ocr = await readPhoto(file, onStep); let f = readFields(ocr, scanMem());
+      const markP = startMark(file), ocr = await readPhoto(file, onStep); let f = readFields(ocr, scanMem());
       if (f.roaster && f.roaster.soft === "again") f.roaster = { v: null, why: "No roaster name found: it’s often a logo, or on the back" };   // (15/12/2026) a remembered roaster is a question ("Dak again?"), asked where scans are answered; here the chat asks who roasted it, as before
       const other = notCoffee(ocr, f); if (other) return { kind: "other", what: other };
-      f = await withMark(file, f);
+      f = await withMark(markP, f);
       if (!Object.values(f).some((x) => x && x.v)) return { kind: "none", beans: b && b.err };
       const sm = shelfMatch(f), v = (k) => f[k] && f[k].v ? String(f[k].v) : ""; let pick = sm && sm.sure ? sm.pick : null, guess = null;
       // the roaster's logo unread (big, sideways, stylised) but the coffee's name read: the list says whose it is. One coffee of that name
