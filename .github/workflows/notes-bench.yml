@@ -38,7 +38,11 @@ jobs:
           TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
         run: |
           pip install -q -r scripts/requirements.txt 2>/dev/null || true
-          python3 scripts/bench_pack.py /tmp/pages /tmp/pack
+          # (15/12/2026) the bench as it was: its pages stay, and the new run's are added
+          git clone -q --depth 1 -b bench "https://x-access-token:${TOKEN}@github.com/thisisfed/goccio-private.git" /tmp/old 2>/dev/null || mkdir -p /tmp/old
+          python3 scripts/bench_pack.py /tmp/pages /tmp/pack /tmp/old
+          # the score and the blame table (why each page reads unlike Claude, biggest group first) on the run's page
+          { echo '```'; python3 scripts/bench_notes.py /tmp/pack; python3 scripts/bench_blame.py /tmp/pack | head -30; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
           cd /tmp/pack && git init -q -b bench && git config user.name "v60-scan-bot" && git config user.email "v60-scan-bot@users.noreply.github.com"
           git add . && git commit -qm "Notes bench pages, run ${{ inputs.run }}"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/thisisfed/goccio-private.git" bench
