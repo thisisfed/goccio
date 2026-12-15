@@ -93,6 +93,7 @@
     const scanFix = (kind, ff, o) => { try { const fx = (ff && ff.fix) || {}, full = !!o, row = { kind, how: fx.how || "", had: fx.had || "", sure: o && o.sure ? 1 : 0, offered: (o && o.offered) || "", chosen: (o && o.chosen) || "", ro: full ? fx.ro || "" : "", words: full ? fx.words || "" : "" };
         if (/[?&]scantest\b/.test(location.search) || !/goccio\.co\.uk$/.test(location.hostname)) { (window.__scanfix = window.__scanfix || []).push(row); return; }
         fetch("/api/scanfix", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(row) }).catch(() => {}); } catch (e) {} };
+    window.__scanFix = scanFix;   // (15/12/2026) the scan's own sheet files its "Whose bag is it?" answers the same way
     const listed = (r) => r && typeof r.url === "string" && /^https?:\/\//.test(r.url) ? r.url : "";
     /* (03/12/2026) "a not this one pill on a sure match": the first question after a sure match carries it. Tapped, the bag comes off the shelf,
        the wrong match is filed as a correction (undo), and the right coffee is asked for (filed as the pick when it is on the list) */

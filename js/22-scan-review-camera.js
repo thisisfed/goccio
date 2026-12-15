@@ -3,7 +3,7 @@
   const ROAST_OPTS = [["", "Unknown"], ["vlight", "Very light"], ["light", "Light"], ["medium", "Medium"], ["mdark", "Medium-dark"], ["dark", "Dark"]];
   const FIELD_ROWS = [["roaster", "Roaster"], ["name", "Coffee"], ["origin", "Origin"], ["process", "Process"], ["variety", "Variety"]];   // no roast or roast date here: the Roast row in What’s brewing? has the roast   // no tasting notes: the site never shows or uses them
   let review = null;
-  function showReview(fields, raw) {
+  function showReview(fields, raw, own) {
     document.documentElement.classList.add("mine", "bag-review"); document.documentElement.classList.remove("bag-read");   // a reading to check: now the bag's section is wanted, without the typing box or the scan button over it (29/11/2026)
     const sm = shelfMatch(fields);
     review = { fields, raw, match: sm && sm.pick || null, sure: !!(sm && sm.sure), choices: sm && sm.choices || null, fix: scanFixOf(fields, sm) };
@@ -14,7 +14,12 @@
       if (m.roast && ROAST_OPTS.some(([k]) => k === m.roast)) put("roast", m.roast); }
     /* (02/12/2026) "After the bag is scanned take me to the chat. If it's a match show widget, if unsure ask me questions. I do not want to
        see this page ever again": every scan answers in the chat now, wherever it was started from */
-    if (!(window.__bagHook && window.__bagHook.until > Date.now()) && window.__scanToChat) window.__bagHook = Object.assign(window.__scanToChat, { until: Date.now() + 5 * 60000 });
+    /* (15/12/2026) "yes, ask": two to four roasters have a coffee of the name read and no roaster was read. "Whose bag is it?" is asked here, on the
+       scan's own sheet, with those roasters and None of these; it never needs the chat (hidden since 13/12). None of these leaves the sheet as a
+       form to type into (own). A pick is the answer: it opens that coffee, teaches the phone the label's form and is filed as a correction */
+    const ask = !own && review.choices && review.choices.length >= 2 && review.choices.length <= 4;
+    if (ask || own) window.__bagHook = null;
+    else if (!(window.__bagHook && window.__bagHook.until > Date.now()) && window.__scanToChat) window.__bagHook = Object.assign(window.__scanToChat, { until: Date.now() + 5 * 60000 });
     if (window.__bagHook && window.__bagHook.until > Date.now()) { if (applyReview(false)) return; const h = window.__bagHook; window.__bagHook = null; closeReview(); $("scanMsg").textContent = ""; h("", null); return; }   // asked from the chat: no sheet on the page, the reading goes straight back to the chat (it can be corrected there)
     const withBag = (m) => {
       const nts = fields.notes && fields.notes.v ? String(fields.notes.v).split(/\s*,\s*/).filter(Boolean).map((n) => n.charAt(0).toUpperCase() + n.slice(1).toLowerCase()) : [];
@@ -30,7 +35,7 @@
     box.innerHTML = `${m ? (review.sure
         ? `<div class="sc-match sure"><p class="sc-hit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>It’s a match!</p></div>`
         : `<div class="sc-match"><span>Looks like this one from today’s list: <b>${esc(m.roaster)}, ${esc(calm(m.name))}</b>.</span><button type="button" class="pill" id="scUseListing">Use the listing</button></div>`)
-      : ch ? `<div class="sc-match"><span>${ch.length === 2 ? "Two" : ch.length === 3 ? "Three" : "Four"} roasters have a coffee called <b>${esc(calm(ch[0].name).split(/:|\(/)[0].trim())}</b> today. Whose bag is it?</span><span class="sc-pick">${ch.map((r, i) => `<button type="button" class="pill" data-pick="${i}">${esc(r.roaster)}</button>`).join("")}</span></div>` : ""}
+      : ch && !own ? `<div class="sc-match"><span>${ch.length === 2 ? "Two" : ch.length === 3 ? "Three" : "Four"} roasters have a coffee called ${esc(calm(ch[0].name).split(/:|\(/)[0].trim())} today. Whose bag is it?</span><span class="sc-pick">${ch.map((r, i) => `<button type="button" class="pill" data-pick="${i}">${esc(r.roaster)}</button>`).join("")}<button type="button" class="pill" id="scNone">None of these</button></span></div>` : ""}
       <div class="sc-rows">${FIELD_ROWS.map(([k, lbl]) => { const f = fields[k] || { v: null }; return `<label class="sc-row"><span class="sc-l">${k === "date" && f.kind === "best" ? "Best before" : lbl}</span>
         <span class="sc-in">${input(k, f)}${dot(f.v ? f.c : null)}</span></label>`; }).join("")}</div>
       <p class="sc-key">${dot("high")}Sure ${dot("medium")}Check it ${dot("low")}A guess. Fix anything it misread.</p>
@@ -50,7 +55,13 @@
     if (m) $("scBag").onclick = () => { closeReview(); $("scanMsg").textContent = ""; brewThis(m, false); if (!hasBag(m)) toggleBag(m); renderShelf(); syncBagBtn(); jumpTo($("bags")); };
     $("scAgain").onclick = () => { closeReview(); startScan(); };
     if (m && $("scUseListing")) $("scUseListing").onclick = () => { closeReview(); $("scanMsg").textContent = ""; openListed(withBag(m)); };
-    if (ch) box.querySelectorAll("[data-pick]").forEach((x) => x.onclick = () => { const r = ch[+x.dataset.pick]; closeReview(); $("scanMsg").textContent = ""; openListed(r); });
+    if (ch) box.querySelectorAll("[data-pick]").forEach((x) => x.onclick = () => { const r = ch[+x.dataset.pick], fx = review.fix;
+      try { if (!(fields.roaster && fields.roaster.v)) formLearn(r.roaster, formSig(raw)); } catch (e) {}   // the phone remembers whose label this is (js/36-scan-forms.js)
+      try { if (window.__scanFix && typeof r.url === "string" && /^https?:\/\//.test(r.url)) window.__scanFix("pick", { fix: fx }, { chosen: r.url }); } catch (e) {}
+      closeReview(); $("scanMsg").textContent = ""; openListed(withBag(r)); });
+    if ($("scNone")) $("scNone").onclick = () => { showReview(fields, raw, true); const i = $("scanReview").querySelector('[data-f="roaster"]'); if (i) i.focus(); };
+    if (ask) { box.querySelectorAll(".sc-rows, .sc-key, .sc-btns").forEach((x) => x.remove()); try { window.__scanFix && window.__scanFix("asked", { fix: review.fix }); } catch (e) {}
+      $("scanMsg").textContent = ""; box.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
     $("scanMsg").textContent = fields.back && !(fields.name && fields.name.v) && !review.match ? "That looks like the back of the bag. Here’s what it says: scan the front for the coffee’s name, or type it in." : fields.brand && !review.match ? `${fields.brand} isn’t on Goccio’s list of specialty roasters, but the recipe works from what the bag says. Check it, then Use these.` : "Here’s what the label says. Check it, then Use these.";
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
