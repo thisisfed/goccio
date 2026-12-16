@@ -365,7 +365,7 @@
       return out.replace(/\s+(?:x|×|&|\+|and|with|e|y)$/i, "");   // a joiner left hanging once the origin is cut off: "City Bloc x" (Brazil Montanari) -> "City Bloc"
     };
   // the name a coffee has in the list, everywhere it is named (Goccio too): "Cosmic Gâteau", not the shop's "Cosmic Gâteau *new*"
-  const shownName = (r) => r.typed ? r.name : r._nm ?? (r._nm = tailTrim(coffeeName(r) ?? shortName(r), r));
+  const shownName = (r) => r.typed ? r.name : r._nm ?? tailTrim(coffeeName(r) ?? shortName(r), r);   // (16/12/2026) not kept on the coffee: the home cards show r._nm, so asking for a name renamed its card
   const shortName = (r) => {
   const name = String(r.name || "").replace(/[\u200b\ufeff]/g, "").trim();
   const drop = [...(r.origin || "").split(" / "), (r.origin || "").includes(" / ") ? "" : r.region || "", ...(/decaf/i.test(r.process || "") ? ["Decaffeinated", "Decaf"] : [])]
