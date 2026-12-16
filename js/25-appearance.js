@@ -113,6 +113,8 @@
       if (tag && tag !== loadedTag && $("bv").hidden) location.reload();
     }).catch(() => {});
   });
+  // (16/12/2026) the home page with no signal: today's coffees, the one you brewed last and its timer (goccio-private, scripts/sw.js)
+  if (navigator.serviceWorker && window.top === window) addEventListener("load", () => setTimeout(() => navigator.serviceWorker.register("/sw.js").catch(() => {}), 3000));
   applyTheme(theme);
 
   // a Remove or Delete waiting for its Sure?: scrolling the page instead of confirming puts it back as it was

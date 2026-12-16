@@ -130,7 +130,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         const fz = document.createElement("iframe"); fz.className = "gd-freeze"; fz.setAttribute("aria-hidden", "true"); fz.tabIndex = -1;
         fz.onload = () => { try { fz.contentWindow.scrollTo(0, y); fz.classList.add("on"); } catch (e) {} };
         fz.srcdoc = "<!DOCTYPE html>" + doc.outerHTML; document.body.appendChild(fz); window.__brewUnder.fz = fz; } } catch (e) {} try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
-      let wait = 350; try { if (r && r.name && r.roaster && !here) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); gbTop(c); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
+      let wait = 350; try { if (r && r.name && (r.roaster || r.typed) && !here) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); gbTop(c); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
       if (here) wait = 0;   /* (06/12/2026) "the brew toggle is too slow": in a coffee's card there is no chat bubble to wait for */
       setTimeout(() => gbStart(r, text || null, line || undefined, kept), wait); };   /* (01/12/2026) a brew always starts a new chat */   /* (01/12/2026) Brew on the list brews here, with Goccio, step by step */
     /* (03/12/2026) "Do it love it": Brew, on the home page, over Ask Goccio and Scan a bag: one tap to the card for the coffee you're on.
@@ -138,9 +138,18 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
        wrong half the time for someone who rotates two). With no bags, the coffee you brewed last, while it is still on the list. Never
        shown to someone who hasn't brewed here: the home page is then as it was. With it up, Ask Goccio takes Scan a bag's grey, so there
        is one orange button. /?brew does the same from the home-screen icon's own menu (Android; an iPhone has no such menu) */
+    /* (16/12/2026) the second morning: the coffee brewed last, for the pill over today's coffees (js/35-feed.js). What to do differently is
+       what its taste asked for; the coffee itself is kept with its set-up, so it opens sold out, typed by hand or with no signal */
+    window.__lastBrew = () => { const e = journal[0], b = e && e.bag; if (!b || !b.name) return null; const d = (e.undo && e.undo.d) || {}, n = Math.abs(d.clicks || 0), look = !GRINDERS[prefs.mill] || prefs.mill === "words";
+      const r = (b.url && shelf.find((x) => x.url === b.url)) || (againGet(b) || {}).r; if (!r) return null;
+      const words = d.clicks ? look ? T(d.clicks < 0 ? "a touch finer" : "a touch coarser", d.clicks < 0 ? "un filo più fine" : "un filo più grossa") : T(`${n} ${n > 1 ? "clicks" : "click"} ${d.clicks < 0 ? "finer" : "coarser"}`, `${n} ${n > 1 ? "scatti" : "scatto"} più ${d.clicks < 0 ? "fine" : "grossa"}`)
+        : d.temp ? T(`${Math.abs(d.temp)} °C ${d.temp > 0 ? "hotter" : "cooler"}`, `${Math.abs(d.temp)} °C in ${d.temp > 0 ? "più" : "meno"}`) : d.ratio ? T(d.ratio > 0 ? "more water" : "less water", d.ratio > 0 ? "più acqua" : "meno acqua") : "";
+      return { name: shownName(r) || r.name, words: words ? T(`${words} today`, `oggi ${words}`) : T("as last time", "come l'ultima volta"), go: () => window.__brewChat(r) }; };
+    /* a bag Goccio doesn't list: what was typed is the coffee, and its recipe opens at once (it was "Nothing for …", or a chat asking for the variety) */
+    window.__brewTyped = (t) => { const c = parseCoffee(t); window.__brewChat({ typed: true, name: t.trim().replace(/^./, (x) => x.toUpperCase()), roaster: "", origin: c.origin || "", process: c.process || "", variety: c.variety || "", roast: c.roast || null, text: t }); };
     const hbWhat = () => { try { const o = hbBags(); if (o.length === 1) return { k: "bag", b: o[0], name: shownName(o[0]) || o[0].name || o[0].text };
       if (o.length > 1) return { k: "bags" }; const l = mem.last; if (!l || !l.url || !l.name) return null;
-      const r = shelf.find((x) => x.url === l.url); return r ? { k: "last", r, name: l.name } : shelf.length ? null : { k: "last", r: null, name: l.name }; } catch (e) { return null; } };
+      const r = shelf.find((x) => x.url === l.url) || (againGet(l) || {}).r; return r ? { k: "last", r, name: l.name } : shelf.length ? null : { k: "last", r: null, name: l.name }; } catch (e) { return null; } };
     const hbGo = () => { const w = hbWhat();
       if (w && w.k === "bag") { const b = w.b; return window.__brewChat((b.url && shelf.find((x) => x.url === b.url)) || b); }
       if (w && w.k === "last") { const r = w.r || shelf.find((x) => x.url === mem.last.url); if (r) return window.__brewChat(r); }
@@ -156,7 +165,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       addEventListener("storage", soon); addEventListener("pageshow", soon);
       const hash = location.hash, run = gbKept(), kept = run && (!/^#brew=/.test(hash) || hash.includes(encodeURIComponent((run.g.r || {}).url || "-"))), brew = /[?&]brew(?:[&=]|$)/.test(location.search) && !hash;   /* a brew still running comes before the last coffee; a link to another coffee comes before it */
       if (kept) try { sessionStorage.removeItem("v60.chatOpen"); if (hash) history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}   /* the sheet's own marks would set the brew up again, over this one */
-      if (kept || brew) { let n = 0; const go = () => { if (!shelf.length && n++ < 60) return setTimeout(go, 150);
+      if (kept || brew) { let n = 0; const go = () => { if (!shelf.length && n++ < (kept ? 8 : 60)) return setTimeout(go, 150);   /* a running brew carries its coffee: no waiting for the list */
         if (brew) try { history.replaceState(history.state, "", location.pathname); } catch (e) {} if (kept) gbResume(); else hbGo(); }; setTimeout(go, 300); } }
     /* (16/12/2026) the brew that was running when the page went (gbKeep, in 03-brew-card): its own card again, the clock where it would be.
        Started over half an hour ago: forgotten */
@@ -175,7 +184,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       const carded = r && coShown === r; coShown = null;
       /* (04/12/2026) brewed before: straight to the card, as last time (againGet, in 02-brew-setup) */
       { const a = r && !text && !line ? againGet(r) : null;
-        if (a) { const { t, ...k } = a; Object.assign(gbs, k, { setupAsked: true, again: true });
+        if (a) { const { t, r: kept0, ...k } = a; Object.assign(gbs, k, { setupAsked: true, again: true });
           return gbGo(gbs, ""); } }   /* nothing said before the card: it says the set-up itself */
       /* (04/12/2026) a coffee whose card is just above: nothing said, the brew card joins it */
       if (carded || (r && window.__brewHereEl)) return gbGo(gbs, "");   /* (06/12/2026) in a coffee's card: no "lovely" line typed first, the recipe at once */

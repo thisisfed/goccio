@@ -149,7 +149,7 @@
       method: r.method, mp: V60ISH(r.brewer) && M_PICK.includes(state.method) ? state.method : null, clicks: r.clicks, temp: r.temp, ratio: r.ratio, water: r.water, ice: r.ice || null, lo: r.lo, hi: r.hi,
       pours: (r.pours || []).map((q) => ({ t: q.t, to: q.to, note: q.note || q.lbl || "" })), dd, tastes: [...picked], note: $("logNote").value.trim(),
       change: s ? s.text : "" });
-    saveJournal();
+    saveJournal(); try { navigator.storage.persist(); } catch (e) {}   // asks the browser not to clear it
     picked = new Set(); $("ddIn").value = ""; $("logNote").value = "";
     renderTaste(); render(); renderJournal();
     if (r.mine) {
