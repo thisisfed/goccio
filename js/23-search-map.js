@@ -37,7 +37,7 @@
       const nr = 0;   // (unused since the wordings below pick what fits; its read of the box's width made the page work out every style, each time)   // and the roasters: "Search 8,757 coffees, 732 roasters" (a very narrow phone keeps just the coffees)
       // the size of the list: "Search 9,033 coffees from 754 roasters" (the roasters are left out until their count is in)
       const r0 = wkH ? wkH.ro : window.__roN || 0, g = { useGrouping: "always" };
-      if (!n && wkH) return "";   // nothing until the count is in: a hint flashing first was one change too many
+      if (!n) return "";   // nothing until the count is in: a hint flashing first was one change too many ((16/12/2026) "Search 0 sp…" showed for a moment on load)
       const it = LANG === "it", N = n.toLocaleString(it ? "it-IT" : "en-GB", g), R = r0.toLocaleString(it ? "it-IT" : "en-GB", g), K = n >= 10000 ? (Math.floor(n / 100) / 10).toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" }) + "k" : N;
       // the whole line where it fits; a phone too narrow for it drops the roasters, rather than ending in "…"
       // (03/12/2026) Search in front again, then the numbers: the numbers alone read as a figure, not a box to type in.
@@ -51,7 +51,10 @@
       // the room for the words: read once, then kept up to date by an observer (28/11/2026). Asking the page for it here, every 250 ms,
       // made the phone work out the style of the whole page each time something else had just changed
       if (hintText.room == null) { hintText.room = ph.clientWidth; if ("ResizeObserver" in window) new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w !== hintText.room) { hintText.room = w; if (window.__searchHint) window.__searchHint(); } }).observe(ph); else addEventListener("resize", () => { hintText.room = ph.clientWidth; }); }
-      const room = hintText.room; if (!room) { hintText.room = null; return forms[0]; }
+      /* (16/12/2026) "a little indecision in the move": while the pill still says Goccio the bar is 54 px short, and the hint was picked for that
+         room ("Search") and changed again halfway through the bar's growth. It is picked for the room the bar ends with, so it changes no more */
+      const hc = document.documentElement.classList; if (hc.contains("hello-move") && hintText.v) return hintText.v;
+      const room = hintText.room && hintText.room + (hc.contains("hello") ? 54 : 0); if (!room) { hintText.room = null; return forms[0]; }
       // measured once per wording and width (28/11/2026): it is asked every 250 ms while the list loads, and each measure forced a layout of the whole page
       const fk = room + "|" + forms.join("|"); if (hintText.k === fk) return hintText.v;
       // measured on a canvas in the hint's own type (28/11/2026): a span put in the page to be measured made the phone work out every style again
