@@ -173,8 +173,19 @@
        is a likely one (soft, as below). A name alone never does it: a farm's or a producer's name is on many roasters' lists */
     try { if (m && m.pick && !m.sure && f && f.roaster && !f.roaster.v) { const NS = noteSight(f); if (NS && NS.hits(m.pick) >= 3 && NS.hits(m.pick) === NS.count(m.pick)) f.roaster = { v: m.pick.roaster, c: "medium", why: "their coffee, by its name and its notes", soft: "coffee" }; } } catch (e) {}
     return m && m.pick && m.sure && f && f.roaster && f.roaster.soft ? { ...m, sure: false } : m; }
+  /* (16/12/2026, Rascal's Finca Filadelfia, "Award-Winning Guatemalan Coffee Beans" in their shop) a bag and its shop can call one coffee two things.
+     With the roaster, the origin, the process and the varieties all read, their coffee with those same three is the one when a word of its own on
+     the bag is in its name or its shop address (/products/filadelfia-bourbon-caturra-washed): sure when that word is in the bag's title, offered
+     when it is elsewhere. The facts alone offered six wrong coffees on the 622 stored bags (a new lot of the same farm's country and variety) */
+  function byFacts(f) {
+    const ok = (k) => f && f[k] && f[k].v && f[k].c !== "low" && !f[k].soft ? f[k].v : "", ro = ok("roaster"), o = ok("origin"), p = ok("process"), vs = (t) => [...varsOf(norm(t).split(" "))].sort().join(" "), v = vs(ok("variety"));
+    if (!ro || !o || !p || !v) return null;
+    const X = listIndex(), own = norm(ro).split(" "), mine = (w) => w.length >= 5 && !X.plainWord(w) && !own.includes(w), title = norm(ok("name")).split(" ").filter(mine), bag = [...title, ...(f.words || []), ...(f.side || [])].filter(mine);
+    const at = (r) => norm(r.name + " " + String(r.url || "").split("/").pop()).split(" ");
+    const fits = shelf.filter((r) => sameRo(r.roaster, ro) && r.origin === o && r.process && procKey(r.process) === p && vs(r.variety || "") === v && at(r).some((w) => bag.includes(w)));
+    return fits.length === 1 ? { pick: fits[0], sure: at(fits[0]).some((w) => title.includes(w)), how: "facts" } : null; }
   function shelfMatchBase(f) {
-    const now = shelfMatchNow(f); if (now && now.many) return null; if (now && (now.pick || now.choices) || !PAST_ROWS.length) return now;
+    const now = shelfMatchNow(f) || byFacts(f); if (now && now.many) return null; if (now && (now.pick || now.choices) || !PAST_ROWS.length) return now;
     const keep = shelf, idx = findIdx; let got = null;
     try { shelf = PAST_ROWS; findIdx = null; got = shelfMatchNow(f); } catch (e) { got = null; } finally { shelf = keep; findIdx = idx; }
     return got && (got.pick || got.choices) ? got : now; }
