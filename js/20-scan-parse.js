@@ -874,7 +874,7 @@
       if (!cur || !onList(cur)) { let hit = null, why = "";
         const SUFW = ["coffee", "roasters", "roaster", "roastery", "roasting"], sufNear = (w) => SUFW.some((x) => w === x || (w.length >= 4 && w.length < x.length && x.startsWith(w)) || (w.length >= 6 && Math.abs(w.length - x.length) <= 1 && lev(w, x) <= 2));
         const sq = (t) => norm(t).replace(/\b(coffees?|roasters?|roastery|roasting|co|company)\b/g, " ").replace(/ /g, "");
-        const SHOP_WORD = /^(specialty|speciality|special|craft|artisan|artisanal|fresh|freshly|roasted|premium|gourmet|fine|organic|small|batch|micro|independent|local|single|origin|the|our|your)$/;
+        const SHOP_WORD = /^(specialty|speciality|special|craft|artisan|artisanal|fresh|freshly|roasted|premium|gourmet|fine|organic|small|batch|micro|independent|local|single|origin|the|our|your|filter|espresso|omni|decaf|light|medium)$/;   // (16/12/2026) "Filter Roast" on a Dukes box was Ffilter Coffee Roaster, its first letter "off the label"
         const one = (a) => a.length === 1 ? a[0] : null;
         // their name as far as the read goes: all of it, or its first two words or more ("Fonzie Abbott" of Fonzie Abbott … Brewing Company)
         const forms = (r) => { const ws = r.k.split(" "), o = [ws.join("")]; for (let n = 2; n < ws.length; n++) o.push(ws.slice(0, n).join("")); return o; };
