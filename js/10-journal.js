@@ -297,6 +297,17 @@
     $("logFirst").hidden = true;   /* (01/12/2026) now said in the line over the time */
     { const jt = $("journalTop"); if (jt && jt.classList.contains("on") !== journal.length > 0) { jt.classList.toggle("on", journal.length > 0); if (window.__setTop) requestAnimationFrame(() => window.__setTop()); } }   /* (30/11/2026) the Journal pill once there is a brew in it */
     document.querySelectorAll('[data-sec="journal"]').forEach((b) => b.hidden = !on); if (window.syncSecs) syncSecs(); }
+  // (16/12/2026) how fresh a coffee is: the date on its bag, kept by coffee, and what the roaster or its roast says of resting (js/16-bags.js)
+  const coffeeId = (b) => (b && (b.url || b.name) ? String(b.url || (b.roaster || "") + "|" + b.name).toLowerCase() : "");
+  const roastedOn = (b) => { const id = coffeeId(b), own = store.get("v60.roasted", {})[id], x = own || !id ? null : bags.find((y) => coffeeId(y) === id); return own || (x && x.roasted) || ""; };
+  function freshOf(b) { const date = roastedOn(b); if (!date) return null; const id = coffeeId(b), kept = (store.get("v60.again", {})[id] || {}).r, r = (b.url && shelf.find((x) => x.url === b.url)) || kept || b;
+    const st = bagState({ ...r, roasted: date, frozen: "", frozenDays: 0 }), it = LANG === "it", on = (n) => isoDmy(addDays(date, n)), d = it ? `giorno ${st.day}` : `day ${st.day}`;
+    return { date, k: st.k, short: st.k === "rest" ? (it ? `a riposo fino al ${on(st.from)}` : `resting until ${on(st.from)}`) : d,
+      line: cap1(d) + (st.k === "rest" ? (it ? `, a riposo fino al ${on(st.from)}.` : `, resting until ${on(st.from)}.`) : st.k === "ready" ? (it ? `, al meglio fino al ${on(st.until)}.` : `, at its best until ${on(st.until)}.`) : it ? ", oltre il meglio." : ", past its best.") }; }
+  // a button that opens the calendar on this coffee's roast date
+  function askRoasted(btn, b, after) { btn.value = roastedOn(b); btn.onclick = () => window.gcalOpen(btn);
+    btn.addEventListener("change", () => { const all = store.get("v60.roasted", {}), id = coffeeId(b); if (btn.value) all[id] = btn.value; else delete all[id]; store.set("v60.roasted", all);
+      const own = bags.find((y) => coffeeId(y) === id); if (own) { own.roasted = btn.value; saveBags(); } after(); }); }
   let journalN = 12;   // how many show; Load more adds as many
   function renderJournal() { setTimeout(() => window.syncSecs && syncSecs(), 0);
     try { renderShelfO(); } catch (e) {}   // a logged brew teaches For you too
@@ -304,26 +315,30 @@
     const box = $("journalList");
     if (window.__copyDraw) window.__copyDraw();
     if (!journal.length) { box.innerHTML = ""; return; }
-    const rest = journal.length - journalN;
-    box.innerHTML = journal.slice(0, journalN).map((e, i) => { const tl = (e.tastes || []).map((k) => (TASTES.find((x) => x[0] === k) || [k, k])[1]), ok = (e.tastes || []).includes("balanced"), ch = e.change && !ok ? String(e.change).trim() : "";
-      /* (01/12/2026) what to do next, and a cup that was nailed, in the accent */
-      const verdict = tl.length ? (ok && tl.length === 1 ? `<span class="j-hl">${esc(tl[0])}.</span>` : esc(tl.join(", ") + ".")) + (ch ? ` <span class="j-hl">${LANG === "it" ? "La prossima volta: " : "Next time: "}${esc(ch.charAt(0).toLowerCase() + ch.slice(1) + (/[.!?]$/.test(ch) ? "" : "."))}</span>` : "") : "";
-      const nums = [esc(e.method), (e.clicks != null ? esc(grindLine(e.clicks)) : ""), `${e.dose}\u00a0→\u00a0${e.water}\u00a0g`, e.temp != null ? `${e.temp}\u00a0°C` : "", e.dd != null ? `${ddOf(e.brewer).word} ${ddOf(e.brewer).show(e.dd)}` : ""].filter(Boolean).join(", ");
-      // each brew drawn like a coffee on the list (30/11/2026: "redesign according to website"): its tags, "Roaster: Name.", then
-      // how it tasted in grey where the notes go, the numbers small under it, and the same grey buttons
-      const bg = e.bag || {}, tg = (t, c = "") => `<span class="tg${c ? " " + c : ""}">${t}</span>`, pv = bg.process ? (PROCESS[bg.process] ? PROCESS[bg.process].label : String(bg.process)) : "";
-      const tags = [`<span class="j-when">${dmy(e.at)}</span>`, bg.origin ? originTag(bg.origin) : "", pv ? procTag(esc(tr(pv.charAt(0).toUpperCase() + pv.slice(1))), procTone(pv)) : "", tg(esc((BREWERS[e.brewer] || BREWERS.v60).name), "j-br")].filter(Boolean).join("");
-      const ro = String(bg.roaster || "").trim(), nm0 = String(bg.name || (e.title && e.title !== "Your coffee" ? e.title : "") || String(e.text || "").split(/[,\n]/)[0].trim() || e.title || "").replace(/[.!?]+$/, ""), nm = ro && nm0.toLowerCase().startsWith(ro.toLowerCase()) ? nm0.slice(ro.length).replace(/^[\s:,–-]+/, "") || nm0 : nm0;
-      // (30/11/2026) each brew a few small lines at the foot of the Journal: the date and the coffee, the brew's numbers, how it tasted
-      // and what to change, your note; Brew again and Delete as small links
-      const br = esc((BREWERS[e.brewer] || BREWERS.v60).name), named = nm && nm !== "Your coffee";
-      const coffee = named ? (ro ? esc(ro.replace(/[\s.!:]+$/, "")) + ": " : "") + esc(capName ? capName(nm) : nm)
-        : `<input class="j-name" data-name="${i}" type="text" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="${LANG === "it" ? "Come si chiama questo caffè?" : "What's this coffee called?"}" aria-label="${LANG === "it" ? "Nome del caffè" : "Coffee name"}">`;   /* (03/12/2026) a brew with no name asks for one, right there */
+    /* (16/12/2026) one card a coffee, not one a brew: its name, how fresh it is, every brew in a line (tapped, all its numbers), what to do
+       next. My bags and the Journal in one page: a bag is the coffee you brewed, with nothing to save or fill in but its roast date */
+    const it = LANG === "it", say = (en, i) => (it ? i : en), groups = [...journal.reduce((m, e, i) => { const k = coffeeId(e.bag) || "brew " + i; m.has(k) ? m.get(k).push(i) : m.set(k, [i]); return m; }, new Map()).values()];
+    const rest = groups.length - journalN, stop = (t) => (/[.!?]$/.test(t) ? t : t + ".");
+    const cupWord = { balanced: say("Just right", "Perfetto"), sour: say("Sour", "Acido"), bitter: say("Bitter", "Amaro"), thin: say("Weak", "Leggero"), heavy: say("Strong", "Forte"), harsh: say("Drying", "Astringente") };   // the words tapped after the brew
+    const brewLine = (i) => { const e = journal[i], tl = (e.tastes || []).map((k) => cupWord[k] || (TASTES.find((x) => x[0] === k) || [k, k])[1]), ok = (e.tastes || []).includes("balanced");
+      const short = [e.clicks != null ? esc(grindLine(e.clicks).replace(/,.*/, "")) : "", e.temp != null ? `${e.temp}\u00a0°C` : "", `${e.water}\u00a0g`].filter(Boolean).join(", ");
+      const all = [esc((BREWERS[e.brewer] || BREWERS.v60).name), esc(e.method), e.clicks != null ? esc(grindLine(e.clicks)) : "", `${e.dose}\u00a0→\u00a0${e.water}\u00a0g`, e.temp != null ? `${e.temp}\u00a0°C` : "", e.dd != null ? `${ddOf(e.brewer).word} ${ddOf(e.brewer).show(e.dd)}` : ""].filter(Boolean).join(", ");
+      return `<details class="j-brew"><summary><span class="j-when">${dmy(e.at)}</span><span class="j-what">${tl.length ? `<span class="${ok ? "j-hl" : "j-taste"}">${esc(tl.join(", "))}</span>, ` : ""}${short}</span></summary>
+        <p class="j-l">${all}.</p>${e.note ? `<p class="j-l j-note">${say("Note: ", "Nota: ")}${esc(e.note)}</p>` : ""}
+        <p class="j-l j-act">${ok ? `<button type="button" class="j-link" data-pdf="${i}">PDF</button>` : ""}<button type="button" class="j-link del" data-del="${i}" aria-label="Delete this brew">${say("Delete", "Elimina")}</button></p></details>`; };
+    box.innerHTML = groups.slice(0, journalN).map((g) => { const i = g[0], e = journal[i], bg = e.bag || {}, ro = String(bg.roaster || "").trim();
+      const nm0 = String(bg.name || (e.title && e.title !== "Your coffee" ? e.title : "") || String(e.text || "").split(/[,\n]/)[0].trim() || e.title || "").replace(/[.!?]+$/, ""), nm = ro && nm0.toLowerCase().startsWith(ro.toLowerCase()) ? nm0.slice(ro.length).replace(/^[\s:,–-]+/, "") || nm0 : nm0;
+      const coffee = nm && nm !== "Your coffee" ? (ro ? esc(ro.replace(/[\s.!:]+$/, "")) + ": " : "") + esc(capName ? capName(nm) : nm)
+        : `<input class="j-name" data-name="${i}" type="text" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="${say("What's this coffee called?", "Come si chiama questo caffè?")}" aria-label="${say("Coffee name", "Nome del caffè")}">`;   /* (03/12/2026) a brew with no name asks for one, right there */
+      const ch = e.change && !(e.tastes || []).includes("balanced") ? String(e.change).trim() : "", f = freshOf(bg), known = coffeeId(bg);
       return `<div class="entry j-small">
-      <p class="j-l j-head">${coffee}<span class="j-when">, ${dmy(e.at)}</span></p>
-      <p class="j-l">${br}, ${nums}</p>${verdict ? `<p class="j-l">${verdict}</p>` : ""}${e.note ? `<p class="j-l j-note">${LANG === "it" ? "Nota: " : "Note: "}${esc(e.note)}</p>` : ""}
-      <p class="j-l j-act"><button type="button" class="j-link" data-i="${i}">${LANG === "it" ? "Rifallo" : "Brew again"}</button>${ok ? `<button type="button" class="j-link" data-pdf="${i}">PDF</button>` : ""}<button type="button" class="j-link del" data-del="${i}" aria-label="Delete this brew">${LANG === "it" ? "Elimina" : "Delete"}</button></p></div>`; }).join("")
-      + (rest > 0 ? `<button type="button" class="j-more">${LANG === "it" ? `Altre ${Math.min(12, rest)} (${rest} rimaste)` : `Load ${Math.min(12, rest)} more (${rest} left)`}</button>` : "");   // (16/12/2026) up to 200 are kept and only 12 ever showed
+      <p class="j-l j-head">${coffee}</p>
+      ${f ? `<p class="j-l j-fresh">${esc(f.line)}</p>` : ""}
+      <div class="j-brews">${g.map(brewLine).join("")}</div>
+      ${ch ? `<p class="j-l j-next"><span class="j-hl">${say("Next time: ", "La prossima volta: ")}${esc(stop(ch.charAt(0).toLowerCase() + ch.slice(1)))}</span></p>` : ""}
+      <p class="j-l j-act"><button type="button" class="j-link" data-i="${i}">${say("Brew again", "Rifallo")}</button>${known ? `<button type="button" class="j-link" data-roast="${i}">${f ? say("Roasted ", "Tostato il ") + isoDmy(f.date) : say("Add roast date", "Data di tostatura")}</button>` : ""}</p></div>`; }).join("")
+      + (rest > 0 ? `<button type="button" class="j-more">${say(`Load ${Math.min(12, rest)} more (${rest} left)`, `Altri ${Math.min(12, rest)} (${rest} rimasti)`)}</button>` : "");   // (16/12/2026) up to 200 brews are kept and only 12 ever showed
+    box.querySelectorAll("button[data-roast]").forEach((b) => askRoasted(b, journal[+b.dataset.roast].bag, renderJournal));
     { const mb = box.querySelector(".j-more"); if (mb) mb.onclick = () => { journalN += 12; renderJournal(); }; }
     box.querySelectorAll("input[data-name]").forEach((inp) => { const save = () => { const v = inp.value.trim(); if (!v || inp.dataset.done) return; const e = journal[+inp.dataset.name]; if (!e) return; inp.dataset.done = "1"; e.title = v; e.bag = Object.assign({}, e.bag || {}, { name: v }); saveJournal(); setTimeout(renderJournal, 0); };
       inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); save(); } }); inp.addEventListener("blur", save); });
