@@ -613,7 +613,7 @@
        letter (ROBERTACEDUARDO for Traffic's Roberta & Eduardo), twelve letters or more, a letter out at most, and one roaster's coffee only:
        that roaster, likely (soft) */
     if (!roaster && typeof shelf !== "undefined" && shelf.length) { const cmp = (t) => norm(t).replace(/\band\b/g, "").replace(/[^a-z]/g, ""), byC = new Map();
-      shelf.forEach((r) => { const c = cmp(String(r.name).split(/:|\(| [-–—|] /)[0]); if (c.length >= 12) { if (!byC.has(c)) byC.set(c, new Set()); byC.get(c).add(r.roaster); } });
+      shelf.forEach((r) => { const n = String(r.name).split(/:|\(| [-–—|] /)[0].trim(), c = cmp(n); if (c.length >= 12 && / /.test(n)) {   /* a name of two words or more: EXPERIMENTAL alone was Café de Ley on three other roasters' bags */ if (!byC.has(c)) byC.set(c, new Set()); byC.get(c).add(r.roaster); } });
       for (const l of L) { if ((l.conf || 0) < 85 || / /.test(l.n)) continue; const t = l.n.replace(/[^a-z]/g, ""); if (t.length < 12) continue;
         const hits = [...byC].filter(([c]) => Math.abs(c.length - t.length) <= 1 && lev(c, t) <= 1); const ros = new Set(hits.flatMap(([, v]) => [...v]));
         if (ros.size === 1 && known.some((k) => k.name === [...ros][0])) { roaster = { name: [...ros][0], s: 0.6, l: { text: l.text, conf: l.conf }, i: -1, house: true, soft: "form" }; break; } } }
