@@ -609,6 +609,14 @@
     /* (15/12/2026) no name read: the label's form, how its words are laid out (labelForm, js/36-scan-forms.js). A likely roaster and no more:
        marked soft, so the scan asks and a coffee found through it is offered, never shown as a match (shelfMatch) */
     if (!roaster) { const fm = labelForm(ocr); if (fm && known.some((k) => k.name === fm.name)) roaster = { name: fm.name, s: 0.6, l: { text: fm.name, conf: 60 }, i: -1, house: true, soft: "form" }; }
+    /* (16/12/2026) "Traffic must be really hard. Find a way to recognise them": a coffee's name set as one word in big letters, its & read as a
+       letter (ROBERTACEDUARDO for Traffic's Roberta & Eduardo), twelve letters or more, a letter out at most, and one roaster's coffee only:
+       that roaster, likely (soft) */
+    if (!roaster && typeof shelf !== "undefined" && shelf.length) { const cmp = (t) => norm(t).replace(/\band\b/g, "").replace(/[^a-z]/g, ""), byC = new Map();
+      shelf.forEach((r) => { const c = cmp(String(r.name).split(/:|\(| [-–—|] /)[0]); if (c.length >= 12) { if (!byC.has(c)) byC.set(c, new Set()); byC.get(c).add(r.roaster); } });
+      for (const l of L) { if ((l.conf || 0) < 85 || / /.test(l.n)) continue; const t = l.n.replace(/[^a-z]/g, ""); if (t.length < 12) continue;
+        const hits = [...byC].filter(([c]) => Math.abs(c.length - t.length) <= 1 && lev(c, t) <= 1); const ros = new Set(hits.flatMap(([, v]) => [...v]));
+        if (ros.size === 1 && known.some((k) => k.name === [...ros][0])) { roaster = { name: [...ros][0], s: 0.6, l: { text: l.text, conf: l.conf }, i: -1, house: true, soft: "form" }; break; } } }
     if (!roaster && (ocr.logo || []).length) { const votes = new Map();
       [...new Set(ocr.logo.map((t) => norm(t).replace(/ /g, "")))].filter((t) => t.length >= 4).forEach((t) => knownRoasterKeys().forEach(({ k, name }) => { const kk = k.replace(/ /g, "");
         if (kk.length < 5 || Math.abs(kk.length - t.length) > 1) return; const d = lev(t, kk); if (d <= 2) votes.set(name, (votes.get(name) || 0) + 3 - d); }));
