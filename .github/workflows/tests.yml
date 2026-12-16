@@ -58,6 +58,26 @@ jobs:
           sleep 2
           python3 scripts/audit_recipes.py > /tmp/audit.log 2>&1 && tail -n 3 /tmp/audit.log || { tail -n 30 /tmp/audit.log; exit 1; }
 
+  # (16/12/2026) the brew over two visits (scripts/brew_journeys.py): new random brews on every run, each with its seed, so more of them are
+  # walked every day. The four brew bugs of 16/12 sat between one brew and the next, where nothing looked
+  brews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
+      - run: |
+          python3 scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
+          sleep 2
+          python3 scripts/brew_fixes.py
+          python3 scripts/brew_journeys.py --n 20 --from ${{ github.run_number }}00
+
   # (02/12/2026) the chat, end to end: bags, scans, the roast date, a full brew with each main brewer, Brew from the list,
   # closing it. Its own job, side by side with the one above (together they ran past its 25 minutes)
   chat:

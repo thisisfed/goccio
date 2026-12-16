@@ -24,7 +24,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.catch_up && 150 || 20 }}   # (04/12/2026) 150 for a catch-up run; a publish takes about 5 minutes; one that hangs (01/12/2026: 54 minutes, holding everything behind it) is stopped and the next one goes out
+    timeout-minutes: ${{ inputs.catch_up && 150 || 30 }}   # (04/12/2026) 150 for a catch-up run; a publish takes about 5 minutes; one that hangs (01/12/2026: 54 minutes, holding everything behind it) is stopped and the next one goes out
     permissions:
       contents: read
     env:
@@ -73,6 +73,28 @@ jobs:
           path: /tmp/goccio-pages-cache.json
           key: pages-${{ github.run_id }}
           restore-keys: pages-
+
+      # (16/12/2026) a broken brew never goes live. The Scanner tests run beside the publish, not before it, so until now a bug they caught
+      # was already on the site. Every fix checked against the next recipe, the reported brew bugs, and four brews over two visits; a real
+      # fault fails twice, and the live site stays as it was. Only when the page's code changed: a publish of new coffees skips it
+      - uses: actions/cache@v4
+        id: brews
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          path: /tmp/brews-ok
+          key: brews-${{ hashFiles('index.html', 'css/**', 'js/**', 'lib/**', 'scripts/brew_*.py', 'scripts/test_chat.py') }}
+      - name: The brews, before anything goes live
+        if: steps.gate.outputs.go == 'yes' && steps.brews.outputs.cache-hit != 'true'
+        run: |
+          pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
+          python scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 & serve=$!
+          sleep 2
+          python scripts/brew_fixes.py
+          T="shortcut_same_recipe fix_the_kettle_can_do no_invented_time refresh_mid_brew your_recipe_for_this_bag"
+          python scripts/test_chat.py $T || python scripts/test_chat.py $T
+          python scripts/brew_journeys.py --n 4 || python scripts/brew_journeys.py --n 4
+          kill $serve
+          touch /tmp/brews-ok
 
       - name: Publish
         if: steps.gate.outputs.go == 'yes'

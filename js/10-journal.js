@@ -12,80 +12,72 @@
     $("tasteChips").querySelectorAll("button").forEach((b) => b.onclick = () => { const k = b.dataset.k; picked.has(k) ? picked.delete(k) : picked.add(k); renderTaste(); updateSuggest(); });
   }
 
-  // one change per brew, most important problem first
+  // one change per brew, most important problem first. (16/12/2026) fixes() lists what could help, best first, and only one that really
+  // changes the next recipe is said: "2°C hotter, already saved" on a kettle at 100, or "less water" for an AeroPress whose water is fixed,
+  // changed nothing (scripts/brew_fixes.py tries a million of them)
+  // a coffee's own numbers after one fix: what is kept for its next brew
+  const nudged = (pc, d) => ({ ...pc, clicks: clamp((pc.clicks || 0) + (d.clicks || 0), -8, 8), temp: clamp((pc.temp || 0) + (d.temp || 0), -6, 6), ratio: clamp((pc.ratio || 0) + (d.ratio || 0), -3, 3) });
   function suggest(r, tags, dd) {
-    const s = suggestRaw(r, tags, dd);
-    return s && { ...s, text: s.text.charAt(0).toUpperCase() + s.text.slice(1) };
+    const L = fixes(r, tags, dd); if (!L) return null;
+    for (const [text, d = {}] of [...L, ["This recipe has gone as far as it can. Try another one for this coffee."]]) {
+      const q = tried(r, d); if (!q) continue;
+      const t = typeof text === "function" ? text(q) : text; return { text: t.charAt(0).toUpperCase() + t.slice(1), d }; }
   }
-  // (16/12/2026) the degrees a fix can really move this recipe, up or down: "2°C hotter, already saved" on a kettle at 100 changed nothing
-  function degrees(r, up) {
-    const [lo, hi] = r.tempRange || [82, 100], off = (r.pc && r.pc.temp) || 0;
-    return Math.max(0, up ? Math.min(2, hi - r.temp, 6 - off) : Math.min(2, r.temp - lo, 6 + off));
+  // the next recipe with this fix in it, or null when the fix wouldn't show in it
+  function tried(r, d) {
+    if (!Object.keys(d).length) return r;
+    if (r.mine) { const q = { ...r, temp: r.temp + (d.temp || 0), ratio: r.ratio + (d.ratio || 0) * (r.kind === "shot" ? 0.5 : 1) }; return d.temp && (q.temp < 82 || q.temp > 100) ? null : q; }
+    const q = engine(r.st, { pc: nudged(r.pc, d) }), moved = (k) => (q[k] || 0) - (r[k] || 0);
+    return moved("clicks") === (d.clicks || 0) && moved("temp") === (d.temp || 0) && Math.sign(moved("ratio")) === Math.sign(d.ratio || 0) ? q : null;
   }
-  function suggestRaw(r, tags, dd) {
-    const has = (k) => tags.has(k);
-    const fast = dd != null && dd < r.lo - 5, slow = dd != null && dd > r.hi + 10;
-    if (r.kind === "shot") {   // grind sets the time, the weight out sets the taste; one change per shot
-      const f2 = dd != null && dd < r.lo - 2, s2 = dd != null && dd > r.hi + 2;
-      const longer = Math.round((r.ratio + 0.5) * 10) / 10, shorter = Math.round((r.ratio - 0.5) * 10) / 10;
-      if (has("sour") && has("bitter")) return { text: "Same numbers. Break up the clumps, level the bed and tamp flat.", d: {} };
-      if (has("harsh")) return { text: `${cl(1)} coarser, and check the bed is level before you tamp.`, d: { clicks: 1 } };
-      if (has("bitter")) return s2 ? { text: `${cl(1)} coarser.`, d: { clicks: 1 } } : { text: `A shorter shot, 1:${shorter}.`, d: { ratio: -1 } };
-      if (has("sour")) {
-        if (f2) return { text: `${cl(1)} finer.`, d: { clicks: -1 } };
-        if (r.temp != null && r.temp < 94) return { text: "1°C hotter.", d: { temp: 1 } };
-        return { text: `A longer shot, 1:${longer}.`, d: { ratio: 1 } };
-      }
-      if (has("flat")) return degrees(r, true) ? { text: `${cl(1)} finer and 1°C hotter.`, d: { clicks: -1, temp: 1 } } : { text: `${cl(1)} finer.`, d: { clicks: -1 } };
-      if (has("thin")) return { text: `A shorter shot, 1:${shorter}. Same grind.`, d: { ratio: -1 } };
-      if (has("heavy")) return { text: `A longer shot, 1:${longer}. Same grind.`, d: { ratio: 1 } };
-      if (f2) return { text: `${cl(1)} finer to bring it into ${r.lo}–${r.hi} s.`, d: { clicks: -1 } };
-      if (s2) return { text: `${cl(1)} coarser to bring it into ${r.lo}–${r.hi} s.`, d: { clicks: 1 } };
-      if (has("sweet") || has("balanced")) return { text: "Keep it. This is now your recipe for this coffee.", d: {} };
+  function fixes(r, tags, dd) {
+    const has = (k) => tags.has(k), shot = r.kind === "shot", late = shot ? 2 : 10, early = shot ? 2 : 5;
+    const fast = dd != null && dd < r.lo - early, slow = dd != null && dd > r.hi + late;
+    const finer = (n, more = ".") => [`${cl(n)} finer${more}`, { clicks: -n }], coarser = (n, more = ".") => [`${cl(n)} coarser${more}`, { clicks: n }];
+    const hotter = (n, more = "") => [`${n}°C hotter.${more}`, { temp: n }], cooler = (n) => [`${n}°C cooler.`, { temp: -n }];
+    const water = (words, d, more = " Same grind.") => [(q) => `${words}, 1:${Math.round(q.ratio * 10) / 10}.${more}`, { ratio: d }], splash = ["Add a splash of hot water to the cup."];
+    const bad = ["sour", "bitter", "flat", "harsh", "thin", "heavy"].some(has), both = has("sour") && has("bitter");
+    if (!bad && (has("sweet") || has("balanced"))) return [["Keep it. This is now your recipe for this coffee."]];
+    if (shot) {   // grind sets the time, the weight out sets the taste; one change per shot
+      if (both) return [["Same numbers. Break up the clumps, level the bed and tamp flat."]];
+      if (has("harsh")) return [coarser(1, ", and check the bed is level before you tamp.")];
+      if (has("bitter")) return slow ? [coarser(1), water("A shorter shot", -1, "")] : [water("A shorter shot", -1, ""), coarser(1)];
+      if (has("sour")) return fast ? [finer(1), hotter(1), water("A longer shot", 1, "")] : [...(r.temp < 94 ? [hotter(1)] : []), water("A longer shot", 1, ""), ...(slow ? [] : [finer(1)])];
+      if (has("flat")) return slow ? [hotter(1), coarser(1)] : [[`${cl(1)} finer and 1°C hotter.`, { clicks: -1, temp: 1 }], finer(1), hotter(1)];
+      if (has("thin")) return [water("A shorter shot", -1), finer(1)];
+      if (has("heavy")) return [water("A longer shot", 1), coarser(1)];
+      if (fast) return [finer(1, ` to bring it into ${r.lo}–${r.hi} s.`)];
+      if (slow) return [coarser(1, ` to bring it into ${r.lo}–${r.hi} s.`)];
       return null;
     }
     if (r.temp == null) {   // cold brew and moka: no kettle temperature to move, so grind and time do the work
-      const moka = r.brewer === "moka";
-      if (r.brewer === "mocca") {
-        if (has("sour") && has("bitter")) return { text: "Same grind. Stir well when the basket fills so every ground is wet.", d: {} };
-        if (has("harsh") || has("bitter")) return { text: `${cl(2)} coarser.`, d: { clicks: 2 } };
-        if (has("sour") || has("flat")) return { text: `${cl(2)} finer.`, d: { clicks: -2 } };
-        if (has("thin")) return { text: `A stronger ratio, 1:${Math.round((r.ratio - 1) * 10) / 10}. Same grind.`, d: { ratio: -1 } };
-        if (has("heavy")) return { text: `A lighter ratio, 1:${Math.round((r.ratio + 1) * 10) / 10}. Same grind.`, d: { ratio: 1 } };
-        if (has("sweet") || has("balanced")) return { text: "Keep it. This is now your recipe for this coffee.", d: {} };
-        return null;
-      }
-      if (has("sour") && has("bitter")) return { text: moka ? "Same grind, a lower flame, and off the heat as soon as it turns pale." : "Same grind. Stir well at the start so every ground is wet.", d: {} };
-      if (has("harsh") || has("bitter")) return { text: moka ? `${cl(2)} coarser, and off the heat as soon as it turns pale.` : `${cl(2)} coarser, or steep a few hours less.`, d: { clicks: 2 } };
-      if (has("sour") || has("flat")) return { text: moka ? `${cl(2)} finer, and fill the basket right to the top.` : `${cl(2)} finer, or steep a few hours longer.`, d: { clicks: -2 } };
-      if (has("thin")) return moka ? { text: `${cl(1)} finer and a full, level basket.`, d: { clicks: -1 } } : { text: "Dilute less, or not at all.", d: {} };
-      if (has("heavy")) return { text: moka ? "Add a splash of hot water to the cup." : "Dilute a little more.", d: {} };
-      if (has("sweet") || has("balanced")) return { text: "Keep it. This is now your recipe for this coffee.", d: {} };
+      const K = { mocca: ["Same grind. Stir well when the basket fills so every ground is wet.", ".", "."],
+        moka: ["Same grind, a lower flame, and off the heat as soon as it turns pale.", ", and off the heat as soon as it turns pale.", ", and fill the basket right to the top."] }[r.brewer]
+        || ["Same grind. Stir well at the start so every ground is wet.", ", or steep a few hours less.", ", or steep a few hours longer."];
+      if (both) return [[K[0]]];
+      if (has("harsh") || has("bitter")) return [coarser(2, K[1]), coarser(1, K[1])];
+      if (has("sour") || has("flat")) return [finer(2, K[2]), finer(1, K[2])];
+      if (has("thin")) return r.brewer === "mocca" ? [water("A stronger ratio", -1), finer(1)] : r.brewer === "moka" ? [finer(1, " and a full, level basket.")] : [["Dilute less, or not at all."]];
+      if (has("heavy")) return r.brewer === "mocca" ? [water("A lighter ratio", 1), splash] : r.brewer === "moka" ? [splash] : [["Dilute a little more."]];
       return null;
     }
-    const hot = degrees(r, true), cool = degrees(r, false);
-    if (r.brewer === "aiden") {   // (01/12/2026) Aiden pours for you: no pouring advice, the profile moves instead
-      if (has("sour") && has("bitter")) return { text: "Keep the numbers. A longer bloom on Aiden, 45 s, so the whole bed wets evenly.", d: {} };
-      if (has("harsh")) return { text: `${cl(1)} coarser.`, d: { clicks: 1 } };
-      if (has("sour") && slow && hot) return { text: `Same grind, ${hot}°C hotter on Aiden.`, d: { temp: hot } };
-    }
-    if (has("sour") && has("bitter")) return { text: "Keep the numbers. Pour gentler, keep the bed flat and swirl once at the end.", d: {} };
-    if (has("harsh")) return { text: `${cl(1)} coarser and gentler pours.`, d: { clicks: 1 } };
-    if (has("bitter")) return slow || !cool ? { text: `${cl(2)} coarser.`, d: { clicks: 2 } } : { text: `${cool}°C cooler.`, d: { temp: -cool } };
-    if (has("sour")) {
-      if (fast) return { text: `${cl(2)} finer.`, d: { clicks: -2 } };
-      if (slow) return hot ? { text: `Same grind, gentler pours, and ${hot}°C hotter.`, d: { temp: hot } } : { text: "Same grind, gentler pours.", d: {} };
-      if (r.temp >= 97 || !hot) return { text: `${cl(1)} finer.`, d: { clicks: -1 } };
-      return { text: `${hot}°C hotter.`, d: { temp: hot } };
-    }
-    if (has("flat") && !hot) return { text: `${cl(1)} finer. If nothing changes, check your water.`, d: { clicks: -1 } };
-    if (has("flat")) return { text: `1°C hotter and ${cl(1)} finer. If nothing changes, check your water.`, d: { temp: 1, clicks: -1 } };
-    if (has("thin")) return { text: `Less water, 1:${Math.round((r.ratio - 1) * 10) / 10}. Same grind.`, d: { ratio: -1 } };
-    if (has("heavy")) return { text: `More water, 1:${Math.round((r.ratio + 1) * 10) / 10}. Same grind.`, d: { ratio: 1 } };
-    if (has("sweet") || has("balanced")) return { text: "Keep it. This is now your recipe for this coffee.", d: {} };
+    const aiden = r.brewer === "aiden", tap = " If nothing changes, check your water.", gentler = ["Same grind, gentler pours."];   // (01/12/2026) Aiden pours for you: no pouring advice, the profile moves instead
+    if (both) return [[aiden ? "Keep the numbers. A longer bloom on Aiden, 45 s, so the whole bed wets evenly." : "Keep the numbers. Pour gentler, keep the bed flat and swirl once at the end."]];
+    if (has("harsh")) return aiden ? [coarser(1)] : [coarser(1, " and gentler pours."), gentler];
+    if (has("bitter")) { const G = [coarser(2), coarser(1)], T = [cooler(2), cooler(1)]; return slow ? [...G, ...T] : [...T, ...G]; }
+    if (has("sour")) return fast ? [finer(2), finer(1), hotter(2), hotter(1)]
+      : slow ? (aiden ? [2, 1].map((n) => [`Same grind, ${n}°C hotter on Aiden.`, { temp: n }]) : [...[2, 1].map((n) => [`Same grind, gentler pours, and ${n}°C hotter.`, { temp: n }]), gentler])
+      : r.temp >= 97 ? [finer(1)] : [hotter(2), hotter(1), finer(1)];
+    if (has("flat")) return slow ? [hotter(1, tap), coarser(1, "." + tap)] : [[`1°C hotter and ${cl(1)} finer.${tap}`, { temp: 1, clicks: -1 }], finer(1, "." + tap), hotter(1, tap)];
+    if (has("thin")) return [water("Less water", -1), finer(1), hotter(1)];
+    if (has("heavy")) return [water("More water", 1), splash];
     return null;
   }
-  window.__suggest = suggest;   // for the tests
+  if (/[?&]scantest\b/.test(location.search)) window.__fixes = (st, tag, time) => {   // tests only (scripts/brew_fixes.py): the same answer after four brews running, what is said and what the next recipe does
+    const key = engine(st).key, out = []; delete prefs.coffees[key];
+    for (let i = 0; i < 4; i++) { const r = engine(st), dd = time === "fast" ? r.lo - 15 : time === "slow" ? r.hi + 30 : null, s = suggest(r, new Set([tag]), dd) || { text: "", d: {} };
+      prefs.coffees[key] = { n: i + 1, history: [], ...nudged(r.pc, s.d) }; const q = engine(st); out.push([s.text, s.d, ["clicks", "temp", "ratio", "water", "dose"].map((k) => [r[k], q[k]])]); }
+    delete prefs.coffees[key]; return out; };
   let lastSuggestion = null;
   function updateSuggest() {
     if (!recipe) return;
@@ -137,9 +129,7 @@
       if (!prefs.coffees[r.key] || prefs.coffees[r.key].optOut) { pc.clicks = r.pc.clicks || 0; pc.temp = r.pc.temp || 0; pc.ratio = r.pc.ratio || 0; }
       delete pc.optOut;
       const d = (s && s.d) || {}, before0 = { clicks: pc.clicks, temp: pc.temp, ratio: pc.ratio };
-      pc.clicks = clamp(pc.clicks + (d.clicks || 0), -8, 8);
-      pc.temp = clamp(pc.temp + (d.temp || 0), -6, 6);
-      pc.ratio = clamp(pc.ratio + (d.ratio || 0), -3, 3);
+      Object.assign(pc, nudged(pc, d));
       const fix = Object.keys(d).length ? [d.clicks && `${d.clicks < 0 ? Math.abs(d.clicks) + " finer" : d.clicks + " coarser"}`, d.temp && `${d.temp > 0 ? "+" : "−"}${Math.abs(d.temp)}°C`, d.ratio && (r.kind === "shot" ? `${d.ratio > 0 ? "longer" : "shorter"} shot` : `ratio ${d.ratio > 0 ? "+" : "−"}${Math.abs(d.ratio)}`)].filter(Boolean).join(", ") : (nailed ? "kept" : "");
       undo.d = { clicks: pc.clicks - before0.clicks, temp: pc.temp - before0.temp, ratio: pc.ratio - before0.ratio };
       pc.history = [{ at, tastes: [...picked], dd, fix }, ...(pc.history || [])].slice(0, 8);
