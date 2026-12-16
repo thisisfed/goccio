@@ -17,6 +17,7 @@
 @keyframes gGlint { to { --gl: 360deg; } }
 /* (14/12/2026) the Christmas cover's snow: each flake falls the cover's height, drifting a little */
 @keyframes fd-fall { from { top: -6px; transform: translateX(0); } to { top: calc(100% + 6px); transform: translateX(var(--dx, 0)); } }
+@keyframes fd-pile { from { transform: scaleY(0); } }
 @keyframes fd-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @layer base {
   :root { --cfs: 15px; --cpad: 18px; }
@@ -412,7 +413,10 @@
   #feed .fd-cover.fd-snowy > .fd-flakes > i { position: absolute; top: -6px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o);
     animation: fd-fall var(--d) linear var(--t) infinite; }
   #feed .fd-cover.fd-snowy > :not(.fd-flakes, .fd-lpm) { position: relative; z-index: 1; }   /* (15/12/2026) the hold's pills stay over the card, centred: the card keeps its shape */
-  @media (prefers-reduced-motion: reduce) { #feed .fd-cover.fd-snowy > .fd-flakes > i { animation-play-state: paused; } }
+  /* (16/12/2026) "Make the snow build up at the bottom of the card": each drift grows from nothing to its height over 40-90 s, then stays */
+  #feed .fd-cover.fd-snowy .fd-drift > b { position: absolute; bottom: calc(var(--h) / -2); left: var(--x); width: var(--w); height: var(--h); border-radius: 50%; background: #fff; opacity: .85;
+    transform-origin: 50% 100%; animation: fd-pile var(--d) ease-out both; }
+  @media (prefers-reduced-motion: reduce) { #feed .fd-cover.fd-snowy > .fd-flakes > i { animation-play-state: paused; } #feed .fd-cover.fd-snowy .fd-drift > b { animation: none; } }
   /* (11/12/2026) "the little arrow next to Recipe isn't aligned to the text any more": on the home page's cards the arrow is now part of Recipe
      itself, centred on its letters, 6 px after them (the card's own corner arrow steps aside) */
   #feed .item.fd-c::after { display: none; }
