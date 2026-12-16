@@ -28,7 +28,7 @@
     let coShown = null;   /* (04/12/2026) "No need to mention the coffee again in the first message below the widget": its card is just above */
     /* (05/12/2026) "When I click Brew or Brew again the page shouldn't change. Should stick to what it is and just open the widgets on top of it":
        where the page was is kept, and when the chat closes the list, the address and the scroll go back to it */
-    window.__brewChat = (r, text, line) => { const here = window.__brewHere; window.__brewHere = null;
+    window.__brewChat = (r, text, line, kept) => { const here = window.__brewHere; window.__brewHere = null;
       /* (06/12/2026) "you click Brew and the widget expands in height to give space to brewing instructions": from the list, the brew opens
          inside the coffee's own card, under its pills; the page stays the page (no sheet, no frozen copy) */
       if (here) { const mark = (it) => { window.__brewHereEl = it; it.classList.add("it-brewing", "it-open"); const bb = it.querySelector(".r > .btn[data-i]"); if (bb && !bb.dataset.was) { bb.dataset.was = bb.textContent; bb.textContent = ""; bb.setAttribute("aria-label", T("Close", "Chiudi")); bb.classList.add("it-x"); }   /* (06/12/2026) "Close: red background and just a multiplier" */ };
@@ -132,7 +132,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         fz.srcdoc = "<!DOCTYPE html>" + doc.outerHTML; document.body.appendChild(fz); window.__brewUnder.fz = fz; } } catch (e) {} try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
       let wait = 350; try { if (r && r.name && r.roaster && !here) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); gbTop(c); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
       if (here) wait = 0;   /* (06/12/2026) "the brew toggle is too slow": in a coffee's card there is no chat bubble to wait for */
-      setTimeout(() => gbStart(r, text || null, line || undefined), wait); };   /* (01/12/2026) a brew always starts a new chat */   /* (01/12/2026) Brew on the list brews here, with Goccio, step by step */
+      setTimeout(() => gbStart(r, text || null, line || undefined, kept), wait); };   /* (01/12/2026) a brew always starts a new chat */   /* (01/12/2026) Brew on the list brews here, with Goccio, step by step */
     /* (03/12/2026) "Do it love it": Brew, on the home page, over Ask Goccio and Scan a bag: one tap to the card for the coffee you're on.
        From your bags when you have any: the bag itself when one is open, your bags to choose from when several are (a guess would be
        wrong half the time for someone who rotates two). With no bags, the coffee you brewed last, while it is still on the list. Never
@@ -154,11 +154,20 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       [0, 400, 1500, 4000].forEach((t) => setTimeout(soon, t));   // now, and again once the list has arrived (a coffee gone from it is not offered)
       new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "lang"] });   // the chat closed, a brew done, a bag finished
       addEventListener("storage", soon); addEventListener("pageshow", soon);
-      if (/[?&]brew(?:[&=]|$)/.test(location.search) && !location.hash) { let n = 0; const go = () => { if (!shelf.length && n++ < 60) return setTimeout(go, 150);
-        try { history.replaceState(history.state, "", location.pathname); } catch (e) {} hbGo(); }; setTimeout(go, 300); } }
-    const gbStart = (r, text, line) => { if (line) line = gbNoVerb(line);
+      const hash = location.hash, run = gbKept(), kept = run && (!/^#brew=/.test(hash) || hash.includes(encodeURIComponent((run.g.r || {}).url || "-"))), brew = /[?&]brew(?:[&=]|$)/.test(location.search) && !hash;   /* a brew still running comes before the last coffee; a link to another coffee comes before it */
+      if (kept) try { sessionStorage.removeItem("v60.chatOpen"); if (hash) history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}   /* the sheet's own marks would set the brew up again, over this one */
+      if (kept || brew) { let n = 0; const go = () => { if (!shelf.length && n++ < 60) return setTimeout(go, 150);
+        if (brew) try { history.replaceState(history.state, "", location.pathname); } catch (e) {} if (kept) gbResume(); else hbGo(); }; setTimeout(go, 300); } }
+    /* (16/12/2026) the brew that was running when the page went (gbKeep, in 03-brew-card): its own card again, the clock where it would be.
+       Started over half an hour ago: forgotten */
+    const gbResume = () => { const s = gbKept(); if (!s) return;
+      window.__brewChat(s.g.r, null, null, s.g); const t0 = Date.now();
+      const go = () => { if (gbRun && gbRun.waiting) { gbPause(); Object.assign(gbRun, { t0: s.t0, paused: s.paused, si: s.si, shown: null }); gbKeep(); gbTick(); }
+        else if (Date.now() - t0 < 15000) setTimeout(go, 100); }; go(); };
+    const gbStart = (r, text, line, kept) => { if (line) line = gbNoVerb(line);
       /* (02/12/2026) "I wanted to brew and a brew timer and widget started in the chat up above": a new brew puts the last one's card and clock away first */
       try { if (gbRun) gbStop(); sayEl.querySelectorAll(".gd-brew:not(.gd-bag)").forEach((c) => c.remove()); } catch (e) {}
+      if (kept) { gbs = { ...kept, tries: 0, quiet: true }; window.__gbSeen = gbs; ctx = null; return gbGo(gbs, ""); }
       gbs = { at: Date.now(), r: r || null, text: text || null, tries: 0 }; window.__gbSeen = gbs; ctx = null; gbFill(gbs, coExtra, true); gbFill(gbs, line || (coExtra && !gbs.brewer ? coExtra : line));
       try { window.__gbLine = [gbs.method || null, gbs.brewer || null, gbs.dose || null]; } catch (e) {}
       /* (05/12/2026) a line that names the brewer or the grinder (a coffee page's Brew link) is your pick, as a tap on its pill is */
