@@ -15,6 +15,8 @@ Look
 - Close: one X (path M4 4l8 8M12 4l-8 8 in a 16-unit box, 13 px, stroke 1.8, 18 px from the pill's edge).
 - Hover: one rule, a 9% shade of currentColor (css/16-feed.css): add new clickables to its list, never a hover of their own.
   The Christmas card has none. The shade never leaves its pill: a row or summary inside a round pill gets its own border-radius (never `inherit` on a summary). t_hover_inside checks every page.
+  It comes and goes at once: box-shadow is in no transition list.
+- Flat: no rim, highlight or shadow on any card or pill, on any page (t_flat_and_quick_hover checks).
 - Every link and button: pointer cursor, no text selection. Never italic.
 - Coffee card: tags on one line, the name alone in the middle, taste notes centred 18 px above Buy and Recipe (as the pills sit over the card's foot), no full stop after them. Home: 7 coffees, then Load 20 more (N left). The Seasonal card sits at a random place among them.
 - Opening a recipe folds the card into a pill with an X, in its own column, on home and list alike; Load more hides meanwhile.
