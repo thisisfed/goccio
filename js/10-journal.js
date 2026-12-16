@@ -17,6 +17,11 @@
     const s = suggestRaw(r, tags, dd);
     return s && { ...s, text: s.text.charAt(0).toUpperCase() + s.text.slice(1) };
   }
+  // (16/12/2026) the degrees a fix can really move this recipe, up or down: "2°C hotter, already saved" on a kettle at 100 changed nothing
+  function degrees(r, up) {
+    const [lo, hi] = r.tempRange || [82, 100], off = (r.pc && r.pc.temp) || 0;
+    return Math.max(0, up ? Math.min(2, hi - r.temp, 6 - off) : Math.min(2, r.temp - lo, 6 + off));
+  }
   function suggestRaw(r, tags, dd) {
     const has = (k) => tags.has(k);
     const fast = dd != null && dd < r.lo - 5, slow = dd != null && dd > r.hi + 10;
@@ -31,7 +36,7 @@
         if (r.temp != null && r.temp < 94) return { text: "1°C hotter.", d: { temp: 1 } };
         return { text: `A longer shot, 1:${longer}.`, d: { ratio: 1 } };
       }
-      if (has("flat")) return { text: `${cl(1)} finer and 1°C hotter.`, d: { clicks: -1, temp: 1 } };
+      if (has("flat")) return degrees(r, true) ? { text: `${cl(1)} finer and 1°C hotter.`, d: { clicks: -1, temp: 1 } } : { text: `${cl(1)} finer.`, d: { clicks: -1 } };
       if (has("thin")) return { text: `A shorter shot, 1:${shorter}. Same grind.`, d: { ratio: -1 } };
       if (has("heavy")) return { text: `A longer shot, 1:${longer}. Same grind.`, d: { ratio: 1 } };
       if (f2) return { text: `${cl(1)} finer to bring it into ${r.lo}–${r.hi} s.`, d: { clicks: -1 } };
@@ -58,26 +63,29 @@
       if (has("sweet") || has("balanced")) return { text: "Keep it. This is now your recipe for this coffee.", d: {} };
       return null;
     }
+    const hot = degrees(r, true), cool = degrees(r, false);
     if (r.brewer === "aiden") {   // (01/12/2026) Aiden pours for you: no pouring advice, the profile moves instead
       if (has("sour") && has("bitter")) return { text: "Keep the numbers. A longer bloom on Aiden, 45 s, so the whole bed wets evenly.", d: {} };
       if (has("harsh")) return { text: `${cl(1)} coarser.`, d: { clicks: 1 } };
-      if (has("sour") && slow) return { text: "Same grind, 2°C hotter on Aiden.", d: { temp: 2 } };
+      if (has("sour") && slow && hot) return { text: `Same grind, ${hot}°C hotter on Aiden.`, d: { temp: hot } };
     }
     if (has("sour") && has("bitter")) return { text: "Keep the numbers. Pour gentler, keep the bed flat and swirl once at the end.", d: {} };
     if (has("harsh")) return { text: `${cl(1)} coarser and gentler pours.`, d: { clicks: 1 } };
-    if (has("bitter")) return slow ? { text: `${cl(2)} coarser.`, d: { clicks: 2 } } : { text: "2°C cooler.", d: { temp: -2 } };
+    if (has("bitter")) return slow || !cool ? { text: `${cl(2)} coarser.`, d: { clicks: 2 } } : { text: `${cool}°C cooler.`, d: { temp: -cool } };
     if (has("sour")) {
       if (fast) return { text: `${cl(2)} finer.`, d: { clicks: -2 } };
-      if (slow) return { text: "Same grind, gentler pours, and 2°C hotter.", d: { temp: 2 } };
-      if (r.temp >= 97) return { text: `${cl(1)} finer.`, d: { clicks: -1 } };
-      return { text: "2°C hotter.", d: { temp: 2 } };
+      if (slow) return hot ? { text: `Same grind, gentler pours, and ${hot}°C hotter.`, d: { temp: hot } } : { text: "Same grind, gentler pours.", d: {} };
+      if (r.temp >= 97 || !hot) return { text: `${cl(1)} finer.`, d: { clicks: -1 } };
+      return { text: `${hot}°C hotter.`, d: { temp: hot } };
     }
+    if (has("flat") && !hot) return { text: `${cl(1)} finer. If nothing changes, check your water.`, d: { clicks: -1 } };
     if (has("flat")) return { text: `1°C hotter and ${cl(1)} finer. If nothing changes, check your water.`, d: { temp: 1, clicks: -1 } };
     if (has("thin")) return { text: `Less water, 1:${Math.round((r.ratio - 1) * 10) / 10}. Same grind.`, d: { ratio: -1 } };
     if (has("heavy")) return { text: `More water, 1:${Math.round((r.ratio + 1) * 10) / 10}. Same grind.`, d: { ratio: 1 } };
     if (has("sweet") || has("balanced")) return { text: "Keep it. This is now your recipe for this coffee.", d: {} };
     return null;
   }
+  window.__suggest = suggest;   // for the tests
   let lastSuggestion = null;
   function updateSuggest() {
     if (!recipe) return;
