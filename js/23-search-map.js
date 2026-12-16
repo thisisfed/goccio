@@ -45,7 +45,7 @@
       const S0 = it ? "Cerca tra " : "Search ", S1 = it ? "Cerca" : "Search", C = (x) => it ? `${S0}${x} caffè specialty` : `${S0}${x} specialty coffees`, C0 = (x) => it ? `${S0}${x} caffè` : `${S0}${x} coffees`;   /* (07/12/2026) "specialty" in the box: what sets the list apart */
       /* (11/12/2026) "Go back to old placeholder in the search bar": the counts again ("Search 32,594 specialty coffees and 3,012 roasters"),
          not "What's in your bag?" */
-      const forms = !r0 ? [C(N), C(K), C0(K), S1]
+      const forms = window.__noList ? (it ? ["Senza segnale: solo i caffè di oggi", "Senza segnale"] : ["No signal: today's coffees only", "No signal"]) : !r0 ? [C(N), C(K), C0(K), S1]
         : wkH ? (it ? [`${N} caffè, ${R} torrefazioni questa settimana`, `${N} caffè, ${R} torrefazioni`, `${K} caffè, ${R} torrefazioni`, `${N} caffè`] : [`${N} coffees, ${R} roasters this week`, `${N} coffees, ${R} roasters`, `${K} coffees, ${R} roasters`, `${N} coffees`])
         : [`${C(N)} ${it ? "e" : "and"} ${R} ${it ? "torrefazioni" : "roasters"}`, C(N), C(K), C0(K), S1];   /* (30/11/2026) no "from" between the two numbers; (03/12/2026) "and", not a comma */
       // the room for the words: read once, then kept up to date by an observer (28/11/2026). Asking the page for it here, every 250 ms,

@@ -792,7 +792,7 @@
         const alt = pick.length ? pick : (it ? ["Gesha", "Naturale dall'Etiopia", "Fruttato, sotto £15"] : ["Gesha", "Natural Ethiopia", "Fruity, under £15"]);
         const esc0 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
         sp.hidden = false; sp.classList.add("sp-none");
-        sp.innerHTML = `<span class="sp-h">${it ? `Niente per “${esc0(q)}”.` : `Nothing for “${esc0(q)}”.`} ${pick.length ? (it ? "Forse cercavi:" : "Did you mean:") : (it ? "Prova:" : "Try:")}</span>` + alt.map((t) => `<button type="button" class="sp-q" data-q="${esc0(t)}">${esc0(t)}</button>`).join("")
+        sp.innerHTML = `<span class="sp-h">${window.__noList ? (it ? "Senza segnale ci sono solo i caffè di oggi." : "No signal, so only today's coffees are here.") : `${it ? `Niente per “${esc0(q)}”.` : `Nothing for “${esc0(q)}”.`} ${pick.length ? (it ? "Forse cercavi:" : "Did you mean:") : (it ? "Prova:" : "Try:")}`}</span>` + (window.__noList ? [] : alt).map((t) => `<button type="button" class="sp-q" data-q="${esc0(t)}">${esc0(t)}</button>`).join("")
           + `<button type="button" class="sp-brew">${it ? "Ce l’ho: dammi la ricetta" : "I have this bag: get its recipe"}</button>`;
         sp.querySelector(".sp-brew").onclick = () => window.__brewTyped(document.getElementById("askIn").value.trim() || q);
         sp.querySelectorAll(".sp-q").forEach((b) => b.onclick = () => { const a = document.getElementById("askIn"); a.value = b.dataset.q; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); });

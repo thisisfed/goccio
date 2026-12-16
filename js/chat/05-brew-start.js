@@ -140,7 +140,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
        is one orange button. /?brew does the same from the home-screen icon's own menu (Android; an iPhone has no such menu) */
     /* (16/12/2026) the second morning: the coffee brewed last, for the pill over today's coffees (js/35-feed.js). What to do differently is
        what its taste asked for; the coffee itself is kept with its set-up, so it opens sold out, typed by hand or with no signal */
-    window.__lastBrew = () => { const e = journal[0], b = e && e.bag; if (!b || !b.name) return null; const d = (e.undo && e.undo.d) || {}, n = Math.abs(d.clicks || 0), look = !GRINDERS[prefs.mill] || prefs.mill === "words";
+    window.__lastBrew = () => { const e = journal.find((x) => !bagEnded(x.bag)), b = e && e.bag; if (!b || !b.name) return null; const d = (e.undo && e.undo.d) || {}, n = Math.abs(d.clicks || 0), look = !GRINDERS[prefs.mill] || prefs.mill === "words";
       const r = (b.url && shelf.find((x) => x.url === b.url)) || (againGet(b) || {}).r; if (!r) return null;
       const words = d.clicks ? look ? T(d.clicks < 0 ? "a touch finer" : "a touch coarser", d.clicks < 0 ? "un filo più fine" : "un filo più grossa") : T(`${n} ${n > 1 ? "clicks" : "click"} ${d.clicks < 0 ? "finer" : "coarser"}`, `${n} ${n > 1 ? "scatti" : "scatto"} più ${d.clicks < 0 ? "fine" : "grossa"}`)
         : d.temp ? T(`${Math.abs(d.temp)} °C ${d.temp > 0 ? "hotter" : "cooler"}`, `${Math.abs(d.temp)} °C in ${d.temp > 0 ? "più" : "meno"}`) : d.ratio ? T(d.ratio > 0 ? "more water" : "less water", d.ratio > 0 ? "più acqua" : "meno acqua") : "";
@@ -149,7 +149,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
     /* a bag Goccio doesn't list: what was typed is the coffee, and its recipe opens at once (it was "Nothing for …", or a chat asking for the variety) */
     window.__brewTyped = (t) => { const c = parseCoffee(t); window.__brewChat({ typed: true, name: t.trim().replace(/^./, (x) => x.toUpperCase()), roaster: "", origin: c.origin || "", process: c.process || "", variety: c.variety || "", roast: c.roast || null, text: t }); };
     const hbWhat = () => { try { const o = hbBags(); if (o.length === 1) return { k: "bag", b: o[0], name: shownName(o[0]) || o[0].name || o[0].text };
-      if (o.length > 1) return { k: "bags" }; const l = mem.last; if (!l || !l.url || !l.name) return null;
+      if (o.length > 1) return { k: "bags" }; const l = mem.last; if (!l || !l.url || !l.name || bagEnded(l)) return null;
       const r = shelf.find((x) => x.url === l.url) || (againGet(l) || {}).r; return r ? { k: "last", r, name: l.name } : shelf.length ? null : { k: "last", r: null, name: l.name }; } catch (e) { return null; } };
     const hbGo = () => { const w = hbWhat();
       if (w && w.k === "bag") { const b = w.b; return window.__brewChat((b.url && shelf.find((x) => x.url === b.url)) || b); }

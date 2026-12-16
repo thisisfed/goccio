@@ -40,7 +40,13 @@
       // the full list starts once the small first file is in, so the two don't share a slow connection (the first screen comes sooner)
       const getList = (u) => fetch(u, { cache: "no-cache" }).then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
         .then((d) => { if (d && Array.isArray(d.releases)) d.releases = d.releases.filter((r) => !r.not_coffee); return d; });   /* (01/12/2026) a brewer or gift card among the coffees never shows, from whichever file */
-      const startFull = () => { const f = getList("/data/list.json").catch(() => getList("/data/releases.json")); f.catch(() => {}); return f; };   // list.json: the list without the fields the page never reads (scripts/build.py); releases.json when it isn't there
+      const startFull = () => { const f = getList("/data/list.json").catch(() => getList("/data/releases.json")); f.catch(() => { if (early) lost(); }); return f; };   // list.json: the list without the fields the page never reads (scripts/build.py); releases.json when it isn't there
+      /* (16/12/2026) no signal, or a list that never came: the page says so (the search box, a search that finds nothing), tries again every half
+         minute and as the signal comes back, and takes the list in once no recipe is open */
+      const lost = () => { window.__noList = true; if (window.__searchHint) window.__searchHint(); renderShelf(); let busy = false;
+        const again = () => { if (busy || !window.__noList || /\b(brew-here|gd-open|gd-full)\b/.test(document.documentElement.className)) return; busy = true;
+          getList("/data/list.json").catch(() => getList("/data/releases.json")).then((d) => { window.__noList = false; clearInterval(tick); removeEventListener("online", again); apply(d, false); }).catch(() => {}).finally(() => { busy = false; }); };
+        const tick = setInterval(again, 30000); addEventListener("online", again); };
       let full = null;
       const apply = (d, part) => {
       shelfPart = part ? (d.total || 0) : 0;
