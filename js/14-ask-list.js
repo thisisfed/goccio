@@ -422,9 +422,10 @@
        roaster first in grey and underlined (its page), no "from", no city; the notes on their own line in the small type, no "Tastes like".
        On a roaster's own page the roaster drops out and the name stands alone */
     const tx = String(tl).replace(/[\s.!:]+$/, ""), tc0 = tx ? tx.charAt(0).toUpperCase() + tx.slice(1) : "";
-    const tc = !tc0 || o.colour === false ? tc0 : (() => { const cs = ts.map((t, i) => { const w = String(t).replace(/[\s.!:]+$/, ""), w1 = i ? w : w.charAt(0).toUpperCase() + w.slice(1), c = noteColour(w.replace(/&[a-z#0-9]+;/gi, "'"));
-        return c ? `<span class="nc" style="--nc:${c}">${w1}</span>` : w1; });   /* each note in its own colour; the commas stay grey */
-      return cs.join(", "); })();
+    /* (16/12/2026) "Flavour notes instead of commas can you separate like the tags are, same space?": each note its own word group, capital
+       first, 16 px apart like the tags; no commas */
+    const tc = !tc0 ? tc0 : ts.map((t) => { const w = String(t).replace(/[\s.!:,]+$/, ""), w1 = w.charAt(0).toUpperCase() + w.slice(1), c = o.colour === false ? "" : noteColour(w.replace(/&[a-z#0-9]+;/gi, "'"));
+        return `<span class="ss-nt">${c ? `<span class="nc" style="--nc:${c}">${w1}</span>` : w1}</span>`; }).join(" ");
     return `${roH ? `<span class="ss-f">${roH}</span> ` : ""}<span class="ss-n"${o.heading ? ' role="heading" aria-level="3"' : ""}>${nameH}</span><span class="ss-d ss-on">.</span>${tc ? `<span class="ss-t ss-tb">${tc}</span>` : o.dash ? '<span class="ss-t ss-tb ss-none">—</span>' : ""}`; };   /* (11/12/2026) "If notes are missing use a —, so all pills keep the same height" */
   // the notes a sentence names: three, the concrete ones first, in the roaster's order, lower case after the first word
   const sentenceNotes = window.__sentenceNotes = (ns) => { const low = (n) => String(n).trim().split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
