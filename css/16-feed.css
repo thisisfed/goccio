@@ -1126,7 +1126,11 @@
   html:is(.hello, .hello-move) .ask-line .ask-ph .ph-t { text-overflow: clip; }
   body .fd-g { width: calc(var(--pill-h, 50px) + var(--hello, 0px)); }
   .fd-gw { width: calc(var(--hello, 0px) + .04em); margin-left: -.04em; overflow: hidden; white-space: nowrap; text-align: left; letter-spacing: -.04em; }
-  html.hello-move body :is(header.top, .lv-mark, .fd-g, .fd-gw) { transition: left .55s cubic-bezier(.32, .72, 0, 1), width .55s cubic-bezier(.32, .72, 0, 1); }   /* (16/12/2026) "more fluid": it sets off at once and glides in (the old curve waited, then rushed) */
+  /* (16/12/2026) "more fluid": it sets off at once and glides in. "Still not fluid to the very end": the old curve's long tail left a sliver of
+     the o beside the G for a quarter of a second, then the word was taken away with a last jump. Now "occio" fades as it goes, narrows to nothing
+     (not to the .04em it kept) and the curve lands without the long tail, so the word's removal at the end changes no pixel */
+  html.hello-move body :is(header.top, .lv-mark, .fd-g, .fd-gw) { transition: left .5s cubic-bezier(.33, 1, .68, 1), width .5s cubic-bezier(.33, 1, .68, 1), margin .5s cubic-bezier(.33, 1, .68, 1), opacity .3s linear; }
+  html.hello-move .fd-gw { width: 0; margin-left: 0; opacity: 0; }
   /* (14/12/2026) "Take this coffee card to a 10": the name golden from 15 px (15 × 1.618 = 24.27 px) in balanced lines, the roaster quiet;
      Buy and Recipe two equal quiet pills (40 px, a 3.5% fill), the grams inside Buy, the ↗ and ▾ at each pill's end. Closed cards only: an open card keeps its one-line bar */
   :is(#feed .item.fd-c, #shelves #shelf > .item:not(.bag)):not(.it-brewing):not(.it-open) .name.sent > :is(.ss-f, .ss-n) { font-size: 24.27px; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
