@@ -905,12 +905,16 @@
           // the coffee's name never repeats the roaster's ("Seven Miles Beanie" is their Beanie)
           if (out.name && out.name.v) { const nn = norm(out.name.v), rest = (" " + nn + " ").replace(" " + hit.k + " ", " ").trim();
             if (rest !== nn) out.name = rest.length >= 3 ? { ...out.name, v: titleCase(rest) } : { v: null, why: "Couldn’t pick out the coffee’s name: type it" }; } } } }
+    /* (16/12/2026, Rascal's "CAFÉ de GUATEMALA") with the country taken as the origin, "Café de" is what is left of a line, not a name */
+    if (out.name && out.name.v && /^(?:(?:de|del|di|da|do|of|from|the) )*(?:cafe|caffe|coffee|kaffee|koffie)s?(?: (?:de|del|di|da|do|of|from|aus))+$/.test(norm(out.name.v))) out.name = { v: null, why: "Couldn’t pick out the coffee’s name: type it" };
     /* (02/12/26, three Monmouth bags) a label stuck on sideways: with the roaster read and no name found, a line down the side that is,
        word for word, the name of one of that roaster's coffees (today's or the past year's) is the coffee's name */
     if (out.roaster && out.roaster.v && out.roaster.c !== "low" && !(out.name && out.name.v)) { const core = (n) => norm(calm(String(n || "").split(/:|\(| [-–—|] /)[0]));
       const mine = [...shelf, ...PAST_ROWS].filter((r) => sameRo(r.roaster, out.roaster.v)).map((r) => core(r.name)).filter((n) => n.length >= 5);
       const sl = (ocr.rot || []).find((l) => (l.conf || 0) >= 80 && !l.alt && mine.includes(norm(l.text)));
-      if (sl) out.name = { v: calm(sl.text.trim()), c: "high", why: "the label down the side" }; }
+      if (sl) out.name = { v: calm(sl.text.trim()), c: "high", why: "the label down the side" };
+      else { const farm = (ocr.rot || []).find((l) => (l.conf || 0) >= 90 && !l.alt && /^(?:finca|fazenda|hacienda|sitio) [a-z ]{4,30}$/.test(norm(l.text)));   // no coffee of theirs is called that, but a farm down the side is the bag's own name
+        if (farm) out.name = { v: titleCase(norm(farm.text)), c: "medium", why: "the farm, down the side of the label" }; } }
     /* (15/12/2026) no roaster read, but this phone was once told whose label is laid out like this one (formRecall, js/36-scan-forms.js): that
        roaster again, as a likely one the scan asks about ("Dak again?"). Only with the phone's own memory: the bag check's replay has none */
     if (mem && !out.roaster.v) { const fr = formRecall(ocr); if (fr) out.roaster = { v: fr.name, c: "medium", why: "like a bag you scanned before", soft: "again" }; }
