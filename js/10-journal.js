@@ -297,12 +297,15 @@
     $("logFirst").hidden = true;   /* (01/12/2026) now said in the line over the time */
     { const jt = $("journalTop"); if (jt && jt.classList.contains("on") !== journal.length > 0) { jt.classList.toggle("on", journal.length > 0); if (window.__setTop) requestAnimationFrame(() => window.__setTop()); } }   /* (30/11/2026) the Journal pill once there is a brew in it */
     document.querySelectorAll('[data-sec="journal"]').forEach((b) => b.hidden = !on); if (window.syncSecs) syncSecs(); }
+  let journalN = 12;   // how many show; Load more adds as many
   function renderJournal() { setTimeout(() => window.syncSecs && syncSecs(), 0);
     try { renderShelfO(); } catch (e) {}   // a logged brew teaches For you too
     journalOn();
     const box = $("journalList");
+    if (window.__copyDraw) window.__copyDraw();
     if (!journal.length) { box.innerHTML = ""; return; }
-    box.innerHTML = journal.slice(0, 12).map((e, i) => { const tl = (e.tastes || []).map((k) => (TASTES.find((x) => x[0] === k) || [k, k])[1]), ok = (e.tastes || []).includes("balanced"), ch = e.change && !ok ? String(e.change).trim() : "";
+    const rest = journal.length - journalN;
+    box.innerHTML = journal.slice(0, journalN).map((e, i) => { const tl = (e.tastes || []).map((k) => (TASTES.find((x) => x[0] === k) || [k, k])[1]), ok = (e.tastes || []).includes("balanced"), ch = e.change && !ok ? String(e.change).trim() : "";
       /* (01/12/2026) what to do next, and a cup that was nailed, in the accent */
       const verdict = tl.length ? (ok && tl.length === 1 ? `<span class="j-hl">${esc(tl[0])}.</span>` : esc(tl.join(", ") + ".")) + (ch ? ` <span class="j-hl">${LANG === "it" ? "La prossima volta: " : "Next time: "}${esc(ch.charAt(0).toLowerCase() + ch.slice(1) + (/[.!?]$/.test(ch) ? "" : "."))}</span>` : "") : "";
       const nums = [esc(e.method), (e.clicks != null ? esc(grindLine(e.clicks)) : ""), `${e.dose}\u00a0→\u00a0${e.water}\u00a0g`, e.temp != null ? `${e.temp}\u00a0°C` : "", e.dd != null ? `${ddOf(e.brewer).word} ${ddOf(e.brewer).show(e.dd)}` : ""].filter(Boolean).join(", ");
@@ -319,7 +322,9 @@
       return `<div class="entry j-small">
       <p class="j-l j-head">${coffee}<span class="j-when">, ${dmy(e.at)}</span></p>
       <p class="j-l">${br}, ${nums}</p>${verdict ? `<p class="j-l">${verdict}</p>` : ""}${e.note ? `<p class="j-l j-note">${LANG === "it" ? "Nota: " : "Note: "}${esc(e.note)}</p>` : ""}
-      <p class="j-l j-act"><button type="button" class="j-link" data-i="${i}">${LANG === "it" ? "Rifallo" : "Brew again"}</button>${ok ? `<button type="button" class="j-link" data-pdf="${i}">PDF</button>` : ""}<button type="button" class="j-link del" data-del="${i}" aria-label="Delete this brew">${LANG === "it" ? "Elimina" : "Delete"}</button></p></div>`; }).join("");
+      <p class="j-l j-act"><button type="button" class="j-link" data-i="${i}">${LANG === "it" ? "Rifallo" : "Brew again"}</button>${ok ? `<button type="button" class="j-link" data-pdf="${i}">PDF</button>` : ""}<button type="button" class="j-link del" data-del="${i}" aria-label="Delete this brew">${LANG === "it" ? "Elimina" : "Delete"}</button></p></div>`; }).join("")
+      + (rest > 0 ? `<button type="button" class="j-more">${LANG === "it" ? `Altre ${Math.min(12, rest)} (${rest} rimaste)` : `Load ${Math.min(12, rest)} more (${rest} left)`}</button>` : "");   // (16/12/2026) up to 200 are kept and only 12 ever showed
+    { const mb = box.querySelector(".j-more"); if (mb) mb.onclick = () => { journalN += 12; renderJournal(); }; }
     box.querySelectorAll("input[data-name]").forEach((inp) => { const save = () => { const v = inp.value.trim(); if (!v || inp.dataset.done) return; const e = journal[+inp.dataset.name]; if (!e) return; inp.dataset.done = "1"; e.title = v; e.bag = Object.assign({}, e.bag || {}, { name: v }); saveJournal(); setTimeout(renderJournal, 0); };
       inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); save(); } }); inp.addEventListener("blur", save); });
     // two taps, no pop-up: Delete, then Sure?
