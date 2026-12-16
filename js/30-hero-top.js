@@ -243,7 +243,7 @@
       for (const [k, t] of draw.terms) { let best = 9; for (const w of ws) for (const kw of k.split(/\s+/)) { const dd = lev(w, kw.slice(0, w.length + 2)); if (dd < best) best = dd; } if (best <= lim) near.push([best, t]); }
       near.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length); const pick = [...new Set(near.map((x) => x[1]))].slice(0, 4);
       const I_TRY0 = IC('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>');
-      el.innerHTML = `<div class="ah-h">${it ? `Niente per “${esc(inp.value.trim())}”.` : `Nothing for “${esc(inp.value.trim())}”.`}${pick.length ? (it ? " Forse cercavi:" : " Did you mean:") : ""}</div>` + pick.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_TRY0}<span class="ah-t">${esc(t)}</span></button>`).join("");
+      el.innerHTML = `<div class="ah-h">${window.__noList ? (it ? "Senza segnale ci sono solo i caffè di oggi." : "No signal, so only today's coffees are here.") : it ? `Niente per “${esc(inp.value.trim())}”.` : `Nothing for “${esc(inp.value.trim())}”.`}${pick.length ? (it ? " Forse cercavi:" : " Did you mean:") : ""}</div>` + pick.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_TRY0}<span class="ah-t">${esc(t)}</span></button>`).join("");
       el.hidden = false; fitH(); return; }
     const top = rs[0] && rs[0][0], own = top ? cs.filter((r) => r.roaster === top && !at.test(fold(nm(r)))) : [], named = cs.filter((r) => at.test(fold(nm(r))));
     const plR = plc ? [...plc.ro.keys()].filter((n) => !rs.some((x) => x[0] === n)).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })).slice(0, 4) : [];
