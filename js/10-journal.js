@@ -179,7 +179,7 @@
   // recipe that names no brewer is never used, as it can't be said to be for yours. A filter recipe and an espresso one (Scenery, 28/11/2026):
   // the one for what you're brewing. (03/12/2026) also asked by the chat ("the roaster's or Goccio's?") and by withRo, which brews it as written
   function roRecMatch(row, cur) { const rr0 = row && row.roaster_recipe; if (!rr0) return null;
-    const RB = { v60: ["v60", "neo"], flat: ["kalita", "april", "orea"], kalita: ["kalita"], orea: ["orea"], april: ["april"], origami: ["origami"], chemex: ["chemex"], melitta: ["melitta"],
+    const RB = { v60: ["v60", "neo"], flat: ["kalita", "april", "orea", "o1", "z1"], kalita: ["kalita"], orea: ["orea", "o1", "z1"], "orea o1": ["o1"], "orea z1": ["z1"], april: ["april"], origami: ["origami"], chemex: ["chemex"], melitta: ["melitta"],
       aeropress: ["aero"], "french press": ["press"], clever: ["clever"], switch: ["switch"], espresso: ["espresso"], moka: ["moka"], "cold brew": ["cold"], moccamaster: ["mocca"], aiden: ["aiden"], "fellow aiden": ["aiden"] };
     const cand = cur === "espresso" && rr0.espresso ? { brewer: "espresso", ...rr0.espresso } : rr0;
     return cand && (RB[cand.brewer] || []).includes(cur) && (cand.dose || cand.ratio || cand.per_l || cand.temp || cand.clicks || cand.grind_um || cand.grind) ? cand : null; }
