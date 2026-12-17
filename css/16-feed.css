@@ -16,7 +16,7 @@
 @keyframes gBand { 0%, 100% { transform: rotate(-10deg) scaleX(.95); opacity: .9; } 30% { transform: rotate(6deg) scaleX(.7) translateY(-3px); opacity: .6; } 55% { transform: rotate(14deg) scaleX(1) translateY(2px); opacity: 1; } 80% { transform: rotate(-4deg) scaleX(.8); opacity: .75; } }
 @keyframes gGlint { to { --gl: 360deg; } }
 /* (14/12/2026) the Christmas cover's snow: each flake falls the cover's height, drifting a little */
-@keyframes fd-fall { from { top: -6px; transform: translateX(0); } to { top: calc(100% + 6px); transform: translateX(var(--dx, 0)); } }
+@keyframes fd-fall { to { transform: translate(var(--dx, 0), calc(100cqh + 12px)); } }   /* moved, never placed again (top): falling snow made the phone lay out the page on every frame, on screen or not */
 @keyframes fd-pile { from { transform: scaleY(0); } }
 @keyframes fd-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @layer base {
@@ -418,7 +418,7 @@
   /* (11/12/2026) the Christmas cover's snow; (14/12/2026) "Can't see snow in Safari": drawn by CSS, not a canvas, so every browser shows it.
      It falls behind the words (13/12/2026 "snow away from the words") and stands still for anyone who asks for less motion */
   #feed .fd-cover.fd-season { overflow: hidden; }
-  #feed .fd-cover.fd-snowy > .fd-flakes { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  #feed .fd-cover.fd-snowy > .fd-flakes { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; container-type: size; content-visibility: auto; }   /* off screen it doesn't snow */
   #feed .fd-cover.fd-snowy > .fd-flakes > i { position: absolute; top: -6px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o);
     animation: fd-fall var(--d) linear var(--t) infinite; }
   #feed .fd-cover.fd-snowy > :not(.fd-flakes, .fd-lpm) { position: relative; z-index: 1; }   /* (15/12/2026) the hold's pills stay over the card, centred: the card keeps its shape */

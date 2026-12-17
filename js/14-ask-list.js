@@ -72,7 +72,7 @@
       const generic = (k, name) => k.split(" ").length === 1 && k !== roNorm(name) && (grow.includes(k) || ASK_PLACES.some(([re]) => re.test(" " + k + " ")) || tasteWords(k) || used.has(k));
       // a one-word name (Process, Rose) is also an everyday word: it counts said as a roaster (from Rose, by Process) or on its own
       const asRoaster = (k) => k.includes(" ") || plain.trim() === k || new RegExp(`(?:from|by|at|da|di) ${k}(?= )| ${k} (?:roastery|roasters?|coffee)(?= )`).test(plain);
-      askRoasterList().forEach(([k, name]) => { if (generic(k, name) || !asRoaster(k)) return; if (plain.includes(" " + k + " ") && !k.split(" ").some((w) => used.has(w) && !/^(the|and|&)$/.test(w)) && !want.roasters.some((x) => x.k.includes(k))) { want.roasters.push({ k, name }); k.split(" ").forEach((w) => used.add(w)); } }); }
+      askRoasterList().forEach(([k, name]) => { if (!plain.includes(" " + k + " ") || generic(k, name) || !asRoaster(k)) return; if (plain.includes(" " + k + " ") && !k.split(" ").some((w) => used.has(w) && !/^(the|and|&)$/.test(w)) && !want.roasters.some((x) => x.k.includes(k))) { want.roasters.push({ k, name }); k.split(" ").forEach((w) => used.add(w)); } }); }
     let lands = {}; try { lands = V.country; } catch (e) {}
     // the people's word too: Rwandan, Bolivian (Rwanda + n)
     Object.entries(lands).forEach(([name, ts]) => { if (/a$/.test(ts[0]) && ts.some((t) => q.includes(" " + t + "n ") || q.includes(" " + t + "n,"))) { want.lands.push(name); ts.forEach((t) => { used.add(t); used.add(t + "n"); }); } });
@@ -681,7 +681,7 @@
     // two coffees of one roaster under one short name get their full names, unless the tags already tell them apart (El Pergamino: natural, honey, washed)
     const tagKey = (r) => "|" + String(r.process || "").toLowerCase() + "|" + String(r.variety || "").toLowerCase();
     shown.forEach((r) => { const k = r.roaster + "|" + String(nm(r)).toLowerCase() + tagKey(r); if (seen.has(k)) return;
-      seen.set(k, new Set((shelf._byRo.get(r.roaster) || []).filter((o) => inList.has(o) && String(nm(o)).toLowerCase() === String(nm(r)).toLowerCase() && tagKey(o) === tagKey(r)).map((o) => String(o.name).toLowerCase()))); });
+      seen.set(k, new Set((shelf._byRo.get(r.roaster) || []).filter((o) => inList.has(o) && tagKey(o) === tagKey(r) && String(nm(o)).toLowerCase() === String(nm(r)).toLowerCase()).map((o) => String(o.name).toLowerCase()))); });
     const fullName = (r) => String(r.name || "").replace(/^\s*(?:espresso|filter|filtro|omni)\s*[-–—:|]\s*/i, "").replace(/["“”]/g, "").replace(/\s{2,}/g, " ").trim();
     // how many coffees each day holds in the list as it stands (filters and all), for the day's heading: "Added yesterday, 345 coffees"
     const dayN = new Map(); list.forEach((r) => { const k = String(shelfDate(r) || "").slice(0, 10); if (k) dayN.set(k, (dayN.get(k) || 0) + 1); }); if (whole && shelfDayN) Object.entries(shelfDayN).forEach(([k, v]) => { if (dayN.has(k)) dayN.set(k, v); });
