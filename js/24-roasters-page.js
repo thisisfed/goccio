@@ -118,7 +118,7 @@
           /* (05/12/2026) the choices made on the coffee's own page (&b= the brewer, &r= grinder, grams, cup, hot or iced) come with it into the
              chat brew, said as a line ("AeroPress, Fellow Ode Gen 2, 15 g, balanced"), and a Brew link's &go starts the timer straight away */
           let line = null, cupW = null; try { const so = m[3] ? b64d(m[3]) : null, bk = (so && so.b) || m[2], B = bk && BREWERS[bk], G = so && so.m && GRINDERS[so.m];
-            line = [so && so.d ? so.d + " g" : "", B && B.name, G && G.name, so && so.s === "iced" ? "iced" : ""].filter(Boolean).join(", ") || null; cupW = so && so.g || null; } catch (e) {}   /* the grams first: "Ode Gen 2" has a number in it */
+            line = [so && so.d ? so.d + " g" : "", B && B.name, G && G.name, so && so.s === "iced" ? "iced" : ""].filter(Boolean).join(", ") || null; cupW = so && so.g || null; if (r) dialledTake(so, r.url, bk); } catch (e) {}   /* the grams first: "Ode Gen 2" has a number in it */
           /* (08/12/2026) "This opens a blank page": go-brew hid the whole page (all but the old timer) until the old way removed it; the chat way
              never did, so a coffee page's Brew link showed nothing for 12 s. The page shows again as the chat opens over it */
           if (r && nav !== "reload") setTimeout(() => { try { window.__brewChat && window.__brewChat(r, null, line || undefined); requestAnimationFrame(() => document.documentElement.classList.remove("go-brew"));
