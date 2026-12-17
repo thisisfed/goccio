@@ -1,30 +1,8 @@
-  // ---------- a pill about to go back or go away: for its last three seconds it shrinks to a circle with the seconds left in it ----------
-  // no countdowns any more: pills keep their words until they change (kept as no-ops so their callers stay simple)
-  function cdShow(el, n) { return;
-    if (!el.classList.contains("cd")) { el._cdHtml = el.innerHTML; el.style.width = el.offsetWidth + "px"; void el.offsetWidth; el.classList.add("cd"); el.style.width = ""; }
-    el.textContent = n;
-  }
-  function cdStop(el) { clearInterval(el._cdT); el._cdT = 0;
-    if (el.classList.contains("cd")) { el.classList.remove("cd"); if (el._cdHtml != null) el.innerHTML = el._cdHtml; el._cdHtml = null; } }
-  function cdRun(el, ms, end) {   // end() once the time is up; the pill is itself again before it runs
-    cdStop(el); const until = performance.now() + ms;
-    el._cdT = setInterval(() => { if (!el.isConnected) return cdStop(el);
-      const left = Math.ceil((until - performance.now()) / 1000);
-      if (left <= 0) { cdStop(el); if (end) end(); } else if (left <= 3) cdShow(el, left); }, 100);
-  }
-  // an open list that folds back by itself counts down its last three seconds: the one picked pill (Everywhere, All)
-  // shrinks to a circle with 3 2 1 in it; where several or none are picked (My equipment, Extras) a circle at the end counts
-  function cdRestore(box) { box.querySelectorAll("button.chip.cd").forEach((c) => cdStop(c)); box.querySelectorAll(":scope > .cd-tail").forEach((t) => t.remove()); }
-  function cdTail(box, ms) {
-    clearInterval(box._cdT); cdRestore(box); return; const until = performance.now() + ms;
-    box._cdT = setInterval(() => { const left = Math.ceil((until - performance.now()) / 1000);
-      if (left <= 0 || !box.isConnected) { clearInterval(box._cdT); box.querySelectorAll(":scope > .cd-tail").forEach((t) => t.remove()); return; }
-      if (left > 3) return;
-      const on = [...box.querySelectorAll('button.chip[aria-pressed="true"]:not(.gear-more)')];
-      if (on.length === 1) { cdShow(on[0], left); return; }
-      let t = box.querySelector(":scope > .cd-tail");
-      if (!t) { t = document.createElement("span"); t.className = "chip cd cd-tail"; t.setAttribute("aria-hidden", "true"); box.appendChild(t); } t.textContent = left; }, 100);
-  }
+  // ---------- a pill that goes back or goes away by itself ----------
+  // no countdown shows any more: a pill keeps its words until its time is up
+  function cdStop(el) { clearInterval(el._cdT); el._cdT = 0; }
+  function cdRun(el, ms, end) { cdStop(el); const until = performance.now() + ms;   // end() once the time is up
+    el._cdT = setInterval(() => { if (!el.isConnected) return cdStop(el); if (performance.now() < until) return; cdStop(el); if (end) end(); }, 100); }
   const keepShelfTop = () => { requestAnimationFrame(fitShelf); setTimeout(fitShelf, 120); setTimeout(fitShelf, 350); };
   // the price first; a tap shows Buy?, a second tap goes to the shop
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest(".buy-pill[data-price]"); if (!a || a.classList.contains("armed")) return;
@@ -38,18 +16,27 @@
       // the whole list is big: today's new coffees (a small file made when the site is published) go on screen first,
       // and the full list takes over as soon as it's in. With no small file, it's the full list as before
       // the full list starts once the small first file is in, so the two don't share a slow connection (the first screen comes sooner)
+      /* (17/12/2026) the list packed by column (scripts/pack.py): the coffees put back together, as list.json has them */
+      const unpack = (d) => { if (!d || !d.cols) return d; const out = Array.from({ length: d.n }, () => ({}));
+        Object.entries(d.cols).forEach(([k, c]) => {
+          if (c.h) c.i.forEach((h, i) => { out[i][k] = c.h[h] + c.t[i]; });
+          else if (c.at) { let i = 0; c.at.forEach((s, j) => { out[i += s][k] = c.v[j]; }); }
+          else if (c.d) c.i.forEach((v, i) => { if (v >= 0) out[i][k] = Array.isArray(c.d[v]) ? [...c.d[v]] : c.d[v]; });
+          else { const no = new Set(c.no); c.v.forEach((v, i) => { if (!no.has(i)) out[i][k] = v; }); } });
+        d.releases = out; delete d.cols; return d; };
       const getList = (u) => fetch(u, { cache: "no-cache" }).then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
-        .then((d) => { if (d && Array.isArray(d.releases)) d.releases = d.releases.filter((r) => !r.not_coffee); return d; });   /* (01/12/2026) a brewer or gift card among the coffees never shows, from whichever file */
-      const startFull = () => { const f = getList("/data/list.json").catch(() => getList("/data/releases.json")); f.catch(() => { if (early) lost(); }); return f; };   // list.json: the list without the fields the page never reads (scripts/build.py); releases.json when it isn't there
+        .then(unpack).then((d) => { if (d && Array.isArray(d.releases)) d.releases = d.releases.filter((r) => !r.not_coffee); return d; });   /* (01/12/2026) a brewer or gift card among the coffees never shows, from whichever file */
+      const getFull = () => getList(LANG === "it" ? "/data/list.it.json" : "/data/list.en.json").catch(() => getList("/data/list.json")).catch(() => getList("/data/releases.json"));
+      const startFull = () => { const f = getFull(); f.catch(() => { if (early) lost(); }); return f; };   // list.json: the list without the fields the page never reads (scripts/build.py); releases.json when it isn't there
       /* (16/12/2026) no signal, or a list that never came: the page says so (the search box, a search that finds nothing), tries again every half
          minute and as the signal comes back, and takes the list in once no recipe is open */
       const lost = () => { window.__noList = true; if (window.__searchHint) window.__searchHint(); renderShelf(); let busy = false;
         const again = () => { if (busy || !window.__noList || /\b(brew-here|gd-open|gd-full)\b/.test(document.documentElement.className)) return; busy = true;
-          getList("/data/list.json").catch(() => getList("/data/releases.json")).then((d) => { window.__noList = false; clearInterval(tick); removeEventListener("online", again); apply(d, false); }).catch(() => {}).finally(() => { busy = false; }); };
+          getFull().then((d) => { window.__noList = false; clearInterval(tick); removeEventListener("online", again); apply(d, false); }).catch(() => {}).finally(() => { busy = false; }); };
         const tick = setInterval(again, 30000); addEventListener("online", again); };
-      let full = null;
+      let full = null, waits = false;
       const apply = (d, part) => {
-      shelfPart = part ? (d.total || 0) : 0;
+      shelfPart = part ? (d.total || 0) : 0; if (part) window.__homeFirst = d.home || null; else listGo();
       shelfDayN = part && d.day_n ? d.day_n : null; shelfDayRo = part && d.day_ro ? d.day_ro : null; shelfSibs = part && Array.isArray(d.sibs) ? d.sibs.filter((r) => r && r.name && r.roaster) : [];   // the small first file says how many each day holds in the whole list, and brings the coffees that share a name with one on it, so nothing on screen changes when the full list takes over
       shelf = (d.releases || []).filter((r) => r.name && r.roaster); if (LANG === "it" && window.__learnIt) window.__learnIt(shelf);
       /* (30/11/2026) one card per coffee, always: the same roaster, name, process and variety in two bag sizes (or a "-1" copy of the page) shows once,
@@ -76,12 +63,11 @@
           // and how many roasters joined that day (the totals are in the search box): "202 coffees and 12 roasters added yesterday."
           const aR = part && d.added_roasters_n != null ? d.added_roasters_n : (() => { const has = new Set(shelf.map((x) => x.roaster)); return (d.roasters || []).filter((x) => x && x.first_seen === aDay && has.has(x.name)).length; })();
           window.__roN = nR; window.__coN = nC; window.__addN = aN; window.__addDay = aDay;   // one count for the whole site: the hero, the search box, the list button and Goccio all say this
-          const loc0 = it0 ? "it-IT" : "en-GB", cN = `${aN.toLocaleString(loc0, { useGrouping: "always" })} ${it0 ? "caffè" : "coffee" + (aN === 1 ? "" : "s")}`, rN = aR > 0 ? ` ${it0 ? "e" : "and"} ${aR.toLocaleString(loc0, { useGrouping: "always" })} ${it0 ? (aR === 1 ? "torrefazione" : "torrefazioni") : "roaster" + (aR === 1 ? "" : "s")}` : "";
+          const loc0 = it0 ? "it-IT" : "en-GB";
           // only the roasters now ("24 roasters added yesterday."): the day's coffees are counted over the list, "Added yesterday, 345 coffees"
-          const added = aR > 0 && when ? `${aR.toLocaleString(loc0, { useGrouping: "always" })} ${it0 ? (aR === 1 ? "nuova torrefazione" : "nuove torrefazioni") : "new roaster" + (aR === 1 ? "" : "s")} ${when}.` : "";   // "40 new roasters today.": "added" is the list's word
           if (window.__searchHint) try { window.__searchHint(); } catch (e) {}
           // the totals sit on a second line under today's news, now that a phone's search box no longer shows them
-          const g0 = { useGrouping: "always" }, tot = it0 ? `${nC.toLocaleString(loc0, g0)} caffè, ${nR.toLocaleString(loc0, g0)} torrefazioni in totale.` : `${nC.toLocaleString(loc0, { useGrouping: "always" })} coffees, ${nR.toLocaleString(loc0, { useGrouping: "always" })} roasters in total.`;
+          const g0 = { useGrouping: "always" };
           // what a newcomer needs: how many shops are read, and that it happens daily ("792 roasters checked every morning."), not the day's joiners
           // one promise with the scale in it, no dot line under it: "Every new coffee from 792 roasters, with its recipe before you buy."
           { const ld = document.querySelector(".wm-more .wm-tagline"); const lt = ld && (ld.querySelector(".tg-t") || ld); if (lt) lt.textContent = it0 ? "il tuo caffè, preparato bene." : "your coffee, brewed right."; }   /* (06/12/2026) the line for the search-first home page */   /* 26/11/2026: the promise is the line under the name now, "Read the bag" closes the first screen */   // short (26/11/2026): the roaster count is already in the search box above it
@@ -89,8 +75,8 @@
           /* (06/12/2026) "add current numbers": the count itself, as the search box says it ("New coffees from 3,228 roasters"), not "3,000+" */
           { const ld2 = document.querySelector(".wm-more .wm-lead"); if (ld2 && nR >= 100) ld2.textContent = it0 ? `Caffè nuovi da ${nR.toLocaleString(loc0, g0)} torrefazioni, ogni giorno e gratis` : `New coffees from ${nR.toLocaleString(loc0, { useGrouping: "always" })} roasters, daily and free`; }
           } }
-      renderShelfV();
-      renderShelf();
+      /* on the plain home page the list is out of sight: it is drawn once the page itself has been (17/12/2026) */
+      if (part && waits) requestAnimationFrame(() => setTimeout(() => { renderShelfV(); renderShelf(); }, 0)); else { renderShelfV(); renderShelf(); }
       document.documentElement.classList.remove("wait");
       // ?howwasit: a look at the end of a brew without brewing. Opens the newest coffee and goes straight to its "How was it?"
       // (answers given here are kept on this device only, never counted)
@@ -101,8 +87,11 @@
       };
       if (!roParam() && !/^#brew=/.test(location.hash)) try {
         const d0 = await fetch("/data/latest.json").then((x) => x.ok ? x.json() : null).catch(() => null);   // preloaded in the head
-        full = startFull();
+        /* the plain home page waits to be asked (wantList); a link into a search, a roaster, a coffee or the chat starts the list at once */
+        waits = !!(d0 && d0.home) && !location.search && !location.hash && !sessionStorage.getItem("v60.chatOpen");
+        if (!waits) full = startFull();
         if (d0 && Array.isArray(d0.releases) && d0.releases.length >= 5) { apply(d0, true); early = true; } } catch (e) {}
+      if (waits && early) { await wanted; full = startFull(); apply(await full, false); return; }   // what follows is for the links that bring someone in
       if (!full) full = startFull();
       /* (06/12/2026) "if I click Start on a coffee's page it should show the timer, now I see a different coffee": the page hands its coffee over,
          so the brew opens on it at once instead of after the whole list (several seconds on a phone, with the home list showing meanwhile) */

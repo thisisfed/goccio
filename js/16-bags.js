@@ -286,7 +286,7 @@
         if (x.dataset.k === "left" && x.value !== "" && b.left === 0) { bags.splice(bags.indexOf(b), 1); saveBags(); bagRe(); renderShelf(); return; }   // 0 g left: the bag is finished, it goes
         if (x.dataset.k === "roasted" || x.dataset.k === "opened") { x.parentNode.classList.toggle("empty", !x.value); const dv = x.parentNode.querySelector(".bag-dv"); if (dv) dv.innerHTML = bagDv(x.value); }
         const it = x.closest(".item"), rest = it.querySelector(".bag-rest"); if (rest) { rest.innerHTML = bagBand(b); bindFix(it); }
-        if (x.dataset.k === "left") { const g = x.closest(".bag-g"), w = g.parentNode, old = x.closest(".item").querySelector(".bag-buy"); g.classList.toggle("low", isLow(b));
+        if (x.dataset.k === "left") { const g = x.closest(".bag-g"), old = x.closest(".item").querySelector(".bag-buy"); g.classList.toggle("low", isLow(b));
           if (old) old.remove(); const fz = x.closest(".item").querySelector(".bag-fzp"); if (fz) fz.insertAdjacentHTML("afterend", buyAgain(b)); } };   /* Buy again sits in the button row, after Freeze (30/11/2026) */
       x.addEventListener("change", save); x.addEventListener("blur", save); });
   }

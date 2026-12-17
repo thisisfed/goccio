@@ -352,8 +352,6 @@
     // two taps, no pop-up: Delete, then Sure?
     box.querySelectorAll("button[data-del]").forEach((b) => b.onclick = () => {
       return deleteEntry(+b.dataset.del);   /* (30/11/2026) no Sure?: Delete deletes */
-      b.dataset.armed = "1"; b.dataset.was = b.textContent; b.textContent = "Sure?"; b.classList.add("armed");
-      cdRun(b, 5000, () => { delete b.dataset.armed; b.textContent = "Delete"; b.classList.remove("armed"); });
     });
     box.querySelectorAll("button[data-pdf]").forEach((b) => b.onclick = () => { const e = journal[+b.dataset.pdf];
       printSheet({ roaster: (e.bag && e.bag.roaster) || "", origin: (e.bag && e.bag.origin) || "", process: (e.bag && e.bag.process && PROCESS[e.bag.process] ? PROCESS[e.bag.process].label : (e.bag && e.bag.process) || ""), variety: (e.bag && e.bag.variety) || "", title: e.title, brewer: (BREWERS[e.brewer] || BREWERS.v60).name, method: e.method, date: e.at, clicks: e.clicks, dose: e.dose, water: e.water, ice: e.ice,

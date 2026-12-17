@@ -56,7 +56,7 @@
     let raf = 0; addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(); }); }, { passive: true });
     addEventListener("resize", sync); setTimeout(sync, 0); setTimeout(sync, 1500);
   })();
-  { const sh = $("shelves"), sync = () => document.documentElement.classList.remove("bn-off");   // the bar is always there: the same places, from the first screen
+  { const sync = () => document.documentElement.classList.remove("bn-off");   // the bar is always there: the same places, from the first screen
     sync(); addEventListener("scroll", sync, { passive: true }); addEventListener("resize", sync); }
   // the bottom bar: always four. My bags with nothing saved shows the list, where Save is; Journal before any brew shows What's brewing
   // the Brew pill turns into Start brewing while there's a timed recipe (the brew bar would show); a tap opens brew mode

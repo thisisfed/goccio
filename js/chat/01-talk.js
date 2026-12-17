@@ -149,7 +149,6 @@
     // the question a message of its answered: the last thing you said before it
     const askedFor = (m) => { const i = msgs.indexOf(m && m._rec); for (let k = (i < 0 ? msgs.length : i) - 1; k >= 0; k--) if (msgs[k].w === "me") return msgs[k].t; return ""; };
     // nine fit a phone's row; more wait to the right, a swipe away (28/11/2026: 😱 🤯 🫪 asked for, and a few more a coffee chat calls for)
-    const TAPS = ["❤️", "👍", "👎", "😂", "🔥", "☕", "🙏", "🤤", "😍", "😱", "🤯", "🫪", "🤔", "😮", "👏", "🎉", "😴", "🥲", "💯"];   // nine fit a phone's row (26/11/2026: 🔥 ☕ 🙏 added; 🤤 😍 in place of ‼️ ❓)
     const feel = (e) => { e = MARK_AS[e] || e; const docked = document.documentElement.classList.contains("gd-docked");
       if (!docked && D && !still()) { D.free(); (["❤️", "👍", "😂", "😊", "💯", "🤤", "🎉", "👌"].includes(e) ? D.happy : ["‼️", "😮", "😱", "🤯"].includes(e) ? D.surprised : ["❓", "🤔"].includes(e) ? D.hmm : D.no)(); }
       if (e === "👎" && Math.random() < 0.7) setTimeout(() => sayNow(pick([T("Oops, sorry! Try asking me another way?", "Ops, scusa! Prova a chiedermelo in un altro modo?"), T("Fair. I'm still learning, one drop at a time.", "Giusto. Sto ancora imparando, una goccia alla volta.")]), null, null), 700);
@@ -171,11 +170,8 @@
     // how people learn they can react: once per device, under the first answer to something they asked, a small line says how.
     // It goes with the next message, and never comes back once they've reacted
     const TIP_KEY = "v60.reactTip"; let tipEl = null;
-    const tipSeen = () => { try { return !!localStorage.getItem(TIP_KEY); } catch (e) { return true; } };
     const tipDone = () => { try { localStorage.setItem(TIP_KEY, "1"); } catch (e) {} if (tipEl) { tipEl.remove(); tipEl = null; } };
-    const tipAfter = (m) => { return;   /* (02/12/2026) "Don't mention reactions here": no teaching line; Goccio reacting now and then shows it instead */ if (tipSeen() || !msgs.some((x) => x.w === "me")) return; const wait0 = () => { if (typing && typing.m === m) return setTimeout(wait0, 200); if (!m.isConnected || tipSeen()) return;
-      tipEl = document.createElement("span"); tipEl.className = "gd-react-tip"; tipEl.textContent = matchMedia("(hover:hover)").matches ? T("Double-click or hold a message to react", "Doppio clic o tieni premuto un messaggio per reagire") : T("Double-tap or hold a message to react", "Tocca due volte o tieni premuto un messaggio per reagire");
-      m.after(tipEl); try { localStorage.setItem(TIP_KEY, "1"); } catch (e) {} }; setTimeout(wait0, 300); };
+    const tipAfter = (m) => { return;   /* (02/12/2026) "Don't mention reactions here": no teaching line; Goccio reacting now and then shows it instead */ };
     const tapOn = (m, e) => { tipDone(); const old = m.querySelector(".gd-tb"); if (old) old.remove(); m.classList.remove("has-tb");
       if (!m._rec || m._rec.r !== e) { const t = document.createElement("span"); t.className = "gd-tb"; t.textContent = tbSym(e); m.appendChild(t); m.classList.add("has-tb"); if (m._rec) m._rec.r = e;
         const its = sayEl.querySelectorAll(".gd-it:not(.gd-typing)"), lastIt = its[its.length - 1];

@@ -393,7 +393,6 @@
       [/el salvador|salvador/i, "El Salvador", "El Salvador", "sweet and round, home of the big-bean Pacamara: chocolate, tropical fruit", "dolce e rotondo, patria del Pacamara dai chicchi grandi: cioccolato, frutta tropicale"],
       [/mexic|messic/i, "Mexico", "Messico", "light and nutty with gentle chocolate and citrus", "leggero e nocciolato, con cioccolato delicato e agrumi"],
       [/yemen/i, "Yemen", "Yemen", "where coffee was first drunk: wild, winey, spicy and dried-fruit sweet", "dove il caffè è stato bevuto per la prima volta: selvaggio, vinoso, speziato e dolce di frutta secca"]];
-    const littleMove = (m) => { const tb = $("askGoccio"); if (tb && tb.move) tb.move(m); const hs = talkEl.querySelector(".gd-head svg"); if (hs && m) { hs.classList.add(m); setTimeout(() => hs.classList.remove(m), 1400); } };   // the little one in the top bar joins in
     let moreQ = "", lastTrick = null, prevTrick = null;   // a trick can be asked for again ("again!")   // what "Another one" asks again: the last flavour asked for, or a plain surprise
     let curQ = "";   // the question being answered, for the answers that need its words
     // what a brewer is ("What is a V60?" had no answer, 26/11/2026)

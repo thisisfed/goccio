@@ -105,7 +105,7 @@
       [/\b(?:cheap|budget|affordable|entry[- ]level|first|starter|best value|economico|primo)\b.*\b(?:grinder|macinacaff[eè]|macinino)|\b(?:grinder|macinino)\b.*\b(?:cheap|budget|under|beginner|economico)/i, () => say(T("For the money, a hand grinder with steel burrs beats any electric one at the same price: look at the Timemore C2 or C3, the Kingrinder K2 or K6, or the 1Zpresso Q2. Electric and still fair: the Baratza Encore. Skip blade grinders.", "A parità di prezzo, un macinino manuale con macine in acciaio batte qualsiasi elettrico: guarda Timemore C2 o C3, Kingrinder K2 o K6, o 1Zpresso Q2. Elettrico e onesto: Baratza Encore. Evita quelli a lame."), null, smile)],
     ];
     PRE.push(
-      [/^(?:tell me (?:something|a fact|a fun fact|more|another)|(?:a |another |one more )?(?:fun )?fact|did you know|surprise me|dimmi qualcosa|una curiosit[aà]|un'?altra curiosit[aà])(?![\wà-ÿ])[\s!.?]*$/i, () => typeDots(dotsFor("did you know, coffee"), () => { sayNow(T("Did you know? ", "Lo sapevi? ") + factPick(), null, happy); })],
+      [/^(?:tell me (?:something|a fact|a fun fact|more|another)|(?:a |another |one more )?(?:fun )?fact|did you know|surprise me|dimmi qualcosa|una curiosit[aà]|un'?altra curiosit[aà])(?![\wà-ÿ])[\s!.?]*$/i, didYouKnow],
       [/^(?:sing|sing (?:me )?(?:a song|something)|canta)\b[\s!.?]*$/i, () => say(T("I only whistle when the kettle does.", "Fischio solo quando lo fa il bollitore."), null, happy)],
       [/^(?:do you (?:have|stock|list|know)|have you got|got any|any(?:thing)? (?:from|by)|coffees? (?:from|by)|avete|hai|caff[eè] di)\s+(?:any |some |coffees? (?:from|by) |anything (?:from|by) |qualcosa di )?(.{2,40}?)[\s?!.]*$/i, (q) => { const m = q.match(/^(?:do you (?:have|stock|list|know)|have you got|got any|any(?:thing)? (?:from|by)|coffees? (?:from|by)|avete|hai|caff[eè] di)\s+(?:any |some |coffees? (?:from|by) |anything (?:from|by) |qualcosa di )?(.{2,40}?)[\s?!.]*$/i); return m && lookUp(m[1]) ? true : false; }],
       [/\bmoka\b.*\b(?:how much|quanto|dose|grams?|grammi)|\b(?:how much|quanto|dose)\b.*\bmoka\b/i, () => say(T("A moka sets its own dose: fill the basket level to the top, don't press it down, and fill the base with water to just under the valve. A 3-cup takes about 15 to 17 g, a 6-cup about 25 to 30 g.", "La moka decide la dose da sola: riempi il filtro raso, senza pressare, e metti l'acqua fino a sotto la valvola. Una 3 tazze prende circa 15-17 g, una 6 tazze circa 25-30 g."), null, smile)],
@@ -191,7 +191,7 @@
           byNum = nm && factIs.length > 1 && (moreQ || q.split(/\s+/).length <= 4) ? factIs[(nm[1] ? +nm[1] : /^(last|ultim)/i.test(nm[2]) ? factIs.length : ORD[nm[2].toLowerCase()]) - 1] : undefined;
         if (plain || topic !== undefined || byNum !== undefined) { pendingYes = pendingNo = null; try { D.free(); } catch (e) {}
           const k = byNum !== undefined ? byNum : topic !== undefined ? topic : factIs.length === 1 || /^(last|ultim)/i.test((nm && nm[2]) || "") ? factIs[factIs.length - 1] : undefined,
-            another = { t: T("Another one", "Un'altra"), ask: T("Want another one?", "Ne vuoi un'altra?"), f: () => typeDots(dotsFor("did you know, coffee"), () => { sayNow(T("Did you know? ", "Lo sapevi? ") + factPick(), null, happy); }) };
+            another = { t: T("Another one", "Un'altra"), ask: T("Want another one?", "Ne vuoi un'altra?"), f: didYouKnow };
           if (k === undefined) return say(T(`Which one? Tell me its number, 1 to ${factIs.length}.`, `Quale? Dimmi il numero, da 1 a ${factIs.length}.`), null, curious);
           factAt = Date.now();
           if (factMore === k) return say(pick([T("That's all I know about that one. Want another?", "Su questa so solo questo. Ne vuoi un'altra?"), T("I've told you everything I know on that one!", "Ti ho detto tutto quello che so su questa!")]), [another], smile);
@@ -431,7 +431,7 @@
         const [re, fn] = EARLY[i]; if (re.test(q)) { D.free(); if (fn() !== false) return; } }   // before roaster names, so "best roastery" isn't read as a name
       if (lookUp(q)) { D.free(); return; }
       // a question asks for an answer ("what is gesha?"); bare coffee words ask for coffees ("ethiopia natural")
-      const ql = q.toLowerCase(), isQ = /\?|^(what|why|how|is|are|does|do|can|should|when|where|which|who|tell me|explain|my|i |cos|perch|come|quando|dove|qual|chi|quant|il mio)\b/i.test(q),
+      const isQ = /\?|^(what|why|how|is|are|does|do|can|should|when|where|which|who|tell me|explain|my|i |cos|perch|come|quando|dove|qual|chi|quant|il mio)\b/i.test(q),
         qws = new Set(norm(q).split(" ")), known = coffees().some((r) => [r.origin, r.roaster, r.variety].some((v) => { const ws = norm(String(v || "").split(" / ")[0]).split(" ").filter((w) => w.length > 2 && !GENERIC.has(w)); return ws.length && ws.every((w) => qws.has(w)); }));
       if (isQ || !known) for (let i = 0; i < ANSWERS.length; i++) { const [re, fn, trick] = ANSWERS[i], sv = kn.a && kn.a.trick && kn.a.i === i;
         if (kn.a && !kn.a.trick && kn.a.i <= i) { D.free(); fact(kn.a); askBack(); return; }
@@ -445,7 +445,7 @@
             : flat ? [["There you go.", "Ecco qua."], ["That's the one.", "Proprio così."]]
             : [["Glad you liked that one.", "Contento che ti sia piaciuta."], ["Good one, isn't it?", "Bella, vero?"], ["I've been saving that one.", "Me la tenevo da parte."]];
           const r = R[Math.floor(Math.random() * R.length)];
-          return say(T(r[0], r[1]), [{ t: T("Another one", "Un'altra"), ask: T("Want another one?", "Ne vuoi un'altra?"), f: () => typeDots(dotsFor("did you know, coffee"), () => { sayNow(T("Did you know? ", "Lo sapevi? ") + factPick(), null, happy); }) }], doubt ? surprised : happy); } }
+          return say(T(r[0], r[1]), [{ t: T("Another one", "Un'altra"), ask: T("Want another one?", "Ne vuoi un'altra?"), f: didYouKnow }], doubt ? surprised : happy); } }
       // not one it knows: look the words up in the list
       // (01/12/2026) "best gesha in Goccio?", "any good Kenyans here?": asking for coffees, so the asking words go and the rest is looked up
       const ASKS = /\b(best|top|good|great|recommend\w*|suggest\w*|show me|find me|got any|have you got|any|which|in goccio|on goccio|on the site|here|today|to buy|migliori?|consigli\w*|oggi)\b/i.test(q);
