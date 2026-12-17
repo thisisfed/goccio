@@ -53,16 +53,20 @@
       if (hintText.room == null) { hintText.room = ph.clientWidth; if ("ResizeObserver" in window) new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w !== hintText.room) { hintText.room = w; if (window.__searchHint) window.__searchHint(); } }).observe(ph); else addEventListener("resize", () => { hintText.room = ph.clientWidth; }); }
       /* (16/12/2026) "a little indecision in the move": while the pill still says Goccio the bar is 54 px short, and the hint was picked for that
          room ("Search") and changed again halfway through the bar's growth. It is picked for the room the bar ends with, so it changes no more */
-      const hc = document.documentElement.classList; if (hc.contains("hello-move") && hintText.v) return hintText.v;
-      const room = hintText.room && hintText.room + (hc.contains("hello") ? 54 : 0); if (!room) { hintText.room = null; return forms[0]; }
+      /* (17/12/2026) "When Goccio at top is expanded in search bar drop the search word leave the total. Add the Search when Goccio transforms
+         into G": the totals alone beside the word, Search with them from the fold on, picked once for the room the bar ends with */
+      const hc = document.documentElement.classList, moving = hc.contains("hello-move"), bare = hc.contains("hello") && !moving;
+      if (moving && hintText.mv) return hintText.mv; if (!moving) hintText.mv = null;
+      const F = bare ? forms.map((t) => t.startsWith(S0) ? t.slice(S0.length) : t).filter((t) => t !== S1) : forms;
+      const room = hintText.room && hintText.room + (moving ? 54 : 0); if (!room) { hintText.room = null; return F[0]; }
       // measured once per wording and width (28/11/2026): it is asked every 250 ms while the list loads, and each measure forced a layout of the whole page
-      const fk = room + "|" + forms.join("|"); if (hintText.k === fk) return hintText.v;
+      const fk = room + "|" + F.join("|"); if (hintText.k === fk) return hintText.v;
       // measured on a canvas in the hint's own type (28/11/2026): a span put in the page to be measured made the phone work out every style again
       if (!hintText.cv) { const m = document.createElement("span"); m.className = "ph-t ph-q"; m.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;width:auto"; ph.appendChild(m);
         const cs = getComputedStyle(m); hintText.cv = document.createElement("canvas").getContext("2d"); hintText.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; hintText.ls = parseFloat(cs.letterSpacing) || 0; m.remove();
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { hintText.k = null; if (window.__searchHint) window.__searchHint(); }); }
       hintText.cv.font = hintText.font; const wOf = (t) => hintText.cv.measureText(t).width + hintText.ls * t.length + 1;
-      const pick = forms.find((t) => wOf(t) <= room) || forms[forms.length - 1]; hintText.k = fk; hintText.v = pick; return pick; };
+      const pick = F.find((t) => wOf(t) <= room) || F[F.length - 1]; hintText.k = fk; hintText.v = pick; if (moving) hintText.mv = pick; return pick; };
     const settle = () => { if (calm) return; calm = true; roll(hintText(), true); };
     addEventListener("scroll", () => { if (scrollY > 80) settle(); }, { passive: true });
     a.addEventListener("focus", settle);
