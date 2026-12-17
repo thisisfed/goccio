@@ -5,7 +5,7 @@ name: Scanner tests
 on:
   push:
     branches: [main]
-    paths: ["index.html", "css/**", "js/**", ".github/workflows/tests.yml", "scripts/test_chat.py"]   # the scanner itself lives in the private repo now; (03/12/2026) the page's styles and code are in css/ and js/
+    paths: ["index.html", "css/**", "js/**", ".github/workflows/tests.yml"]   # the scanner itself lives in the private repo now; (03/12/2026) the page's styles and code are in css/ and js/
   # (05/12/2026) no run on pull requests: every change is tested locally before it is merged, and the run on main checks it again.
   # Two runs per change (the pull request and main) were queueing in front of publishing
   workflow_dispatch:
@@ -79,11 +79,11 @@ jobs:
           python3 scripts/test_offline.py   # the home page, the last coffee and its timer with no signal
           python3 scripts/brew_journeys.py --n 20 --from ${{ github.run_number }}00
 
-  # (02/12/2026) the chat, end to end: bags, scans, the roast date, a full brew with each main brewer, Brew from the list,
-  # closing it. Its own job, side by side with the one above (together they ran past its 25 minutes)
-  chat:
+  # (17/12/2026) the chat's 121 tests took 26 minutes of a 30-minute job on every merge, and ran out of time on 16/12: they run every
+  # night now (chat-nightly.yml). This job keeps the scanner's floor on every change to main
+  floor:
     runs-on: ubuntu-latest
-    timeout-minutes: 30   # (03/12/2026) 47 tests in two browsers take about 14 minutes and the set keeps growing: 20 left three minutes to spare
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/private
@@ -93,10 +93,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
-      - run: |
-          python3 scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 &   # (03/12/2026) the repo's folder with index.html put together from its parts
-          sleep 2
-          python3 scripts/test_chat.py
       # (02/12/2026) the bag scanner on the 207 real bag photos kept in the private repo: what the reader saw on each is replayed through
       # the page, and the counts (roasters read right, sure matches, wrong offers) must hold their floor. Counts only in the log
       # (14/12/2026) the floor is measured on a list kept still (the list of 11/12/26, list_pinned.json.gz), so it measures the scanner and not
