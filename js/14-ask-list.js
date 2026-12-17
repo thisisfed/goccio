@@ -528,7 +528,7 @@
     const need = document.querySelector(".lede-need"); if (!need) return;
     need.insertAdjacentHTML("afterend", `<p class="carry"><button type="button" class="chip" id="carryBtn">${LANG === "it" ? "Riprendi con" : "Carry on with"} <span translate="no">${esc(calm(label))}?</span><span class="gx" role="button" aria-label="${LANG === "it" ? "Togli" : "Remove"}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button></p>`);
     $("carryBtn").onclick = (ev) => { if (ev.target.closest(".gx")) { store.set("v60.last", null); $("carryBtn").parentNode.remove(); return; }   // the ×: forget it, and don't offer it again
-      if (rec) brewThis(rec); else { $("coffeeIn").value = lastSeen.text; surprisePick = null; build(); landBrewing(); } }; }
+      window.__brewChat(rec || null, rec ? null : lastSeen.text); }; }
   /* (01/12/2026) the swipe hint is the info line from the first paint (a phone that has never swiped), then gives way to the day's count */
   window.__swHintT = LANG === "it" ? "Scorri un caffè a sinistra per prepararlo, comprarlo o salvarlo." : "Swipe a coffee left to brew, buy or save it.";
   window.__swHintOn = () => false;   /* (01/12/2026) no swipe now: the buttons show under every coffee */
@@ -689,7 +689,6 @@
     const roN = new Map(); { if (shelfPart && shelfDayRo) Object.entries(shelfDayRo).forEach(([k, v]) => roN.set(k, v));
       else { const first = new Map(); shelf.forEach((r) => { const f = String(r.found || "").slice(0, 10); if (f && (!first.has(r.roaster) || f < first.get(r.roaster))) first.set(r.roaster, f); }); first.forEach((f) => roN.set(f, (roN.get(f) || 0) + 1)); } }   // the day's whole count, not the part that is in yet
     let lastGroup = null, lastDay = null; const byDay = !q && !(shelfY && !shelfRo);   /* For you is in match order: no day headings (30/11/2026) */ window.__dayT = {};   // in date order (no search), the day is said once, as a heading over that day's coffees, not on every card
-    brewHome();   // the recipe sits inside a row while a listed coffee is being brewed: out before the rows are redrawn, back in after
     $("shelf").innerHTML = shown.length ? shown.map((r) => {
       const i = shelf.indexOf(r);
       const isSp = pins.includes(r), isK = kept.includes(r);
@@ -802,12 +801,10 @@
          the line is kept only for a search that finds nothing, above */
       sp.hidden = true; sp.textContent = ""; } }
     fitsCheck();
-    $("shelf").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.i]; window.__fromBags = false;
-      try { if (!b.closest(".item.brewing, .item.it-brewing, .item.it-open")) window.__fySig("open", r); } catch (e) {}   // (09/12/2026) a coffee opened teaches For you a little
-      if (brewIn && b.closest(".item.brewing")) { brewShut(); brewBack(); return; }   // Close on the open coffee: it folds, and the page is where it was
-      if (!(window.__pageBrew && window.__brewFrom)) { const it = b.closest(".item"); window.__brewFrom = { key: rowKey(r), top: it ? it.getBoundingClientRect().top : null, y: scrollY }; }   /* (01/12/2026) where the coffee sat on the screen, for Close; the chat's own click keeps the first one */
-      { const it = b.closest(".item"); if (it && it.classList.contains("it-brewing") && !window.__pageBrew) { try { $("gdX").click(); } catch (e) {} return; }   /* (06/12/2026) Close on a coffee being brewed in its card */
-        if (window.__brewChat && !window.__pageBrew && it && !window.__brewHereEl) { window.__brewHere = it;
+    $("shelf").querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.i];
+      try { if (!b.closest(".item.it-brewing, .item.it-open")) window.__fySig("open", r); } catch (e) {}   // (09/12/2026) a coffee opened teaches For you a little
+      { const it = b.closest(".item"); if (it && it.classList.contains("it-brewing")) { try { $("gdX").click(); } catch (e) {} return; }   /* (06/12/2026) Close on a coffee being brewed in its card */
+        if (window.__brewChat && it && !window.__brewHereEl) { window.__brewHere = it;
           /* (06/12/2026) "what would it take for the brew to be there already": the card opens at once with the recipe's outline (the kit pill and its
              lines), and the numbers fill it as soon as they are worked out (about 0.3 s later) */
           if (!it.querySelector(".brew-skel")) { const sk = document.createElement("div"); sk.className = "brew-skel"; sk.setAttribute("aria-hidden", "true");
@@ -844,17 +841,14 @@
               } catch (x) { document.documentElement.classList.remove("brew-opening"); } };
             const mo = new MutationObserver(() => { if (!sk.isConnected) { mo.disconnect(); return; } if (it.querySelector("#gdTalk .gd-brew .gb-sum") || !it.classList.contains("it-brewing") && !window.__brewHere && !window.__brewHereEl) { mo.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => drop())); } });   /* two frames: the card's lines are laid out in them, so nothing shifts once it shows */
             mo.observe(it, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); setTimeout(() => { mo.disconnect(); drop(true); }, 4000); } } }
-      if (window.__brewChat && !window.__pageBrew) { try { window.__brewChat(r); return; } catch (e) {} }   /* (01/12/2026) the list's Brew goes to the chat: Goccio sets it up and counts you through it */
-      brewThis(r, true, true); });
-    placeBrew();
+      openListed(r); });   /* (01/12/2026) the list's Brew goes to the chat: Goccio sets it up and counts you through it */
     $("shelf").querySelectorAll("a[data-ro]").forEach((b) => b.onclick = (e) => { e.preventDefault(); openRoaster(b.dataset.ro); });
     // a coffee's name is a real link to its own page, for search engines and for "open in a new tab"; a plain tap brews it here (29/11/2026)
     /* (03/12/2026) a click on the name opens the coffee's recipe right here, as /#brew=<its link> does: no page in between. The link still
        points to the coffee's own page, for Google, a new tab (cmd-click) and Enter from the keyboard */
     $("shelf").querySelectorAll("a.pl[data-pl]").forEach((a) => a.onclick = (e) => { e.stopPropagation(); if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || e.detail === 0) return;
-      const r = shelf[+a.dataset.pl]; if (!r) return; e.preventDefault(); window.__fromBags = false;
-      const it = a.closest(".item"); window.__brewFrom = { key: rowKey(r), top: it ? it.getBoundingClientRect().top : null, y: scrollY };
-      if (brewIn && it && it.classList.contains("brewing")) return; brewThis(r, true, true); });
+      const r = shelf[+a.dataset.pl]; if (!r) return; e.preventDefault();
+      openListed(r); });
     // Save saves straight away; Saved asks first: one tap shows a red Remove?, a second takes it out of your bags. Back to Saved after 3 s
     $("shelf").querySelectorAll("button[data-b]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.b], adding = !hasBag(r), from = b.getBoundingClientRect(), k = rowKey(r);
       if (!adding && b.classList.contains("rm") === false) return;   /* Saved, the first 3 s: a second tap does nothing; Remove takes it out */

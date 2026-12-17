@@ -28,11 +28,11 @@
   window.__bagHas = (r) => { try { return hasBag(r); } catch (e) { return false; } };
   if (/[?&]scantest\b/.test(location.search) || !/goccio\.co\.uk$/.test(location.hostname)) window.__bagDrop = (r) => { try { if (hasBag(r)) toggleBag(r); } catch (e) {} };   // for the tests: a bag taken off the shelf   /* (02/12/2026) a scanned bag goes onto your shelf from the chat */
   function toggleBag(r) {
-    const id = bagId(r), i = bags.findIndex((b) => b.id === id); if (i < 0) setTimeout(() => { try { HS.saved(); } catch (e) {} }, 0);
+    const id = bagId(r), i = bags.findIndex((b) => b.id === id);
     if (i >= 0) bags.splice(i, 1);
     else bags.unshift({ id, roaster: r.roaster || "", city: r.roaster_city || "", name: r.name || "", origin: r.origin || "", region: r.region || "", variety: r.variety || "", process: r.process || "",
       roast: r.roast || null, roast_level: r.roast_level || null, url: r.url || null, price: r.price || null, text: r.text || null, added: new Date().toISOString().slice(0, 10), roasted: "", left: r.bag_g || 250, size: r.bag_g || null });   // the shop listing's bag size when the scan found one
-    saveBags(); renderBags(); try { syncBagBtn(); } catch (e) {}   // the recipe's Save follows the card's bookmark
+    saveBags(); renderBags();
     // (30/11/2026) no line at the foot of the page: the bookmark turning green and the count on the top pill say it
   }
   const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -144,7 +144,7 @@
   const bagDv = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return LANG === "it" ? "Aggiungi" : "Add date";
     return `${m[3]}/${m[2]}/${m[1].slice(2)}`; };
   // (30/11/2026) a bag's own rows (roast level, roast date, coffee left), on My bags and under a bookmarked coffee in the list
-  const bagF = (b, i, pfx = "") => `<div class="bag-f">${bagNeedsRoast(b) || roEdit.has(b.id) ? `<div class="bag-rorow rl"><span class="bag-rol">${LANG === "it" ? "Livello di tostatura" : "Roast level"}${roPick.has(b.id) ? `<span class="sx-nav"><span role="button" class="sx-more sx-less sx-in" data-ronav="-1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span><span role="button" class="sx-more sx-in on" data-ronav="1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></span>` : `<span class="sx-nav"><span class="sx-more sx-less sx-in" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span><span class="sx-more sx-in on" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></span><a href="#" class="rl-pick" data-rop="${i}">${LANG === "it" ? "Sceglilo tu" : "Pick it yourself"}</a>`}</span><span class="rl-scan">${PHOTO_CHIP.replace('class="chip rp-go"', `class="chip rp-go" data-scan="${i}" data-pfx="${pfx}"`)}</span>${roPick.has(b.id) ? `<span class="rl-row" role="listbox">${OPTS_MORE[1].items.filter(([k]) => k !== "unsure").map(([k, t]) => `<button type="button" data-ro="${i}" data-k="${k}">${t}</button>`).join("")}</span>` : ""}</div>` : ""}<label>Roasted<span class="bag-d${b.roasted ? "" : " empty"}"><span class="bag-dv">${bagDv(b.roasted)}</span><input type="date" data-k="roasted" data-i="${i}" value="${esc(b.roasted || "")}"></span></label>
+  const bagF = (b, i, pfx = "") => `<div class="bag-f">${bagNeedsRoast(b) || roEdit.has(b.id) ? `<div class="bag-rorow rl"><span class="bag-rol">${LANG === "it" ? "Livello di tostatura" : "Roast level"}${roPick.has(b.id) ? `<span class="sx-nav"><span role="button" class="sx-more sx-less sx-in" data-ronav="-1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span><span role="button" class="sx-more sx-in on" data-ronav="1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></span>` : `<span class="sx-nav"><span class="sx-more sx-less sx-in" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span><span class="sx-more sx-in on" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></span><a href="#" class="rl-pick" data-rop="${i}">${LANG === "it" ? "Sceglilo tu" : "Pick it yourself"}</a>`}</span><span class="rl-scan">${PHOTO_CHIP.replace('class="chip rp-go"', `class="chip rp-go" data-scan="${i}" data-pfx="${pfx}"`)}</span>${roPick.has(b.id) ? `<span class="rl-row" role="listbox">${[["vlight", "Very light"], ["light", "Light"], ["medium", "Medium"], ["mdark", "Medium-dark"], ["dark", "Dark"]].map(([k, t]) => `<button type="button" data-ro="${i}" data-k="${k}">${t}</button>`).join("")}</span>` : ""}</div>` : ""}<label>Roasted<span class="bag-d${b.roasted ? "" : " empty"}"><span class="bag-dv">${bagDv(b.roasted)}</span><input type="date" data-k="roasted" data-i="${i}" value="${esc(b.roasted || "")}"></span></label>
             <label>Coffee left<span class="bag-gw"><span class="bag-g${isLow(b) ? " low" : ""}"><input type="number" inputmode="numeric" min="0" max="5000" step="1" data-k="left" data-i="${i}" value="${b.left ?? ""}" style="--w:${String(b.left ?? "").length || 1}ch"><span>g</span></span></span></label><div class="bag-rest bag-top bag-under">${bagBand(b)}</div></div>`;   /* (30/11/2026) the alerts under Roasted and Coffee left; the roast level only by Scan the beans */
   // and the rest of it under a coffee in the list: Freeze, Buy again when it's low, and how fresh it is
   const bagX = (b, i) => `<div class="bag-x">${bagF(b, i, "S")}<div class="r bag-xr">${buyAgain(b)}</div><p class="rp-msg bag-rp" id="bagRpS-${i}" hidden></p></div>`;
@@ -211,10 +211,8 @@
         if (on && window.__bagsShown && !matchMedia("(prefers-reduced-motion: reduce)").matches) { bt.classList.remove("bt-out"); void bt.offsetWidth; bt.classList.add("bt-out"); setTimeout(() => bt.classList.remove("bt-out"), 900);
           const pl = $("toolsBtn"); if (pl) { pl.classList.remove("spit", "gulp"); void pl.offsetWidth; pl.classList.add("spit"); } } }
       window.__bagsShown = true; } }   /* (30/11/2026) My bags is its own page, from the bookmark pill at the top */
-    setTimeout(() => window.syncSecs && syncSecs(), 0);   // no bags saved: no My bags section, and no Bags pill in the bar
     { const em = $("bagEmpty"); if (em) em.hidden = !!bags.length; }
     try { renderShelfO(); } catch (e) {}   // For you appears once it knows three of your coffees
-    if (typeof renderGear === "function" && $("gearNote")) try { renderGear(); } catch (e) {}
     /* (03/12/2026) the card showed the recipe's own short word for the newer processes ("Honeyd", "Annatural", "Cofer") */
     const BAG_PROC = { honeyd: "red or black honey", anwashed: "anaerobic washed", annatural: "anaerobic natural", cofer: "co-ferment", hulled: "wet-hulled", yeast: "yeast fermented", aerobic: "aerobic fermentation" };
     $("bagList").innerHTML = bags.map((b, i) => {
@@ -257,9 +255,8 @@
     root.querySelectorAll("button[data-ro]").forEach((x) => x.onclick = () => { const b = bags[+x.dataset.ro]; if (!b) return; b.roast = x.dataset.k; b.roastNear = null; b.roastYou = true; roEdit.delete(b.id); saveBags(); bagRe();
       // the bag being brewed: its roast is the recipe's too, so What's brewing stops asking for it
       // (picked from the list, from your bags or typed: whichever it is, the recipe's coffee is this bag), and its request goes
-      if ((state.bag && bagId(state.bag) === b.id) || bagId(currentBag()) === b.id || (surprisePick && surprisePick.name === (b.name || (b.text || "").split(/[,.]/)[0]) && surprisePick.roaster === (b.roaster || ""))) {
-        state.roast = b.roast; state.roastNear = b.roastNear || null; state.roastPhoto = null; saveState(); renderAllOpts(); render();
-        const row = ($("lab-roast") || {}).parentNode; if (row && row.classList) row.classList.remove("ask"); } });
+      if ((state.bag && bagId(state.bag) === b.id) || bagId(currentBag()) === b.id) {
+        state.roast = b.roast; state.roastNear = b.roastNear || null; state.roastPhoto = null; saveState(); workOut(); } });
     root.querySelectorAll("button[data-scan]").forEach((x) => x.onclick = () => { const b = bags[+x.dataset.scan]; if (!b) return; bagScanId = b.id; beanScan("bagRp" + (x.dataset.pfx || "") + "-" + x.dataset.scan); });
     // two taps, no pop-up: Remove, then Sure? in red
     root.querySelectorAll("[data-rm]").forEach((x) => x.onclick = () => {
@@ -267,13 +264,9 @@
     root.querySelectorAll("[data-brew]").forEach((x) => x.onclick = () => { const b = bags[+x.dataset.brew];
       // (30/11/2026) from the My bags page: the page shuts at once, then the coffee opens in its row with the recipe, as from the list
       const fromPage = document.documentElement.classList.contains("lv-page"); if (fromPage && window.__lvClose) window.__lvClose(true);
-      window.__fromBags = fromPage; setTimeout(() => { window.__fromBags = fromPage; try { syncBagBtn(); } catch (e) {} }, 0);   /* (30/11/2026) Back from this recipe goes back to My bags; its Buy says Buy again */
       /* (01/12/2026) every Brew goes to the chat, from My bags too: Goccio sets it up and counts you through it */
-      if (window.__brewChat) { try { const L0 = shelf.find((r) => b.url && r.url === b.url) || shelf.find((r) => r.roaster === b.roaster && r.name === b.name);
-          if (b.text && !b.roaster) window.__brewChat(null, b.text); else window.__brewChat(L0 ? { ...L0, roast: b.roast || L0.roast, process: L0.process || b.process } : { ...b, past: true, notes: b.notes || [] }); return; } catch (e) {} }
-      if (b.text && !b.roaster) { state.text = b.text; state.bag = null; state.roastPhoto = null; $("coffeeIn").value = b.text; saveState(); renderAllOpts(); render(); jumpTo($("coffee")); }
-      else { const L = shelf.find((r) => b.url && r.url === b.url) || shelf.find((r) => r.roaster === b.roaster && r.name === b.name);   /* (30/11/2026) a bag opens as its coffee does on the list: tags, the big title, the recipe under it */
-        try { const r = L ? { ...L, roast: b.roast || L.roast, process: L.process || b.process } : { ...b, past: true, notes: b.notes || [] }; openListed(r); } catch (e) { bagLand = true; brewThis(b); bagLand = false; } } });
+      const L = shelf.find((r) => b.url && r.url === b.url) || shelf.find((r) => r.roaster === b.roaster && r.name === b.name);
+      if (b.text && !b.roaster) window.__brewChat(null, b.text); else window.__brewChat(L ? { ...L, roast: b.roast || L.roast, process: L.process || b.process } : { ...b, past: true, notes: b.notes || [] }); });
     // iPhone's date wheel fires "change" while it spins: save quietly and only refresh the line under it, never rebuild the picker you're using
     // the Freezer square ticks only when you tap the square itself, not anywhere along its line
     root.querySelectorAll("[data-fz]").forEach((x) => { const l = x.closest("label"); if (l) l.addEventListener("click", (e) => { if (!e.target.closest("[data-fz]")) e.preventDefault(); }); });

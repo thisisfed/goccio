@@ -227,17 +227,12 @@
     closeTalk = () => { if (!talking) return; talking = false;
       /* (06/12/2026) brewing in a coffee's card: Close folds the card back to the coffee; the sheet goes home, the page never moved */
       { const it = window.__brewHereEl; if (it) { window.__brewHereEl = null; document.documentElement.classList.remove("brew-here"); it.classList.remove("it-brewing"); if (it.classList.contains("fd-c")) it.classList.remove("it-open");   /* (11/12/2026) "When I close keep pill size coherent": a home card closed kept the list's open look (its ghost Recipe, more room on top) */ try { if (gbRun) gbStop(true); } catch (e) {}
-          const bb = it.querySelector(".r > .btn[data-i]"); if (bb && bb.dataset.was) { bb.textContent = bb.dataset.was; delete bb.dataset.was; bb.removeAttribute("aria-label"); bb.classList.remove("it-x"); } document.querySelectorAll(".it-brewing").forEach((x) => x.classList.remove("it-brewing")); home.appendChild(talkEl); document.documentElement.classList.remove("mine", "bag-read", "gd-set"); } } /* (02/12/2026) "If I close chat do not show me this page": the recipe page under the chat closes with it, always */
-      if (window.__chatPage || document.documentElement.classList.contains("brew-in")) { window.__chatPage = false; try { window.__chatShut(!!(gbRun || (gbLast && !gbLast.tasted && Date.now() - gbLast.done < 3 * 3600000))); } catch (e) {} } document.documentElement.classList.remove("gd-full", "gd-kb"); fullFit(); pin(false); dim(false); talkEl.hidden = true; el.setAttribute("aria-expanded", "false"); clearInterval(typeT); clearTimeout(typeT); bob(false);
+          const bb = it.querySelector(".r > .btn[data-i]"); if (bb && bb.dataset.was) { bb.textContent = bb.dataset.was; delete bb.dataset.was; bb.removeAttribute("aria-label"); bb.classList.remove("it-x"); } document.querySelectorAll(".it-brewing").forEach((x) => x.classList.remove("it-brewing")); home.appendChild(talkEl); document.documentElement.classList.remove("mine", "gd-set"); } }
+      if (window.__chatPage) { window.__chatPage = false; try { window.__chatShut(!!(gbRun || (gbLast && !gbLast.tasted && Date.now() - gbLast.done < 3 * 3600000))); } catch (e) {} } document.documentElement.classList.remove("gd-full", "gd-kb"); fullFit(); pin(false); dim(false); talkEl.hidden = true; el.setAttribute("aria-expanded", "false"); clearInterval(typeT); clearTimeout(typeT); bob(false);
       /* (11/12/2026) "Typing is stuck": closed while Goccio was typing, the message was left as dots for good. A chat that is only Goccio's own
          hello starts again next time; otherwise the message being typed is put down whole */
       try { if (!msgs.some((x) => x.w === "me")) { sayGen++; typing = null; msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; }
         else if (typing) { typing.m.classList.remove("gd-typing"); typing.m.textContent = typing.text; if (typing.m._rec) typing.m._rec.t = typing.text; typing = null; saveChat(); } } catch (e) {}
-      { const u = window.__brewUnder; window.__brewUnder = null; if (u && u.fz) setTimeout(() => u.fz.remove(), 120);
-        if (u) try { window.__pinCo = u.pin; for (let k = shelf.length - 1; k >= 0; k--) if (shelf[k]._visit) shelf.splice(k, 1); shelf._byRo = null;
-          const sq = $("shelfQ"); if (sq && sq.value !== u.q) { sq.value = u.q; sq.dispatchEvent(new Event("input")); } else renderShelf();
-          if (location.hash !== u.hash) history.replaceState(history.state, "", location.pathname + location.search + u.hash);
-          const y = u.y; [0, 80, 300].forEach((t) => setTimeout(() => scrollTo(0, y), t)); } catch (e) {} }
       /* (02/12/2026) "If I close the chat and I am back here where's small goccio?": the top bar reads the page again once the chat is gone */
       [60, 400, 900].forEach((t) => setTimeout(() => { try { dispatchEvent(new Event("scroll")); window.__agSync && window.__agSync(); } catch (e) {} }, t)); };
     $("gdX").onclick = closeTalk;
@@ -289,7 +284,7 @@
       if (tb && plus && "IntersectionObserver" in window) {
         let gone = false, bigSeen = false;
         // (30/11/2026) on the brewing page the little one stays in its pill however far you scroll, the big one below or not
-        const set = (g) => { bigSeen = g; if (document.documentElement.classList.contains("brew-in")) g = false; if (g === gone) return; gone = g;
+        const set = (g) => { bigSeen = g; if (g === gone) return; gone = g;
           // while the page is still settling (hidden, or just shown) it simply is where it should be: no gulp, no spit, nothing sliding
           if (document.documentElement.classList.contains("wait") || document.documentElement.classList.contains("landing") || !window.__shownAt || performance.now() - window.__shownAt < 900) {   /* 27/11/2026: the liquid gulp and spit are back; only while the page settles is he simply there or not */
             const qs = [tb, tb.parentElement && tb.parentElement.querySelector(".ask-box")].filter(Boolean); qs.forEach((x) => x.style.setProperty("transition", "none", "important"));
@@ -349,7 +344,7 @@
         hint.style.left = left.toFixed(1) + "px"; hint.style.top = (a.bottom + 8).toFixed(1) + "px";   /* (05/12/2026) "hint align to horizontal menu pills": 4 px under the top pills, level with the kinds row stuck under them */ hint.style.setProperty("--tip", (cx - left).toFixed(1) + "px"); requestAnimationFrame(place); };
       const bye = () => { if (hint.hidden) return; hint.classList.add("out"); setTimeout(() => { hint.hidden = true; hint.classList.remove("out"); }, 400); };
       const check = () => { clearTimeout(tmr); if (hinted) { if (!shown()) bye(); return; } if (!shown()) return;
-        tmr = setTimeout(() => { const H0 = document.documentElement; if (hinted || !shown() || talking || msgs.length || H0.classList.contains("brew-in") || H0.classList.contains("gd-set")) return; hinted = true;
+        tmr = setTimeout(() => { const H0 = document.documentElement; if (hinted || !shown() || talking || msgs.length || H0.classList.contains("gd-set")) return; hinted = true;
           try { localStorage.setItem(HINT_KEY, String(Date.now())); } catch (e) {}
           document.body.appendChild(hint); hint.classList.remove("hd-hint"); hint.classList.add("tb-hint"); gdWords(); hint.hidden = false; place(); setTimeout(bye, 6000); }, 900); };
       if (tb) { new MutationObserver(check).observe(tb, { attributes: true, attributeFilter: ["class"] }); addEventListener("scroll", () => setTimeout(check, 650), { passive: true }); } }
@@ -364,7 +359,7 @@
       // the pointer resting on him (a mouse): the same small smile, at most every 20 seconds
       { let hov = -1e9; el.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || talking || performance.now() - hov < 20000) return; hov = performance.now(); try { if (!D.busy()) { D.free(); D.smile(); } } catch (x) {} }); }
       setInterval(() => { const now = performance.now(), H = document.documentElement; if (!seen0 || talking || document.hidden || now - idle0 < 9000 || now - lastIdle < 22000 + Math.random() * 15000) return;
-        if (H.classList.contains("brew-in") || matchMedia("(prefers-reduced-motion: reduce)").matches) return; try { if (D.busy()) return; lastIdle = now; D.free(); const pk = [D.bored, D.curious, D.hmm, D.wink, D.smile]; pk[Math.floor(Math.random() * pk.length)](); } catch (e) {} }, 1000); }
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; try { if (D.busy()) return; lastIdle = now; D.free(); const pk = [D.bored, D.curious, D.hmm, D.wink, D.smile]; pk[Math.floor(Math.random() * pk.length)](); } catch (e) {} }, 1000); }
     { let still = performance.now(), last = 0; const wake = () => { still = performance.now(); };
       ["pointermove", "pointerdown", "keydown", "input", "scroll", "touchstart"].forEach((t) => addEventListener(t, wake, { passive: true, capture: true }));
       setInterval(() => { const now = performance.now(); if (CALM || !talking || document.hidden || now - still < 15000 || now - last < 11000 || sayEl.querySelector(".gd-typing")) return; last = now;

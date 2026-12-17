@@ -77,10 +77,10 @@
   // the ask line: its words go into the search (which reads them as an ask), the brewer it names becomes the brewer, and the page goes to the list
   // the brewer the ask names becomes the brewer; "6 cup" (or 3-cup, 1 cup) picks that size where the brewer has one
   const askBrewer = (q) => { if (!isAsk(q)) return; const w = readAsk(q); if (!w.brewer || !BREWERS[w.brewer]) return;
-    if (w.brewer !== brewerOf(state)) setBrewer(w.brewer);
+    if (w.brewer !== brewerOf(state)) { setBrewer(w.brewer); renderShelfV(); renderShelf(); }
     const cm = q.match(/\b(\d{1,2})[- ]?(?:cups?|tazze?)\b/), B = BREWERS[w.brewer];
     if (cm) { const hit = B.doses.find(([, l]) => new RegExp(`^${cm[1]}-cup`).test(l)); if (hit) state.dose = hit[0]; }
-    saveState(); renderAllOpts(); render(); };
+    fitChoices(); saveState(); workOut(); };
   // tapping the box opens suggestions under it: what can be asked, a tap each, and the last few searches
   { const SUG = [["Taste", ["Fruity", "Floral", "Chocolatey", "Nutty", "Citrusy"]], ["From", ["Ethiopia", "Kenya", "Colombia", "Roasted in London", "From Italy"]],
       ["Price", ["Under £15", "Good value", "A treat"]], ["More", ["Decaf", "New in", "Light roast", "For espresso", "For my V60"]]];
@@ -208,7 +208,7 @@
     f.addEventListener("submit", () => { window.__keepQ = false; });   // the hint comes back in the empty box; the page goes to the Coffees title, as tapping Coffees does
     f.addEventListener("submit", () => setTimeout(sync, 0)); }
   $("shelfQx").onclick = () => { const q = $("shelfQ"); q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); };
-  renderBags(); syncBagBtn();
+  renderBags();
   try { renderExample(); } catch (e) {}
   { const setTop = () => { const t = document.querySelector(".top"), r = document.querySelector(".top-in"); if (t) document.documentElement.style.setProperty("--top-h", t.getBoundingClientRect().height + "px");
       if (r) document.documentElement.style.setProperty("--row-h", r.getBoundingClientRect().height + "px");
@@ -310,14 +310,7 @@
       eat = performance.now() + 700; try { document.activeElement && document.activeElement.blur(); } catch (er) {} m.onclick(); });
     document.addEventListener("click", (e) => { if (performance.now() < eat && e.isTrusted) { e.stopPropagation(); e.preventDefault(); } }, true); }
   $("shelfMore").onclick = () => $("shelfMore").dataset.unfilter ? (qk.clear(), Object.keys(qf).forEach((k) => delete qf[k]), qOpen = null, shelfN = 10, renderShelf()) : $("shelfMore").dataset.clear ? (() => { const a = $("askIn"), q = $("shelfQ"); try { a.blur(); } catch (e) {} a.value = ""; delete a.dataset.fy; q.value = ""; q.dispatchEvent(new Event("input")); try { window.syncAskGo && syncAskGo(); } catch (e) {} a.dispatchEvent(new Event("blur")); })() :   /* cleared outright: with the cursor still in the box, the box's own button means Search, and "clearing" ran the search again */ $("shelfMore").dataset.top ? jumpTo($("shelves")) : loadMore();
-  const cfSet = (v) => { cfLift = true; try { localStorage.setItem(CF_KEY, v); } catch (e) {} shelfAll = false; renderShelfO(); renderShelf(); cfNudge(); };
-  // after 2 pm, a caffeinated coffee in the recipe: one gentle line, a way to the decafs, and a way past it (for the night, or for good)
-  function cfNudge() { const n = $("cfNudge"); if (!n) return; let show = false;
-    try { const r = recipe; show = curfewOn() && !$("recipe").hidden && !!r && !(r.c && r.c.process === "decaf") && !DECAF_RX.test([state.text, state.bag && state.bag.name].filter(Boolean).join(" ")); } catch (e) {}
-    n.hidden = true; }   // the afternoon decaf alert is gone: the recipe is never interrupted
-  $("cfFine").onclick = () => cfSet("skip:" + nightOf());
-  $("cfNever").onclick = () => cfSet("off");
-  $("cfDecafs").onclick = () => { const sq = $("shelfQ"); $("askIn").value = "decaf"; sq.value = "decaf"; sq.dispatchEvent(new Event("input")); jumpTo($("shelves")); };
+  const cfSet = (v) => { cfLift = true; try { localStorage.setItem(CF_KEY, v); } catch (e) {} shelfAll = false; renderShelfO(); renderShelf(); };
   $("cfAll").onclick = () => cfSet("skip:" + nightOf());
   $("cfOff").onclick = () => cfSet("off");
   // the clock moves on while the page is open: at 2 pm the list turns decaf, at 5 am it comes back

@@ -143,6 +143,8 @@
     /* (15/12/2026) what the phone remembers of a label: when the scan read no roaster and you say whose bag it is (a yes to the coffee offered, a yes
        to "Dak again?", the roaster typed, the coffee picked), the label's form is kept under that roaster, on this phone only (formLearn). Nothing is sent */
     const scanKept = (r, ff) => { try { if (ff && ff.form && !ff.roRead && ff.soft !== "form" && r && r.roaster) formLearn(r.roaster, ff.form); } catch (e) {} scanKeep(r, ff); };
+    // the one coffee on the list whose whole name is in these words (17/12/2026: it was asked for and never written, so a bag answered by hand was never matched)
+    const findCo = (t) => { const q = norm(t), hits = findCoffees(q, findRoaster(q)).filter((r) => (" " + q + " ").includes(" " + norm(shownName(r) || r.name) + " ")); return hits.length === 1 ? hits[0] : null; };
     const scanCmd = (q) => { if (q === "__scanagain") { scanAsk = null; setTimeout(() => window.__scanBag && window.__scanBag(), 250); return true; }
       if (scanJust && Date.now() < scanJust.until && (q === "__scannot" || /^(not this one|that'?s (not it|wrong|the wrong)|wrong (one|coffee|bag)|non [eè] (questo|lui|quello))\b/i.test(q))) { const j = scanJust; scanJust = null;
         const b = bagFind(j.id), i = b ? bags.indexOf(b) : -1; if (i >= 0) { bags.splice(i, 1); saveBags(); renderBags(); try { window.__ghBags && window.__ghBags(); } catch (e) {} }

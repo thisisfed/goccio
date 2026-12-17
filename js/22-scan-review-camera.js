@@ -4,7 +4,7 @@
   const FIELD_ROWS = [["roaster", "Roaster"], ["name", "Coffee"], ["origin", "Origin"], ["process", "Process"], ["variety", "Variety"]];   // no roast or roast date here: the Roast row in What’s brewing? has the roast   // no tasting notes: the site never shows or uses them
   let review = null;
   function showReview(fields, raw, own) {
-    document.documentElement.classList.add("mine", "bag-review"); document.documentElement.classList.remove("bag-read");   // a reading to check: now the bag's section is wanted, without the typing box or the scan button over it (29/11/2026)
+    document.documentElement.classList.add("mine", "bag-review"); // a reading to check: now the bag's section is wanted, without the typing box or the scan button over it (29/11/2026)
     const sm = shelfMatch(fields);
     review = { fields, raw, match: sm && sm.pick || null, sure: !!(sm && sm.sure), choices: sm && sm.choices || null, fix: scanFixOf(fields, sm) };
     // found on today's list: the listing's details are the roaster's own, so they fill the sheet (the label's reading stays where the listing is silent)
@@ -52,7 +52,7 @@
     $("scUse").onclick = () => applyReview(); $("scCancel").onclick = closeReview;
     // Add to my bags: the same as Use these, then straight into My bags (with the roast date, if there is one)
     // Add to my bags: only for a bag found on today's list. Sets the coffee, saves that listing (shown Saved in the list), goes to My bags
-    if (m) $("scBag").onclick = () => { closeReview(); $("scanMsg").textContent = ""; brewThis(m, false); if (!hasBag(m)) toggleBag(m); renderShelf(); syncBagBtn(); jumpTo($("bags")); };
+    if (m) $("scBag").onclick = () => { closeReview(); $("scanMsg").textContent = ""; if (!hasBag(m)) toggleBag(m); renderShelf(); location.hash = "#bags"; };
     $("scAgain").onclick = () => { closeReview(); startScan(); };
     if (m && $("scUseListing")) $("scUseListing").onclick = () => { closeReview(); $("scanMsg").textContent = ""; openListed(withBag(m)); };
     if (ch) box.querySelectorAll("[data-pick]").forEach((x) => x.onclick = () => { const r = ch[+x.dataset.pick], fx = review.fix;
@@ -65,34 +65,9 @@
     $("scanMsg").textContent = fields.back && !(fields.name && fields.name.v) && !review.match ? "That looks like the back of the bag. Here’s what it says: scan the front for the coffee’s name, or type it in." : fields.brand && !review.match ? `${fields.brand} isn’t on Goccio’s list of specialty roasters, but the recipe works from what the bag says. Check it, then Use these.` : "Here’s what the label says. Check it, then Use these.";
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
-  // the What's brewing box grows and shrinks with the coffee's name
-  { const ta = $("coffeeIn"), fit = () => { ta.style.height = ""; ta.style.minHeight = ""; ta.rows = 2; if (!ta.value) return; ta.rows = 1; ta.style.minHeight = "0"; ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + (ta.offsetHeight - ta.clientHeight)) + "px"; };
-    ta.addEventListener("input", fit); addEventListener("resize", fit); window.__fitCoffee = fit;
-    const d = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value"); Object.defineProperty(ta, "value", { get() { return d.get.call(this); }, set(v) { d.set.call(this, v); try { fit(); } catch (e) {} }, configurable: true });
-    new MutationObserver(fit).observe($("coffee"), { attributes: true, attributeFilter: ["hidden"] }); fit(); }
-  window.__useScan = () => !!(review && !$("scanReview").hidden && applyReview());
   function closeReview() { const b = $("scanReview"); b.hidden = true; b.innerHTML = ""; b.classList.remove("only-match"); review = null; document.documentElement.classList.remove("bag-review"); }
   window.__showReview = (f, raw) => showReview(f, raw);   // for checking the review sheet by hand
-  // a coffee opened on its own, not in its row (a sold-out coffee from a link, a shared recipe): shown as on the list, tags then
-  // "Roaster: Name. Notes." over "Recipe" (30/11/2026: /go/orea opened with the coffee tucked into a cell below "Recipe")
-  window.coHead = (r, land) => { if (!r || !(r.name || r.roaster)) return; let bc = $("bagCard"); if (!bc) { bc = document.createElement("div"); bc.id = "bagCard"; bc.className = "bag-card item"; const ask = document.querySelector("#coffee .ask"); if (ask) ask.prepend(bc); }
-    const tg = (t, c = "") => `<span class="tg${c ? " " + c : ""}">${t}</span>`, pv = r.process ? tr(String(r.process)) : "";
-    const tags = [r.origin ? originTag(r.origin) : "", pv ? procTag(esc(pv.charAt(0).toUpperCase() + pv.slice(1)), procTone(String(r.process))) : tg(LANG === "it" ? "Processo non indicato" : "Process not listed", "miss p-none"), r.variety ? varietyTag(r.variety) : tg(LANG === "it" ? "Varietà non indicata" : "Variety not listed", "miss v-none"), roastTag(r)].filter(Boolean).join("");
-    const nm = esc(capName(String(r.name || "")).replace(/^\s*(?:espresso|filter|filtro|omni)\s*[-–—:|]\s*/i, "")).replace(/[.!?…]+$/, "");
-    const nt = (Array.isArray(r.notes) ? r.notes : []).filter((n) => typeof n === "string" && n.trim()).slice(0, 6).map((n) => n.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ")).map((n) => window.__itNote ? window.__itNote(n) : n);
-    bc.innerHTML = `<div class="l"><div class="c-top"><p class="tags">${tags}</p></div><p class="name sent ss">${window.__sentence(r, { name: nm, roLink: false, tastes: window.__sentenceNotes ? window.__sentenceNotes(Array.isArray(r.notes) ? r.notes : []) : [] })}</p></div>`;   /* (04/12/2026) the 27/11 sentence */
-    document.documentElement.classList.add("bag-read"); document.documentElement.classList.remove("bag-review");
-    [0, 150, 500, 1000].forEach((ms) => setTimeout(() => { try { window.recGrid && recGrid(); } catch (e) {} }, ms));
-    if (land) setTimeout(() => { try { jumpTo(bc); } catch (e) {} }, 60); };
-  // Goccio's sign-off: under the list on the home page, at the foot of the page on a recipe or the journal (30/11/2026)
-  { const place = () => { const w = document.querySelector(".wb-sign"), h = document.documentElement, on = (id) => { const el = $(id); return !!el && !el.hidden && getComputedStyle(el).display !== "none" && el.offsetHeight > 0; },
-        home = !h.classList.contains("mine") && !h.classList.contains("brew-in") && on("shelves") && !on("recipe"),
-        to = home || !h.classList.contains("eng") ? $("coffee") : $("outroSec");   /* (05/12/2026) the old recipe page (#outroSec) is off-screen now: the big Goccio always stays at the foot of the page, after a brew too */ if (!w || !to || w.parentElement === to) return; if (document.documentElement.classList.contains("gd-open")) return; to.appendChild(w); };
-    const mo = new MutationObserver(place); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    ["recipe", "shelves", "journal"].forEach((id) => { const el = $(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ["hidden", "class", "style"] }); });
-    addEventListener("scroll", () => { if (!place.q) place.q = requestAnimationFrame(() => { place.q = 0; place(); }); }, { passive: true }); place(); }
   function applyReview(land = true) {
-    setTimeout(() => { window.__scanUsed = ($("coffeeIn").value || "").trim() || null; try { const so = document.querySelector(".scan-opt"); if (so && window.__scanUsed) so.hidden = true; } catch (e) {} }, 0);
     const f = review.fields, v = (k) => (f[k] && f[k].v) || null, PL = { washed: "washed", natural: "natural", honey: "honey", anaerobic: "anaerobic", anwashed: "anaerobic washed", cofer: "co-fermented", decaf: "decaf" };
     // the roast isn't on the review sheet: only today's list (or a bag you confirmed before) can say it; otherwise you pick it or scan the beans
     const roastKnown = f.roast && f.roast.v && (f.roast.src === "list" || /last scan/.test(f.roast.why || "")) ? f.roast.v : null;
@@ -118,8 +93,9 @@
     const d = v("date"), dm = d && (d.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4}|\d{2})$/) || d.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4}|\d{2})$/)),
       mi = !dm ? -1 : /\d/.test(dm[2]) ? +dm[2] - 1 : MON.en.findIndex((m) => m.toLowerCase() === dm[2].slice(0, 3).toLowerCase());   // 19 Nov 2026, or 19/11/2026 typed by hand
     state.scanRoasted = dm && mi >= 0 && f.date.kind !== "best" ? `${dm[3].length === 2 ? "20" + dm[3] : dm[3]}-${String(mi + 1).padStart(2, "0")}-${dm[1].padStart(2, "0")}` : null;   // a roast date goes straight into My bags if you add it
-    $("coffeeIn").value = line; saveState(); renderAllOpts(); closeReview();
-    $("scanMsg").textContent = ""; build(false); if (land) landBrewing();
+    const typed = { typed: true, name: v("name") || line, roaster: v("roaster") || "", origin: v("origin") || "", process: v("process") || "", variety: v("variety") || "", roast: roastKnown, text: line };
+    fitChoices(); saveState(); workOut(); closeReview();
+    $("scanMsg").textContent = ""; if (land) window.__brewChat(typed);
     return true;
   }
 
@@ -356,7 +332,7 @@
   window.__chatPhoto = async (file, onStep) => {
     const b = await beansFromPhoto(file);
     if (b && !b.err && b.roast && b.roast.key) return { kind: "beans", key: b.roast.key, label: ROAST[b.roast.key].label, why: b.roast.why || "",
-      use: () => { $("wmBag").click(); setTimeout(() => { useBeans(b, "rpMsgOpts"); try { renderAllOpts(); render(); } catch (e) {} }, 350); } };
+      use: () => { useBeans(b, "rpMsgOpts"); workOut(); } };
     try {
       const markP = startMark(file), ocr = await readPhoto(file, onStep); let f = readFields(ocr, scanMem());
       if (f.roaster && f.roaster.soft === "again") f.roaster = { v: null, why: "No roaster name found: it’s often a logo, or on the back" };   // (15/12/2026) a remembered roaster is a question ("Dak again?"), asked where scans are answered; here the chat asks who roasted it, as before

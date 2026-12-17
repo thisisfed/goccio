@@ -20,15 +20,6 @@
   /* nothing to brew yet: only "What are you brewing?" and Scan the bag. Brewer, grinder, water and the rest appear once it's filled */
   #coffee.empty .kit > :not(.scan-opt):not(#scanReview) {display:none}
   /* Adjust: a row like the others, the grey title on the left, what's set on the right, folding open to its rows */
-  :is(#adjOpts, #moreOpts) {margin-top:2px}
-  :is(#adjOpts, #moreOpts) > summary {display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;list-style:none;min-height:var(--pill-h)}
-  :is(#adjOpts, #moreOpts) > summary::-webkit-details-marker {display:none}
-  :is(#adjOpts, #moreOpts) > summary::after {color:var(--muted);}
-  :is(#adjOpts, #moreOpts) > .opt, :is(#adjOpts, #moreOpts) > .opts {margin-top:12px}
-  @media (max-width:640px) {
-    :is(#adjOpts, #moreOpts) > summary {grid-template-columns:72px minmax(0,1fr) auto;gap:10px}
-    :is(#adjOpts, #moreOpts) > .opt, :is(#adjOpts, #moreOpts) > .opts {margin-top:10px}
-  }
   /* footer: Methods and Sources fold away; the heading is the handle, with a small chevron */
   
   
@@ -40,14 +31,6 @@
   
   /* brew mode: Keep screen on and Sound sit at the top, the instruction in the middle, Start / Reset / Close at the bottom */
   .bv {grid-template-rows:auto minmax(0,1fr) auto}
-  .bv .bv-opts {grid-row:1;grid-column:1}
-  .bv .bv-now {grid-row:2}
-  .bv .bv-ctrls {grid-row:3}
-  @media (orientation: landscape) and (max-height: 560px) {
-    .bv .bv-now {grid-row:1 / 4;grid-column:1}
-    .bv .bv-opts {grid-row:1;grid-column:2;align-self:start}
-    .bv .bv-ctrls {grid-row:3;grid-column:2;align-self:end}
-  }
   /* recipe: the brewer on one full-width line, as big as the figures; a name too long for the line ends in an ellipsis */
   .specs .spec.brewer {grid-column:1 / -1;order:0}
   .specs .spec.brewer {min-width:0;}
@@ -92,10 +75,6 @@
   }
   /* a line height of 1 cuts the g and y on iPhone */
   /* phones: Adjust clicks keeps a short stepper, its right end level with the end of the grinder pill */
-  @media (max-width: 640px) {
-    .kit-mill .zr-ctl { justify-content: space-between; }
-    .kit-mill .zr-ctl .step { flex: 0 0 auto; justify-content: flex-start; }
-  }
   /* footer: Credits sits under Sources, always open, in the footer's own size */
   /* every size on the scale (15 · 24 · 39 · 63 · 102 · 165): what used to shrink to fit now takes the largest step that fits */
   .scene.roasters, .scene.just { font-size: var(--hs2); }
@@ -113,25 +92,6 @@
   @container (min-width: 300px) {
     .spec.time b { font-size: var(--fs-big,39px); }
   }
-  .bv-big { font-size: var(--fs-big,39px); }
-  .bv-big small { font-size: var(--fs-s); }
-  @container (min-width: 243px) and (min-height: 276px) {
-    .bv-big small { font-size: 24px; }
-  }
-  @media (min-width: 1000px) {
-    @container (min-width: 393px) and (min-height: 446px) {
-      .bv-big small { font-size: var(--fs-big,39px); }
-    }
-  }
-  .bv-now.act .bv-big { font-size: var(--fs-big,39px); }
-  @container (min-width: 243px) and (min-height: 210px) {
-    .bv-now.act .bv-big { font-size: 63px; }
-  }
-  @media (min-width: 1000px) {
-    @container (min-width: 243px) and (min-height: 276px) {
-      .bv-now.act .bv-big { font-size: 102px; }
-    }
-  }
   /* the page appears as a quick fade from the empty background (light or dark), once, on load */
   html { background: var(--bg); }
   body { animation: pageIn .45s cubic-bezier(.2,.7,.2,1) backwards; }
@@ -147,8 +107,6 @@
     footer {column-fill:balance}
     
   }
-  
-  #o-goal-tea .beta {margin-left:12px}
   /* on a computer, Scan the bag and Scan the beans open a big QR code in the middle of the screen: scan it and carry on on the phone */
   .qr-ov {position:fixed;inset:0;z-index:200;place-items:center;background:color-mix(in srgb, var(--bg) 88%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .2s ease;cursor:pointer}
   .qr-ov.on {opacity:1}
@@ -171,12 +129,9 @@
   /* (01/12/2026) the accent at full brilliance: pure orange (saturation 100%). Buttons #ff5f00 on the pale page (black on it 6.9:1), #ff7a1a on dark (8:1 on black).
      The big roaster names on the pale page take the same #ff5f00 (3:1, enough for type this size); small accent words keep the deeper #c94700 so they stay readable */
   /* (05/12/2026) "keep accent same in light and dark mode": one #ff5f00 in both (5.7:1 on the dark page, black on it 6.9:1). Only small orange words on the pale page keep the deeper #b03e00 of the same hue: #ff5f00 there is 2.8:1, too faint to read */
-  html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f, html:not([data-theme="dark"]) body #shelf .item .name.sent .s-f a, html:not([data-theme="dark"]) body .bag-card .name.sent .s-f, html:not([data-theme="dark"]) body .bag-card .name.sent .s-f a {color:var(--hl-t)}
   .dock .btn {background:var(--hl);color:var(--on-hl)}
   /* Start brewing: the one main action */
-  .bv .bv-drain {background:var(--go);color:#000}
   /* Drained: green */
-  .bv #bvClose {background:var(--pill);color:var(--ink)}
   /* Close: a square ×, same grey as the pills beside it */
   .bv-bar .seg.on {background:var(--hl)}
   /* the pour you're on */
@@ -185,12 +140,9 @@
   .item .who .ji.fy {color:var(--hl-t)}
   .field textarea {padding:6px 10px}
   /* brew screen: Start, Reset, Close, Drained and the two toggles are the same size as every other pill */
-  .bv-ctrls button, .bv-ctrls .bv-x, .bv-x, .bv-drain {min-height:0;padding:0 14px;font:500 var(--fs-s)/1 var(--sans)}
-  .bv-opts button {height:var(--pill-h);min-height:0}
   /* Saved: the green */
   .dock .num, .dock .btn > span {font:inherit;opacity:1;}
   /* Start brewing: one font in the pill */
-  .bv-pill {display:inline-flex;align-items:center;box-sizing:border-box}
   /* Ready / Pour 1 of 5: a normal pill */
   /* an unfolded menu row, and the grinder: the label sits level with the first line of pills */
   .shelf-tools.compact .opt.open > span {align-self:start;height:var(--pill-h);display:flex;align-items:center;padding-top:0}
@@ -207,38 +159,15 @@
   /* brew screen, less but better: two sizes inside the card (24 for every line of words, the hero for the weight),
      one left edge, no boxes inside the card. The state and the clock share a line and a size; the label, the weight and
      what to do sit together as one block in the middle; what comes next and the bar sit at the bottom */
-  .bv .bv-now {display:flex;flex-direction:column;row-gap:0;padding:20px}
-  .bv .bv-nowhead {height:auto;align-items:baseline}
-  .bv .bv-pill {background:none;padding:0;height:auto;font:500 24px/1.2 var(--sans);color:inherit;border-radius:0}
-  .bv .bv-now.over .bv-pill {color:var(--warn)}
-  .bv .bv-clock {font:500 24px/1.2 var(--sans);color:inherit}
-  .bv .bv-now {color:var(--ink)}
-  .bv .bv-now.pour {color:var(--bg)}
-  .bv .bv-lbl {margin-top:auto;padding-bottom:4px;font:500 24px/1.2 var(--sans);height:auto}
-  .bv .bv-big {line-height:.9;display:flex;justify-content:flex-start;align-items:baseline;text-align:left;width:100%;margin-left:-.04em}
-  .bv .bv-how {display:block;-webkit-line-clamp:unset;overflow:visible;max-height:none;height:auto;margin:10px 0 auto;font:500 24px/1.25 var(--sans);}
-  .bv .bv-sub {font:500 24px/1.2 var(--sans);height:auto;padding-bottom:12px}
-  .bv .bv-sub b {font:inherit;color:inherit}
   /* Helvetica Neue's figures are all one width by default, so "Pour 1 of 6" got a gap after the 1. Words use proportional
      figures; only the running clock keeps fixed-width ones, so it doesn't jiggle as the seconds change */
-  .bv .bv-pill, .bv .bv-lbl, .bv .bv-how, .bv .bv-sub, .bv .bv-opts button, .bv .bv-ctrls button {font-variant-numeric:proportional-nums}
-  .bv .bv-clock {font-variant-numeric:tabular-nums}
-  .bv .bv-pill, .bv .bv-clock, .bv #bvThen, .bv .bv-lbl, .bv .bv-sub {line-height:1.25}
   /* every 24 px line on the brew card shares the instruction's line height (29/11/2026) */
   /* brew screen: Close sits at the top right with Keep screen on and Sound; the bottom keeps Start/Pause and Reset (and Drained when it's time) */
-  .bv #bvOpts {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px}
-  .bv #bvOpts #bvClose {width:var(--pill-h);height:var(--pill-h);padding:0;display:inline-flex;}
-  .bv .bv-opts button {min-width:0}
-  .bv #bvClose::before {content:none;display:none}
-  .bv .bv-ctrls {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   /* Italian labels run longer (Lavorazione, Grammi rimasti): a wider label column so the pills never sit on them */
   html[lang="it"] .opt {grid-template-columns:100px minmax(0,1fr)}
   html[lang="it"] .bag-f label {grid-template-columns:118px auto}
   html[lang="it"] .bag-d.empty::before {content:"Aggiungi"}
   /* the list's size on the line under "Updated every day": same type, same grey, a dot the size of the tag dots that breathes */
-  .hero-live {display:flex;align-items:center;gap:8px}
-  .hero-live[hidden] {display:none}
-  .hero-live {color:var(--hl-t)}
   .live-dot {position:relative;flex:none;width:12px;height:12px;border-radius:50%;background:var(--hl)}
   /* the roaster line: one even gap between Just in, the roaster, the city and the date */
   /* a real space between each (screen readers and copy keep the words apart) plus the same small margin */
@@ -284,24 +213,11 @@
   body {transition:opacity .3s ease}
   /* My equipment: tick what you own, in the filters' label | value rows;
   /* the grey pills' hover */
-  .gear-tools .chip.armed {background:var(--hl);color:var(--on-hl)}
   /* Remove?: the accent, as on a saved bag */
   /* the same grey pill as Brew and Save */
   /* Surprise me: a moving glow of colour, like Siri. A slow spinning ring of hues, blurred soft, behind white text.
      Nothing about the text or the pill's size changes on hover: the colours just brighten. Still for reduced motion */
-  .gear-tools #surprise {position:relative;isolation:isolate;overflow:hidden;color:#fff;background:#140b2e;text-shadow:0 1px 6px rgba(20,8,50,.45)}
-  .gear-tools #surprise::before {content:"";position:absolute;left:50%;top:50%;width:max(260%,220px);aspect-ratio:1;z-index:-1;translate:-50% -50%;
-    background:conic-gradient(from 0deg,#ff375f,#ff9f0a,#ff2d95,#bf5af2,#5e5ce6,#0a84ff,#64d2ff,#bf5af2,#ff375f);filter:blur(12px) saturate(1.25);
-    animation:siriSpin 7s linear infinite}
-  .gear-tools #surprise::after {content:"";position:absolute;inset:-30%;z-index:-1;
-    background:radial-gradient(90% 120% at 25% 30%,rgba(255,255,255,.28),transparent 55%),radial-gradient(80% 120% at 80% 80%,rgba(20,8,50,.35),transparent 60%);
-    animation:siriDrift 4.5s ease-in-out infinite alternate}
   /* bright at rest, softer under the pointer */
-  .gear-tools #surprise {filter:brightness(1.12) saturate(1.2)}
-
-  @media (prefers-reduced-motion: reduce) {
-    .gear-tools #surprise::before, .gear-tools #surprise::after {animation:none}
-  }
   /* Surprise me: the roastery (name, city) and the coffee it picked, each on a line of its own above the brewer; long names wrap, never cut */
   .specs .spec.roastery, .specs .spec.pick {grid-column:1 / -1;min-width:0}
   .specs .spec.roastery {order:-2;border-top:0}
@@ -317,7 +233,7 @@
   /* Top lots: a second tick on the Light roast row */
   /* roaster page: the roaster's name takes the place of "Coffees.", where it's based and how many coffees on the two lines under it,
      then its buttons and a black rule, as under a group's name; the coffees follow newest first */
-  #sh .ro-title, #shelves.ro-on #sh .sh-t {display:none}
+  #sh .ro-title {display:none}
   #shelves.ro-on #sh .ro-title {display:inline}
   .ro-head {padding:0 0 13px;margin:-10px 0 -14px}
   /* the section's 14 px row gap: lines straight under the name, coffees straight under the rule */
@@ -390,17 +306,6 @@
   #journalList .entry .when {grid-column:1}
   #journalList .entry .what {gap:4px}
   .shelf-tools.compact .opt.open > .chips { display:flex; }
-  @container (min-width: 150px) and (min-height: 170px) {
-    .bv-big { font-size: 63px; }
-  }
-  @container (min-width: 243px) and (min-height: 276px) {
-    .bv-big { font-size: 102px; }
-  }
-  @media (min-width: 1000px) {
-    @container (min-width: 393px) and (min-height: 446px) {
-      .bv-big { font-size: 165px; }
-    }
-  }
   /* For you: the accent */
   /* Beta tags, the accent */
   /* no accent ring on focus: a field you type in shows its cursor, nothing round it; keys still get the plain ring on buttons */
@@ -409,7 +314,6 @@
   /* two or more grinders in My equipment: each one a pill to pick, like the Brewer row, in place of the dropdown */
   /* What’s brewing?: the text sits as far from the edges as the text in a pill (10 px across, 6 px down) */
   .field {padding:0}
-  .bv .bv-ctrls > [hidden] {display:none}
 
 
   .specs .spec.roastery ~ .spec.pick {border-top:1px solid var(--line)}

@@ -57,7 +57,6 @@
   
   function renderCurfew() {
     const on = curfewOn(), box = $("curfew"); if (box) box.hidden = true;
-    try { cfNudge(); } catch (e) {}
     return on;
   }
   // ---------- roaster page: one roaster's coffees, where it roasts, and its shop. Lives in the address (#roaster=…) so it can be shared
@@ -75,7 +74,6 @@
     renderShelf(); if (window.checkShelfWrap) checkShelfWrap(); keepShelfTop();
   }
   // the browser's back with a coffee open: it closes, as Back did (29/11/2026)
-  window.addEventListener("popstate", () => { if (/^#brew=/.test(location.hash) || !document.documentElement.classList.contains("brew-in")) return; const it = document.querySelector(".item.brewing"); try { brewShut(); } catch (e) {} if (it && it.isConnected) it.scrollIntoView({ block: "center" }); });
   window.addEventListener("popstate", () => { const n = roParam(); if (n !== shelfRo) { shelfRo = n; shelfAll = false; renderShelf(); if (!n && window.checkShelfWrap) checkShelfWrap(); } });
   function renderRoHead() {
     { const tl = document.querySelector("#shelves > .sec-head .ro-tools"), rh = $("roHead"); if (tl && rh) rh.after(tl); }   /* (07/12/2026) "Visit shop and Follow out of the card, the whole width": under it, not in it */   // Visit shop and Follow under the place line, as Brew and Buy sit under a coffee (27/11/2026)

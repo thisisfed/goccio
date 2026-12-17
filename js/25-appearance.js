@@ -110,7 +110,7 @@
     lastCheck = Date.now();
     fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => {
       const tag = pageTag(r);
-      if (tag && tag !== loadedTag && $("bv").hidden) location.reload();
+      if (tag && tag !== loadedTag) location.reload();
     }).catch(() => {});
   });
   // (16/12/2026) the home page with no signal: today's coffees, the one you brewed last and its timer (goccio-private, scripts/sw.js)
