@@ -10,6 +10,12 @@
     a.classList.add("armed"); a.textContent = "Buy?";
     cdRun(a, 5000, () => { a.classList.remove("armed"); a.textContent = a.dataset.price; }); });
   ["shelfR", "shelfF", "shelfX"].forEach((id) => $(id).addEventListener("click", keepShelfTop));
+  const ccyMap = (d) => new Map((d.roasters || []).filter((r) => r && r.name && r.currency).map((r) => [r.name, r.currency]));
+  /* one card per coffee: the cheaper (smaller) bag of two kept, with the notes and the earlier date either has */
+  const onePer = () => { const at = new Map(), out = [], pn = (r) => { const m = /[\d.,]+/.exec(String(r.price || "")); return m ? parseFloat(m[0].replace(/,(?=\d{3}\b)/g, "").replace(",", ".")) : Infinity; };
+    const key = (r) => [r.roaster, String(r.name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), String(r.process || "").toLowerCase(), String(r.variety || "").toLowerCase()].join("|");
+    return { out, add: (r) => { const k = key(r), i = at.get(k); if (i == null) { at.set(k, out.length); out.push(r); return; }
+      const o = out[i]; if (pn(r) < pn(o)) out[i] = { ...r, notes: (r.notes && r.notes.length) ? r.notes : o.notes, found: o.found < r.found ? o.found : r.found }; } }; };
   async function loadShelf() { let early = false; if (window.__engineOnly) return;
     try {
       fetch("/data/promoted.json", { cache: "no-cache" }).then((x) => x.ok ? x.json() : []).then((d) => { promos = Array.isArray(d) ? d : []; if (promosNow().length && shelf.length) renderShelf(); }).catch(() => {});
@@ -17,16 +23,29 @@
       // and the full list takes over as soon as it's in. With no small file, it's the full list as before
       // the full list starts once the small first file is in, so the two don't share a slow connection (the first screen comes sooner)
       /* (17/12/2026) the list packed by column (scripts/pack.py): the coffees put back together, as list.json has them */
-      const unpack = (d) => { if (!d || !d.cols) return d; const out = Array.from({ length: d.n }, () => ({}));
-        Object.entries(d.cols).forEach(([k, c]) => {
-          if (c.h) c.i.forEach((h, i) => { out[i][k] = c.h[h] + c.t[i]; });
-          else if (c.at) { let i = 0; c.at.forEach((s, j) => { out[i += s][k] = c.v[j]; }); }
-          else if (c.d) c.i.forEach((v, i) => { if (v >= 0) out[i][k] = Array.isArray(c.d[v]) ? [...c.d[v]] : c.d[v]; });
-          else { const no = new Set(c.no); c.v.forEach((v, i) => { if (!no.has(i)) out[i][k] = v; }); } });
+      /* (17/12/2026) in slices of 8 ms, so the page never stops under the finger: it froze for two seconds on a slow phone when the search was tapped */
+      const breath = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+      const eachOf = async (a, f) => { let t = performance.now(); for (let i = 0; i < a.length; i++) { f(a[i], i); if (!(i & 31) && performance.now() - t > 8) { await breath(); t = performance.now(); } } };
+      const unpack = async (d) => { if (!d || !d.cols) return d; const out = Array.from({ length: d.n }, () => ({}));
+        for (const k of Object.keys(d.cols)) { const c = typeof d.cols[k] === "function" ? await d.cols[k]() : d.cols[k];
+          if (c.h) await eachOf(c.i, (h, i) => { out[i][k] = c.h[h] + c.t[i]; });
+          else if (c.at) { let i = 0; await eachOf(c.at, (g, j) => { out[i += g][k] = c.v[j]; }); }
+          else if (c.d) await eachOf(c.i, (v, i) => { if (v >= 0) out[i][k] = Array.isArray(c.d[v]) ? [...c.d[v]] : c.d[v]; });
+          else { const no = new Set(c.no); await eachOf(c.v, (v, i) => { if (!no.has(i)) out[i][k] = v; }); } }
         d.releases = out; delete d.cols; return d; };
+      /* what takes long on 37,000 coffees, done before the list is taken in: one card per coffee, and its price per 100 g */
+      const ready = async (d) => { if (!d || !Array.isArray(d.releases) || LANG === "it") return d; const one = onePer(); await eachOf(d.releases, (r) => { if (r.name && r.roaster && !r.not_coffee) one.add(r); }); d.releases = one.out; d.one = true;
+        roCcy = ccyMap(d); await eachOf(d.releases, per100); return d; };
+      /* read and parsed off the page's own thread, then handed over a column at a time */
+      const inWorker = (u) => new Promise((ok, no) => { const w = new Worker(URL.createObjectURL(new Blob([`let d; onmessage = async (e) => { try {
+          if (e.data.u) { const r = await fetch(e.data.u, { cache: "no-cache" }); if (!r.ok) throw r.status; d = await r.json(); if (!d.cols) throw "plain"; const { cols, ...rest } = d; postMessage({ ...rest, keys: Object.keys(cols) }); }
+          else postMessage(d.cols[e.data.k]); } catch (x) { postMessage({ bad: String(x) }); } };`], { type: "text/javascript" })), { name: "list" });
+        const ask = (m) => new Promise((yes, not) => { w.onmessage = (e) => e.data && e.data.bad ? not(new Error(e.data.bad)) : yes(e.data); w.onerror = not; w.postMessage(m); });
+        ask({ u: new URL(u, location.href).href }).then(async (d) => { const keys = d.keys; delete d.keys; d.cols = Object.fromEntries(keys.map((k) => [k, () => ask({ k })])); ok(await unpack(d)); }).catch(no).finally(() => w.terminate()); });
       const getList = (u) => fetch(u, { cache: "no-cache" }).then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
         .then(unpack).then((d) => { if (d && Array.isArray(d.releases)) d.releases = d.releases.filter((r) => !r.not_coffee); return d; });   /* (01/12/2026) a brewer or gift card among the coffees never shows, from whichever file */
-      const getFull = () => getList(LANG === "it" ? "/data/list.it.json" : "/data/list.en.json").catch(() => getList("/data/list.json")).catch(() => getList("/data/releases.json"));
+      const packed = LANG === "it" ? "/data/list.it.json" : "/data/list.en.json";
+      const getFull = () => inWorker(packed).catch(() => getList(packed)).catch(() => getList("/data/list.json")).catch(() => getList("/data/releases.json")).then(ready);
       const startFull = () => { const f = getFull(); f.catch(() => { if (early) lost(); }); return f; };   // list.json: the list without the fields the page never reads (scripts/build.py); releases.json when it isn't there
       /* (16/12/2026) no signal, or a list that never came: the page says so (the search box, a search that finds nothing), tries again every half
          minute and as the signal comes back, and takes the list in once no recipe is open */
@@ -41,17 +60,12 @@
       shelf = (d.releases || []).filter((r) => r.name && r.roaster); if (LANG === "it" && window.__learnIt) window.__learnIt(shelf);
       /* (30/11/2026) one card per coffee, always: the same roaster, name, process and variety in two bag sizes (or a "-1" copy of the page) shows once,
          the cheaper (smaller) bag kept */
-      { const pn = (r) => { const m = /[\d.,]+/.exec(String(r.price || "")); return m ? parseFloat(m[0].replace(/,(?=\d{3}\b)/g, "").replace(",", ".")) : Infinity; };
-        const k = (r) => [r.roaster, String(r.name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), String(r.process || "").toLowerCase(), String(r.variety || "").toLowerCase()].join("|");
-        const at = new Map(), out = [];
-        shelf.forEach((r) => { const key = k(r), i = at.get(key); if (i == null) { at.set(key, out.length); out.push(r); return; }
-          const o = out[i]; if (pn(r) < pn(o)) out[i] = { ...r, notes: (r.notes && r.notes.length) ? r.notes : o.notes, found: o.found < r.found ? o.found : r.found }; });
-        shelf = out; }
+      if (!d.one) { const one = onePer(); shelf.forEach(one.add); shelf = one.out; }
       knownRoasters = (d.roasters || []).map((r) => r && r.name).filter(Boolean);
       roShops = new Map((d.roasters || []).filter((r) => r && r.name && r.shop).map((r) => [r.name, r.shop]));
       /* (03/12/2026) "If shops have no coffees make them not appear anywhere": a roaster counts as joined, in any number shown, only once it has a coffee on the list */
       { const has = new Set(shelf.map((x) => x.roaster)); if (!part) roFirst.clear(); (d.roasters || []).forEach((r) => { if (r && r.name && r.first_seen && (part || has.has(r.name))) roFirst.set(r.name, String(r.first_seen).slice(0, 10)); }); }   // kept from the first file too: the whole list's file has every roaster
-      roCcy = new Map((d.roasters || []).filter((r) => r && r.name && r.currency).map((r) => [r.name, r.currency])); priceLots();
+      roCcy = ccyMap(d); priceLots();
       shelfRo = roParam();
       scanDay = (d.updated || "").slice(0, 10);
       { const nR = part && d.roasters_n ? d.roasters_n : new Set(shelf.map((x) => x.roaster)).size, nC = part && d.total ? d.total : shelf.length;   // roasters with at least one coffee on the list today
@@ -75,8 +89,10 @@
           /* (06/12/2026) "add current numbers": the count itself, as the search box says it ("New coffees from 3,228 roasters"), not "3,000+" */
           { const ld2 = document.querySelector(".wm-more .wm-lead"); if (ld2 && nR >= 100) ld2.textContent = it0 ? `Caffè nuovi da ${nR.toLocaleString(loc0, g0)} torrefazioni, ogni giorno e gratis` : `New coffees from ${nR.toLocaleString(loc0, { useGrouping: "always" })} roasters, daily and free`; }
           } }
-      /* on the plain home page the list is out of sight: it is drawn once the page itself has been (17/12/2026) */
-      if (part && waits) requestAnimationFrame(() => setTimeout(() => { renderShelfV(); renderShelf(); }, 0)); else { renderShelfV(); renderShelf(); }
+      /* on the plain home page the list is out of sight: it is drawn when nothing else moves (17/12/2026), unless a search has drawn it by then */
+      const draw = () => { renderShelfV(); renderShelf(); }, home = () => document.documentElement.classList.contains("mini-home"), busy = () => /\b(wait|pic|hello|hello-move|brew-here|gd-open)\b/.test(document.documentElement.className) || document.activeElement === $("askIn");
+      if (waits && home()) { const now = shelf, idle = window.requestIdleCallback || ((f) => setTimeout(f, 200)); const later = () => { if (shelf !== now) return; if (!home()) draw(); else if (busy()) setTimeout(later, 500); else idle(draw); }; setTimeout(later, 100); }
+      else draw();
       document.documentElement.classList.remove("wait");
       // ?howwasit: a look at the end of a brew without brewing. Opens the newest coffee and goes straight to its "How was it?"
       // (answers given here are kept on this device only, never counted)

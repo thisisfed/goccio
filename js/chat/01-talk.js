@@ -62,7 +62,7 @@
     const MAX_MSG = 40, CHAT_KEY = "v60.gdChat"; let msgs = [], typing = null, lastMine = null;   /* the photo button is wired further down, where the chat can speak */
     const saveChat = () => { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(msgs.slice(-MAX_MSG))); } catch (e) {} };
     /* (05/12/2026) a brew just opened holds its coffee card at the top for a moment: nothing settling after it scrolls it away */
-    let topHold = 0; const toBottom = () => { if (Date.now() < topHold) return; sayEl.scrollTop = sayEl.scrollHeight; };
+    let topHold = 0; const toBottom = () => { if (Date.now() < topHold || document.documentElement.classList.contains("brew-here")) return;   /* in a coffee's card the page scrolls, not the talk */ sayEl.scrollTop = sayEl.scrollHeight; };
     /* (02/12/2026) "When he is typing the scroll in the chat must follow and the three dots must always be in full view at the bottom":
        whatever is added or typed into the chat keeps the bottom in view, unless you have scrolled up to read (then it waits for you) */
     { let stick = true, own = false;

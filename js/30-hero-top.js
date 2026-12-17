@@ -74,12 +74,12 @@
   let svP = null; const svhH = () => { if (!svP) { svP = document.createElement("div"); svP.style.cssText = "position:absolute;left:-9px;top:0;width:1px;height:100svh;visibility:hidden;pointer-events:none"; document.body.appendChild(svP); } return svP.offsetHeight || innerHeight; };
   const place = () => { if (H.classList.contains("mh-typing") || (window.__mhMove && performance.now() - window.__mhMove < 700)) return;   /* (07/12/2026) nothing is measured while the bar is away or on its way: Goccio travels with it */
     const hs = document.querySelector(".hero-sec"), w = Math.min(600, innerWidth - 16), top = Math.round(svhH() / 2 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pill-h")) || 50) / 2);
-    H.style.setProperty("--mh-top", top + "px"); H.style.setProperty("--mh-left", Math.round((innerWidth - w) / 2) + "px"); H.style.setProperty("--mh-w", w + "px");
+    for (const [k, v] of [["--mh-top", top], ["--mh-left", Math.round((innerWidth - w) / 2)], ["--mh-w", w]]) if (H.style.getPropertyValue(k) !== v + "px") H.style.setProperty(k, v + "px");
     if (hs) { 
       // (06/12/2026) "it shouldn't be moving up and down": only ever moved by what is off by more than a pixel, never reset and re-measured
       // (06/12/2026) "the website gets stuck" (iPhone): measured with no shift on, in the same frame (nothing is painted in between), then
       // shifted once, so no guess is ever built on a guess and nothing can run away
-      hs.style.transform = "none"; hsY = 0; }   // (06/12/2026) the name is gone from the home page: the hero no longer moves, Goccio alone is placed
+      if (hs.style.transform !== "none") hs.style.transform = "none"; hsY = 0; }   // (06/12/2026) the name is gone from the home page: the hero no longer moves, Goccio alone is placed
     if (!H.classList.contains("mh-ready") && document.fonts && document.fonts.status === "loaded") requestAnimationFrame(() => H.classList.add("mh-ready")); };
   // (07/12/2026) "search results 8 px from the top bar" and "the line 8 px from the bar's bottom line": both measured from the bar as drawn,
   // not worked out from numbers that differ from screen to screen
@@ -469,14 +469,15 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   b.addEventListener("click", back); b.addEventListener("touchend", (e) => { if (e.cancelable) back(e); }, { passive: false }); })();
 /* (07/12/2026) "show the living catalogue on the home page": under the bar, how many coffees came in on the last day the scan ran and from how
    many roasters ("212 new today from 96 roasters"); a tap opens New this week */
-(() => { const el = document.getElementById("wmToday"); if (!el) return; const it = () => LANG === "it";
+(() => { const el = document.getElementById("wmToday"); if (!el) return; const it = () => LANG === "it"; let said = "";
   const put = () => { const sh = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : []; if (!sh.length || (sh.length < 1000 && !shelfPart)) return false;   /* (09/12/2026) "appear immediately": the small first file (data/latest.json) holds the last day whole, so its count is already right */
     const d = (k) => { const c = new Date(); c.setDate(c.getDate() - k); return `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, "0")}-${String(c.getDate()).padStart(2, "0")}`; };
     const fd = (r) => { try { return typeof shelfDate === "function" ? String(shelfDate(r) || "").slice(0, 10) : r.found; } catch (e) { return r.found; } };   /* the same date the New today list goes by */
     let day = null, k = 0; for (; k < 7; k++) { if (sh.some((r) => fd(r) === d(k))) { day = d(k); break; } } if (!day) return true;
     const rs = sh.filter((r) => fd(r) === day), ro = new Set(rs.map((r) => r.roaster)).size, n = rs.length.toLocaleString(it() ? "it-IT" : "en-GB", { useGrouping: "always" });
     const when = k === 0 ? (it() ? "oggi" : "today") : k === 1 ? (it() ? "ieri" : "yesterday") : `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(2, 4)}`;
-    el.innerHTML = (it() ? `${n} nuovi ${when} da ${ro} torrefazioni` : `${n} new ${k > 1 ? "on " : ""}${when} from ${ro} roasters`) + ' <span class="wt-go" aria-hidden="true">›</span>';   /* the › says it is a link */
+    const line = (it() ? `${n} nuovi ${when} da ${ro} torrefazioni` : `${n} new ${k > 1 ? "on " : ""}${when} from ${ro} roasters`) + ' <span class="wt-go" aria-hidden="true">›</span>';   /* the › says it is a link */
+    if (line === said) return true; said = line; el.innerHTML = line;   /* (17/12/2026) only when it changes: written again ten times a second, it made the phone restyle the page each time and every animation stutter */
     try { localStorage.setItem("v60.todayLine", JSON.stringify({ d: d(0), l: LANG, h: el.innerHTML })); } catch (e) {} el.hidden = false; return true; };
   /* (07/12/2026) "everything lands at the same time on load": today's line as it was last worked out is there from the first paint, then updated */
   try { const c = JSON.parse(localStorage.getItem("v60.todayLine") || "null"), t = new Date(), td = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; if (c && c.d === td && c.l === LANG && c.h) { el.innerHTML = c.h; el.hidden = false; } } catch (e) {}

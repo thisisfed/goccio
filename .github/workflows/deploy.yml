@@ -163,6 +163,8 @@ jobs:
           # (17/12/2026) the list packed for phones and the home boxes counted ahead; after pages.py, which writes addresses into list.json.
           # Should it fail, the page reads list.json as before
           python scripts/pack.py /tmp/site || { echo "::warning::The list went out unpacked"; rm -f /tmp/site/data/list.en.json /tmp/site/data/list.it.json; }
+          # (17/12/2026) the home page's first picture, drawn before its code arrives; compared with the page first. Should it differ, the page goes out without it
+          pip install -q pillow && python scripts/first.py /tmp/site || echo "::warning::No first picture this time"
           # (01/12/2026) every coffee through every brewer, with the page about to go live: a recipe that is missing a number,
           # crashes or is impossible stops the publish (the live site keeps yesterday's). New coffees are checked the day they arrive
           COFFEE_AUDIT_OUT=/tmp/coffee_audit.json python scripts/coffee_audit.py /tmp/site || { echo "::error::A coffee's recipe is broken (see above): not publishing"; exit 1; }

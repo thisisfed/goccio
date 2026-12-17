@@ -476,7 +476,7 @@ ext(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNo
 <script>/* (02/12/2026) "Pills at the top always keep the same distance and move in unison, no overlapping": the search box leads; each frame while the bar
    changes, the pills to its right are set one after another from its edge, 8 px apart (4 until 05/12/2026), so they move as one chain whatever started the move.
    Pills on their way out keep their place in the chain and fade */
-(function(){var q=function(s){return document.querySelector(s)},run=0,until=0,GAP=8;   /* (05/12/2026) 8 px, as every gap on the site */
+(function(){var q=function(s){return document.querySelector(s)},run=0,until=0,none=false,GAP=8;   /* (05/12/2026) 8 px, as every gap on the site */
 function tr(e){var v=e.style.getPropertyValue("translate");var m=/(-?[\d.]+)px/.exec(v||"");return m?parseFloat(m[1]):0}
 function vis(e){if(!e)return false;var c=getComputedStyle(e);return c.display!=="none"&&e.offsetWidth>0}
 function frame(){var box=q(".top .ask-box"),g=q("#askGoccio"),sc=q("#langBtn"),bg=q("#bagsTop");if(!box){run=0;return}
@@ -490,9 +490,10 @@ function frame(){var box=q(".top .ask-box"),g=q("#askGoccio"),sc=q("#langBtn"),b
     if(!o[1]&&!led){led=true;var rem=(innerWidth-8)-(x-GAP);lead=Math.max(0,Math.min(1,1-rem/94))*16}x+=lead;lead=0;
     if(e===g){if(gOn)g.__onT=performance.now();if(performance.now()<until&&(gOn||performance.now()-(g.__onT||-1e9)<800)){e.style.setProperty("opacity","1","important");e.style.setProperty("visibility","visible","important")}else if(!o[1]){e.style.removeProperty("opacity");e.style.removeProperty("visibility")}}   /* (04/12/2026) whole on the way out too, not only on the way in: he is hidden only once the slide is over and he is past the edge. Only when he was there a moment ago: a Goccio already away (big Goccio on screen) stays away when the search is tapped, never flashing in over the Journal pill */e.style.setProperty("transition",H.classList.contains("landing")?"none":"opacity .4s ease, margin .6s cubic-bezier(.4,0,.2,1), width .6s cubic-bezier(.4,0,.2,1)","important");   /* only translate is the chain's; Goccio's room still opens and closes on the clock */e.style.setProperty("animation","none","important");
     e.style.setProperty("translate",(x-nat).toFixed(2)+"px 0","important");if(e!==g)e.style.setProperty("opacity",o[1]||e===sc?"1":"0","important");   /* (02/12/2026) Scan slides out whole, no fade: off the edge, the bar clips it */x+=r.width+GAP});
+  none=!order.length;if(none){run=0;return}
   if(performance.now()<until)run=requestAnimationFrame(frame);else if(!frame.last){frame.last=1;frame();frame.last=0;run=0}else run=0}
 function kick(){until=performance.now()+900;if(run)cancelAnimationFrame(run);run=0;frame()}   /* placed at once, before the browser paints a pill that just appeared in the wrong spot */
-window.__topChain=kick;addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
+window.__topChain=kick;addEventListener("scroll",function(){if(!none)kick()},{passive:true});addEventListener("resize",kick);   /* with no pill beside the bar there is nothing to line up on every frame of a scroll */
 var mo=new MutationObserver(kick);function watch(){var t=q(".top");if(!t)return setTimeout(watch,200);mo.observe(t,{subtree:true,attributes:true,attributeFilter:["class"]});kick()}watch()})();</script>
 <script>/* (02/12/2026) the day's count on one line: its type shrinks just enough to fit the width, never wraps */
 (() => { const fit = () => { document.querySelectorAll(".grp.day-g .day-t").forEach((t) => { const h = t.closest(".grp.day-g"); if (!h || !h.clientWidth) return;

@@ -111,16 +111,16 @@
     return code && GBP_PER[code] ? code : /£/.test(p) ? "GBP" : /€/.test(p) ? "EUR" : /Kč/.test(p) ? "CZK" : /zł/.test(p) ? "PLN" : /AR\$/.test(p) ? "ARS" : /COL?\$/.test(p) ? "COP" : /CLP?\$/.test(p) ? "CLP" : /MX\$/.test(p) ? "MXN" : /R\$/.test(p) ? "BRL" : /NZ\$/.test(p) ? "NZD" : /HK\$/.test(p) ? "HKD" : /NT\$/.test(p) ? "TWD" : /S\$/.test(p) ? "SGD" : /S\//.test(p) ? "PEN"   /* (01/12/2026) "AR$25,600" is pesos, never dollars: it read as £19,456 */
       : /CA\$/.test(p) ? "CAD" : /A\$/.test(p) ? "AUD"
       : /\$/.test(p) ? (/^(USD|CAD|AUD|NZD|SGD|HKD|TWD|MXN|ARS|CLP|COP)$/.test(shop) ? shop : "USD") : /¥/.test(p) ? (shop === "CNY" ? "CNY" : "JPY") : shop; };
+  const per100 = (r) => { r._cc = ccyOf(r); const n = priceNum(r.price), k = GBP_PER[r._cc], g = r.bag_g; r._p100 = n && k && g >= 50 && g <= 1000 ? (n * k) / g * 100 : null;
+    if (r._p100 > 150) r._p100 = null; };   // a price that can't be right for 100 g (a 1 kg price on a 250 g bag)
   function priceLots() {
-    shelf.forEach((r) => { const n = priceNum(r.price), k = GBP_PER[ccyOf(r)], g = r.bag_g;
-      r._p100 = n && k && g >= 50 && g <= 1000 ? (n * k) / g * 100 : null;
-      if (r._p100 != null && r._p100 > 150) r._p100 = null; });   // a price that can't be right for 100 g (a 1 kg price on a 250 g bag)
+    shelf.forEach((r) => { if (r._p100 === undefined) per100(r); });
     const v = shelf.map((r) => r._p100).filter((x) => x != null).sort((a, b) => a - b);
     lotCut = v.length ? v[Math.floor(v.length * 0.95)] : Infinity; lotMid = v.length ? v[Math.floor(v.length * 0.75)] : Infinity;
     // Good value: the cheapest fifth per 100 g, each coffee measured only against coffees sold in the same currency
     // (a UK shop against UK prices, a Swedish one against Swedish), so a market's own price level doesn't decide it
     const by = new Map();
-    shelf.forEach((r) => { if (r._p100 == null || r._p100 < 2) return; const c = ccyOf(r); if (!by.has(c)) by.set(c, []); by.get(c).push(r._p100); });
+    shelf.forEach((r) => { if (r._p100 == null || r._p100 < 2) return; const c = r._cc; if (!by.has(c)) by.set(c, []); by.get(c).push(r._p100); });
     valueCut = new Map([...by].map(([c, xs]) => { xs.sort((a, b) => a - b); return [c, xs.length >= 20 ? xs[Math.floor(xs.length * 0.2)] : -1]; }));
   }
   let valueCut = new Map();
