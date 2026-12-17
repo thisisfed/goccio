@@ -90,7 +90,7 @@
     addEventListener("scroll", () => { dip += Math.max(-1, Math.min(1, (scrollY - lastY) / 60)); lastY = scrollY; idle = performance.now(); }, { passive: true });
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     (function tick(now) { const r = c.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .6;
-      let dx = px - cx, dy = py - cy; const d = Math.hypot(dx, dy) || 1;
+      let dx = px - cx, dy = py - cy; 
       if (now - idle > 4000) { dx = Math.sin(now / 1700) * 120; dy = Math.cos(now / 2300) * 60 - 40; }   /* left alone, it looks about on its own */
       const dd = Math.hypot(dx, dy) || 1, k = Math.min(1, dd / 220);
       ex += ((dx / dd) * 4.2 * k - ex) * .18; ey += ((dy / dd) * 3.4 * k - ey) * .18;

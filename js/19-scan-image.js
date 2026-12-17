@@ -458,6 +458,7 @@
   }
   async function readPhoto(file, onStep) {
     try { loadPast(); loadLearned(); } catch (e) {}   // the past coffees, read while the photo is
+    const all = Promise.race([wantList(), new Promise((go) => setTimeout(go, window.__noList ? 0 : 20000))]);   // the whole list too: a bag is looked for among every coffee
     if (window.__ocrOld) return readPhotoOld(file, onStep);
     let P; try { P = await loadPP(onStep); } catch (e) { return readPhotoOld(file, onStep); }   // the new reader can't load here: the old one still can
     try { onStep && onStep("Cleaning up the photo…");
@@ -476,7 +477,6 @@
             onStep && onStep("Reading the label up close…");
             const r2 = await ppRun(P, c, { budget: 12000, limit: 1280 });
             const box = (b) => { const xs = b.pts.map((q) => q[0]), ys = b.pts.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-            const inside = (pt, bb) => pt[0] >= bb[0] && pt[0] <= bb[2] && pt[1] >= bb[1] && pt[1] <= bb[3], mid = (bb) => [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2];
             const len = (t) => t.replace(/\W/g, "").length, low = (t) => t.toLowerCase().replace(/\W/g, "");
             const better = (n, o) => len(n.text) > len(o.text) + 2 && n.score >= 0.75 && low(n.text).includes(low(o.text));   // only a fuller reading of the same words ("umb" is "Tumba, Rwanda"): a different reading of a line already read is a guess against a guess
             const add = [], drop = new Set();
@@ -488,8 +488,8 @@
               else if (olds.every((o) => better(b, o))) { olds.forEach((o) => drop.add(o)); add.push(nb); } });
             res.boxes = res.boxes.filter((o) => !drop.has(o)).concat(add); } } } catch (e) {}
       onStep && onStep("Looking for the roaster’s name…");
-      return ppToOcr(res);
-    } catch (e) { if (e && e.message === "load") throw e; return readPhotoOld(file, onStep); }
+      await all; return ppToOcr(res);
+    } catch (e) { if (e && e.message === "load") throw e; await all; return readPhotoOld(file, onStep); }
   }
   async function readPhotoOld(file, onStep) {
     const T = await loadOcr(); onStep && onStep("Cleaning up the photo…");

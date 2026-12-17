@@ -21,7 +21,7 @@
     Indonesia: ["indonesian", "indonesiano", "sumatran"], Ecuador: ["ecuadorian", "ecuadoriano"], Bolivia: ["boliviano"], "DR Congo": ["congolese"], China: ["chinese", "cina", "cinese"], India: ["indian", "indiano"],
     Myanmar: ["burmese", "birmania", "birmano"], Thailand: ["thai", "tailandia", "thailandese"], Vietnam: ["vietnamese", "vietnamita"], Jamaica: ["jamaican", "giamaica", "giamaicano"], Hawaii: ["hawaiian"] };
   function readAsk(raw) {
-    const it = LANG === "it", q = " " + raw.toLowerCase().replace(/[“”"]/g, " ").replace(/\b(dall|dell|nell|sull|all|l|d|un)['’]/g, "$1 ").replace(/\s+/g, " ") + " ";
+    const q = " " + raw.toLowerCase().replace(/[“”"]/g, " ").replace(/\b(dall|dell|nell|sull|all|l|d|un)['’]/g, "$1 ").replace(/\s+/g, " ") + " ";
     const want = { tastes: [], proc: null, roast: null, lands: [], max: null, decaf: false, nodecaf: false, fresh: false, treat: false, cheap: false, brewer: null, filter: null, words: [] };
     const used = new Set(), use = (re) => { const m = q.match(re); if (m) [...q.matchAll(new RegExp(re.source, "g"))].forEach((x) => x[0].trim().split(" ").forEach((w) => used.add(w))); return m; };
     // a range: "£10 to £15", "£15–£20", "between £20 and £30", "tra 10 e 15 €" (27/11/2026)
@@ -284,7 +284,7 @@
     /* (02/12/2026) "Boring why: be as specific as possible to the coffee shown without sounding redundant": the card already says what it is
        (origin, process, variety, notes, price), so the line says what the card can't: how few like it there are on the whole list, counted now */
     let line = whyT;
-    { const N = shelf.length, nf = (v) => v.toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" }), vk = (x) => lc(x).replace(/geisha/g, "gesha"), key = vk(vName), facts = [];
+    { const nf = (v) => v.toLocaleString(it ? "it-IT" : "en-GB", { useGrouping: "always" }), vk = (x) => lc(x).replace(/geisha/g, "gesha"), key = vk(vName), facts = [];
       const S = vOk && key ? shelf.filter((x) => vk(x.variety).includes(key)) : [], sameO = (x) => lc(x.origin) === lc(r.origin), adjOf = (x) => { const q = lc(x.process); return RARE_P.test(q) ? (P_ADJ.find(([rx]) => rx.test(q)) || [])[0] : null; };
       const paRx = pa ? pa[0] : null, adj = pa ? (it ? pa[2] : pa[1]) : "";
       if (S.length === 1) facts.push(it ? `l'unico ${vName}` : `the only ${vName}`);
@@ -352,11 +352,7 @@
     const c = city && cityL ? cityL(city) : city, where = [c, land && land !== c ? land : ""].filter(Boolean).join(", ");
     return where ? `<p class="c-where">${it ? "Tostato a " : "Roasted in "}${esc(where)}</p>` : ""; };
   const cardPrice = (r) => { return "";   // no price-per-weight line: the price is on Buy
-    if (!r.url) return ""; const it = LANG === "it", p = r.price ? esc(r.price.replace(/^From\s+/i, "")) : "";
-    const g = r.bag_g && r.bag_g >= 50 && r.bag_g <= 1000 ? r.bag_g : null, per = r._p100 != null && r._p100 >= 2 ? `£${r._p100.toFixed(2)} ${it ? "ogni" : "per"} 100 g` : "";
-    const shop = p && !/£/.test(p) ? p : "";   // the shop's own price, when it isn't in pounds
-    const rest = p && (g || per) ? [g ? `${g} g` : "", shop, per].filter(Boolean).join(", ") : shop ? `${shop} ${it ? "sul sito" : "at the shop"}` : "";   // the shop's price alone only repeats Buy
-    return rest ? `<p class="c-price c-per">${rest}</p>` : ""; };
+    };
   // Buy is a pill with the price in it, in the card's one row of actions: Brew, Buy, and Save at the end
   // (03/12/2026) a roaster's name as the roaster writes it. "Roastery" (on /it "Torrefazione") was added to a name that didn't say
   // roaster, and Kurasu read "Kurasu Roastery", Climpson "Climpson & Sons Roastery": not their names. The line under it says what it is
@@ -414,8 +410,7 @@
   const sentenceHTML = window.__sentence = (r, o = {}) => { r = r || {}; const it = LANG === "it";
     const nm0 = o.name != null ? String(o.name) : esc(capName(calm(shownName(r) || r.name || ""))); const nm = nm0.replace(/[.!?…]+$/, "") || (it ? "Il tuo caffè" : "Your coffee");
     const nameH = o.href ? `<a class="pl" href="${o.href}"${o.attrs || ""}>${nm}</a>` : nm;
-    const ro = String(r.roaster || "").replace(/[\s.!:]+$/, ""), cc = r.roaster_country === "GB" ? "UK" : r.roaster_country;
-    const place = o.place === false ? "" : `${r.roaster_city ? ", " + esc(cityL(r.roaster_city)) : ""}${cc ? ` (${esc(cc)})` : ""}`;
+    const ro = String(r.roaster || "").replace(/[\s.!:]+$/, "");
     const roH = !ro ? "" : o.roLink === false ? `<span class="rn">${esc(ro)}</span>` : `<a class="rn" href="#roaster=${encodeURIComponent(r.roaster)}" data-ro="${esc(r.roaster)}">${esc(ro)}</a>`;
     const ts = (o.tastes || []).filter(Boolean), tl = ts.join(", ");   /* (15/12/2026) "remove the and before the last note": commas only */
     /* (06/12/2026) "Roaster: coffee. Taste notes." (card B on the design canvas): "Light Up Coffee: Chelchele Tariku." in the big type, the
@@ -545,10 +540,15 @@
   /* (09/12/2026) Start on an open coffee's recipe: a brew started teaches For you as much as a save */
   document.addEventListener("click", (e) => { try { const p = e.target.closest && e.target.closest("#gdSay .gb-pause"); if (!p || !/^(Start|Via)$/.test(p.textContent.trim())) return;
     const it = document.querySelector("#shelf .item.it-brewing, #fdCards > .item.it-brewing"), b = it && it.querySelector("button[data-i]"), r = (it && it._r) || (b && shelf[+b.dataset.i]); if (r) window.__fySig("start", r); } catch (x) {} }, true);
+  let soldRows = [], soldFor = "";   // the sold-out coffees on screen, and the search they answer
+  function showSold(rows, q) { soldRows = rows.filter((x) => !shelf.some((r) => r.url === x.url)).map((x) => Object.assign(x, { sold_out: true })); soldFor = q.trim().toLowerCase(); }
   function renderShelf() { try { carryOn(); } catch (e) {} try { const fp = $("fyPill"); if (fp) fp.hidden = !!shelfRo; } catch (e) {}   /* For you shows once it has something to go on: three coffees saved or brewed */
     const t0 = performance.now();
     // "This week" (27/11/2026): New this week as a page in the page, the list itself cut to the last seven days, in its day bands
     const q0 = $("shelfQ").value.trim().toLowerCase(), td = /^new (?:today|yesterday)$|^nuovi (?:oggi|ieri)$/.test(q0), wk = td || /^(?:new )?this week$|^questa settimana$/.test(q0), q = wk ? "" : q0;   /* (07/12/2026) "New today": the last day's arrivals only */ startFirst = null;
+    /* (17/12/2026) "Make the coffee be seen like a normal coffee card and instead of buy pill put sold out": what js/33-archive.js found for this
+       search stands in the list, after what is on sale, for as long as the search is on */
+    if (shelf.some((r) => r.sold_out && r.archived) || (soldRows.length && q === soldFor)) { shelf = shelf.filter((r) => !(r.sold_out && r.archived)); if (q === soldFor) shelf.push(...soldRows); shelf._byRo = null; }
     let list = shelf.filter((r) => inRegion(r) && (shelfF === "all" || bucket(r.process) === shelfF));
     renderRoHead();
     if (shelfRo) { list = shelf.filter((r) => r.roaster === shelfRo);   // a roaster's page: all its coffees, whatever the filters say
@@ -612,10 +612,9 @@
     if (fy) list = list.filter((r) => fy.has(r)).sort((a, b) => fy.get(b) - fy.get(a));   // For you: best match first
     if (qf.price === "cheap") list = list.filter((r) => r._p100 != null && r._p100 >= 2).sort((a, b) => a._p100 - b._p100);   // per 100 g, so bag sizes compare fairly
     const fyEmpty = shelfY && !shelfRo && !fy; if (fyEmpty) list = [];   /* (01/12/2026) For you with nothing to learn from yet: what it needs, and no coffees under it (the list of everything there read as its picks) */
-    const fyOn = !!fy;   // each pick carries For you where Just in would be
     // For you ticked: under the menu, why these (or, before it knows three coffees, what it needs; the list stays as it was)
     { const fp = $("fyPill"); if (fp) { fp.setAttribute("aria-pressed", String(!!shelfY && !shelfRo)); fp.hidden = !!shelfRo; fp.classList.toggle("fy-ready", fyReady()); try { fp.classList.toggle("fy-new", fyReady() && !shelfY && localStorage.getItem("v60.fySeen") !== "1"); } catch (e) {}   /* (01/12/2026) For you just learned enough: it blinks in the accent until it is tapped once */   /* (30/11/2026) once it knows you, the Reserve colour */   /* (30/11/2026) always in the row: tapped before it knows you, it says how it works */ fp.textContent = LANG === "it" ? "Per te" : "For you"; } }
-    if (!shelfPart) followNote();
+    if (!shelfPart) followNote(); else if (q || wk || qActive() || shelfRo || shelfY || qf.price) wantList();
     { const n = $("fyNote"); n.hidden = !(shelfY && !shelfRo); if (!n.hidden) n.textContent = fyWhy();
       // nothing to learn from yet: the note stays for as long as it takes to read it ON SCREEN (time scrolled away or with the
       // tab hidden doesn't count, so a scroll never cuts it short), then For you switches itself off and the note goes
@@ -698,7 +697,6 @@
       const group = isSp ? "Paid promotion" : "";   // one list: no "Still on the shelves" heading
       const head = !shelfRo && group !== lastGroup ? (group ? `<div class="grp${isSp ? " promo" : ""}">${group}</div>` : `<div class="grp bare" aria-hidden="true"></div>`) : ""; lastGroup = group;
       // what the coffee is: plain text, never pills (pills are things you can tap)
-      const tg = (t, c = "") => `<span class="tg${c ? " " + c : ""}">${t}</span>`;
       const tagBits = [
         /* (13/12/2026) "do not show roast, but know it when it comes to the recipe": no roast on the card; the recipe still uses it */
         /* (08/12/2026) "Love it. And love that +1": a missing process or variety says nothing on the card; several varieties show the first and how many more */
@@ -724,7 +722,6 @@
         dWait = !early && shelfPart && !whole && !(shelfDayN && shelfDayN[dKey] && shelf.filter((x) => String(shelfDate(x) || "").slice(0, 10) === dKey).length >= shelfDayN[dKey]), dN = early ? +shelfDayN[dKey] : dWait ? 0 : dayN.get(String(shelfDate(r) || "").slice(0, 10)) || 0, it1 = LANG === "it", rest = day.replace(/^(Added|Aggiunto)\s+/, "");
       // pinned under the bar, the Coffees title is gone from view: the heading then says what it counts ("230 coffees added today")
       const rN = !shelfRo && !q ? (early && shelfDayRo && shelfDayRo[dKey] != null ? +shelfDayRo[dKey] : roN.get(String(shelfDate(r) || "").slice(0, 10)) || 0) : 0;   // "108 coffees and 14 roasters added today"
-      const roW = !rN ? "" : it1 ? ` e ${rN} ${rN === 1 ? "torrefazione" : "torrefazioni"}` : ` and ${rN} ${rN === 1 ? "roaster" : "roasters"}`;
       const wkB = !shelfRo && window.__wkHint;   /* This week: the band under the kinds row counts the whole week, whichever day is going by (27/11/2026) */
       // "127 new coffees and 14 new roasters added yesterday" (28/11/2026): the number is the roasters whose first coffee came that day.
       // It read "…, from 14 roasters", as if the day's coffees came from only 14
@@ -738,17 +735,17 @@
       return `${head}${dayHead}<article class="item${r.just_in ? " ji" : ""}${isSp ? " sponsored" : ""}${isK ? " it-kept it-open" : ""}${(() => { try { return JSON.parse(localStorage.getItem("v60.follow") || "[]").includes(r.roaster) ? " fw" : ""; } catch (e) { return ""; } })()}" data-ro="${esc(r.roaster)}" data-day="${isSp ? "" : String(shelfDate(r) || "").slice(0, 10)}">
         <div class="l">
           ${/* the tags on top: origin, process, variety (27/11/2026) */ ""}<div class="c-top"><p class="tags">${[isK ? `<span class="tg lbl tg-kept" style="--vc:var(--go)">${LANG === "it" ? "Nei tuoi sacchetti" : "In your bags"}</span>` : "", /* (07/12/2026) "put Buy somewhere else": the price is the Buy, on the card itself, straight to the roaster's shop */ place, ...tagBits].filter(Boolean).join("")}</p></div>
-          ${/* one sentence in three greys (27/11/2026): the name; who roasted it and where; how it tastes. Guessed notes stay a small line under it */ ""}${(() => { const ns = noteList(r), real = ns.length && !(ns.length === 1 && /^(?:fruity|fruit|sweet|floral|nutty|chocolatey|chocolaty|spicy|juicy|clean|balanced|bright|smooth|complex|rich|round|delicate|vibrant|silky|elegant|lively|crisp|intense|fresh|soft|mild|bold|light|heavy|syrupy|creamy|acidity|body)$/i.test(ns[0].trim()))   /* (07/12/2026) "look into this coffee's notes" (The Proper Coffee Co, Inzovu): its one note, Cranberries, was hidden because it is one word. One word hides only when it says nothing on its own (Fruity, Sweet) */, it = LANG === "it";
+          ${/* one sentence in three greys (27/11/2026): the name; who roasted it and where; how it tastes. Guessed notes stay a small line under it */ ""}${(() => { const ns = noteList(r), real = ns.length && !(ns.length === 1 && /^(?:fruity|fruit|sweet|floral|nutty|chocolatey|chocolaty|spicy|juicy|clean|balanced|bright|smooth|complex|rich|round|delicate|vibrant|silky|elegant|lively|crisp|intense|fresh|soft|mild|bold|light|heavy|syrupy|creamy|acidity|body)$/i.test(ns[0].trim()));
             // the roaster's words as written: "Rich chocolate" stays rich (29/11/2026)
             const low = (n) => n.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
-            const place = "";   /* just the roaster, no town or country: the lightest line (27/11/2026) */
+            /* just the roaster, no town or country: the lightest line (27/11/2026) */
             // three notes, the concrete ones first (27/11/2026, research: foods and flowers sell, "juicy" or "clean" say little);
             // the roaster's own words, never ours; a grind or a brewer isn't a taste
             const nt0 = real ? ns.filter((n) => !/^(coarse|medium|fine|extra fine|whole ?beans?|ground|percolator|cafeti[eè]re|plunger|french press|moka( pot)?|stovetop|aeropress|chemex|espresso|filter)$/i.test(n.trim())) : [];
             const vague = /^(?:juicy|sweet|sweetness|clean|bright|brightness|balanced|complex|complexity|smooth|delicate|vibrant|rich|round|rounded|silky|elegant|lively|crisp|refreshing|lingering|long finish|structured|intense|fresh|soft|mild|bold|full(?:[- ]bodied)?|light|heavy|syrupy|creamy|velvety|tea-like|winey|acidity|body|aftertaste|finish)$/i;
             const tastes = (() => { const conc = nt0.filter((n) => !vague.test(n.trim())), pick = (conc.length ? conc.concat(nt0.filter((n) => vague.test(n.trim()))) : nt0).slice(0, 4);   /* (01/12/2026) four in the list; every note on the recipe and the coffee's own page */   /* every note the roaster gives, up to six (29/11/2026: "I wouldn't limit tasting notes to 3", Harmony's Silver Needle Tea was cut) */
               return nt0.filter((n) => pick.includes(n)).map((n) => { const t = itNote(low(n)); return esc(t === low(n) ? t : t.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ")); }); })();   /* (01/12/2026) the Italian in lower case too: it came back with its own capital ("Albicocca, Pesca e Lampone") */   /* kept in the roaster's order; in Italian on the Italian page */
-            const ro = (w) => `<span class="s-f">${w} <a class="rn" href="#roaster=${encodeURIComponent(r.roaster)}" data-ro="${esc(r.roaster)}">${esc(String(r.roaster).replace(/[\s.!:]+$/, ""))}</a>${place}.</span>`;   /* the roaster's own name, no "Roastery" added (27/11/2026) */
+            /* the roaster's own name, no "Roastery" added (27/11/2026) */
             // what a buyer asks first, brightest first (27/11/2026): how it tastes; who roasted it (the link); then its name, dimmest.
             // No notes: the roaster leads. Three statements, one size; the order read aloud is the order seen
             const nm = esc(capName(calm(shown))).replace(/[.!?…]+$/, "");
@@ -756,11 +753,11 @@
             // tastes, then who roasted it. No notes: "Volcán Azul. Roasted by: …". Read aloud in the order it's seen
             // "Poma: Volcán Azul" then, on its own line, "Coffee blossom, grapefruit and apricot." (27/11/2026): who roasted it, what it's
             // called, how it tastes. On a roaster's page the roaster drops out; no notes, just the first line
-            const roL = `<span class="s-f">${esc(String(r.roaster).replace(/[\s.!:]+$/, "") + ("")   /* (02/12/2026) "Remove city in coffees list" */).replace(/ (\S{1,3})$/, "\u00a0$1").replace(/(\S+)$/, '<span class="s-fe">$1:</span>')}</span> `;   /* a short last word ("Co", "Ltd") never sits alone on its line (29/11/2026): "Ouseburn / Coffee Co:" */   /* plain text, not a link (27/11/2026): the first line in one colour */
+            /* a short last word ("Co", "Ltd") never sits alone on its line (29/11/2026): "Ouseburn / Coffee Co:" */   /* plain text, not a link (27/11/2026): the first line in one colour */
             // (04/12/2026) the 27/11 sentence again (sentenceHTML)
             return `<p class="name sent ss">${sentenceHTML(r, { name: nm, heading: true, dash: true, roLink: false   /* (07/12/2026) "remove possibility to click on roaster name in coffee pill" */, colour: false   /* (06/12/2026) "Coffee cards back to greys, colours only tags on top" */, tastes: real ? sentenceNotes(ns) : [] })}</p>${""   /* (06/12/2026) "Hide notes in small text": a guessed line is not shown */}`; })()}
           ${cardPrice(r)}
-          ${/* (08/12/2026) "Love it": the price on the card's last line, Recipe beside it; "£11", no .00, and ≈ before it when the shop priced it in another currency (09/12/2026); the bag's size only when it isn't near 250 g, 50 g or more off it (13/12/2026: "only if they differ a lot"; opened, always) */ r.url ? `<a class="c-pr" href="${esc(r.url)}" target="_blank" rel="noopener">${(() => { const pr = cardBuy(r, true); return pr ? esc(String(pr).replace(/[.,]00$/, "")) : (LANG === "it" ? "Negozio" : "Shop"); })()}<span class="c-pr-a" aria-hidden="true">↗</span>${/* (10/12/2026) the weight after the price; (14/12/2026) inside the Buy pill, without brackets, as on the home card */ r.bag_g >= 50 && r.bag_g <= 5000 ? `<span class="c-pr-g${Math.abs(r.bag_g - 250) < 50 ? " g-usual" : ""}">${r.bag_g >= 1000 ? (Math.round(r.bag_g / 100) / 10).toLocaleString(LANG === "it" ? "it-IT" : "en-GB") + " kg" : r.bag_g + " g"}</span>` : ""}<span class="sr-x"> ${LANG === "it" ? "Compra" : "Buy"} ${esc(r.name)} ${LANG === "it" ? "da" : "from"} ${esc(r.roaster)}</span></a>` : ""}<span class="fd-rec">${LANG === "it" ? "Ricetta" : "Recipe"}</span>
+          ${/* (08/12/2026) "Love it": the price on the card's last line, Recipe beside it; "£11", no .00, and ≈ before it when the shop priced it in another currency (09/12/2026); the bag's size only when it isn't near 250 g, 50 g or more off it (13/12/2026: "only if they differ a lot"; opened, always) */ r.sold_out ? `<a class="c-pr c-sold">${LANG === "it" ? "Esaurito" : "Sold out"}</a>` : r.url ? `<a class="c-pr" href="${esc(r.url)}" target="_blank" rel="noopener">${(() => { const pr = cardBuy(r, true); return pr ? esc(String(pr).replace(/[.,]00$/, "")) : (LANG === "it" ? "Negozio" : "Shop"); })()}<span class="c-pr-a" aria-hidden="true">↗</span>${/* (10/12/2026) the weight after the price; (14/12/2026) inside the Buy pill, without brackets, as on the home card */ r.bag_g >= 50 && r.bag_g <= 5000 ? `<span class="c-pr-g${Math.abs(r.bag_g - 250) < 50 ? " g-usual" : ""}">${r.bag_g >= 1000 ? (Math.round(r.bag_g / 100) / 10).toLocaleString(LANG === "it" ? "it-IT" : "en-GB") + " kg" : r.bag_g + " g"}</span>` : ""}<span class="sr-x"> ${LANG === "it" ? "Compra" : "Buy"} ${esc(r.name)} ${LANG === "it" ? "da" : "from"} ${esc(r.roaster)}</span></a>` : ""}<span class="fd-rec">${LANG === "it" ? "Ricetta" : "Recipe"}</span>
         </div>
         <div class="r${rowOpen.has(rowKey(r)) ? " more-open" : ""}">
           <button class="btn" type="button" data-i="${i}" aria-label="${LANG === "it" ? "Prepara" : "Brew"} ${esc(r.name)}">Brew</button><button type="button" class="row-more" data-more="${esc(rowKey(r))}" aria-expanded="${rowOpen.has(rowKey(r))}" aria-label="${LANG === "it" ? "Compra o salva" : "Buy or save"}"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="tb-v" d="M6 2v8"/><path d="M2 6h8"/></svg></button>${cardBuy(r)}<a class="pill buy-p ro-all" href="${pagePath(r, true)}" data-ro="${esc(r.roaster)}">${LANG === "it" ? "Torrefattore" : "Roaster"}</a>
@@ -785,7 +782,7 @@
     $("shelfMore").dataset.top = left > 0 ? "" : "1"; $("shelfMore").dataset.clear = !list.length && q ? "1" : ""; $("shelfMore").dataset.unfilter = !list.length && !q && qActive() && !shelfRo ? "1" : "";
     /* (07/12/2026) "specialty only": under the list, its size and that it is specialty only, in one grey line ("1,783 coffees. Specialty only.") */
     { let sp = document.getElementById("shelfSpec"); if (!sp) { sp = document.createElement("p"); sp.id = "shelfSpec"; sp.className = "shelf-spec"; $("shelfMore").before(sp); }
-      const it = LANG === "it", whole = !q && !wk && !qActive() && !shelfRo, tot = whole ? (window.__coN || shelfPart || list.length) : list.length;
+      const it = LANG === "it", whole = !q && !wk && !qActive() && !shelfRo;
       /* (07/12/2026) "no dead ends": a search that finds nothing says so and offers the three nearest things the list does have
          (a roaster, an origin, a note or a variety spelled close to it), else three searches to try */
       if (!list.length && q) { const fd0 = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), words = fd0(q).split(/\s+/).filter((w) => w.length >= 3), lev = (a, b) => { if (Math.abs(a.length - b.length) > 3) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let pr = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, pr + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = t; } } return d[b.length]; };
@@ -794,8 +791,9 @@
         near.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length); const pick = [...new Set(near.map((x) => x[1]))].slice(0, 3);
         const alt = pick.length ? pick : (it ? ["Gesha", "Naturale dall'Etiopia", "Fruttato, sotto £15"] : ["Gesha", "Natural Ethiopia", "Fruity, under £15"]);
         const esc0 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+        const asked = soldFor === q || window.__noList || !window.__archiveFind; if (!asked && !shelfPart) { soldFor = q; soldRows = []; window.__archiveFind(q).catch(() => []).then((rows) => { if (soldFor !== q) return; showSold(rows, q); renderShelf(); }); }   /* nothing on sale: the coffees that were */
         sp.hidden = false; sp.classList.add("sp-none");
-        sp.innerHTML = `<span class="sp-h">${window.__noList ? (it ? "Senza segnale ci sono solo i caffè di oggi." : "No signal, so only today's coffees are here.") : `${it ? `Niente per “${esc0(q)}”.` : `Nothing for “${esc0(q)}”.`} ${pick.length ? (it ? "Forse cercavi:" : "Did you mean:") : (it ? "Prova:" : "Try:")}`}</span>` + (window.__noList ? [] : alt).map((t) => `<button type="button" class="sp-q" data-q="${esc0(t)}">${esc0(t)}</button>`).join("")
+        sp.innerHTML = `<span class="sp-h">${(shelfPart || !asked) && !window.__noList ? (it ? "Cerco tra tutti i caffè…" : "Looking through every coffee…") : window.__noList ? (it ? "Senza segnale ci sono solo i caffè di oggi." : "No signal, so only today's coffees are here.") : `${it ? `Niente per “${esc0(q)}”.` : `Nothing for “${esc0(q)}”.`} ${pick.length ? (it ? "Forse cercavi:" : "Did you mean:") : (it ? "Prova:" : "Try:")}`}</span>` + (shelfPart || !asked ? [] : alt).map((t) => `<button type="button" class="sp-q" data-q="${esc0(t)}">${esc0(t)}</button>`).join("")
           + `<button type="button" class="sp-brew">${it ? "Ce l’ho: dammi la ricetta" : "I have this bag: get its recipe"}</button>`;
         sp.querySelector(".sp-brew").onclick = () => window.__brewTyped(document.getElementById("askIn").value.trim() || q);
         sp.querySelectorAll(".sp-q").forEach((b) => b.onclick = () => { const a = document.getElementById("askIn"); a.value = b.dataset.q; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); });
@@ -886,7 +884,7 @@
       /* (01/12/2026) the swipe, rebuilt for the thumb. Geometry is measured once when a finger takes hold, never while it moves; the
          finger's moves are painted once a frame; letting go reads the flick as well as the distance; a glide can be caught mid-way */
       const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-      const geom = (el) => { const a = acts(el), nt = el.querySelector(".name .s-t"), er = el.getBoundingClientRect(), two = innerWidth >= 1000 && getComputedStyle(sh).display === "grid";
+      const geom = (el) => { const a = acts(el), er = el.getBoundingClientRect(), two = innerWidth >= 1000 && getComputedStyle(sh).display === "grid";
         const sv = a.querySelector(".sw-save"), by = a.querySelector(".sw-buy"), bw = a.querySelector(".sw-brew");
         const L = two ? 0 : Math.max(0, er.left), R = two ? 0 : Math.max(0, document.documentElement.clientWidth - er.right), st = el.style;
         if (!el.querySelector(":scope > .sw-fade")) { const f = document.createElement("i"); f.className = "sw-fade"; f.setAttribute("aria-hidden", "true"); el.appendChild(f); }
@@ -961,8 +959,7 @@
       /* (01/12/2026) the hint is the info line for a moment: when the day's line first comes into view it reads "Swipe a coffee right…",
          then fades over to "77 new coffees…" in the same place, and stays that. Every visit until the first swipe */
       try { if (noPills() && !localStorage.getItem("v60.swiped") && "IntersectionObserver" in window && !sh._hintOnce) { sh._hintOnce = true;
-        const HINT = LANG === "it" ? "Scorri un caffè a sinistra per prepararlo, comprarlo o salvarlo." : "Swipe a coffee left to brew, buy or save it.";
-        const cur = () => sh.querySelector(".grp.day-g"), seen = (h) => { if (!h || !h.offsetHeight || document.hidden) return false; const r = h.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 40; };
+        const cur = () => sh.querySelector(".grp.day-g");
         const swap = (txt, then) => { const h = cur(), sp = h && h.querySelector(".day-t"); if (!sp) return then && then(); sp.style.transition = "opacity .25s ease"; sp.style.opacity = "0";
           setTimeout(() => { const h2 = cur(), sp2 = h2 && h2.querySelector(".day-t"); if (sp2) { if (txt) sp2.textContent = txt; else { const t = (window.__dayT || {})[h2.dataset.shown || h2.dataset.day]; if (t) sp2.innerHTML = t; } sp2.style.transition = "opacity .25s ease"; sp2.style.opacity = ""; setTimeout(() => { sp2.style.transition = ""; }, 300); } if (then) then(); }, 250); };
         /* (01/12/2026) the hint stays until the line pins under the top bar; from then on it counts the coffees */

@@ -47,7 +47,7 @@
   function layGlimpse() {
     const ul = document.querySelector(".glimpse .g-pours"); if (!ul) return;
     const W = ul.clientWidth; if (!W) return;
-    const lis = [...ul.children], GAP = 12, NUDGE = 16;
+    const lis = [...ul.children], GAP = 12;
     lis.forEach((li) => { li.style.top = "0px"; li.style.left = ""; li.style.display = ""; });
     const rowH = Math.max(...lis.map((li) => li.offsetHeight), 0);
     const done = lis.find((li) => li.classList.contains("end")), limit = W - (done ? done.offsetWidth + GAP : 0);

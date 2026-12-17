@@ -1,4 +1,4 @@
-    let chatT = null, chatAnyN = 0;   // chatT: the question he last asked you, and when
+    let chatT = null;   // chatT: the question he last asked you, and when
     const chatSay = (en, it, next, pills, mood) => { chatT = next ? { k: next, at: Date.now() } : null; if (pills) nextPills = pills; return say(T(en, it), null, mood || happy) || true; };
     const P2 = (...xs) => xs[Math.floor(Math.random() * xs.length)];
     const brewPills = () => [[T("Find me a coffee", "Trovami un caffè"), T("Pick me one of today's new coffees", "Scegli uno dei caffè nuovi di oggi")], [T("My bags", "I miei sacchetti"), T("my bags", "i miei sacchetti")]];   /* (02/12/2026) facts only when asked */
@@ -263,7 +263,7 @@
           const poss = (n) => /s$/i.test(n) ? n + "’" : n + "’s";   // Climpson & Sons’, not Sons’s
           ctx = null; wantCity = false; const yn = () => { nextPills = [[T("Yes", "Sì"), T("Yes", "Sì")], [T("No", "No"), T("No thanks", "No grazie")]]; };
           if (r.kind === "beans") { yn(); sayNow(T(`Those look like a ${r.label} roast. ${r.why} Going by colour, so daylight on white paper reads best. Want a recipe with this roast?`, `Mi sembra una tostatura ${r.label}. ${r.why} Vado dal colore, quindi la luce del giorno su carta bianca funziona meglio. Vuoi una ricetta con questa tostatura?`).replace(/\s+/g, " "), null, null); pendingYes = () => { closeTalk(); r.use(); }; return; }
-          if (r.kind === "bag") { const what = [r.roaster, r.name].filter(Boolean).join(", "), more = [r.origin, r.process].filter(Boolean).join(", ");
+          if (r.kind === "bag") { const more = [r.origin, r.process].filter(Boolean).join(", ");
             /* (02/12/2026) a bag in a photo is brewed here in the chat, never on the recipe page. "On the list" only when it is on today's list:
                one that has sold out, or was never listed, is brewed from what the label says, and Goccio asks for whatever is missing */
             const live = (p) => !!p && shelf.includes(p) && !p._visit && !p.gone, proc = (p) => p ? String(p).toLowerCase() : "";
@@ -313,7 +313,7 @@
         else new MutationObserver((m, o) => { if (document.documentElement.classList.contains("wait")) return; o.disconnect(); watchBig(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
         plus.addEventListener("animationend", (e) => { if (e.animationName === "agGulp" || e.animationName === "agSpit" || (e.animationName === "drop-p" && plus.classList.contains("spit"))) plus.classList.remove("gulp", "spit"); });
         // every load: he starts inside the + and the + squeezes him out, the same liquid spring as coming back from the big Goccio (27/11/2026)
-        { const H0 = document.documentElement, qs = [tb, tb.parentElement && tb.parentElement.querySelector(".ask-box")].filter(Boolean);
+        { 
           if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
             /* (02/12/2026) "Just refreshed the page scrolled down. Little Goccio should be there, not scroll in laterally, appear after a short delay":
                no entrance on load any more: he is simply in the bar when he belongs there */ } } } }
@@ -333,11 +333,7 @@
     gdWords(); window.gdWords = gdWords;
     const hint = $("gdHint"); let hinted = false;
     // the greeting rides along with the drop: always the same small gap above its body, up when it jumps or stretches, down when it squashes
-    const stick = () => { const b = el.querySelector(".gd-b"), sg = el.parentNode; if (!b || !sg || hint.hidden) return;
-      const st = sg.getBoundingClientRect(), bt = b.getBoundingClientRect(); if (bt.height) hint.style.bottom = (st.bottom - bt.top + 9).toFixed(1) + "px"; requestAnimationFrame(stick); };
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     // its usual fall comes first (when it is well in view), then the hello
-    const enter = async () => { await wait(1300); for (let i = 0; i < 60 && !D.landed(); i++) await wait(50); };
     // so people know he can be tapped (26/11/2026): the first time he's fully in view on this device, after his fall, he says hello
     // in a bubble and winks. Once per device, never again; tapping the bubble opens the chat like tapping him
     // once a week at most (29/11/2026: it now starts a brew together, worth offering again); it was once per device

@@ -3,16 +3,14 @@
   // the hint in the ask box: the question, in white, held a while (on a phone, where there's no room for it beside the box), then
   // examples in quick succession, one of each kind of ask: taste, price, place, roaster, brewer, process, roast, origin, new, decaf
   { const a = $("askIn"), EX = ["Natural Ethiopia, light roast", "Washed Kenya", "Colombia, honey, medium roast", "Fruity, under £15", "Roasted in Amsterdam", "Floral and Ethiopian", "From XYZ Roastery", "Chocolatey, and decaf", "Something expensive, a Geisha", "Chocolatey, from an Italian roaster", "A natural, just in", "Washed Kenyan, in my Chemex", "A treat, over £30", "Light, from a UK roaster", "Cheap and nutty", "Strong, as espresso", "Like jasmine and peach", "Honey process, from a Nordic roaster", "Light, with berries", "Citrusy, in my AeroPress", "Caramel and toffee, under £12", "Honey process, from Costa Rica", "Anaerobic, from Berlin", "Roasted in Copenhagen", "Washed Rwandan, just in", "Tea-like and floral", "Boozy and rare", "Blueberry, a natural Ethiopian", "Good value, from Ireland", "Spicy, from Indonesia", "Dark, in my moka", "Bright and juicy", "Something new from Paris", "Peach and bergamot", "Nutty, medium roast", "A Gesha from Panama", "Decaf, from a London roaster", "Cherry and cocoa, under £14", "Washed Colombian, cheap", "Lychee and rose", "From a Japanese roaster", "Tropical, co-fermented", "Plum and molasses, in my V60", "Stone fruit, from Burundi", "Sweet, in my French press", "Grapefruit and lime, light", "Something premium from Oslo", "Vanilla and hazelnut, medium", "Mango, from Peru", "Natural, from a Dutch roaster", "Nutty espresso, under £10", "Something new from Scotland", "Floral, over £25"], Q = "How do you want your coffee today?";
-    const phone = () => matchMedia("(max-width:760px)").matches;
     // a fresh order each visit; on a phone the question shows once, first, and never comes back
     for (let k = EX.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [EX[k], EX[j]] = [EX[j], EX[k]]; }
     // typed out letter by letter, held, then taken back, the next one typed in its place. Italian types the Italian
     const T = (t) => (LANG === "it" && typeof IT !== "undefined" && IT[t]) || t;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, idle = () => !a.value && document.activeElement !== a;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // the hint is a line laid over the empty box, so it can move: the question (on a phone) holds, then rolls up out of the box
     // as the next example rolls in from below, and so on; at the top of the page, for the first few seconds only. Then (or as
     // soon as the page is scrolled or the box is touched) it rolls to a still hint of what can be searched, and stays
-    const HINT = "Taste, origin, roaster, price…";
     const box = a.closest(".ask-box"), ph = document.createElement("span"); ph.className = "ask-ph"; ph.setAttribute("aria-hidden", "true"); box.appendChild(ph);
     a.setAttribute("aria-label", T(Q)); a.placeholder = "";
     let gone = false;   /* once the box has been tapped and the hint went, it stays gone (07/12/2026) */
@@ -24,9 +22,9 @@
       if (still || !old) { if (old) old.remove(); return; }
       el.classList.add("in"); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.remove("in"); old.classList.add("out"); }));
       setTimeout(() => old.remove(), 450); };
-    let calm = false, i = -1; const t0 = Date.now();
+    let calm = false; const t0 = Date.now();
     // what the box is for, with the size of the list in it: "Search 8,705 coffees" (the plain hint until the list is in)
-    const hintText = () => { if (typeof shelfRo !== "undefined" && shelfRo) { const k0 = shelf.filter((r) => r.roaster === shelfRo).length, bx = document.getElementById("askIn"), narrow = bx && bx.clientWidth && bx.clientWidth < 330;
+    const hintText = () => { if (typeof shelfRo !== "undefined" && shelfRo) { const bx = document.getElementById("askIn");
         return LANG === "it" ? `Cerca tra i caffè di ${shelfRo}` : `Search ${shelfRo} coffees`; }   /* on a roaster's page the box says whose coffees it searches: (08/12/2026) "it used to say Search <roaster> coffees, show it: it can be confusing" */
       // the day's count is pinned under the bar ("208 coffees added today"): two numbers at once is one too many, so the box just says Search
       // first the size of the list ("10,108 coffees from 826 roasters"); once the day's band is pinned under the bar it says Search,
@@ -34,7 +32,6 @@
       /* (05/12/2026) "Instead of showing Search, put how many roasters and how many coffees there are in the whole website": the totals stay, always */
       const wkH = null;   // This week's numbers are in the band under the kinds row, not in the box (27/11/2026)
       const n = wkH ? wkH.n : window.__coN || (typeof shelfPart !== "undefined" && shelfPart) || (typeof shelf !== "undefined" && shelf.length) || 0;   // the whole list, also while only its first part is in
-      const nr = 0;   // (unused since the wordings below pick what fits; its read of the box's width made the page work out every style, each time)   // and the roasters: "Search 8,757 coffees, 732 roasters" (a very narrow phone keeps just the coffees)
       // the size of the list: "Search 9,033 coffees from 754 roasters" (the roasters are left out until their count is in)
       const r0 = wkH ? wkH.ro : window.__roN || 0, g = { useGrouping: "always" };
       if (!n) return "";   // nothing until the count is in: a hint flashing first was one change too many ((16/12/2026) "Search 0 sp…" showed for a moment on load)
@@ -70,8 +67,6 @@
     const settle = () => { if (calm) return; calm = true; roll(hintText(), true); };
     addEventListener("scroll", () => { if (scrollY > 80) settle(); }, { passive: true });
     a.addEventListener("focus", settle);
-    const next = () => { if (calm) return; if (Date.now() - t0 > 11000 || scrollY > 80) return settle();
-      if (!(document.activeElement === a || a.value)) { i = (i + 1) % EX.length; roll(T(EX[i])); } setTimeout(next, 1700); };
     calm = true; show();
     // the hint is simply there, as soon as the list's count is known: no typing
     const put = () => { const el = document.createElement("span"); el.className = "ph-t ph-q"; el.textContent = hintText(); ph.appendChild(el); if (cur) cur.remove(); cur = el; };
@@ -252,7 +247,7 @@
             else if (v > 0) d = bridge([A.left + A.width / 2 - o.left, A.top + A.height / 2 - o.top], rA, [B.left + B.width / 2 - o.left, B.top + B.height / 2 - o.top], rB, v); }
           P[i].setAttribute("d", d); });
         // closing: the search box grows back, runs into the +, and the two part again like the pills do
-        if (!opening && B3 && box) { const A = box.getBoundingClientRect(), B = $("toolsBtn").getBoundingClientRect(), gap = B.left - A.right, r = Math.min(A.height, B.height) / 2; let d = "";
+        if (!opening && B3 && box) { const A = box.getBoundingClientRect(), B = $("toolsBtn").getBoundingClientRect(), gap = B.left - A.right; let d = "";
           if (gap <= 0) met = true;
           if (!gone) { const v = gap <= 0 ? 0.5 : gap >= G ? 0 : Math.max(0.06, 0.5 * Math.pow(1 - gap / G, 2 / 3));
             if (met && gap >= G) gone = true; else if (v > 0) d = bridge([A.right - A.height / 2 - o.left, A.top + A.height / 2 - o.top], A.height / 2, [B.left + B.width / 2 - o.left, B.top + B.height / 2 - o.top], B.height / 2, v); }

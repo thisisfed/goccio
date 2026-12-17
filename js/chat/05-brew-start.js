@@ -73,7 +73,7 @@
         /* (08/12/2026) "when I select on the menu do not scroll up to the coffee name and tags": a choice picked in the card (kit, cup, water,
            roast, grams) never moves the page: no glide starts, and one under way stops, for 4 s after a pick */
         const picked = () => performance.now() - (window.__gbPickAt || -1e9) < 4000;
-        let gl = 0; const glide = (it) => { if (gl || picked()) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), still = 0, off = false; const t00 = performance.now();
+        let gl = 0; const glide = (it) => { if (gl || picked()) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), off = false; const t00 = performance.now();
           const stop = () => { off = true; }, evs = ["touchstart", "wheel", "pointerdown", "keydown"];
           const end = () => { cancelAnimationFrame(gl); gl = 0; H.style.scrollBehavior = sb; evs.forEach((ev) => removeEventListener(ev, stop, true)); };
           if (Math.abs(it.getBoundingClientRect().top - topAt()) <= 2) return;   /* (07/12/2026) "micro vibrations once it has scrolled up": a pixel off is close enough; chasing it (the phone scrolls in thirds of a pixel) shook the page */
@@ -250,15 +250,6 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
     }
     // a copy of the big Goccio as it is right now, to show anywhere: its look carried over from the page's styles, with its own gradients
     // (the page's sit in a section that's hidden while a recipe is open, and a hidden gradient paints nothing)
-    const cloneBig = () => { const src = el.querySelector("svg"); if (!src) return null; const c = src.cloneNode(true);
-      { const o = [src, ...src.querySelectorAll("*")], k = [c, ...c.querySelectorAll("*")]; o.forEach((x, i) => { const cs = getComputedStyle(x), y = k[i]; if (!y || /^(defs|stop|radialgradient|lineargradient|clippath)$/i.test(x.tagName)) return; ["fill", "stroke", "opacity", "display", "visibility"].forEach((pr) => y.style.setProperty(pr, cs.getPropertyValue(pr))); }); }
-      c.removeAttribute("id"); const ren = {}, sfx = "C" + Math.random().toString(36).slice(2, 6); c.querySelectorAll("[id]").forEach((x) => { if (/gradient|filter|clippath/i.test(x.tagName) || x.classList.contains("gd-b")) { ren[x.id] = x.id + sfx; x.id += sfx; } else x.removeAttribute("id"); });
-      c.querySelectorAll("[clip-path]").forEach((y) => { const m3 = /url\(#([^)]+)\)/.exec(y.getAttribute("clip-path") || ""); if (m3 && ren[m3[1]]) y.setAttribute("clip-path", `url(#${ren[m3[1]]})`); });
-      { const cb = c.querySelector(".gd-b"); if (cb && ren.gdFill) cb.style.setProperty("fill", `url(#${ren.gdFill})`); }
-      c.querySelectorAll(".gd-arm").forEach((y) => { if (ren.gdFill) y.style.setProperty("fill", `url(#${ren.gdFill})`); });
-      c.querySelectorAll("use").forEach((y) => { const h3 = (y.getAttribute("href") || "").slice(1); if (ren[h3]) y.setAttribute("href", "#" + ren[h3]); });
-      c.querySelectorAll("[fill^='url(#']").forEach((y) => { const m4 = /url\(#([^)]+)\)/.exec(y.getAttribute("fill")); if (m4 && ren[m4[1]]) y.setAttribute("fill", `url(#${ren[m4[1]]})`); });
-      c.querySelectorAll("*").forEach((y) => { const f = y.style.getPropertyValue("fill"); const m = /url\("?#([^")]+)"?\)/.exec(f || ""); if (m && ren[m[1]]) y.style.setProperty("fill", `url(#${ren[m[1]]})`); const fa = y.getAttribute("filter"); const m2 = /url\(#([^)]+)\)/.exec(fa || ""); if (m2 && ren[m2[1]]) y.setAttribute("filter", `url(#${ren[m2[1]]})`); }); return c; };
     // picked a coffee: Goccio offers, in the page itself, just above the recipe, to brew it with you. It never covers the recipe and never dims the page.
     // Counts as the visit's one interruption; a tap starts brewing together
     { let shown = false, pk = null;
@@ -435,7 +426,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         const pl = nextPills; nextPills = null; say(cups.map((k) => L[k]).join("\n\n") + no, null, happy);
         const next = () => setTimeout(() => { nextPills = pl; say(why, null, happy); }, 1200); if (typing) typing.after = next; else next(); return true; }
       if (g.step === "their") { const mine = /__mine|\b(?:my|mine|usual|no|nope|il mio|solito)\b/i.test(q), their = /__their|their|yes|sure|ok|loro|s[iì]\b/i.test(q);
-        if (!mine && !their) return miss(); const tip = (g.r && g.r.brew_tip) || {}, cups = gbCups(g);
+        if (!mine && !their) return miss(); const cups = gbCups(g);
         g.theirWay = their && !mine; g.cup = g.theirWay ? gbTheirCup(g) : undefined;   /* (04/12/2026, with the usual) yours is your usual cup with this brewer */
         g.tries = 0; gbGo(g, ""); return true; }
       if (g.step === "cup") { const k = /rich|syrup|strong|body|full|heavy|intens|corpo|ricc|scirop|forte/i.test(ql) ? "syrupy" : /balanc|equilib|middle|normal|medium|mezzo|via di mezzo/i.test(ql) ? "balanced" : /light|sweet|delicat|bright|clean|legger|dolce/i.test(ql) ? "light" : unsure || yes ? "light" : null;

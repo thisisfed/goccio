@@ -160,6 +160,9 @@ jobs:
           grep -E '^FAIL|^ok   (ai/: the counts|each coffee|in a browser|_headers|no page that)' /tmp/ai_check.log | cut -c1-200 || true; tail -n 1 /tmp/ai_check.log
           if [ "$ai" = "2" ]; then echo "::warning::A coffee page's recipe moved once the app worked it out again: the recipe code changed and the pages are catching up"
           elif [ "$ai" != "0" ]; then echo "::warning::The files for assistants failed their check: published without them"; rm -rf /tmp/site/ai /tmp/site/llms.txt; fi
+          # (17/12/2026) the list packed for phones and the home boxes counted ahead; after pages.py, which writes addresses into list.json.
+          # Should it fail, the page reads list.json as before
+          python scripts/pack.py /tmp/site || { echo "::warning::The list went out unpacked"; rm -f /tmp/site/data/list.en.json /tmp/site/data/list.it.json; }
           # (01/12/2026) every coffee through every brewer, with the page about to go live: a recipe that is missing a number,
           # crashes or is impossible stops the publish (the live site keeps yesterday's). New coffees are checked the day they arrive
           COFFEE_AUDIT_OUT=/tmp/coffee_audit.json python scripts/coffee_audit.py /tmp/site || { echo "::error::A coffee's recipe is broken (see above): not publishing"; exit 1; }

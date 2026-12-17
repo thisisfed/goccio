@@ -25,7 +25,7 @@
      goes back to the best one with the next coffee */
   const optsMain = (cupOnly) => {
     methodGuard();
-    const b = brewerOf(state), B = BREWERS[b], teaOn = state.goal === "tea" && teaAvail(b);
+    const b = brewerOf(state), teaOn = state.goal === "tea" && teaAvail(b);
     return [
       /* (03/12/2026) Hot or Iced and the Method are lines in the recipe itself now, under the Cup (see pickLine): as rows here they sat on top of
          the "Recipe" title, which is pulled up under the coffee's name, and a coffee opened from the list never showed them at all */
@@ -86,7 +86,7 @@
     out.innerHTML = sumBits(picks.map((t) => SHORT[t] || t)); }
   // what a fold is set to, beside its title: each choice starts with a capital and stands apart from the next by a space, no commas
   function sumBits(list) { return list.filter(Boolean).map((t) => `<span class="sum-b">${esc(String(t).charAt(0).toUpperCase() + String(t).slice(1))}</span>`).join(" "); }
-  const renderAllOpts = () => { renderOpts("opts-kit", [{ key: "brewer", label: "Brewer", items: brewerItems(), on: setBrewer, cur: () => { try { if (suAfter) return ""; } catch (e) {} return brewerOf(state) === "cold" ? "press" : brewerOf(state); } }]); renderOpts("opts-main", optsMain()); { const b = brewerOf(state), B = BREWERS[b]; renderOpts("opts-dose", optsMain(true)); } adjSum(); renderOpts("opts-more", OPTS_MORE);
+  const renderAllOpts = () => { renderOpts("opts-kit", [{ key: "brewer", label: "Brewer", items: brewerItems(), on: setBrewer, cur: () => { try { if (suAfter) return ""; } catch (e) {} return brewerOf(state) === "cold" ? "press" : brewerOf(state); } }]); renderOpts("opts-main", optsMain()); { renderOpts("opts-dose", optsMain(true)); } adjSum(); renderOpts("opts-more", OPTS_MORE);
     { const box = $("adjOpts"); if (box) box.hidden = !$("opts-main").querySelector(".chip, select, input"); if (box) box.open = true; } };   // nothing to adjust (cupping): no Adjust line
 
   // the recipe section only exists once there's a full recipe; until then go to the questions

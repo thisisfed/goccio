@@ -11,6 +11,13 @@
   let knownRoasters = [];   // every roaster we follow, for reading their names off a bag
   let shelfDayN = null, shelfDayRo = null, shelfSibs = [];   // set while only the first part of the list is in
   let shelfPart = 0;   // while only today's coffees are in: how many the full list holds
+  /* (17/12/2026) the whole list (37,000 coffees) comes when something needs it, not on every visit: a search, a filter, a page of roasters, a scan,
+     For you, a finished bag. Today's coffees, the recipes, the timer and the Journal don't. wantList() asks for it; listIn is done once it is in */
+  let wantGo, listGo; const wanted = new Promise((go) => { wantGo = go; }), listIn = new Promise((go) => { listGo = go; });
+  function wantList() { wantGo(); return listIn; }
+  window.__wantList = wantList;
+  ["focusin", "pointerdown"].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest("#askForm, #shelfMore, #fdMore, .fd-lime, input:not(.j-name, .fd-sw)")) wantList(); }, true));   // asked for as the finger lands, not when the words are in
+  addEventListener("hashchange", () => { if (!/^#?(journal|brew=.*)?$/.test(location.hash.replace("#", ""))) wantList(); });
   let shelf = [], shelfF = "all", shelfR = "all", shelfAll = false, shelfV = "all", shelfO = "all", shelfRo = "", shelfN = 10;   // (05/12/2026) ten first again; one list: every coffee
   /* (15/12/2026) "fill gap and load multiples of three in big screen": the list's columns (16-feed.css), so its last row is always full, and how many a tap adds */
   const shelfCols = () => matchMedia("(min-width: 1100px)").matches ? 3 : matchMedia("(min-width: 641px)").matches ? 2 : 1, shelfStep = () => shelfCols() === 3 ? 21 : 20;
@@ -355,8 +362,7 @@
         : `For you learns from the coffees you buy, brew or come back to, on this device only. After three, it puts today's coffees closest to your taste first${n ? ` (${n} of 3 so far)` : ""}.`; }
     const top = (t, n, min = 0.25) => { const xs = [...pr.P].filter(([k]) => k[0] === t).sort((a, b) => b[1] - a[1]); const hi = xs.length ? xs[0][1] : 0;
       return xs.filter(([, v]) => v >= hi * min).slice(0, n).map(([k]) => k.slice(2)); };
-    const it = LANG === "it", tc0 = (x) => x.replace(/\b\w/g, (c) => c.toUpperCase());
-    const tc = (x) => { const t = tc0(x); try { return it && typeof IT !== "undefined" && IT[t] ? IT[t] : t; } catch (e) { return t; } };
+    const it = LANG === "it";
     const PROC = it ? { natural: "naturali", washed: "lavati", honey: "honey", exp: "lotti sperimentali" } : { natural: "naturals", washed: "washed coffees", honey: "honeys", exp: "experimental lots" };
     const ROA = it ? { light: "tostature chiare", medium: "tostature medie", dark: "tostature scure" } : { light: "light roasts", medium: "medium roasts", dark: "darker roasts" };
     /* (01/12/2026) one short line for the whole list, fixed at the top: the taste first, then how it's made and roasted. No origins or roasters
@@ -377,7 +383,7 @@
     return it ? (list ? `${cap(list)}. I più vicini per primi.` : "I più vicini ai tuoi gusti per primi.") : (list ? `${cap(list)}. Closest first.` : "Closest to your taste first.");
   }
   let xOpen = false, xFold = 0, xTap = { v: "", t: 0 };
-  const xWait = () => { clearTimeout(xFold); xFold = setTimeout(() => { xOpen = false; renderShelfO(); }, 2000 + 6 * 150); cdTail($("shelfX"), 2000 + 6 * 150); };
+  const xWait = () => { clearTimeout(xFold); xFold = setTimeout(() => { xOpen = false; renderShelfO(); }, 2000 + 6 * 150); };
   function renderShelfO() {
     const xs = EXTRAS;   // after 14:00 Decaf shows ticked: the list is decaf only (untick it, Show all coffees or Never do this to lift it)
     // Top lots and Good value are opposites: one on turns the other off. On a phone the row works like My equipment:
@@ -452,11 +458,10 @@
   // or as soon as you scroll the page yourself (a finger drag or the wheel)
   let rowT = 0;
   const rowWait = (row) => { clearTimeout(rowT); const n = row.querySelectorAll(".chips button").length;
-    rowT = setTimeout(() => { if (row.classList.contains("open") && !row.contains(document.activeElement)) closeShelfRows(); else if (row.classList.contains("open")) rowWait(row); }, 2000 + n * 150);
-    const box = row.querySelector(".chips"); if (box) cdTail(box, 2000 + n * 150); };   // Region and Process count down too, 3 2 1, before they fold
+    rowT = setTimeout(() => { if (row.classList.contains("open") && !row.contains(document.activeElement)) closeShelfRows(); else if (row.classList.contains("open")) rowWait(row); }, 2000 + n * 150); };
   { const fold = (e) => { if (document.querySelector(".shelf-tools .opt.open") && !(e.target.closest && e.target.closest(".shelf-tools .opt.open"))) closeShelfRows(); };
     addEventListener("touchmove", fold, { passive: true }); addEventListener("wheel", fold, { passive: true }); }
-  function closeShelfRows() { clearTimeout(rowT); document.querySelectorAll(".shelf-tools .opt.open").forEach((r) => { const c = r.querySelector(".chips"); if (c) { clearInterval(c._cdT); cdRestore(c); } r.classList.remove("open"); const b = r.querySelector(".shelf-dd"); if (b) b.setAttribute("aria-expanded", "false"); }); }
+  function closeShelfRows() { clearTimeout(rowT); document.querySelectorAll(".shelf-tools .opt.open").forEach((r) => { const c = r.querySelector(".chips"); if (c) {  } r.classList.remove("open"); const b = r.querySelector(".shelf-dd"); if (b) b.setAttribute("aria-expanded", "false"); }); }
   { const tools = document.querySelector(".shelf-tools");
     // a pill picked in an unfolded row: fold it back and keep the list starting right under the bar
     tools.addEventListener("click", (e) => { const row = e.target.closest(".opt.open"); if (row && e.target.closest(".chips button")) { setTimeout(() => { const f = document.activeElement && row.contains(document.activeElement); closeShelfRows(); if (f) { const b = row.querySelector(".shelf-dd"); if (b) b.focus(); } keepShelfTop(); }, 0); } }, true);   // capture: the row is found before the pick re-draws the pills
