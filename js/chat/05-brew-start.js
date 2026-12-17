@@ -121,15 +121,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
           if (e.target.closest("header.top .ask-go")) { try { closeTalk(); } catch (er) {} } }, true); }
         if (!talkEl.__startGlide) { talkEl.__startGlide = 1; talkEl.addEventListener("click", (e) => { if (!e.target.closest(".gb-pause")) return;
           [60, 350, 800].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected && it.getBoundingClientRect().top < topAt() - 1) glide(it); }, t)); }); } }
-      try { if (!here && !window.__brewUnder) { window.__brewUnder = { y: scrollY, pin: window.__pinCo || null, hash: location.hash, q: ($("shelfQ") || {}).value || "" };
-        /* the page as it was, frozen under the chat: the recipe is still worked out on the real page, out of sight behind it */
-        const y = scrollY, doc = document.documentElement.cloneNode(true);
-        doc.querySelectorAll("script, iframe, video, canvas, noscript, #gdTalk, .gd-scrim, .gd-dock, .gd-freeze, .botnav, #dock, #bv, #qrView, #camView").forEach((x) => x.remove());
-        const bs = doc.querySelector("body"); if (bs) { bs.removeAttribute("style"); bs.style.pointerEvents = "none"; }
-        const hd = doc.querySelector("head"); if (hd) { const bz = document.createElement("base"); bz.href = location.href; hd.prepend(bz); }
-        const fz = document.createElement("iframe"); fz.className = "gd-freeze"; fz.setAttribute("aria-hidden", "true"); fz.tabIndex = -1;
-        fz.onload = () => { try { fz.contentWindow.scrollTo(0, y); fz.classList.add("on"); } catch (e) {} };
-        fz.srcdoc = "<!DOCTYPE html>" + doc.outerHTML; document.body.appendChild(fz); window.__brewUnder.fz = fz; } } catch (e) {} try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
+      try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
       let wait = 350; try { if (r && r.name && (r.roaster || r.typed) && !here) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); gbTop(c); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
       if (here) wait = 0;   /* (06/12/2026) "the brew toggle is too slow": in a coffee's card there is no chat bubble to wait for */
       setTimeout(() => gbStart(r, text || null, line || undefined, kept), wait); };   /* (01/12/2026) a brew always starts a new chat */   /* (01/12/2026) Brew on the list brews here, with Goccio, step by step */
@@ -249,40 +241,6 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         if (!had && g.brewer && g.dose) { g.straight = true; if (!g.mill && prefs.mill && prefs.mill !== "words" && GRINDERS[prefs.mill] && mem.millOk === prefs.mill) g.mill = prefs.mill; }   /* (01/12/2026) "just ask the missing questions": a grinder not named and not known is asked, not guessed */
         /* the amount is always asked unless the line says it: the page's own dose is a default, not yours (29/11/2026: "didn't ask me how much coffee I wanted to brew and assumes 30g") */ }
     }
-    // a copy of the big Goccio as it is right now, to show anywhere: its look carried over from the page's styles, with its own gradients
-    // (the page's sit in a section that's hidden while a recipe is open, and a hidden gradient paints nothing)
-    // picked a coffee: Goccio offers, in the page itself, just above the recipe, to brew it with you. It never covers the recipe and never dims the page.
-    // Counts as the visit's one interruption; a tap starts brewing together
-    { let shown = false, pk = null;
-      const coffeeOpen = () => { const b = state && state.bag; if (!b || !b.name) return null; return (typeof shelf !== "undefined" ? shelf : []).find((r) => r.name === b.name && r.roaster === b.roaster) || null; };
-      const hide = () => { if (!pk) return; const p0 = pk; pk = null; p0.classList.remove("in"); setTimeout(() => p0.remove(), 450); };
-      const peek = () => { const H = document.documentElement; if (pk || talking || !H.classList.contains("brew-in") || H.classList.contains("gd-set") || H.classList.contains("brew-on")) return;
-        const r = coffeeOpen(), head = document.querySelector(".item.brewing #recipe .sec-head"); if (!r || !head) return; shown = true;   // every Brew tapped: the offer each time (asked 25/11/2026), not once a visit
-        // the little Goccio up in the top bar says it, in a small bubble just under him (over the coffee's name, never the recipe);
-        // it goes by itself after a few seconds, or at a scroll. With him not in the bar, the offer sits in the page as before
-        const tb = $("askGoccio"), tr = tb && !tb.classList.contains("ag-gone") ? tb.getBoundingClientRect() : null;
-        if (tr && tr.width > 20 && tr.bottom > 0 && tr.bottom < 120) {
-          pk = document.createElement("button"); pk.type = "button"; pk.className = "gd-tip";
-          { const bar = document.querySelector(".top"), bb = bar ? bar.getBoundingClientRect().bottom : tr.bottom + 9; pk.style.top = Math.round(bb + Math.max(6, bb - 1 - tr.bottom)) + "px"; }   /* under the bar's line by as much as the pills sit above it */ pk.style.right = Math.max(8, Math.round(innerWidth - tr.right)) + "px";
-          { const sb = document.querySelector("#askForm .ask-box") || $("askForm"), sr = sb && sb.getBoundingClientRect(); if (sr && sr.width) { pk.style.left = Math.max(8, Math.round(sr.left)) + "px"; pk.style.maxWidth = "none"; } }   /* (28/11/2026) from the start of the search pill to the end of his own */   /* its right edge on the pill's */ pk.style.setProperty("--tail", Math.round(tr.width / 2 + 6) + "px");
-          { let nm0 = ""; try { nm0 = (localStorage.getItem("v60.dropName") || "").trim(); } catch (e) {}   // your name at the end, when Goccio knows it (28/11/2026)
-            pk.textContent = nm0 ? T(`Need a hand, ${nm0}? Let’s brew this together: I’ll time every pour and tell you when to swirl, step by step.`, `Ti serve una mano, ${nm0}? Prepariamolo insieme: ti cronometro ogni versata e ti dico quando ruotare, passo dopo passo.`)
-              : T("Need a hand? Let’s brew this together: I’ll time every pour and tell you when to swirl, step by step.", "Ti serve una mano? Prepariamolo insieme: ti cronometro ogni versata e ti dico quando ruotare, passo dopo passo."); }
-          pk.setAttribute("aria-label", T("Brew this with Goccio", "Preparalo con Goccio"));
-          pk.onclick = () => { hide(); openTalk(true, true); setTimeout(() => gbStart(r), 350); };
-          document.body.appendChild(pk); if (tb.hop) tb.hop(); requestAnimationFrame(() => requestAnimationFrame(() => pk && pk.classList.add("in")));
-          const p1 = pk, y0 = scrollY, off = () => { if (Math.abs(scrollY - y0) > 40) { removeEventListener("scroll", off); if (pk === p1) hide(); } };
-          addEventListener("scroll", off, { passive: true }); setTimeout(() => { removeEventListener("scroll", off); if (pk === p1) hide(); }, 7000); return; }
-        pk = document.createElement("button"); pk.type = "button"; pk.className = "gd-offer";
-        const sv = tb && tb.querySelector("svg"); if (sv) { const c = sv.cloneNode(true); c.style.opacity = ""; pk.appendChild(c); }
-        { let nm0 = ""; try { nm0 = (localStorage.getItem("v60.dropName") || "").trim(); } catch (e) {}
-          pk.insertAdjacentHTML("beforeend", `<span class="go-t">${esc(nm0 ? T(`Need a hand? I can brew this with you, ${nm0}.`, `Ti serve una mano? Lo prepariamo insieme, ${nm0}.`) : T("Need a hand? I can brew this with you.", "Ti serve una mano? Lo prepariamo insieme."))}</span><span class="go-a" aria-hidden="true">→</span>`); }
-        pk.setAttribute("aria-label", T("Brew this with Goccio", "Preparalo con Goccio"));
-        pk.onclick = () => { hide(); openTalk(true, true); setTimeout(() => gbStart(r), 350); };
-        head.before(pk); requestAnimationFrame(() => requestAnimationFrame(() => pk && pk.classList.add("in"))); };
-      // a coffee's Brew tapped by you (not by the chat): a moment to take in the recipe, then the offer
-      document.addEventListener("click", (e) => { if (!e.isTrusted) return; if (e.target.closest && e.target.closest("#shelf .item .btn[data-i], #bags .btn")) setTimeout(peek, 1500); }, true);
-      new MutationObserver(() => { const H = document.documentElement; if (pk && (!H.classList.contains("brew-in") || H.classList.contains("brew-on") || H.classList.contains("gd-full"))) hide(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); }
     // an answer to the question asked; false hands the message back to the rest of the chat
     // a camera opened from the chat and closed without a reading: back to the chat, same question
     { const cc = document.getElementById("camClose"); if (cc) cc.addEventListener("click", () => { if (!window.__beanHook && !window.__bagHook) return; window.__beanHook = window.__bagHook = null;

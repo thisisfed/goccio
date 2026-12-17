@@ -101,7 +101,7 @@
       if (!pc.n && !pc.clicks && !pc.temp && !pc.ratio) delete prefs.coffees[u.key];
     }
     if (u && u.style && prefs.styles && prefs.styles[u.style]) prefs.styles[u.style].nailed = (prefs.styles[u.style].nailed || []).filter((x) => x.at !== e.at);
-    journal.splice(i, 1); saveJournal(); savePrefs(); renderJournal(); render();
+    journal.splice(i, 1); saveJournal(); savePrefs(); renderJournal(); workOut();
   }
   function saveLog() {
     if (!recipe) return;
@@ -152,7 +152,7 @@
       change: s ? s.text : "" });
     saveJournal(); try { navigator.storage.persist(); } catch (e) {}   // asks the browser not to clear it
     picked = new Set(); $("ddIn").value = ""; $("logNote").value = "";
-    renderTaste(); render(); renderJournal();
+    renderTaste(); workOut(); renderJournal();
     if (r.mine) {
       const d = (s && s.d) || {}, has = Object.keys(d).length > 0, box = $("suggest"); box.hidden = false;
       box.innerHTML = `<span><b>Saved.</b> ${has ? `Next time: ${esc(s.text)}` : nailed ? "Your numbers worked. Keep them." : "Your numbers stay as they are."}</span>${has ? '<span><button type="button" class="chip" id="applyFix">Apply to my numbers</button></span>' : ""}`;
@@ -174,8 +174,6 @@
     clearTimeout(window.__savedT); window.__savedT = setTimeout(() => { const lb = $("logBox"); if (!lb.classList.contains("saved")) return; box.style.transition = "opacity .4s"; box.style.opacity = "0";
       setTimeout(() => { box.hidden = true; box.style.opacity = ""; box.style.transition = ""; if (lb.classList.contains("saved")) lb.hidden = true; }, 420); }, 4000);
   }
-  // how this coffee's brews came out for everyone who logged one (functions/api/taste.js): said once there are CROWD_MIN answers
-  const CROWD_MIN = 5, crowdSeen = new Map();
   // the roaster's own recipe, when its shop page gives one: their numbers, next to Goccio's, read by the scanner (roaster_recipe)
   // (30/11/2026) the roaster's recipe only for the brewer you've picked: an espresso recipe stays hidden on a V60, a V60 one on espresso, and a
   // recipe that names no brewer is never used, as it can't be said to be for yours. A filter recipe and an espresso one (Scenery, 28/11/2026):
@@ -186,36 +184,6 @@
     const cand = cur === "espresso" && rr0.espresso ? { brewer: "espresso", ...rr0.espresso } : rr0;
     return cand && (RB[cand.brewer] || []).includes(cur) && (cand.dose || cand.ratio || cand.per_l || cand.temp || cand.clicks || cand.grind_um || cand.grind) ? cand : null; }
   window.__roRecMatch = roRecMatch; window.__shelfFind = (f) => shelf.find(f); window.__roNow = () => ({ ro: !!(recipe && recipe.ro), water: recipe && recipe.water, temp: recipe && recipe.temp, dose: recipe && recipe.dose, clicks: recipe && recipe.clicks });   /* the tests pick a coffee from the list */
-  function roRecFor(bag) { const el = $("roRec"); if (!el) return; const row = bag && bag.url ? shelf.find((x) => x.url === bag.url) : null;
-    const cur = (() => { try { return brewerOf(state); } catch (e) { return "v60"; } })();
-    const rr = roRecMatch(row, cur);
-    if (!rr) { el.hidden = true; el.innerHTML = ""; return; }
-    const it = LANG === "it", n = (x) => String(x).replace(".", it ? "," : "."), bits = [];
-    const BN = { flat: it ? "dripper a fondo piatto" : "flat-bottom drippers", v60: "V60", kalita: "Kalita Wave", chemex: "Chemex", aeropress: "AeroPress", origami: "Origami", orea: "Orea", april: "April", clever: "Clever", "french press": it ? "French press" : "French press", moka: "moka", espresso: "espresso", "batch brew": it ? "macchina a filtro" : "batch brew" };
-    if (rr.dose && rr.water) bits.push(rr.brewer === "espresso" ? (it ? `${n(rr.dose)} g dentro, ${n(rr.water)} g fuori` : `${n(rr.dose)} g in, ${n(rr.water)} g out`) : (it ? `${n(rr.dose)} g di caffè per ${n(rr.water)} g d'acqua` : `${n(rr.dose)} g coffee to ${n(rr.water)} g water`) + (rr.ratio ? ` (1:${n(rr.ratio)})` : ""));
-    else if (rr.per_l) bits.push(it ? `${n(rr.per_l)} g per litro (1:${n(rr.ratio)})` : `${n(rr.per_l)} g a litre (1:${n(rr.ratio)})`);
-    else if (rr.ratio) bits.push(it ? `rapporto 1:${n(rr.ratio)}` : `a 1:${n(rr.ratio)} ratio`);
-    if (rr.temp) bits.push(`${n(rr.temp)} °C` + (rr.temp_rested ? (it ? ` (${n(rr.temp_rested)} °C quando ha riposato)` : ` (${n(rr.temp_rested)} °C once rested)`) : ""));
-    const GW = { "extra-fine": it ? "extra fine" : "extra fine", fine: it ? "fine" : "fine", "medium-fine": it ? "medio-fine" : "medium-fine", medium: it ? "media" : "medium", "medium-coarse": it ? "medio-grossa" : "medium-coarse", coarse: it ? "grossa" : "coarse" };
-    if (rr.grind || rr.grind_um) { const um = rr.grind_um ? (it ? `circa ${rr.grind_um} µm` : `about ${rr.grind_um} µm`) : "";
-      bits.push(rr.grind ? (it ? `macinatura ${GW[rr.grind] || rr.grind}` : `${GW[rr.grind] || rr.grind} grind`) + (um ? ` (${um})` : "") : (it ? `macinatura a ${um}` : `${um} grind`)); }
-    if (rr.clicks) bits.push(`${rr.clicks} ${it ? "scatti" : "clicks"}${rr.grinder ? (it ? " su " : " on ") + rr.grinder : ""}`);
-    if (rr.bloom) bits.push(it ? `${rr.bloom} g di pre-infusione` : `a ${rr.bloom} g bloom`);
-    if (rr.pours) bits.push(it ? `versate da ${rr.pours[0]} g ogni ${rr.pours[1]} s` : `${rr.pours[0]} g pours every ${rr.pours[1]} s`);
-    if (rr.time) bits.push(it ? `${rr.time} in tutto` : `${rr.time} in all`);
-    const who = row.roaster, br = rr.brewer && BN[rr.brewer] ? (it ? ` (per ${BN[rr.brewer]})` : ` (for ${BN[rr.brewer]})`) : "";
-    const used = !!(recipe && recipe.ro);   /* (03/12/2026) brewing theirs: the recipe above is it */
-    el.innerHTML = `<p class="ro-rec-h">${used ? (it ? "Stai preparando la ricetta della torrefazione" : "You’re brewing the roaster’s recipe") : it ? "La ricetta della torrefazione" : "The roaster’s recipe"}${esc(br)}</p><p class="ro-rec-t">${esc(who)} ${it ? "consiglia" : "suggests"} ${esc(bits.join(", ")).replace(/(\d) (g|s|°C|µm|clicks|scatti)\b/g, "$1\u00a0$2")}.</p>`;
-    el.hidden = false; }
-  function crowdFor(bag) { const el = $("crowd"); if (!el) return; const u = bag && bag.url;
-    const show = (t) => { const n = t ? (t.sour || 0) + (t.balanced || 0) + (t.bitter || 0) : 0; if (n < CROWD_MIN) { el.hidden = true; return; }
-      const it = LANG === "it", bits = [[t.balanced, it ? "perfetto" : "just right"], [t.sour, it ? "troppo acido" : "too sour"], [t.bitter, it ? "troppo amaro" : "too bitter"]].filter((x) => x[0]);
-      el.textContent = (it ? `${n} preparazioni registrate: ` : `${n} brews logged: `) + bits.map((x) => `${x[0]} ${x[1]}`).join(", ") + ".";
-      el.hidden = false; };
-    if (!u) { el.hidden = true; return; }
-    if (crowdSeen.has(u)) return show(crowdSeen.get(u));
-    el.hidden = true; crowdSeen.set(u, null);
-    fetch("/api/taste?u=" + encodeURIComponent(u)).then((r) => r.ok ? r.json() : null).then((t) => { crowdSeen.set(u, t); if (state.bag && state.bag.url === u) show(t); }).catch(() => {}); }
   // follow a roaster: kept on this device. Coming back, the list says what's new from the roasters you follow since your last visit
   const FOLLOW_KEY = "v60.follow", FSEEN_KEY = "v60.followSeen";
   const follows = () => { try { return JSON.parse(localStorage.getItem(FOLLOW_KEY) || "[]"); } catch (e) { return []; } };
@@ -233,7 +201,6 @@
     let f = follows(); const on = f.includes(ro); f = on ? f.filter((x) => x !== ro) : [...f, ro];
     try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(f)); if (!on && !localStorage.getItem(FSEEN_KEY)) localStorage.setItem(FSEEN_KEY, new Date().toISOString().slice(0, 10)); } catch (e2) {}
     followMarks(); followSync(); try { toast(on ? (LANG === "it" ? `Non segui più ${ro}.` : `You no longer follow ${ro}.`) : (LANG === "it" ? `Segui ${ro}. Quando torni, Goccio ti dice cosa c’è di nuovo, sopra la lista.` : `Following ${ro}. When you come back, Goccio tells you what’s new from them, above the list.`)); } catch (e3) {} }, true);
-  let followShown = false;
   function followNote() { const el = $("followNote"); if (!el) return; const f = follows();
     if (!f.length || shelfRo || ($("shelfQ") && $("shelfQ").value.trim())) { el.hidden = true; return; }
     let prev = ""; try { prev = localStorage.getItem(FSEEN_KEY) || ""; } catch (e) {}
@@ -244,10 +211,9 @@
     el.innerHTML = (it ? `${n} ${n === 1 ? "nuovo caffè" : "nuovi caffè"} dalle torrefazioni che segui: ` : `${n} new ${n === 1 ? "coffee" : "coffees"} from roasters you follow: `)
       + [...by.entries()].map(([k, v]) => `<a href="#roaster=${encodeURIComponent(k)}" data-ro="${esc(k)}">${esc(k)}</a> (${v})`).join(", ") + ".";
     el.querySelectorAll("a[data-ro]").forEach((a) => a.onclick = (e) => { e.preventDefault(); openRoaster(a.dataset.ro); });
-    el.hidden = false; followShown = true; }
+    el.hidden = false; }
   addEventListener("pagehide", () => { if (follows().length) try { localStorage.setItem(FSEEN_KEY, new Date().toISOString().slice(0, 10)); } catch (e) {} });
-  let softShut = false;
-  var PREVIEW_TASTE = /[?&]howwasit\b/.test(location.search) ? {} : null;   // the ?howwasit preview: nothing it answers is counted   // an open coffee folded for the Journal, still chosen until its brew is logged
+    var PREVIEW_TASTE = /[?&]howwasit\b/.test(location.search) ? {} : null;   // the ?howwasit preview: nothing it answers is counted   // an open coffee folded for the Journal, still chosen until its brew is logged
   /* (30/11/2026) how the drain went is the title over the time: "Drained in the window. Now pick what you taste." */
   /* (01/12/2026) after a brew, one paragraph over the time: "Log your first brew" (the first time), how it drained, what this coffee
      should taste of in the cup the recipe aimed for, then "Now pick what you taste." */
@@ -265,14 +231,16 @@
   /* (01/12/2026) the lead is its own paragraph with a rule under it, as For you's note on the home page; the time keeps its plain label */
   function ddTitle(t) { const l = document.querySelector('label[for="ddIn"]'), p = $("ddLead"), x = ddLead(t);
     if (p) { p.textContent = x || ""; p.hidden = !x; } if (l) l.textContent = /^Shot/.test(t || "") ? (LANG === "it" ? "Tempo dello shot" : "Shot time") : (LANG === "it" ? "Scolato a" : "Drained at"); }
-  function logSaved() { ddTitle(); brewDone = false; try { brewDoneUI(false); } catch (e) {} $("logBox").classList.add("saved"); journalOn();
+  function logSaved() { ddTitle(); brewDone = false; $("logBox").classList.add("saved"); journalOn();
     try { const bu = window.__brewUrl || (state.bag && state.bag.url) || ""; if (bu) sessionStorage.setItem("v60.doneBrew", bu); if (/^#brew=/.test(location.hash)) history.replaceState(history.state, "", location.pathname + location.search + "#journal"); } catch (e) {}
-    { softShut = false; state.text = ""; state.bag = null; state.card = null; state.roastPhoto = null;   /* (01/12/2026) a brew saved: the coffee is done with, so home is home again, not its recipe */ try { $("coffeeIn").value = ""; wbOpen = false; } catch (e) {} saveState(); renderAllOpts(); render(); journalOn(); } }
+    { state.text = ""; state.bag = null; state.card = null; state.roastPhoto = null;   /* (01/12/2026) a brew saved: the coffee is done with, so home is home again, not its recipe */ saveState(); journalOn(); } }
   // the Journal (and its link in the menu) only exists once there's a brew to write about: one that reached its end in this
   // visit, or an entry already saved
   let brewDone = false;
   /* (30/11/2026) the coffee a brew was for, kept as the brew ends, so the Journal names it even if the page has let it go by Save */
   let jSnap = null; const snapJ = () => { if (state.text || state.bag) jSnap = { text: state.text, bag: state.bag, card: state.card }; };
+  // a brew is over: the Journal page, on this coffee (30/11/2026)
+  function toJournal() { window.__brewUrl = (state.bag && state.bag.url) || ""; snapJ(); location.hash = "#journal"; requestAnimationFrame(() => scrollTo(0, 0)); }
   /* (30/11/2026) /?demo=journal: a made-up Journal to look at, just after a brew; nothing is saved */
   if (/[?&]demo=journal(?:-first)?\b/.test(location.search)) setTimeout(() => { try {
     const now = Date.now(), d = (n) => new Date(now - n * 864e5).toISOString();
@@ -283,7 +251,7 @@
     if (/[?&]demo=journal-first\b/.test(location.search)) journal = [];   /* the very first brew: nothing logged yet */
     if (!state.card) jSnap = { text: "", bag: null, card: { roaster: "April", name: "Kamavindi", notes: ["Peach", "Jasmine", "Honey"] } };
     window.__demoJ = true; renderJournal();
-    if (state.card) snapJ(); brewDone = true; try { brewDoneUI(true); } catch (e) {} $("logBox").classList.remove("saved"); $("logBox").classList.add("quick");
+    if (state.card) snapJ(); brewDone = true; $("logBox").classList.remove("saved"); $("logBox").classList.add("quick");
     $("ddIn").value = "2:53"; $("ddHint").innerHTML = ""; ddTitle("Drained in the window. Now pick what you taste.");
     journalOn(); location.hash = "#journal"; requestAnimationFrame(() => scrollTo(0, 0));
     /* (01/12/2026) on a phone something else can open after it (a restored recipe, the intro): the demo keeps its place */
@@ -291,13 +259,13 @@
     } catch (e) { console.log(e); } }, 1200);
    // this visit only: leave without saving an entry and the Journal is gone again next time
   try { localStorage.removeItem("v60.brewed"); } catch (e) {}
-  function journalOn() { const untimed = !$("recipe").hidden && $("startBrew").hidden;   // moka and cold brew have no timer to start
+  function journalOn() { const untimed = !!recipe && !!(state.text || state.bag) && recipe.kind === "steps";   // moka and cold brew have no timer to start
     const on = journal.length > 0 || brewDone || untimed;
     // the form to log a brew only once there's a brew to log (or a brewer with no timer); after Save, just its Saved line
     const lb = $("logBox"); lb.hidden = !(brewDone || untimed || lb.classList.contains("saved"));
     $("logFirst").hidden = true;   /* (01/12/2026) now said in the line over the time */
     { const jt = $("journalTop"); if (jt && jt.classList.contains("on") !== journal.length > 0) { jt.classList.toggle("on", journal.length > 0); if (window.__setTop) requestAnimationFrame(() => window.__setTop()); } }   /* (30/11/2026) the Journal pill once there is a brew in it */
-    document.querySelectorAll('[data-sec="journal"]').forEach((b) => b.hidden = !on); if (window.syncSecs) syncSecs(); }
+  }
   // (16/12/2026) how fresh a coffee is: the date on its bag, kept by coffee, and what the roaster or its roast says of resting (js/16-bags.js)
   const coffeeId = (b) => (b && (b.url || b.name) ? String(b.url || (b.roaster || "") + "|" + b.name).toLowerCase() : "");
   const roastedOn = (b) => { const id = coffeeId(b), own = store.get("v60.roasted", {})[id], x = own || !id ? null : bags.find((y) => coffeeId(y) === id); return own || (x && x.roasted) || ""; };
@@ -310,7 +278,7 @@
     btn.addEventListener("change", () => { const all = store.get("v60.roasted", {}), id = coffeeId(b); if (btn.value) all[id] = btn.value; else delete all[id]; store.set("v60.roasted", all);
       const own = bags.find((y) => coffeeId(y) === id); if (own) { own.roasted = btn.value; saveBags(); } after(); }); }
   let journalN = 12;   // how many show; Load more adds as many
-  function renderJournal() { setTimeout(() => window.syncSecs && syncSecs(), 0);
+  function renderJournal() { 
     try { renderShelfO(); } catch (e) {}   // a logged brew teaches For you too
     journalOn();
     const box = $("journalList");
@@ -361,13 +329,6 @@
       { const e = journal[+b.dataset.i], bg = e && e.bag, L = typeof shelf !== "undefined" ? shelf : [];
         const r = bg && (L.find((x) => bg.url && x.url === bg.url) || L.find((x) => x.roaster === bg.roaster && x.name === bg.name)) || null, B = RECIPE_BREWERS[e && e.brewer];
         if (e && window.__brewChat) { try { if (window.__lvClose) window.__lvClose(true); window.__brewChat(r, r ? null : (e.text || e.title || null), B ? `${B.name}${e.dose && !B.cup ? ` ${e.dose} g` : ""}${e.ice ? " iced" : ""}${e.mp && M_SHORT[e.mp] ? `, ${M_SHORT[e.mp]} method` : ""}` : null); return; }   /* (03/12/2026) iced and a picked method come back too */ catch (x) {} } }
-      if (window.__lvClose) window.__lvClose(true);
-      const e = journal[+b.dataset.i];
-      state.text = e.text || e.title; state.bag = e.bag || null; state.goal = e.goal || state.goal;
-      if ((e.brewer || "v60") !== brewerOf(state)) setBrewer(e.brewer || "v60");
-      state.dose = e.dose || state.dose;
-      $("coffeeIn").value = state.text; saveState(); renderAllOpts(); render();
-      goRecipe();
     });
   }
 

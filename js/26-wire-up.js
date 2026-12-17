@@ -1,24 +1,4 @@
   // ---------- wire up ----------
-  $("go").onclick = () => { surprisePick = null; build(); syncGo(); };
-  // the arrow in the box: there once something new is typed, so nobody has to guess that Enter builds the recipe; gone once it's built
-  const syncGo = () => { const v = $("coffeeIn").value.trim(); $("go").classList.toggle("on", v.length >= 3 && v !== (state.text || "").trim()); };
-  ["input", "focus", "blur"].forEach((ev) => $("coffeeIn").addEventListener(ev, () => setTimeout(syncGo, 0)));
-  $("coffeeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") setTimeout(syncGo, 0); });
-  $("coffeeIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); build(); } });
-  // no button: the recipe builds itself a moment after you stop typing, on Enter, or when you leave the box
-  let buildT = null;
-  $("coffeeIn").addEventListener("input", () => { $("detected").textContent = ""; clearTimeout(buildT);
-    // on a phone nothing moves while the keyboard is up: the brewer, grinder and recipe come once typing is done (the keyboard's tick, Enter,
-    // or a tap elsewhere). With a real keyboard a longer pause still builds it
-    if (matchMedia("(pointer: coarse)").matches) return;
-    buildT = setTimeout(() => { const n = $("coffeeIn").value.trim().length; if (n >= 3) buildHere(); else if (!n && state.text) clearCoffee(); syncGo(); }, 1500); });   // emptied: back to no coffee picked
-  const clearCoffee = () => { surprisePick = null; build(false); };
-  // building the recipe from what was typed never moves the box you typed in: wherever it stood on the screen, it still stands
-  const buildHere = () => { const f = $("coffeeIn"), y = f.getBoundingClientRect().top; build(false);
-    const fix = () => { const d = f.getBoundingClientRect().top - y; if (Math.abs(d) > 1) scrollBy(0, d); }; fix(); requestAnimationFrame(fix); setTimeout(fix, 120); };
-  $("coffeeIn").addEventListener("blur", () => { clearTimeout(buildT);
-    if (!$("coffeeIn").value.trim() && state.text) { clearCoffee(); return; }   // left empty: no coffee picked, as when you first came
-    if ($("coffeeIn").value.trim().length >= 3 && $("coffeeIn").value.trim() !== (state.text || "").trim()) buildHere(); });
   $("ddIn").addEventListener("input", updateSuggest);
   $("saveLog").onclick = saveLog;
   // one tap after the brew: how it tasted, saved at once, and the next recipe for this coffee moves to fix it (the full journal is still there below)
@@ -69,10 +49,7 @@
   const findCoffee = () => { jumpTo($("shelves")); const bx = document.querySelector(".ask-line .ask-box"); if (!bx) return;
     bx.classList.remove("nudge"); void bx.offsetWidth; setTimeout(() => { bx.classList.add("nudge"); setTimeout(() => bx.classList.remove("nudge"), 1800); }, 450); };
   { const an = $("askNote"), fn = $("fyNote"); if (an && fn) { fn.after(an); an.classList.add("fy-note", "fy-top"); } }   /* what the search found sits where For you's line does, in the same pill */
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest('.botnav [data-bn^="ro-"]'); if (!b) return; e.preventDefault(); e.stopPropagation();
-    if (b.dataset.bn === "ro-back") $("roBack").click(); else { const a = $("roShop"); if (a && a.href) window.open(a.href, "_blank", "noopener"); } }, true);
-  { const sync = () => { const s = document.querySelector('.botnav [data-bn="ro-shop"]'); if (s) s.hidden = true;   // the shop is up by the name now, beside Follow
-      const t = $("roShopTop"); if (t) { t.hidden = $("roShop").hidden || !$("roShop").href; if ($("roShop").href) t.href = $("roShop").href; t.textContent = LANG === "it" ? "Negozio" : "Visit shop"; } };
+  { const sync = () => {  const t = $("roShopTop"); if (t) { t.hidden = $("roShop").hidden || !$("roShop").href; if ($("roShop").href) t.href = $("roShop").href; t.textContent = LANG === "it" ? "Negozio" : "Visit shop"; } };
     sync(); new MutationObserver(sync).observe($("roShop"), { attributes: true, attributeFilter: ["hidden", "href"] }); }
   /* a companion to try, only with ?companion in the address: Goccio's own drop, which looks and leans toward the pointer or finger,
      squashes when pressed, blinks, and dips when the page scrolls. Nothing loads or runs without the flag */
@@ -103,94 +80,35 @@
       ge.style.transform = `translate(${ex.toFixed(2)}px,${ey.toFixed(2)}px) scaleY(${(1 - Math.min(.9, blink)).toFixed(2)})`;
       requestAnimationFrame(tick); })(performance.now());
   } catch (e) {} }
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('[data-roast], [data-proc], [id^="o-roast-"], [id^="o-process-"], #roastSkip')) window.__specFlash = performance.now() + 1500; }, true);
-  /* the brew is finished: Start brewing has done its work and leaves the bottom bar; what was Cancel reads Done. A new coffee, a reset or a saved entry brings it back */
-  { const c0 = document.querySelector('.botnav [data-bn="cancel"]'); if (c0 && LANG === "it") c0.textContent = "Chiudi"; }   /* (01/12/2026) Close, as the pill on the coffee says */   // Back, not Cancel: nothing is undone (28/11/2026)
-  window.recGrid = () => {};   /* (09/12/2026) the old recipe page's title grid went: that page is never on screen, and it measured it on every pick, transition and animation */
-  // the Buy row ends where Back does below it (28/11/2026): Buy takes the width the two icons leave
-  { const fitBuy = () => { const c = document.querySelector('.botnav [data-bn="cancel"]'), bb = $("buyBtn"); if (!c || !bb || bb.hidden || !c.offsetWidth) return;
-      const os = [$("copyBtn"), $("linkBtn")].filter((x) => x && x.offsetWidth), g = parseFloat(getComputedStyle(bb.parentNode).columnGap) || 4, ic = os.reduce((t, x) => t + x.getBoundingClientRect().width, 0) + g * os.length;
-      // one width for both: Back's own, or the row's with Buy a little roomy, whichever is wider
-      c.style.minWidth = ""; bb.style.minWidth = ""; c.style.flex = ""; bb.style.justifyContent = "";
-      if (c.parentNode.querySelector(".bn-go:not([hidden]), .bn-ask:not([hidden])")) { bb.style.minWidth = Math.round(bb.getBoundingClientRect().width + 32) + "px"; bb.style.justifyContent = "center";
-        c.parentNode.style.setProperty("--buy-w", Math.round(bb.getBoundingClientRect().width) + "px"); return; }   /* (30/11/2026) Back beside Start brewing, exactly as wide as Buy over it */   // Start brewing on the bar: it takes two thirds, Back one (28/11/2026); Buy keeps its roomy width
-      const W = Math.round(Math.max(c.getBoundingClientRect().width, bb.getBoundingClientRect().width + 32 + ic));
-      c.style.minWidth = W + "px"; c.style.flex = "0 0 auto"; bb.style.minWidth = Math.max(0, W - Math.round(ic)) + "px"; bb.style.justifyContent = "center"; };
-    addEventListener("resize", fitBuy); new MutationObserver(() => requestAnimationFrame(fitBuy)).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    if ("ResizeObserver" in window) { const c = document.querySelector('.botnav [data-bn="cancel"]'); if (c) new ResizeObserver(fitBuy).observe(c); } setInterval(fitBuy, 2000); window.__fitBuy = fitBuy; }
-  // the dose stepper ends where Back ends below it, or at its cell's edge when Back is wider; never narrower than its own (28/11/2026)
-  // the steppers (‹ 18 g ›, ‹ 20 ›) one width (28/11/2026)
-  { const fitStep = () => {}; window.__fitStep = fitStep; }   // the width is the CSS's own now (the figure's fixed room), so nothing is measured late and nothing jumps
-  // Back as long as the coffee's Brew and Buy together, set the moment Brew is tapped, so it never stretches on the way in (28/11/2026)
-  { const rowW = (r) => { const k = r ? [...r.children].filter((c) => c.offsetWidth) : []; if (!k.length) return 0; return Math.round(k[k.length - 1].getBoundingClientRect().right - k[0].getBoundingClientRect().left); };
-    // and the steppers' › ends there too: Back, ‹ 15 g › and ‹ 22 › all as long as Brew and Buy (28/11/2026)
-    const setBack = (w) => { const nav = document.querySelector(".botnav"); if (!nav || !w) return; nav.style.setProperty("--back-w", w + "px"); nav.classList.add("back-fit"); document.documentElement.style.setProperty("--step-w", w + "px"); };
-    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#shelf .item > .r button[data-i]"); if (b) setBack(rowW(b.closest(".r"))); }, true);
-    // reached another way (a scan, a link, Goccio): the open coffee's row if it shows, otherwise the first coffee's in the list
-    const keep = () => { if (!document.documentElement.classList.contains("brew-in")) return; const nav = document.querySelector(".botnav"); if (!nav || nav.classList.contains("back-fit")) return;
-      setBack(rowW(document.querySelector(".item.brewing > .r")) || rowW([...document.querySelectorAll("#shelf .item > .r")].find((r) => r.offsetWidth))); };
-    new MutationObserver(keep).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); }
-  window.brewDoneUI = (on) => { document.documentElement.classList.toggle("brew-done", !!on); const c = document.querySelector('.botnav [data-bn="cancel"]'); if (c) { if (!c.dataset.t) c.dataset.t = c.textContent; c.textContent = on ? (LANG === "it" ? "Fatto" : "Done") : c.dataset.t; } };
-  document.addEventListener("click", (e) => { if (document.documentElement.classList.contains("brew-done") && e.target.closest && e.target.closest('.shelf .item .btn[data-i], #bags .btn, #bvReset, #wmBag, .botnav [data-bn="cancel"], #coffeeGo')) brewDoneUI(false); }, true);
-  /* a roaster's page and an open coffee are not the search's results: the box does not go on showing the search there. It is put back,
+  /* a roaster's page is not the search's results: the box does not go on showing the search there. It is put back,
      untouched, on returning to the list (the list itself never stopped being filtered) */
-  { const a = $("askIn"), form = a && a.closest("form"), h = document.documentElement, Q = $("shelfQ"); let held = null, wasRo = false, wasBrew = false;
+  { const a = $("askIn"), form = a && a.closest("form"), h = document.documentElement, Q = $("shelfQ"); let held = null, wasRo = false;
     const poke = () => { try { if (document.activeElement !== a) a.dispatchEvent(new Event("blur")); } catch (e) {} };
     const setQ = (v) => { if (Q.value !== v) { Q.value = v; Q.dispatchEvent(new Event("input")); } };
-    const stash = (withQ) => { held = { v: a.value, fy: a.dataset.fy, done: form.classList.contains("is-done"), q: withQ ? Q.value : null }; a.value = ""; delete a.dataset.fy; form.classList.remove("is-done"); poke(); };
+    const stash = () => { held = { v: a.value, fy: a.dataset.fy, done: form.classList.contains("is-done"), q: Q.value }; a.value = ""; delete a.dataset.fy; form.classList.remove("is-done"); poke(); };
     const unstash = () => { const k = held; held = null; if (!k) return; a.value = k.v; if (k.fy) a.dataset.fy = k.fy; form.classList.toggle("is-done", !!k.v.trim() && k.done); poke(); return k; };
-    const sync = () => { if (!a || !form) return; const ro = h.classList.contains("ro-page"), brew = h.classList.contains("brew-in");
+    const sync = () => { if (!a || !form) return; const ro = h.classList.contains("ro-page");
       /* a roaster's page is its own place: the search that led there is put aside (box and list), so the page shows all that roaster's coffees
          and a search made there looks among them. Leaving drops that search and brings the earlier one back */
-      if (ro && !wasRo) { if (!held) stash(true); else if (held.q === null) held.q = Q.value; setQ(""); }
-      else if (!ro && wasRo) { const k = unstash(); if (!brew) { a.value = k ? k.v : ""; if (!k || !k.v.trim()) form.classList.remove("is-done"); setQ(k && k.q !== null ? k.q : ""); poke(); } }
-      /* an open coffee only empties the box; the list behind it stays as it was */
-      else if (brew && !wasBrew && !ro) { if (!held && a.value.trim() && document.activeElement !== a) stash(false); }
-      else if (!brew && wasBrew && !ro) { if (held && !a.value.trim() && Q.value.trim()) unstash(); else held = null; }
-      wasRo = ro; wasBrew = brew; };
+      if (ro && !wasRo) { if (!held) stash(); setQ(""); }
+      else if (!ro && wasRo) { const k = unstash(); a.value = k ? k.v : ""; if (!k || !k.v.trim()) form.classList.remove("is-done"); setQ(k ? k.q : ""); poke(); }
+      wasRo = ro; };
     if (a && form) new MutationObserver(sync).observe(h, { attributes: true, attributeFilter: ["class"] }); }
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest(".ro-back-q"); if (!a) return; e.preventDefault();
     $("roBack").click(); });   /* the way out of a roaster's page offered with its search results */
   new MutationObserver(() => { try { window.__searchHint && window.__searchHint(); } catch (e) {} }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });   // the box's count follows the page it is on
   const mineOn = () => { if (document.documentElement.classList.contains("mine")) return; document.documentElement.classList.add("mine"); };   /* for this visit only: the next one starts without it again */
-  /* and away again once back at the list or the opening screen, unless a coffee of your own has its recipe out */
-  const mineOff = () => { const h = document.documentElement; if (h.classList.contains("mine") && !h.classList.contains("brew-in") && $("recipe").hidden) h.classList.remove("mine"); };
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest('.botnav [data-bn="shelves"], .botnav [data-bn="cancel"], #suFind')) setTimeout(mineOff, 700); });
+  /* and away again once back at the opening screen */
+  const mineOff = () => { document.documentElement.classList.remove("mine"); };
   let mineY = 0; addEventListener("scroll", () => { const y = scrollY; if (y < 60 && mineY >= 60) mineOff(); mineY = y; }, { passive: true });   /* scrolled back up to the opening screen */
   try { localStorage.removeItem("mine"); } catch (e) {}
-  if (/^#(?:coffee|r=|recipe)/.test(location.hash)) mineOn();
-  
-  /* the bottom bar is a way between sections: with one section to show there is nowhere to go, and no bar */
-  const navSync = () => { const n = document.querySelector(".botnav"); if (!n) return; const on = [...n.querySelectorAll(".chip")].filter((c) => !c.hidden && getComputedStyle(c).display !== "none").length >= 2 || document.documentElement.classList.contains("brew-in") ;
-    if (document.documentElement.classList.contains("nav-off") === on) document.documentElement.classList.toggle("nav-off", !on); };
-  document.addEventListener("click", () => { setTimeout(navSync, 0); setTimeout(navSync, 400); });   /* and after any tap, should a change slip past the observers */
-  // once a frame, before it is painted (28/11/2026): run at every change of the page's classes it made the phone work out all the styles eight times as the page opened
-  let navQ = 0; const navSoon = () => { if (!navQ) navQ = requestAnimationFrame(() => { navQ = 0; navSync(); }); };
-  navSync(); new MutationObserver(navSoon).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  new MutationObserver(navSoon).observe(document.querySelector(".botnav"), { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] });
-  new MutationObserver(() => setTimeout(() => { if (!$("recipe").hidden && !document.documentElement.classList.contains("brew-in")) mineOn(); }, 60)).observe($("recipe"), { attributes: true, attributeFilter: ["hidden"] });   /* a recipe for your own coffee (a scan, a link, a bag): not for a coffee opened in the list */
-  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("#wmBag, #suBag, #bags .btn"); if (t && !(t.id === "wmBag" && e.isTrusted && !DESK && window.__scanBag)) mineOn(); }, true);
+    document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("#wmBag, #bags .btn"); if (t && !(t.id === "wmBag" && e.isTrusted && !DESK && window.__scanBag)) mineOn(); }, true);
   // "Scan a bag" does what it says: on a phone, a tap opens the camera on the bag (27/11/2026: it used to drop you at a text box with
   // the scan button further down). On a computer there's no camera to point, so it goes to the box, where you can type what the
   // bag says (its Scan pill shows the QR code for your phone). The page's own jumps to the box (.click() from code) never open the camera
   // on a computer too (28/11/2026): the bag's scan itself, the QR that opens it on your phone, never a scroll down to a text box
   // (29/11/2026) on a phone, Scan a bag opens the camera straight away: no jump to the typing box first. The box shows up only
   // with something to show (the reading to check, or why it couldn't read)
-  const openBag = (scan) => { if (scan && !DESK && window.__scanBag) { try { window.__scanBag(); } catch (e) {} return; } mineOn(); if (scan && DESK && $("scanBtn")) { $("scanBtn").click(); return; } if (!$("coffeeIn").value.trim()) $("coffeeIn").placeholder = LANG === "it" ? "Cosa dice il sacchetto: XYZ Roastery, Etiopia, lavato, tostatura chiara" : "What the bag says: XYZ Roastery, Ethiopia, washed, light roast"; jumpTo($("coffee"));
-    if (scan && !DESK && window.__scanBag) { setTimeout(() => { try { window.__scanBag(); } catch (e) {} }, 60); return; }
-    setTimeout(() => { try { $("coffeeIn").focus({ preventScroll: true }); } catch (e) {} }, 500); };
+  const openBag = (scan) => { if (scan && !DESK && window.__scanBag) { try { window.__scanBag(); } catch (e) {} return; } mineOn(); if (scan && DESK && $("scanBtn")) { $("scanBtn").click(); return; } jumpTo($("coffee")); };
   if ($("wmBag")) $("wmBag").onclick = (e) => openBag(!!(e && e.isTrusted));
   window.__openBagScan = () => openBag(true);   // the small Scan a bag pill in the bar: the camera straight away, never a scroll down to the box (30/11/2026)
-  // the bag card goes once you type something else, open a coffee from the list or scan again (29/11/2026)
-  { const off = () => document.documentElement.classList.remove("bag-read"); const ci = $("coffeeIn"); if (ci) ci.addEventListener("input", (e) => { if (e.isTrusted) off(); });
-    document.addEventListener("click", (e) => { if (e.isTrusted && e.target.closest && e.target.closest("#shelf .item .btn[data-i], #bags .btn, #wmBag, #suBag, #scanBtn")) off(); }, true); }
-  // the two buttons exactly as far from the count's baseline as from the capitals of the text under the photo, in every browser:
-  // measured from the letters themselves (a probe on each baseline, the font's own cap height), not from line boxes
-     // the count arrives late (no observer on it: the probe would set it off)
-  
-  // Buy as long as Back under it (28/11/2026), whatever set Back's length: measured from Back itself, whenever it changes
-  { const sync = () => { const bk = document.querySelector('.botnav [data-bn="cancel"]'), w = bk && bk.offsetParent ? Math.round(bk.getBoundingClientRect().width) : 0;
-      if (w) document.documentElement.style.setProperty("--buy-w", w + "px"); else document.documentElement.style.removeProperty("--buy-w"); };
-    const go = () => { const bk = document.querySelector('.botnav [data-bn="cancel"]'); if (!bk) return setTimeout(go, 500); sync(); if ("ResizeObserver" in window) new ResizeObserver(sync).observe(bk); addEventListener("resize", sync, { passive: true }); };
-    go(); }
-

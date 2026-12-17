@@ -175,8 +175,7 @@
     return up(out.join(/\bwith\b/.test(lo) ? " con " : " e ")); };
   window.__itNote = itNote;
   // copied text is laid out in columns: each run between wide gaps is its own piece
-  const trBlock = (t) => LANG === "it" && t ? String(t).split("\n").map((l) => l.split(/(\s{2,})/).map((p, j) => j % 2 ? p : tr(p)).join("")).join("\n") : t;
-  const I18N_SKIP = "script,style,svg,#fyNote,[translate=no],.name,.rn,.rcity,.day,.c-cost,#rtitle,.entry .serif,#coffeeIn,#logNote,textarea,ol.refs,.mark,.wordmark,.rs,#justLn,.spec.roastery b,.spec.pick b";
+  const I18N_SKIP = "script,style,svg,#fyNote,[translate=no],.name,.rn,.rcity,.day,.c-cost,.entry .serif,#logNote,textarea,ol.refs,.mark,.wordmark,.rs,#justLn,.spec.roastery b,.spec.pick b";
   if (LANG === "it") {
     document.documentElement.lang = "it";
     // the hero and the closing text are built word by word for their animations, so they are rebuilt in Italian

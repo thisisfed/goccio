@@ -9,87 +9,20 @@
     state.brewer = v;
     const B = BREWERS[v], d = state.doses[v];
     state.dose = window.doseFits(B, d) ? d : B.dose;
-    // a coffee open in the list: the list waits until it's closed, or its re-sort for the new brewer takes the open coffee away (28/11/2026)
-    if (brewIn && document.querySelector(".item.brewing")) { window.__shelfStale = true; return; }
     if (state.goal === "tea" && !TEA_OK.has(v) && !TEA_DIL.has(v)) state.goal = "light";
-    renderShelfV(); renderShelf();
   }
-  // Cup is the choice people have a view on, so it sits in the open; the dose is set on the recipe itself, with − and +
   // Hot or Iced is a summer question: May to September, or November to March south of the equator (told by the time zone). The rest of the year the recipe is hot
   // (03/12/2026: was March to August, and March is early for ice in London)
   const SUMMER = (() => { const m = new Date().getMonth(); let south = false;
     try { south = /^(?:Australia|Antarctica)\/|^Pacific\/(?:Auckland|Chatham|Fiji)|^America\/(?:Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo|Asuncion|La_Paz|Lima)|^Africa\/(?:Johannesburg|Maputo|Windhoek|Harare|Gaborone|Lusaka|Maseru|Mbabane)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) {}
     return south ? m >= 10 || m <= 2 : m >= 4 && m <= 8; })();
-  /* (03/12/2026) "Expose Rao, Onyx, CAFEC, Winton and Hedrick": the V60 and the NEO have a Method row again. The method that is best for this
-     coffee comes first with a Best tag and is what you get until you pick another; a method you pick holds for that coffee on that brewer and
-     goes back to the best one with the next coffee */
-  const optsMain = (cupOnly) => {
-    methodGuard();
-    const b = brewerOf(state), teaOn = state.goal === "tea" && teaAvail(b);
-    return [
-      /* (03/12/2026) Hot or Iced and the Method are lines in the recipe itself now, under the Cup (see pickLine): as rows here they sat on top of
-         the "Recipe" title, which is pulled up under the coffee's name, and a coffee opened from the list never showed them at all */
-      /* no Hot / Cold brew choice on the French press (29/11/2026): the press is the press */
-      (() => { if (brewerOf(state) !== "aero" && state.aeroWay !== "standard") state.aeroWay = "standard"; if (brewerOf(state) !== "switch" && state.switchWay !== "kasuya") state.switchWay = "kasuya"; if (!cupsFor(state).includes(state.goal)) state.goal = "light";   /* the cup is yours to pick again (28/11/2026), among those that suit this coffee */ if (!SUMMER && state.serve === "iced" && !document.documentElement.classList.contains("gd-set")) state.serve = "hot";   /* (02/12/2026) an iced brew asked for in the chat is brewed in any month */ return null; })(),
-    ].filter(Boolean).filter((o) => (o.key === "goal") === !!cupOnly);
-  };
-  const OPTS_MORE = [
-    { key: "process", label: "Process", items: [["washed", "Washed"], ["natural", "Natural"], ["honey", "Honey"], ["anaerobic", "Anaerobic"], ["cofer", "Co-ferment / Infused"], ["decaf", "Decaf"], ["unsure", "Unknown"]] },
-    { key: "roast", label: "Roast level", items: [["vlight", "Very light"], ["light", "Light"], ["medium", "Medium"], ["mdark", "Medium-dark"], ["dark", "Dark"], ["unsure", "Unknown"]] },
-  ];
-  // process and roast chips: your pick, else what the bag says, else Unknown. Re-marked on every render, so typing a coffee picks them
+  // choices that don't fit the brewer, the coffee or the month go back to the usual ones (the method's own rule is methodGuard)
+  function fitChoices() { methodGuard();
+    if (brewerOf(state) !== "aero" && state.aeroWay !== "standard") state.aeroWay = "standard"; if (brewerOf(state) !== "switch" && state.switchWay !== "kasuya") state.switchWay = "kasuya"; if (!cupsFor(state).includes(state.goal)) state.goal = "light";   /* the cup is yours to pick again (28/11/2026), among those that suit this coffee */ if (!SUMMER && state.serve === "iced" && !document.documentElement.classList.contains("gd-set")) state.serve = "hot";   /* (02/12/2026) an iced brew asked for in the chat is brewed in any month */ }
   // Tea-like is offered only for brewers with paper and coffees it suits (see teaFits); otherwise the cup falls back to Light & sweet
   const teaAvail = (b) => (TEA_OK.has(b) || TEA_DIL.has(b)) && teaFits({ roast: pickedOf("roast"), process: pickedOf("process") });
   const pickedOf = (k) => state[k] !== "auto" ? state[k] : (resolved(state)[k] || "unsure");
-  function markPicked() {
-    if (state.goal === "tea" && !teaAvail(brewerOf(state))) { state.goal = "light"; saveState(); renderAllOpts(); } ["process", "roast"].forEach((k) => { const v = pickedOf(k);
-    document.querySelectorAll(`[id^="o-${k}-"]`).forEach((b) => { if (!b.classList.contains("rp-go")) b.setAttribute("aria-pressed", String(b.id === `o-${k}-${v}`)); }); });
-    const rr = $("lab-roast"), sc = rr && rr.parentNode.querySelector(".rp-go"); if (sc) sc.classList.toggle("off", pickedOf("roast") !== "unsure"); }
-  function renderOpts(boxId, list) {
-    const box = $(boxId); box.innerHTML = "";
-    list.forEach((o) => {
-      const row = document.createElement("div"); row.className = "opt";
-      const lab = document.createElement("span"); lab.textContent = o.label; lab.id = "lab-" + o.key;
-      const g = document.createElement("div"); g.className = "chips"; g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", lab.id);
-      o.items.forEach(([v, t]) => {
-        const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t; b.id = `o-${o.key}-${v}`;
-        // process and roast: what the bag says is picked for you; nothing stated, Unknown
-        b.setAttribute("aria-pressed", String((o.cur ? o.cur() : o.key === "process" || o.key === "roast" ? pickedOf(o.key) : state[o.key]) === v));
-        b.onclick = () => { if (o.on) o.on(v); else state[o.key] = v; if (o.key === "roast") state.roastPhoto = null; saveState(); renderAllOpts(); render(); };
-        if (o.key === "goal" && v === "tea") b.insertAdjacentHTML("beforeend", `<span class="beta">Beta</span>`);
-        if (o.key === "method" && v === "g:tea") b.insertAdjacentHTML("beforeend", `<span class="beta">Beta</span>`);
-        if (o.key === "method" && v === o.best) b.insertAdjacentHTML("beforeend", `<span class="beta">${LANG === "it" ? "Migliore" : "Best"}</span>`);   // kept because it looks good, not because it's unfinished
-        g.appendChild(b);
-      });
-      if (o.key === "brewer" && (brewAll || brewerHidden())) {   // + for every brewer, − to fold back, like My equipment's See all
-        g.insertAdjacentHTML("beforeend", `<button type="button" class="chip gear-more" aria-expanded="${brewAll}" aria-label="${brewAll ? "Fewer brewers" : "See all brewers"}">${brewAll ? `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>` : `${plusN(Object.keys(BREWERS).filter((k) => k !== "cold").length - brewerItems().length)}`}</button>`);
-        g.lastElementChild.onclick = () => { brewAll = !brewAll; renderAllOpts(); }; }
-      if (o.key === "roast") { g.insertAdjacentHTML("beforeend", PHOTO_CHIP); const sc = g.querySelector(".rp-go"); sc.onclick = () => beanScan("rpMsgOpts"); sc.classList.toggle("off", pickedOf("roast") !== "unsure"); }   // Scan the beans only while the roast is Unknown
-      row.append(lab, g); box.appendChild(row);
-      if (o.key === "roast") { const m = document.createElement("div"); m.id = "rpMsgOpts"; m.className = "rp-msg"; row.appendChild(m); paintPhoto(m); }   // in the row, under its pills
-    });
-  }
-  // the Brewer row: Cupping (everyone can cup) and the brewers in My equipment, plus the one in use; every brewer while My equipment has none
   const ownBrewers = () => { try { return gear.brewers; } catch (e) { return []; } };
-  // with My equipment empty, the common ones (V60, AeroPress, French Press, Espresso, Moka) and the one in use; + shows every brewer
-  const BREW_SHORT = ["v60", "aero", "press", "espresso", "moka"];
-  var brewAll = false;
-  const brewerItems = () => { const own = ownBrewers(), cur = brewerOf(state) === "cold" ? "press" : brewerOf(state), few = own.length ? own : BREW_SHORT;
-    const all = Object.entries(BREWERS).filter(([k]) => k !== "cold");
-    const short = all.filter(([k, x]) => x.cup || few.includes(k) || k === cur);
-    return (brewAll || short.length === all.length ? all : short).slice().sort((a, b) => (a[1].cup ? 1 : 0) - (b[1].cup ? 1 : 0)).map(([k, x]) => [k, x.name]); };   // cupping last: few people cup at home
-  const brewerHidden = () => Object.keys(BREWERS).filter((k) => k !== "cold").length > brewerItems().length;
-  // Adjust: Serve, Cup, Method and Water folded away, the line beside it saying what's set
-  function adjSum() { const box = $("adjOpts"), out = $("adjSum"); if (!box || !out) return;
-    const picks = [...box.querySelectorAll(".opts .chip[aria-pressed=true]")].map((b) => b.textContent.replace(/Beta$/, "").trim());
-    const SHORT = { "Best for this coffee": "Best fit", "Il migliore per questo caffè": "Il migliore" };
-    out.innerHTML = sumBits(picks.map((t) => SHORT[t] || t)); }
-  // what a fold is set to, beside its title: each choice starts with a capital and stands apart from the next by a space, no commas
-  function sumBits(list) { return list.filter(Boolean).map((t) => `<span class="sum-b">${esc(String(t).charAt(0).toUpperCase() + String(t).slice(1))}</span>`).join(" "); }
-  const renderAllOpts = () => { renderOpts("opts-kit", [{ key: "brewer", label: "Brewer", items: brewerItems(), on: setBrewer, cur: () => { try { if (suAfter) return ""; } catch (e) {} return brewerOf(state) === "cold" ? "press" : brewerOf(state); } }]); renderOpts("opts-main", optsMain()); { renderOpts("opts-dose", optsMain(true)); } adjSum(); renderOpts("opts-more", OPTS_MORE);
-    { const box = $("adjOpts"); if (box) box.hidden = !$("opts-main").querySelector(".chip, select, input"); if (box) box.open = true; } };   // nothing to adjust (cupping): no Adjust line
-
-  // the recipe section only exists once there's a full recipe; until then go to the questions
   // jumping to a section: straight there, its top rule just under the top bar, then checked again while the page settles
   // (the coffee list's filter bar changes height as it sticks or unsticks, which used to leave a smooth scroll short or long).
   // Touching, scrolling or a key press stops the checks, so it never fights you
@@ -100,12 +33,8 @@
   ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, () => { jumpGen++; endJump(); }, { passive: true }));
   // a smooth glide that aims at where the section is on every frame, not where it was when you tapped,
   // so the filter bar changing height halfway through only bends the path and the landing stays exact
-  var wbOpen = false;
   function jumpTo(el, center) {
-    if (el && el.id === "coffee" && el.hidden) { wbOpen = true; el.hidden = false; try { window.syncSecs && syncSecs(); } catch (e) {} }   // asked for: there from now on
-    if (el && document.documentElement.classList.contains("brew-in") && el.offsetParent === null && !el.closest(".item.brewing")) { if (brewDone) { brewIn = false; brewHome(); brewKeep = null; softShut = true; } else brewShut(); }   // it's behind the open coffee: fold that first. A brew just ended (to the Journal): the coffee stays chosen until it's logged, so the log adjusts this coffee's recipe
     if (!el) return; const gen = ++jumpGen, html = document.documentElement;
-    try { window.__holdSec && el.id && window.__holdSec(el.id); } catch (e) {}   // the menus show where you're going from the tap, not once you're there
     // the coffee filter bar keeps one shape for the whole jump, so nothing changes size on the way and the target stays put.
     // Passing through the list it stays stuck under the top bar with its dropdowns, as when you scroll; it opens up again on landing
     const tools = document.querySelector(".shelf-tools"), list = $("shelf");
@@ -146,26 +75,18 @@
       still = Math.abs(scrollY - last) < 0.5 ? still + 1 : 0; last = scrollY;
       if ((still >= 6 && performance.now() - t0 > 150) || performance.now() - t0 > 2500) land(); else requestAnimationFrame(watch); };
     requestAnimationFrame(watch); }
-  function goRecipe() { const t = !$("recipe").hidden ? $("recipe") : !$("need").hidden ? $("need") : $("coffee"); jumpTo(t, t.id === "need"); }
-  function build(scroll) {
-    const t = $("coffeeIn").value.trim();
-    const fresh = t !== state.text;
-    if (fresh) { beanCard = null; state.bag = null; state.process = "auto"; state.roast = "auto"; state.roastPhoto = null; state.listProc = null; }   // new coffee: forget old answers
-    state.text = t; if (fresh) renderAllOpts(); saveState(); render(); markPicked();
-    if (t && fresh) store.set("v60.last", { text: t });
-    if (scroll !== false) goRecipe();
-  }
+  // a coffee typed or read off a bag, in words: what you said for the last one is forgotten
+  function typeCoffee(t) { t = String(t || "").trim();
+    if (t !== state.text) { state.bag = null; state.process = "auto"; state.roast = "auto"; state.roastPhoto = null; state.listProc = null; if (t) store.set("v60.last", { text: t }); }
+    state.text = t; fitChoices(); saveState(); return workOut(); }
 
   // ---------- your own numbers ("custom"): change any number, kept on this device for this coffee, brewer and method ----------
   // Stored absolute (clicks in C40 clicks, °C, water as a ratio to the dose, pours as time + share of the water) so the
   // dose pills still scale it. The site's roast, process and journal tweaks don't touch it; the journal only suggests.
   prefs.mine = prefs.mine && typeof prefs.mine === "object" ? prefs.mine : {};
-  let editing = false;
   // keyed by the method you picked ("Best for this coffee" can switch method with the dose); pours only carry over on the same method
   const mOf = (r) => r.brewer === "aero" ? "aero-" + (state.aeroWay || "standard") : r.m;
   const mineKey = (r) => r && r.key ? r.key + "|" + (r.brewer === "v60" || r.brewer === "neo" ? (state.method || "best") : mOf(r)) : null;
-  const clicksFor = (v) => { const G = mill(); if (isC40()) return v; if (v < G.a && G.es != null) return 10 + (v - G.es) * 5 / (G.a - G.es);
-    return v <= G.b || G.fp == null ? 15 + (v - G.a) * 10 / (G.b - G.a) : 25 + (v - G.b) * 15 / (G.fp - G.b); };
   function withMine(r) {
     const k = mineKey(r), M = k && prefs.mine[k];
     if (!M) return r;
@@ -218,113 +139,11 @@
     if (d.clicks) M.clicks = (M.clicks ?? r.clicks) + d.clicks;
     if (d.temp && r.temp != null) M.temp = clamp((M.temp ?? r.temp) + d.temp, 60, 100);
     if (d.ratio && r.brewer !== "moka") M.ratio = r.kind === "shot" ? clamp((M.ratio ?? r.water / r.dose) + d.ratio * 0.5, 1.2, 4) : clamp((M.ratio ?? r.water / r.dose) + d.ratio, 2, 25);
-    savePrefs(); render();
+    savePrefs(); workOut();
   }
-  function renderMine(r) {
-    const bar = $("mineBar"), ed = $("mineEd"), k = mineKey(r);
-    $("whyBox").hidden = !!k && (editing || !!r.mine);   // your own numbers: the reasons were for the suggested recipe
-    if (!k) { bar.innerHTML = ""; ed.hidden = true; if ($("mUse")) $("mUse").hidden = true; return; }
-    bar.innerHTML = editing ? "" : r.mine
-      ? `<span class="mine-tag">Custom numbers</span><button type="button" class="chip" id="mEdit">Edit</button><button type="button" class="chip" id="mReset">Use the suggested recipe</button>`
-      : "";
-    { const sh = document.querySelector("#recipe .share"); let ub = $("mUse");   // not customised: the way in sits with Copy recipe and Share link
-      if (!ub && sh) { sh.insertAdjacentHTML("afterbegin", `<button class="btn" id="mUse" type="button">Use my own recipe</button>`); ub = $("mUse"); }
-      if (ub) { ub.hidden = editing || !!r.mine; ub.onclick = () => { editing = true; render(); requestAnimationFrame(() => { const top = document.querySelector(".top"), h = top ? top.getBoundingClientRect().height : 0;
-        window.scrollTo({ top: $("mineEd").getBoundingClientRect().top + scrollY - h - 12, behavior: "smooth" }); }); }; } }
-    if ($("mEdit")) $("mEdit").onclick = () => { editing = true; render(); requestAnimationFrame(() => { const top = document.querySelector(".top"), h = top ? top.getBoundingClientRect().height : 0;
-      window.scrollTo({ top: $("mineEd").getBoundingClientRect().top + scrollY - h - 12, behavior: "smooth" }); }); };
-    if ($("mReset")) $("mReset").onclick = () => { delete prefs.mine[k]; savePrefs(); render(); };
-    ["specs", "tech", "startBrew"].forEach((id) => $(id).hidden = editing || (id === "startBrew" && r.kind === "steps"));
-    $("pourRows").closest("table").hidden = editing; $("pourNote").hidden = editing || r.kind === "steps";
-    if (editing) { $("zeroRow").hidden = true; $("clkHow").hidden = true; }
-    ed.hidden = !editing; if (!editing) { ed.innerHTML = ""; return; }
-
-    const G = mill(), c40 = isC40();
-    let gv = c40 ? r.clicks : onMill(r.clicks).v;
-    const gq = c40 ? 1 : G.q, gmin = c40 ? 5 : G.min, gmax = c40 ? 60 : G.max;
-    const showG = (v) => c40 ? String(v) : G.show(v);
-    const timed = r.kind !== "steps", moka = r.brewer === "moka";
-    // the steps you edit: pours have a scale target, steps (Swirl, Stir, Press…) have a name; every one has your own words
-    let rows = r.pours.map((p) => ({ t: p.t, g: p.act ? null : p.to, act: !!p.act, lbl: p.lbl || "", note: p.note || "", dur: p.dur }));
-    const hasPours = r.kind !== "steps";
-    ed.innerHTML = `<div class="ed-grid">
-        <div class="ed-f"><span>Grind, ${esc(G.lbl)}</span><div class="step"><button type="button" id="eG-">−</button><span id="eGv">${esc(showG(gv))}</span><button type="button" id="eG+">+</button></div></div>
-        ${r.temp != null ? `<label class="ed-f"><span>${r.kind === "shot" ? "Machine" : "Kettle"}, °C</span><input class="ed-in" id="eT" inputmode="numeric" value="${r.temp}"></label>` : ""}
-        ${moka ? "" : `<label class="ed-f"><span>${r.kind === "shot" ? "Out" : "Water"}, g <i class="muted" id="eR">1:${r.ratio}</i></span><input class="ed-in" id="eW" inputmode="numeric" value="${r.water}"></label>`}
-        ${r.kind === "pour" || r.kind === "shot" ? `<div class="ed-f"><span>Done between</span><div class="ed-two"><input class="ed-in" id="eLo" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${fmt(r.lo)}" aria-label="Drawdown from"><input class="ed-in" id="eHi" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${fmt(r.hi)}" aria-label="Drawdown to"></div></div>` : ""}
-      </div>
-      <div class="ed-steps" id="eSteps"></div>
-      <div class="ed-add">${hasPours ? '<button type="button" class="chip" id="eAddP">Add a pour</button>' : ""}<button type="button" class="chip" id="eAddS">Add a step</button></div>
-      <p class="ed-err" id="eErr" hidden></p>
-      <div class="share"><button class="btn" id="eSave" type="button">Save my numbers</button><button class="btn ghost" id="eCancel" type="button">Cancel</button></div>
-      <p class="muted ed-note">Write each step your way: swirl or no swirl, stir, spin, where to pour. Kept on this device for this coffee, brewer and method, and they follow the dose you pick. The site won’t change them; after a brew the journal suggests a change you can apply. Share link sends them to a friend.</p>`;
-    const step = (d) => { gv = clamp(Math.round((gv + d * gq) / gq) * gq, gmin, gmax); $("eGv").textContent = showG(gv); };
-    $("eG-").onclick = () => step(-1); $("eG+").onclick = () => step(1);
-    const water0 = () => $("eW") ? Number($("eW").value) || r.water : r.water;
-    const lastPourIdx = () => { for (let i = rows.length - 1; i >= 0; i--) if (!rows[i].act) return i; return -1; };
-    const sync = () => $("eSteps").querySelectorAll(".ed-step").forEach((el, i) => { const R = rows[i]; if (!R) return;
-      const q = (k) => el.querySelector(`[data-k="${k}"]`);
-      if (q("t")) R.tTxt = q("t").value; if (q("g")) R.g = q("g").value; if (q("lbl")) R.lbl = q("lbl").value; R.note = q("note").value; });
-    const paint = () => {
-      const li = lastPourIdx();
-      $("eSteps").innerHTML = rows.map((R, i) => `<div class="ed-step${R.act ? " act" : ""}">
-        ${timed ? `<input class="ed-in" data-k="t" value="${esc(R.tTxt ?? fmt(R.t))}" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Step ${i + 1} starts at">` : `<span class="ed-n">${i + 1}</span>`}
-        ${R.act ? `<input class="ed-in" data-k="lbl" value="${esc(R.lbl)}" maxlength="24" placeholder="Swirl" aria-label="Step ${i + 1} name">`
-          : `<span class="ed-g"><input class="ed-in" data-k="g" value="${i === li ? Math.round(water0()) : esc(String(R.g))}" inputmode="decimal" aria-label="Pour ${i + 1}, scale to"${i === li ? " readonly" : ""}> g</span>`}
-        <button type="button" class="chip ed-x" data-x="${i}" aria-label="Remove step ${i + 1}">Remove</button>
-        <input class="ed-in ed-how" data-k="note" value="${esc(R.note)}" maxlength="140" placeholder="${R.act ? "e.g. one gentle swirl" : "e.g. centre out, no swirl"}" aria-label="Step ${i + 1}, how"></div>`).join("");
-      $("eSteps").querySelectorAll("[data-x]").forEach((bt) => bt.onclick = () => { sync(); const i = +bt.dataset.x;
-        if (rows.length <= 1 || (hasPours && !rows[i].act && rows.filter((x) => !x.act).length <= 1)) { $("eErr").hidden = false; $("eErr").textContent = hasPours ? "Keep at least one pour." : "Keep at least one step."; return; }
-        rows.splice(i, 1); paint(); });
-    };
-    const lastT = () => { for (let i = rows.length - 1; i >= 0; i--) { const t = parseMS(rows[i].tTxt ?? fmt(rows[i].t)); if (t != null) return t; } return 0; };
-    if ($("eAddP")) $("eAddP").onclick = () => { sync(); const li = lastPourIdx(), w = water0();
-      if (li >= 0) { let prev = 0; for (let i = li - 1; i >= 0; i--) if (!rows[i].act) { prev = Number(rows[i].g) || 0; break; } rows[li].g = Math.round((prev + w) / 2); }
-      rows.push({ t: lastT() + 20, g: Math.round(w), act: false, note: "", dur: 10 }); paint(); };
-    $("eAddS").onclick = () => { sync(); rows.push({ t: lastT() + 10, g: null, act: true, lbl: "Swirl", note: "", dur: 5 }); paint(); };
-    paint();
-    if ($("eW")) { let prevW = r.water; $("eW").oninput = () => { const w = Number($("eW").value); if (!(w > 0)) return; sync();
-      const li = lastPourIdx(); rows.forEach((R, i) => { if (R.act) return; R.g = i === li ? Math.round(w) : Math.round((Number(R.g) || 0) * w / prevW); });
-      prevW = w; $("eR").textContent = "1:" + Math.round((w / r.dose) * 10) / 10; paint(); }; }
-    $("eCancel").onclick = () => { editing = false; render(); };
-    $("eSave").onclick = () => {
-      const err = (t) => { $("eErr").hidden = false; $("eErr").textContent = t; };
-      const temp = $("eT") ? Number($("eT").value) : null;
-      if ($("eT") && !(temp >= 60 && temp <= 100)) return err("Kettle between 60 and 100°C.");
-      const water = $("eW") ? Number($("eW").value) : r.water;
-      if (!(water >= r.dose * 2 && water <= r.dose * 25)) return err(`Water between ${r.dose * 2} and ${r.dose * 25} g for ${r.dose} g of coffee.`);
-      sync();
-      const li = lastPourIdx(), steps = [];
-      for (let i = 0; i < rows.length; i++) {
-        const R = rows[i], tx = (R.tTxt ?? fmt(R.t)).trim();
-        const t = timed ? parseMS(tx.includes(":") ? tx : tx.length <= 2 ? "0:" + tx : tx) : i;
-        if (t == null) return err(`Step ${i + 1}: time as m:ss, like 0:45.`);
-        if (R.act) { if (!(R.lbl || "").trim()) return err(`Step ${i + 1} needs a name, like Swirl or Stir.`); steps.push({ t, act: true, lbl: R.lbl.trim().slice(0, 24), note: R.note.trim().slice(0, 140), dur: R.dur || 5 }); }
-        else { const g = i === li ? water : Number(R.g); if (!(g > 0)) return err(`Pour ${i + 1}: grams as a number.`); steps.push({ t, f: g / water, note: R.note.trim().slice(0, 140), dur: R.dur || 10 }); }
-      }
-      for (let i = 1; i < steps.length; i++) if (timed && steps[i].t < steps[i - 1].t) return err("Each step needs to start at or after the one before.");
-      const fs = steps.filter((p) => !p.act).map((p) => p.f);
-      for (let i = 1; i < fs.length; i++) if (fs[i] <= fs[i - 1]) return err("Each pour needs to reach a higher number on the scale than the last.");
-      if (fs.some((f) => f > 1.001)) return err("A pour goes past the total water.");
-      let lo = null, hi = null;
-      if ($("eLo")) { lo = parseMS($("eLo").value); hi = parseMS($("eHi").value); if (lo == null || hi == null || hi < lo) return err("Done between: two times, like 2:45 and 3:15."); }
-      prefs.mine[mineKey(r)] = { clicks: clicksFor(gv), temp: temp, ratio: $("eW") ? water / r.dose : null,
-        steps, lo, hi, m: mOf(r), at: new Date().toISOString() };
-      savePrefs(); editing = false; render(); jumpTo($("recipe"));
-    };
-  }
-
   // ---------- share link: the coffee, the choices and any custom numbers, packed into the URL (nothing stored anywhere) ----------
   const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const b64d = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/")))));
-  function shareURL() {
-    const r = recipe, b = state.bag, M = r && r.mine ? prefs.mine[mineKey(r)] : null;
-    const o = { v: 1, t: state.text, b: brewerOf(state), d: state.dose, g: state.goal, s: state.serve, me: state.method, aw: state.aeroWay, sw: state.switchWay, p: state.process, ro: state.roast,
-      bag: b ? { roaster: b.roaster, name: b.name, origin: b.origin, variety: b.variety, url: b.url } : null, mine: M ? { ...M, at: undefined } : null };
-    // a coffee from the list: the link opens it as the list does (its row, its tags, Buy beside Copy and Share), with the choices on top (29/11/2026)
-    if (b && b.url) return location.origin + "/#brew=" + encodeURIComponent(b.url) + "&b=" + brewerOf(state) + "&r=" + b64e(o);
-    return location.origin + "/#r=" + b64e(o);
-  }
   function readShared() {
     if (!location.hash.startsWith("#r=")) return false;
     let o; try { o = b64d(location.hash.slice(3)); } catch (e) { return false; }
@@ -368,13 +187,3 @@
     }
     return true;
   }
-  // Copy and Share are icons: a tick in the pill and a line over the bottom bar say it worked
-  function icoDone(b, msg) { if (!b) return; if (!b.dataset.ico) b.dataset.ico = b.innerHTML;
-    b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    clearTimeout(b._t); b._t = setTimeout(() => { b.innerHTML = b.dataset.ico; }, 1500); try { toast(tr(msg)); } catch (e) {} }
-  $("linkBtn").onclick = async () => {
-    const url = shareURL(), lbl = (t) => icoDone($("linkBtn"), t);
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: coffeeTitle(state, recipe) + ", Goccio", url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-    try { await navigator.clipboard.writeText(url); lbl("Link copied"); } catch (e) { prompt(tr("Copy this link"), url); }
-  };
-

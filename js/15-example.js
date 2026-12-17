@@ -23,19 +23,7 @@
     ex.classList.toggle("fold", on); document.documentElement.classList.toggle("ex-fold", on); b.setAttribute("aria-expanded", String(!on)); b.setAttribute("aria-label", on ? "Show the example" : "Hide the example");
     // folded it is the fold's title; open, a short tag on the right, so the coffee's name keeps to one line and every example sits at the same height
     b.textContent = LANG === "it" ? "Esempio" : "Example";   // folded or open: one short word on the right, next to its arrow
-    if (!on) try { layGlimpse(); } catch (e) {} requestAnimationFrame(() => { try { exAlign(); } catch (e) {} }); };
-  // the Example under the recipe's buttons: its rule as far below them as the rule above them; folded, its label as far over the
-  // next rule as under its own, like the folds above (measured, so it holds in every browser and at every size)
-  function exAlign() { const ex = document.querySelector(".ex-sec"), gx = document.querySelector(".g-ex"), lab = $("exTog"), sh = document.querySelector("#recipe .share");
-    const out = ex && ex.nextElementSibling && ex.nextElementSibling.matches(".outro") ? ex.nextElementSibling : null; if (!ex || !gx || !lab) return;
-    ex.style.marginTop = ""; if (out) out.style.marginTop = "";
-    const px = (el, k) => parseFloat(getComputedStyle(el)[k]) || 0;
-    if (!$("recipe").hidden && $("journal").hidden && sh && sh.offsetHeight) {
-      const bt = Math.max(...[...sh.children].filter((c) => c.offsetHeight).map((c) => c.getBoundingClientRect().bottom));
-      ex.style.marginTop = (px(ex, "marginTop") - (gx.getBoundingClientRect().top - bt - 14)) + "px"; }
-    if (out && gx.classList.contains("fold")) { const g = gx.getBoundingClientRect(), l = lab.getBoundingClientRect(), o = out.getBoundingClientRect();
-      out.style.marginTop = (px(out, "marginTop") - ((o.top - l.bottom) - (l.top - g.top))) + "px"; } }
-  window.exAlign = exAlign; addEventListener("resize", () => requestAnimationFrame(exAlign)); if (document.fonts) document.fonts.ready.then(exAlign);
+    if (!on) try { layGlimpse(); } catch (e) {} };
   // the Example lives in the footer with Disclaimer, Methods, Sources and Credits (26/11/2026): its fold is the footer's own
   // summary, and each example stays 10 s from the moment it opens (the clock starts on opening, not on page load)
   let exT = 0; const exTick = () => { clearInterval(exT); exT = setInterval(() => { const fig = document.querySelector(".glimpse"); if (!fig || document.hidden || fig.closest(".g-ex.fold")) return;

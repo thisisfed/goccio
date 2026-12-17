@@ -81,7 +81,7 @@
       // ?howwasit: a look at the end of a brew without brewing. Opens the newest coffee and goes straight to its "How was it?"
       // (answers given here are kept on this device only, never counted)
       if (PREVIEW_TASTE && !PREVIEW_TASTE.done && !part) { PREVIEW_TASTE.done = true; setTimeout(() => { const b = $("shelf").querySelector(".item .btn[data-i]"); if (!b) return; b.click();
-          setTimeout(() => { snapJ(); brewDone = true; try { brewDoneUI(true); } catch (e) {} $("logBox").classList.remove("saved"); $("logBox").classList.add("quick"); $("suggest").hidden = true; journalOn(); toJournal(); }, 1200); }, 400); }
+          setTimeout(() => { snapJ(); brewDone = true; $("logBox").classList.remove("saved"); $("logBox").classList.add("quick"); $("suggest").hidden = true; journalOn(); toJournal(); }, 1200); }, 400); }
       $("shelf").classList.remove("loading"); $("shelf").removeAttribute("aria-busy");
       try { renderBags(); } catch (e) {}   // bags saved before the city was kept pick it up from the list
       };
@@ -128,23 +128,7 @@
                 if (c && !cupDone && Date.now() - seen > 300) { cupDone = true; seen = 0; try { if (window.__gbChoices && window.__gbChoices("cup").some(([, v]) => v === cupW)) window.__gbPick("cup", cupW); } catch (e) {} }
                 else if (goT && cupDone && b && b.offsetParent && !c.classList.contains("gb-need") && seen && Date.now() - seen > 900) { b.click(); return; }
                 else if (!goT && cupDone) return;
-                if (Date.now() - t0 < 15000) setTimeout(tick, 150); }; setTimeout(tick, 500); } catch (e) {} }, 300); m = null; }
-        if (m) { let u = ""; try { u = decodeURIComponent(m[1]); } catch (e) {}
-          let so = null; if (m[3]) try { so = b64d(m[3]); } catch (e) {}
-          // a shared recipe: once the coffee is open, its numbers as they were sent, and the coffee shown from its tags down (29/11/2026)
-          const sent = () => { if (!so) return; setTimeout(() => { try { applyShared(so, true); renderAllOpts(); render(); } catch (e) {}
-            setTimeout(() => { const it = document.querySelector("#shelf .item.brewing") || document.querySelector(".item.brewing"), tg = it && it.querySelector(".tags"), top = document.querySelector(".top");
-              if (tg) window.scrollTo({ top: Math.max(0, tg.getBoundingClientRect().top + scrollY - (top ? top.getBoundingClientRect().bottom : 0) - 14), behavior: "instant" }); }, 450); }, 350); };
-          // a link can name the brewer too: #brew=<coffee link>&b=april opens that coffee's recipe for the April Brewer (28/11/2026)
-          if (m[2] && BREWERS[m[2]] && m[2] !== brewerOf(state)) try { setBrewer(m[2]); renderAllOpts(); } catch (e) {}
-          history.replaceState(null, "", location.pathname + location.search); const r = u && shelf.find((x) => x.url === u);
-          // open in the list, where it was, when it's there (a refresh on a coffee's recipe); otherwise as its own recipe
-          // not among the rows shown: brought to the top of the list first, so a shared link opens it in its row like any coffee (28/11/2026)
-          if (r) { const i = shelf.indexOf(r); let btn = $("shelf").querySelector(`button[data-i="${i}"]`);
-            if (!btn) { window.__pinCo = { url: r.url, q: "" }; try { renderShelf(); } catch (e) {} btn = $("shelf").querySelector(`button[data-i="${i}"]`); }
-            if (btn) brewThis(r, true, true); else brewThis(r); sent(); if (goT) setTimeout(() => { try { render(); openBrew(); } catch (e) {} document.documentElement.classList.remove("go-brew"); }, 500); }
-          // a coffee that has sold out (its own page stays up for a year): opened from the past coffees, as its own recipe (28/11/2026)
-          else if (u) loadPast().then((rows) => { const p = rows.find((x) => x.url === u); if (p) { brewThis(p); try { coHead(p, true); } catch (e) {} sent(); if (goT) setTimeout(() => { try { render(); openBrew(); } catch (e) {} document.documentElement.classList.remove("go-brew"); }, 500); } else if (so && applyShared(so, false)) { $("coffeeIn").value = state.text; renderAllOpts(); render(); goRecipe(); try { state.bag && coHead(state.bag, true); } catch (e) {} } }).catch(() => {}); } }
+                if (Date.now() - t0 < 15000) setTimeout(tick, 150); }; setTimeout(tick, 500); } catch (e) {} }, 300); m = null; } }
     } catch (e) { if (early) return; $("shelfMeta").textContent = "Couldn’t load the coffee list. Refresh to try again."; $("shelfMeta").hidden = false; document.documentElement.classList.remove("wait"); }
     finally { $("shelf").classList.remove("loading"); $("shelf").removeAttribute("aria-busy"); }
   }
@@ -242,11 +226,6 @@
     const fade = (el) => { if (!el || el.__sx) return; keyRow(el); el.__sx = true; const f = () => { const m = el.scrollWidth - el.clientWidth; el.classList.toggle("sx-l", m > 2 && el.scrollLeft > 2); const last = el.matches(".big-row, .dose-row") ? el.lastElementChild : null;   /* these end with room after the last name: "more" until that name is the one at the start */
       el.classList.toggle("sx-r", m > 2 && (last ? last.offsetLeft - el.offsetLeft - (parseFloat(getComputedStyle(el).paddingLeft) || 0) - el.scrollLeft > 4 : m - el.scrollLeft > 2)); more(el); };
       el.addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); if ("ResizeObserver" in window) new ResizeObserver(f).observe(el); f(); el.__sxf = f; };
-    /* (08/12/2026) "make this fluider and faster": the old recipe page is never shown (04/12) but was still dressed on every change while a
-       coffee opened in its card; once a frame now, and not while it's hidden */
-    { const rb = $("rbody"), all0 = () => document.querySelectorAll("#specs .big-row, #specs .dose-row, #detected .w-row, #cupPick .w-row, #methodPick .w-row, #servePick .w-row, #rbody .w-row").forEach(fade);
-      let q = 0; const all = () => { if (!q) q = requestAnimationFrame(() => { q = 0; const rc = $("recipe"); if (rc && getComputedStyle(rc).display === "none") return; all0(); }); };
-      if (rb) new MutationObserver(all).observe(rb, { childList: true, subtree: true }); all0(); }
     const n = $("askNote"); if (n) { const wrap = () => { if (n.firstChild && n.firstChild.nodeType === 1 && n.firstChild.classList.contains("nb-in") && n.childNodes.length === 1) { n.firstChild.__sxf && n.firstChild.__sxf(); return; }
         if (!n.textContent.trim()) return; const sp = document.createElement("span"); sp.className = "nb-in"; while (n.firstChild) sp.appendChild(n.firstChild); n.appendChild(sp); fade(sp); };
       new MutationObserver(wrap).observe(n, { childList: true }); wrap(); } }
@@ -269,7 +248,6 @@
       window.__lvClose = (stay) => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page", "ab-on"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); });
         if (ROUTES[location.hash]) history.replaceState(null, "", location.pathname + location.search); requestAnimationFrame(() => window.__setTop && window.__setTop()); if (!stay) requestAnimationFrame(() => scrollTo(0, yBack)); };
       // and never both at once: a coffee opening to brew always shuts a page in the page
-      new MutationObserver(() => { if (H.classList.contains("brew-in") && H.classList.contains("lv-page") && location.hash !== "#journal") window.__lvClose(true); }).observe(H, { attributes: true, attributeFilter: ["class"] });
       // (30/11/2026) the bookmark pill at the top: My bags, and a second tap goes back to where you were
       { const mk = document.querySelector(".top .lv-mark"); if (mk) { const esc1 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
           // (30/11/2026) every page in the page says where you are beside the name: Goccio → My bags, → Roasters A–Z, → For roasters, → Privacy, → the roaster
