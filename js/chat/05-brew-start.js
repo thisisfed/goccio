@@ -28,7 +28,9 @@
     let coShown = null;   /* (04/12/2026) "No need to mention the coffee again in the first message below the widget": its card is just above */
     /* (05/12/2026) "When I click Brew or Brew again the page shouldn't change. Should stick to what it is and just open the widgets on top of it":
        where the page was is kept, and when the chat closes the list, the address and the scroll go back to it */
-    window.__brewChat = (r, text, line, kept) => { const here = window.__brewHere; window.__brewHere = null;
+    window.__brewChat = (r, text, line, kept, n = 0) => { const here = window.__brewHere; window.__brewHere = null; 
+      if (!here && !text && r && r.url && r.roaster && document.documentElement.classList.contains("mini-home") && $("feed")) { if (window.__openCard) { if (window.__openCard(r, line, kept)) return; }
+        else if (n < 30) return setTimeout(() => window.__brewChat(r, text, line, kept, n + 1), 100); }   /* (17/12/2026) on the home page a recipe opens in its coffee's card, whoever asks for it (js/35-feed.js); the cards may still be on their way */
       /* (06/12/2026) "you click Brew and the widget expands in height to give space to brewing instructions": from the list, the brew opens
          inside the coffee's own card, under its pills; the page stays the page (no sheet, no frozen copy) */
       if (here) { const mark = (it) => { window.__brewHereEl = it; it.classList.add("it-brewing", "it-open"); const bb = it.querySelector(".r > .btn[data-i]"); if (bb && !bb.dataset.was) { bb.dataset.was = bb.textContent; bb.textContent = ""; bb.setAttribute("aria-label", T("Close", "Chiudi")); bb.classList.add("it-x"); }   /* (06/12/2026) "Close: red background and just a multiplier" */ };
@@ -55,10 +57,13 @@
           const big = parts[parts.length - 1], fs = parseFloat(getComputedStyle(big).fontSize) || 39;
           g.classList.add("fd-ghost"); g.setAttribute("aria-hidden", "true"); g.style.cssText += `;position:absolute;left:${n0.left + scrollX}px;top:${n0.top + scrollY}px;width:${n0.width}px;height:${n0.height}px;margin:0;z-index:30;pointer-events:none;transform-origin:0 0;background:none`;
           return { l, nm, r0, n0, g, fs }; } catch (e) { return null; } })();
+        /* (17/12/2026) "scroll name to top and make it sit next to G": on the home page the pill lands level with the G, and starts 8 px after it where its column runs under it */
+        const G = here.classList.contains("fd-c") && document.querySelector(".fd-g"), gAt = G && G.getClientRects().length ? G.getBoundingClientRect() : null, by = gAt ? Math.max(0, gAt.left + gAt.height + 8 - here.getBoundingClientRect().left) : 0;
+        here.style.setProperty("--by-g", by + "px");
         document.documentElement.classList.add("brew-here"); mark(here);
         if (fold) try { const { l, nm, r0, n0, g, fs } = fold, r1 = l.getBoundingClientRect(), n1 = (nm.querySelector(".ss-f") || nm).getBoundingClientRect(), fs1 = parseFloat(getComputedStyle(nm.querySelector(".ss-n, .ss-f") || nm).fontSize) || 15, E = "cubic-bezier(.4, 0, .2, 1)", D = 450;
           here.classList.add("fd-folding"); document.body.appendChild(g);
-          l.animate([{ height: r0.height + "px" }, { height: r1.height + "px" }], { duration: D, easing: E });
+          l.animate([{ height: r0.height + "px", marginLeft: 0 }, { height: r1.height + "px", marginLeft: by + "px" }], { duration: D, easing: E });
           g.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${n1.left - n0.left}px, ${n1.top - n0.top}px) scale(${fs1 / fs})`, opacity: 0 }], { duration: D, easing: E, fill: "forwards" }).onfinish = () => g.remove();
           nm.animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { duration: D + 60, easing: "ease" });
           setTimeout(() => { here.classList.remove("fd-folding"); g.remove(); }, 1400); } catch (e) {}
@@ -66,7 +71,7 @@
            which keeps its place on the screen */
         /* (06/12/2026) "when I click Brew, the coffee scrolls up to 8 px from the horizontal menu on top, then it toggles down and shows the
            recipe, all smooth and immediate": the card glides to 8 px under the pinned tabs and grows there */
-        const topAt = () => { if (here && here.classList.contains("fd-c")) { const g = document.querySelector(".fd-g"); return g && g.getClientRects().length ? Math.round(g.getBoundingClientRect().bottom) + 8 : 8; }   /* (11/12/2026) "when I click recipe scroll to top of screen": a home card glides to the top; (13/12/2026) "fix overlap": 8 px under the G, which sat over its first tag */ const f = $("askForm"), b = f ? f.getBoundingClientRect().bottom : 59; if (document.documentElement.classList.contains("mini-home") && b < 20) return 67;   /* the bar scrolled away */ return Math.round(b) + 8; };   /* (11/12/2026) on the home page the bar scrolls away with the page, so its bottom ran away from the glide: the card stops 8 px under the pinned pills instead */   /* (08/12/2026) 8 px under the search bar (the kinds row that sat there is gone) */   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
+        const topAt = () => { if (here && here.classList.contains("fd-c")) return gAt ? gAt.top : 8; const f = $("askForm"), b = f ? f.getBoundingClientRect().bottom : 59; if (document.documentElement.classList.contains("mini-home") && b < 20) return 67;   /* the bar scrolled away */ return Math.round(b) + 8; };   /* (11/12/2026) on the home page the bar scrolls away with the page, so its bottom ran away from the glide: the card stops 8 px under the pinned pills instead */   /* (08/12/2026) 8 px under the search bar (the kinds row that sat there is gone) */   /* (07/12/2026) read each time: the tabs change size as the brew opens, so a card just under them landed 31 px short */
         /* (07/12/2026) "When I click Recipe the scroll is jittery. Make it super smooth": the browser's smooth scroll was started again and again as the
            hero folded and the recipe grew (each start aimed at an old place, then jumped). Now one spring per brew: every frame it looks again at
            where the card is, so it never aims at an old place, starts slow, ends slow, and lets go the moment you touch or scroll */
@@ -76,15 +81,15 @@
         let gl = 0; const glide = (it) => { if (gl || picked()) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), off = false; const t00 = performance.now();
           const stop = () => { off = true; }, evs = ["touchstart", "wheel", "pointerdown", "keydown"];
           const end = () => { cancelAnimationFrame(gl); gl = 0; H.style.scrollBehavior = sb; evs.forEach((ev) => removeEventListener(ev, stop, true)); };
-          if (Math.abs(it.getBoundingClientRect().top - topAt()) <= 2) return;   /* (07/12/2026) "micro vibrations once it has scrolled up": a pixel off is close enough; chasing it (the phone scrolls in thirds of a pixel) shook the page */
+          if (Math.abs(it.getBoundingClientRect().top - topAt()) < 1) return;   /* (07/12/2026) "micro vibrations once it has scrolled up": under a pixel off is close enough; chasing it (the phone scrolls in thirds of a pixel) shook the page */
           H.style.scrollBehavior = "auto"; evs.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
           const W = 11;   // a critically damped spring, about half a second end to end
           const step = (now) => { const el = window.__brewHereEl && window.__brewHereEl.isConnected ? window.__brewHereEl : null;   /* the list drawn again: the spring follows the coffee into its new card */
             if (off || !el || picked()) return end();
             const dt = Math.min(.034, (now - last) / 1000); last = now; const d = el.getBoundingClientRect().top - topAt();
-            v += (W * W * d - 2 * W * v) * dt; let mv = v * dt; if (Math.abs(d) >= 2 && Math.abs(mv) < 1) mv = Math.sign(d);   /* a page scrolls in whole pixels: the last few never came */ if (Math.abs(mv) > Math.abs(d)) mv = d;
+            v += (W * W * d - 2 * W * v) * dt; let mv = v * dt; if (Math.abs(d) >= 1 && Math.abs(mv) < 1) mv = Math.sign(d);   /* a page scrolls in whole pixels: the last few never came */ if (Math.abs(mv) > Math.abs(d)) mv = d;
             const y0 = scrollY; scrollBy(0, mv); if (Math.abs(scrollY - y0) < .1 && Math.abs(mv) >= .5) v = 0;   // the page's end: nothing to move
-            if (Math.abs(d) < 2 && Math.abs(v) < 30) return end();   /* settled: no last nudge (a nudge each way was the shake) */
+            if (Math.abs(d) < 1 && Math.abs(v) < 30) return end();   /* settled: no last nudge (a nudge each way was the shake) */
             if (now - t00 > 1800) return end();
             gl = requestAnimationFrame(step); };
           gl = requestAnimationFrame(step); };
