@@ -16,12 +16,20 @@ p{margin:4px 0}.m{color:var(--muted)}a{color:var(--acc);text-decoration:none}a:h
 .c.goal b{color:var(--acc)}.bad b{color:var(--hl)}
 ul{list-style:none;margin:0;padding:0}li{padding:12px 18px;margin:0 0 8px;background:var(--wash);border-radius:21.5px}li .m{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gl{display:flex;align-items:center;gap:8px}.gl div{flex:1;min-width:0}.cp{background:var(--pill);color:var(--ink);border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}.cp:hover{background:#333}
+.fl div{display:flex;align-items:baseline;gap:12px}.fl b{font-size:24px;font-weight:500;letter-spacing:-.02em;min-width:40px}.fl .m{display:inline;flex:none;margin-left:auto;font-size:15px}
+.bar{height:8px;border-radius:4px;background:#333;margin-top:10px;overflow:hidden}.bar i{display:block;height:8px;background:var(--acc)}
 .todo li{color:var(--hl)}
 </style></head><body><main>
 <h1>Goccio, the moat.</h1>
 <p class="m" id="when">Loading…</p>
 <p class="gl" style="margin:8px 0"><span class="m" id="meTx" style="flex:1"></span><button class="cp" id="meBt" type="button"></button></p>
 <p class="m">Only what makes Goccio hard to copy. The running of the site (scan, failures, limits) is on <a href="/health/ops/">its own page</a>.</p>
+
+<h2>How far a brew gets, last 7 days</h2>
+<p class="why" id="flowN"></p><ul class="fl" id="flow"></ul>
+<h2>Is it working?</h2>
+<p class="why">The first one matters most. With fewer than about 100 brewers, read these as hints.</p>
+<div class="g" id="works"></div>
 
 <h2>1. What people tasted</h2>
 <p class="why">Answers no one else has. Three or more on a coffee are enough to change its recipe. 10/10: an answer after most brews, on thousands of coffees.</p>
@@ -116,16 +124,26 @@ meShow();
     $("missN").textContent = `Checked ${MS.day}: ${L.length} disagreements. Claude right ${cnt("ai")}, scanner right ${cnt("scan")}, both fine ${cnt("both")}, neither ${cnt("neither")}.`;
     $("miss").innerHTML = L.slice(0, 120).map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a><span class="m">${esc(m.roaster)}. ${esc(JL[m.judged] || m.judged)}. On Goccio: ${esc(((byUrl[m.url] || {}).notes || []).join(", ") || "none")}. On the page, Claude read: ${esc((m.claude || []).join(", ") || "none")}; the scanner: ${esc((m.scanner || []).join(", ") || "none")}</span></li>`).join("") || '<li class="m">None.</li>';
   } else $("missN").textContent = "No check read yet.";
+  // how a brew goes (17/12/2026, functions/api/count.js: flow)
+  if (u && u.flow) { const F = u.flow, W = F.week || {}, M = F.month || {}, C = F.first || {}, n = (o, k) => o[k] || 0, open = n(W, "open");
+    $("flowN").textContent = new Date().toISOString().slice(0, 10) < F.from ? `Counted from ${d(F.from)}.` : `Counted since ${d(F.from)}.`;
+    $("flow").innerHTML = [["open", "recipes opened"], ["brew", "started", "open", 25, "of opened"], ["done", "finished", "brew", 80, "of started"], ["taste", "tasted", "done", 60, "of finished"]].map(([k, t, of, goal, w]) =>
+      `<li><div><b>${n(W, k).toLocaleString("en-GB")}</b><span>${t}</span>${of ? `<span class="m">${pct(n(W, k), n(W, of))} ${w}, goal ${goal}%</span>` : ""}</div><div class="bar"><i style="width:${open ? Math.min(100, 100 * n(W, k) / open) : 0}%"></i></div></li>`).join("");
+    const rate = (a, b, goal, t) => card(pct(a, b), `${t}. Goal ${goal}%${b ? `, from ${b.toLocaleString("en-GB")}` : ""}`, b && 100 * a / b < goal ? "bad" : "");
+    let half = (F.starts || []).reduce((t, x) => t + x.n, 0) / 2, mid = null; for (const x of F.starts || []) { half -= x.n; if (half <= 0) { mid = x.s; break; } }
+    $("works").innerHTML = rate(n(C, "again"), n(C, "first"), 40, "brewed the same coffee again within 7 days (first brews whose week is over)") + rate(n(M, "fixed"), n(M, "fixed") + n(M, "notfixed"), 50, "just right on the brew after a sour or bitter one, last 30 days")
+      + card(mid == null ? "—" : mid >= 60 ? "60 s or more" : mid + " s", "from opening a coffee you know to Start, the middle one. Goal 10 s", mid > 10 ? "bad" : "") + card(n(M, "lost"), "brews broken halfway, last 30 days. Goal 0", n(M, "lost") ? "bad" : ""); }
+  else $("flow").innerHTML = `<li>Couldn't read the counts.</li>`;
   // 2. habit, 3. roasters, 4. reach (functions/api/count.js)
   if (u && u.db) {
     const o30 = tot(u.month, "open");
     $("habit").innerHTML = card(tot(u.today, "brew"), "brews today") + card(tot(u.week, "brew"), "brews, last 7 days") + card(brews30, "brews, last 30 days", "goal")
       + card(pct(brews30, o30), "of recipes opened then brewed") + card(tot(u.all, "brew"), "brews, all time");
-    // brewers by week (06/12/2026): each phone counts once a week, as new or back. Counted from 07/12/26: everyone is new that first week
+    // brewers by week (06/12/2026): each phone counts once a week, as new or back. Counted from 07/12/26, but nothing was sent until 17/12/26
     const W = u.weeks || [], w0 = W[0] || { new: 0, back: 0 }, wt = (x) => x.new + x.back;
     $("habit").innerHTML += card(wt(w0), "brewers this week", "goal") + card(w0.back, "came back this week", "goal") + card(pct(w0.back, wt(w0)), "of this week's brewers came back");
     $("weeks").innerHTML = W.map((x) => `<li>Week of ${esc(d(x.week))}<span class="m">${wt(x).toLocaleString("en-GB")} brewer${wt(x) === 1 ? "" : "s"}: ${x.back.toLocaleString("en-GB")} back, ${x.new.toLocaleString("en-GB")} new</span></li>`).join("")
-      || '<li class="m">No weeks yet. Counted from 07/12/26: every brewer is new the first week.</li>';
+      || '<li class="m">No weeks yet. Counted from 17/12/26.</li>';
     const B = u.buys || [], bt = B.reduce((a, x) => a + x.n, 0);
     $("buyg").innerHTML = card(bt, "buyers sent, last 30 days", "goal") + card(B.length, "roasters sent buyers");
     $("buysN").textContent = "Counted since 29/11/26. Top roasters:";
