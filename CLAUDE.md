@@ -20,7 +20,7 @@ Look
   other directions, centred on its text within 1 px. Never a text › or ▾.
 - Close: one X (path M4 4l8 8M12 4l-8 8 in a 16-unit box, 13 px, stroke 1.8, 18 px from the pill's edge).
 - Hover: one rule, a 9% shade of currentColor (css/16-feed.css): add new clickables to its list, never a hover of their own.
-  The Christmas card has none. The shade never leaves its pill: a row or summary inside a round pill gets its own border-radius (never `inherit` on a summary). t_hover_inside checks every page.
+  The Christmas card and The pours and why have none. The shade never leaves its pill: a row or summary inside a round pill gets its own border-radius (never `inherit` on a summary). t_hover_inside checks every page.
   It comes and goes at once: box-shadow is in no transition list.
   A pill inside a card is never the page's colour (its hover would turn it into the card's and it would disappear): quiet pills are 6% ink, as Buy and Recipe. HOVER_LOST in test_chat.py checks.
 - Flat: no rim, highlight or shadow on any card or pill, on any page (t_flat_and_quick_hover checks).
@@ -29,7 +29,7 @@ Look
 - Opening a recipe folds the card into a pill with an X, in its own column, on home and list alike; Load more hides meanwhile.
   On the home page that pill lands level with the G, 8 px after it (t_recipe_beside_the_g); on a search the bar is already there, so it lands 8 px under it.
 - A listed coffee's recipe always opens in its own card on the home page: a shared link, the last-brew pill, a refresh mid-brew (`__openCard`, js/35-feed.js). Never the chat's sheet.
-- Change: Done sits 8 px from the card's foot.
+- A card that ends in a pill (Done, Stop and Pause, Back to coffees, Buy and Recipe) has 18 px under it, the same as at its sides.
 - Home boxes keep one colour each (no rotation): day bar cocoa, For you/Rarest today blueberry, New roasters blackcurrant, Example apricot, alerts ink. A Seasonal card never takes a box colour: no two widgets on screen share a colour.
 - Footer: the mark and links only. Disclaimer, Methods, Sources and Credits live on About (`.ab-fold`) and stay there: t_about_sections checks.
 
