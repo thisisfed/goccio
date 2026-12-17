@@ -165,7 +165,8 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
     const gbResume = () => { const s = gbKept(); if (!s) return;
       window.__brewChat(s.g.r, null, null, s.g); const t0 = Date.now();
       const go = () => { if (gbRun && gbRun.waiting) { gbPause(); Object.assign(gbRun, { t0: s.t0, paused: s.paused, si: s.si, shown: null }); gbKeep(); gbTick(); }
-        else if (Date.now() - t0 < 15000) setTimeout(go, 100); }; go(); };
+        else if (Date.now() - t0 < 15000) setTimeout(go, 100); else tallyOnce(s.g, "lost"); }; go(); };
+    addEventListener("error", (e) => { if (gbRun && !gbRun.waiting && String(e.filename || "").startsWith(location.origin)) tallyOnce(gbLast, "lost"); });   // our code broke while a brew was running
     const gbStart = (r, text, line, kept) => { if (line) line = gbNoVerb(line);
       /* (02/12/2026) "I wanted to brew and a brew timer and widget started in the chat up above": a new brew puts the last one's card and clock away first */
       try { if (gbRun) gbStop(); sayEl.querySelectorAll(".gd-brew:not(.gd-bag)").forEach((c) => c.remove()); } catch (e) {}

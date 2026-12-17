@@ -1,7 +1,6 @@
   // ---------- options ----------
   // switching brewer keeps each brewer's own last dose
   function setBrewer(v) {
-    try { if (state.bag && state.bag.url && BREWERS[v] && v !== brewerOf(state)) setTimeout(() => countUse("open"), 0); } catch (e) {}   // the recipe now open is this brewer's
     const old = brewerOf(state);
     // the brewers you've used come first in the Brewer row next time; the rest sit behind the +
     try { let ch = false; [old, v].forEach((k) => { if (k && k !== "cold" && BREWERS[k] && !BREWERS[k].cup && !gear.brewers.includes(k)) { gear.brewers.push(k); ch = true; } }); if (ch) localStorage.setItem(GEAR_KEY, JSON.stringify(gear)); } catch (e) {}
