@@ -7,6 +7,11 @@ Ship: `python3 scripts/assemble.py . /tmp/page.html`, `node scripts/check_js.js 
 (scripts/test_chat.py, scripts/test_scan.py, `node scripts/test_marks.mjs lib/marks.js`), a pull request, squash merge.
 Branch from a fresh origin/main. No Claude co-author line, session link or "Generated with" line. Never handle keys or passwords.
 
+Scanner floor (data/bagphotos/floor.json): measure it only against the list kept still, as tests.yml does:
+`python3 scripts/bag_check.py --photos data/bagphotos --site <public repo> --pinned data/bagphotos/list_pinned.json.gz --floor`.
+Run that before merging any scanner change; it must say "floor held". Raise a number only after the fix is on main, and only to what the
+pinned run gives. Never set it from today's list (without --pinned), never by hand to a number main doesn't reach, never lower it to pass.
+
 Look
 - Dates DD/MM/YY. × for multiplication. No middle dots. Uniform spacing. Alerts stay red. Never hide the hero logo or its pills.
 - Clean CSS: no !important, no #n0, no doubled classes. Inline styles only for numbers worked out at runtime. Delete what a change makes dead.
