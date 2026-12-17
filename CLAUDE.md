@@ -15,16 +15,21 @@ pinned run gives. Never set it from today's list (without --pinned), never by ha
 Look
 - Dates DD/MM/YY. × for multiplication. No middle dots. Uniform spacing. Alerts stay red. Never hide the hero logo or its pills.
 - Clean CSS: no !important, no #n0, no doubled classes. Inline styles only for numbers worked out at runtime. Delete what a change makes dead.
+- Type: 15, 24.27, 39.27 and 63.54 px (the active brewing number), each the golden ratio from the last. One line height for all of them, 17/15 of the size: 17, 27.5, 44.5 and 72 px, the same golden steps. In CSS always `line-height: var(--lh)` (or `font: 500 15px/var(--lh) …`), never a number; a label in a box of its own fixed height is the only exception. scripts/spacing_check.py checks every page.
 - Arrows: one SVG chevron everywhere, 8.25 × 8.25 px (path M2.5 4.5 6 8l3.5-3.5 in a 12-unit box, stroke 1.8), turned for
   other directions, centred on its text within 1 px. Never a text › or ▾.
 - Close: one X (path M4 4l8 8M12 4l-8 8 in a 16-unit box, 13 px, stroke 1.8, 18 px from the pill's edge).
 - Hover: one rule, a 9% shade of currentColor (css/16-feed.css): add new clickables to its list, never a hover of their own.
   The Christmas card has none. The shade never leaves its pill: a row or summary inside a round pill gets its own border-radius (never `inherit` on a summary). t_hover_inside checks every page.
   It comes and goes at once: box-shadow is in no transition list.
+  A pill inside a card is never the page's colour (its hover would turn it into the card's and it would disappear): quiet pills are 6% ink, as Buy and Recipe. HOVER_LOST in test_chat.py checks.
 - Flat: no rim, highlight or shadow on any card or pill, on any page (t_flat_and_quick_hover checks).
 - Every link and button: pointer cursor, no text selection. Never italic.
 - Coffee card: tags on one line, the name alone in the middle, taste notes centred 18 px above Buy and Recipe (as the pills sit over the card's foot), no full stop after them. Home: 7 coffees, then Load 20 more (N left). The Seasonal card sits at a random place among them.
 - Opening a recipe folds the card into a pill with an X, in its own column, on home and list alike; Load more hides meanwhile.
+  On the home page that pill lands level with the G, 8 px after it (t_recipe_beside_the_g); on a search the bar is already there, so it lands 8 px under it.
+- A listed coffee's recipe always opens in its own card on the home page: a shared link, the last-brew pill, a refresh mid-brew (`__openCard`, js/35-feed.js). Never the chat's sheet.
+- Change: Done sits 8 px from the card's foot.
 - Home boxes keep one colour each (no rotation): day bar cocoa, For you/Rarest today blueberry, New roasters blackcurrant, Example apricot, alerts ink. A Seasonal card never takes a box colour: no two widgets on screen share a colour.
 - Footer: the mark and links only. Disclaimer, Methods, Sources and Credits live on About (`.ab-fold`) and stay there: t_about_sections checks.
 
