@@ -410,7 +410,7 @@
         if (!viaThe && !/ /.test(r.k) && l.h < bodyH * 1.4 && !L.some((m) => m !== l && Math.abs(m.y - l.y) < l.h * 2.2 && /^[a-z]?(coffee|coffee roasters?|roasters?|roastery|coffee co|coffee company|roasting co)$/.test(m.n))) continue;   // (05/12/2026) "OCOFFEE" under CRANKHOUSE
         /* (03/12/2026) BLEND under BROADWAY is the coffee's name, not Blend Coffee Roasters: a brew word that is a roaster's whole name counts
            only alone, and never when another roaster's own name is read whole down the side of the bag (CLIMPSON) */
-        if (/^(blend|espresso|decaf|filter|omni|seasonal)$/.test(r.k) && (L.some((m) => m !== l && Math.abs(m.y - l.y) < l.h * 2.2 && m.h > l.h * 0.6 && !/^(coffee|roasters?|roastery|co)$/.test(m.n))
+        if (/^(blend|espresso|decaf|filter|omni|seasonal|estate)$/.test(r.k) && (L.some((m) => m !== l && Math.abs(m.y - l.y) < l.h * 2.2 && m.h > l.h * 0.6 && !/^(coffee|roasters?|roastery|co)$/.test(m.n))
           || (ocr.rot || []).some((q) => (q.conf || 0) >= 90 && !q.alt && known.some((x) => x !== r && x.long.includes(norm(q.text)))))) continue;
         if (r.everyday && L.some((m) => m !== l && Math.abs(m.y - l.y) < l.h * 1.8 && m.h > l.h * 0.7 && /^(blend|espresso|decaf|roast)$/.test(m.n))) continue;   // (02/12/26) BROADWAY over BLEND is Climpson's coffee, not Broadway Coffee Roasters, who joined the list since
         roaster = { name: r.name, s: 1, l: { text: l.text, conf: l.conf }, i: -1, whole: true }; break; } }
@@ -623,7 +623,8 @@
       const top = [...votes].sort((a, b) => b[1] - a[1]);
       if (top.length && top[0][1] >= 2 && (!top[1] || top[0][1] >= 2 * top[1][1])) roaster = { name: top[0][0], s: 0.4, l: { text: top[0][0], conf: 40 }, i: -1, logo: true }; }
     if (roaster && roaster.name && roaster.l && !roaster.web && !roaster.side && !roaster.brand
-        && (/^(speciality|specialty|coffee|roasters?|roastery|torrefacteur|cafes? fins?)$/.test(norm(roaster.name)) || (/,/.test(roaster.l.text || "") && flvN(roaster.l.text) >= 1) || /^(speciality|specialty) coffee roasters?$/.test(norm(roaster.l.text || "")))) roaster = null;
+        && (/^(speciality|specialty|coffee|roasters?|roastery|torrefacteur|cafes? fins?)$/.test(norm(roaster.name)) || (/,/.test(roaster.l.text || "") && flvN(roaster.l.text) >= 1) || /^(speciality|specialty) coffee roast(ers?|ery)$/.test(norm(roaster.l.text || "")))) roaster = null;
+    if (!roaster) { const fm = labelForm(ocr); if (fm && known.some((k) => k.name === fm.name)) roaster = { name: fm.name, s: 0.6, l: { text: fm.name, conf: 60 }, i: -1, house: true, soft: "form" }; }   /* (17/12/2026) a "Specialty Coffee Roastery" line under the name was taken for a roaster and dropped: the form still has its say */
     out.roaster = roaster && roaster.name ? { v: roaster.name, c: roaster.whole || roaster.side || roaster.web || roaster.brand || roaster.listed ? "high" : roaster.cut || roaster.logoNear || roaster.house ? "medium" : cf(Math.min(1, roaster.s), roaster.l.conf),
         why: roaster.whole ? `their name, “${roaster.l.text}”` : roaster.house ? "their label’s house style" : roaster.web ? `their ${roaster.web} “${roaster.l.text}”` : roaster.brand ? "a supermarket brand" : roaster.logo ? "the logo looks like it" : roaster.faint ? `“${roaster.l.text}” printed on the bag` : roaster.side ? "the name down the side of the bag" : roaster.cut === "round" ? "the start of their name round their logo" : roaster.cut ? "the start of their name, cut off by the edge of the photo" : roaster.logoNear ? "the logo reads “" + roaster.l.text + "”, a letter out" : "“" + roaster.l.text + "”" }
       : { v: null, why: "No roaster name found: it’s often a logo, or on the back" };
