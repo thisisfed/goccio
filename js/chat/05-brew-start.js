@@ -179,6 +179,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       try { if (gbRun) gbStop(); sayEl.querySelectorAll(".gd-brew:not(.gd-bag)").forEach((c) => c.remove()); } catch (e) {}
       if (kept) { gbs = { ...kept, tries: 0, quiet: true }; window.__gbSeen = gbs; ctx = null; return gbGo(gbs, ""); }
       gbs = { at: Date.now(), r: r || null, text: text || null, tries: 0 }; window.__gbSeen = gbs; ctx = null; gbFill(gbs, coExtra, true); gbFill(gbs, line || (coExtra && !gbs.brewer ? coExtra : line));
+      { const w = window.__linkWay; window.__linkWay = null; if (w && r) { Object.assign(gbs, w); if (w.method) gbs.picked = Object.assign({}, gbs.picked, { method: true }); } }   /* (17/12/2026) a shared recipe's method, roast and process (js/39-dialled.js) */
       try { window.__gbLine = [gbs.method || null, gbs.brewer || null, gbs.dose || null]; } catch (e) {}
       /* (05/12/2026) a line that names the brewer or the grinder (a coffee page's Brew link) is your pick, as a tap on its pill is */
       if (line) { const L = { method: null, brewer: null, dose: null, mill: null }; try { gbFill(L, line, true); } catch (e) {} gbs.picked = Object.assign({}, gbs.picked, L.brewer ? { brewer: true, dose: true } : {}, L.mill ? { mill: true } : {}, L.dose ? { dose: true } : {}); }   /* (04/12/2026) what the line itself named, before your usual and the brewer's own fill the rest */
