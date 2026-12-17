@@ -134,9 +134,10 @@
       if (want.roasters.length && !want.roasters.some((x) => x.name === r.roaster)) return 0;
       if (want.nodecaf && isDecaf(r)) return 0;
       if (want.min != null) { const p = bagGBP(r); if (p == null || p < want.min) return 0; }
-      if (want.max != null) { const p = bagGBP(r); if (p == null || p > want.max * (LANG === "it" || /€/.test(String(r.price)) ? 1 : 1)) return 0; }
+      // (17/12/2026) "under £15" means a 200 or 250 g bag at that price: £8 for 100 g is no cheap bag. A size the shop doesn't say stays, after those that do
+      if (want.max != null) { const p = bagGBP(r); if (p == null || p > want.max || (r.bag_g && r.bag_g < 200)) return 0; }
       let s = 0.01, asked = 0;
-      const notes = tasteText(r); let bonus = 0;
+      const notes = tasteText(r); let bonus = want.max != null && r.bag_g ? 1 : 0;
       const own = [r.name, r.origin, r.region, r.variety, r.process].join(" ").toLowerCase().replace(/geisha/g, "gesha");
       want.tastes.forEach((t) => { asked += W.taste; if (t.list.some((w) => notes.includes(w) || (t.hay && own.includes(w)))) {
         const ns = Array.isArray(r.notes) ? r.notes : [], share = ns.length ? ns.filter((n) => t.list.some((w) => String(n).toLowerCase().includes(w))).length / ns.length : 0;
