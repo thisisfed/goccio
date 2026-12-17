@@ -30,7 +30,7 @@
        where the page was is kept, and when the chat closes the list, the address and the scroll go back to it */
     window.__brewChat = (r, text, line, kept, n = 0) => { const here = window.__brewHere; window.__brewHere = null; 
       if (!here && !text && r && r.url && r.roaster && document.documentElement.classList.contains("mini-home") && $("feed")) { if (window.__openCard) { if (window.__openCard(r, line, kept)) return; }
-        else if (n < 30) return setTimeout(() => window.__brewChat(r, text, line, kept, n + 1), 100); }   /* (17/12/2026) on the home page a recipe opens in its coffee's card, whoever asks for it (js/35-feed.js); the cards may still be on their way */
+        else if (n < 100) return setTimeout(() => window.__brewChat(r, text, line, kept, n + 1), 100); }   /* (17/12/2026) on the home page a recipe opens in its coffee's card, whoever asks for it (js/35-feed.js); the cards may still be on their way */
       /* (06/12/2026) "you click Brew and the widget expands in height to give space to brewing instructions": from the list, the brew opens
          inside the coffee's own card, under its pills; the page stays the page (no sheet, no frozen copy) */
       if (here) { const mark = (it) => { window.__brewHereEl = it; it.classList.add("it-brewing", "it-open"); const bb = it.querySelector(".r > .btn[data-i]"); if (bb && !bb.dataset.was) { bb.dataset.was = bb.textContent; bb.textContent = ""; bb.setAttribute("aria-label", T("Close", "Chiudi")); bb.classList.add("it-x"); }   /* (06/12/2026) "Close: red background and just a multiplier" */ };
