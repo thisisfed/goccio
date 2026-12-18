@@ -19,6 +19,7 @@ Look
 - Type: 15, 24.27, 39.27 and 63.54 px (the active brewing number, espresso's too), each the golden ratio from the last. Line heights: small type 17/15 of its size, 15 over 17 and 24.27 over 27.5 (`var(--lh)`); big type 15/17 of its size, 39.27 over 34.65 and 63.54 over 56.06 (`var(--lh-big)`). In CSS always one of the two variables, never a number; a label in a box of its own fixed height is the only exception. scripts/spacing_check.py checks every page.
 - Arrows: one SVG chevron everywhere, 8.25 × 8.25 px (path M2.5 4.5 6 8l3.5-3.5 in a 12-unit box, stroke 1.8), turned for
   other directions, centred on its text within 1 px. Never a text › or ▾.
+- Curves (18/12/2026, "the curves from bezier points are always smooth, handles left and right inline"): every drawn shape (the G drop, logos, blobs, any SVG path) is smooth at every point: the two handles of each bezier point lie on one straight line through it, so no corner or kink anywhere. The G drop is CSS border-radius with each pair adding to the side (always smooth); a path made by hand or code is checked point by point before it ships.
 - Close: one X (path M4 4l8 8M12 4l-8 8 in a 16-unit box, 13 px, stroke 1.8, 18 px from the pill's edge).
 - Hover: one rule, a 9% shade of currentColor (css/16-feed.css): add new clickables to its list, never a hover of their own.
   The Christmas card and The pours and why have none. The shade never leaves its pill: a row or summary inside a round pill gets its own border-radius (never `inherit` on a summary). t_hover_inside checks every page.
