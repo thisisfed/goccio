@@ -15,7 +15,7 @@ pinned run gives. Never set it from today's list (without --pinned), never by ha
 Look
 - Dates DD/MM/YY. × for multiplication. No middle dots. Uniform spacing. Alerts stay red. Never hide the hero logo or its pills.
 - Clean CSS: no !important, no #n0, no doubled classes. Inline styles only for numbers worked out at runtime. Delete what a change makes dead.
-- Type: 15, 24.27, 39.27 and 63.54 px (the active brewing number), each the golden ratio from the last. One line height for all of them, 17/15 of the size: 17, 27.5, 44.5 and 72 px, the same golden steps. In CSS always `line-height: var(--lh)` (or `font: 500 15px/var(--lh) …`), never a number; a label in a box of its own fixed height is the only exception. scripts/spacing_check.py checks every page.
+- Type: 15, 24.27, 39.27 and 63.54 px (the active brewing number, espresso's too), each the golden ratio from the last. Line heights: small type 17/15 of its size, 15 over 17 and 24.27 over 27.5 (`var(--lh)`); big type 15/17 of its size, 39.27 over 34.65 and 63.54 over 56.06 (`var(--lh-big)`). In CSS always one of the two variables, never a number; a label in a box of its own fixed height is the only exception. scripts/spacing_check.py checks every page.
 - Arrows: one SVG chevron everywhere, 8.25 × 8.25 px (path M2.5 4.5 6 8l3.5-3.5 in a 12-unit box, stroke 1.8), turned for
   other directions, centred on its text within 1 px. Never a text › or ▾.
 - Close: one X (path M4 4l8 8M12 4l-8 8 in a 16-unit box, 13 px, stroke 1.8, 18 px from the pill's edge).
