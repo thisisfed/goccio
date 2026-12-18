@@ -163,9 +163,14 @@
   html.lv-page body header.top .lv-mark { -webkit-backdrop-filter: blur(20px) saturate(1.4); }
   html.lv-page body header.top .lv-home { -webkit-backdrop-filter: blur(20px) saturate(1.4); }
   /* (05/12/2026) "No more rules but widgets": For roasters and Privacy, a card a section; the roasters' letters with no rule over them */
-  body :is(#listView, #pvView) .lv-card { box-sizing: border-box; margin: 8px 0 0; padding: 18px; border-radius: calc(var(--pill-h, 50px) / 2); background: var(--wash); }
-  body :is(#listView, #pvView) .lv-card > .lv-h { margin: 0 0 10px; padding: 0; border: 0; }
-  body :is(#listView, #pvView) .lv-card > :last-child { margin-bottom: 0; }
+  body :is(#listView, #pvView, #roView) .lv-card { box-sizing: border-box; margin: 8px 0 0; padding: 18px; border-radius: calc(var(--pill-h, 50px) / 2); background: var(--wash); }
+  body :is(#listView, #pvView, #roView) .lv-card > .lv-h { margin: 0 0 10px; padding: 0; border: 0; }
+  body :is(#listView, #pvView, #roView) .lv-card > :last-child { margin-bottom: 0; }
+  #roView .ro-az { margin: 0; padding: 0; list-style: none; }
+  #roView .ro-az > li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; line-height: var(--lh); }
+  #roView .ro-az > li + li { margin-top: 8px; }
+  #roView .ro-az a { color: var(--ink); font-weight: 500; text-decoration: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  #roView .ro-az span { color: var(--muted); }
   /* (05/12/2026) "Keep these in one line, flag inside a single pill for Italiano, shorten the rest": the footer's links on one line */
   body footer p.foot-links { flex-wrap: wrap; }
   body footer p.foot-links > a { white-space: nowrap; }
@@ -974,18 +979,14 @@
      its row is not shown (any other method chosen in the chat still shows, so it can be put back) */
   #gdSay .gd-brew:has(.gb-kit > .gb-kp[data-k="method"]:is([data-cur*="(best)"], [data-cur*="(migliore)"])) .gb-prep > .gb-big[data-k="method"]:is(.gb-big) { display: none; }
   /* the gap before it is measured, as measured on a phone and on a big screen, so even a first visit lands in place */
-  html.has-q body #shelves.sec { padding-top: var(--q-pad, 46.5px); }
-  @media (min-width: 700px) {
-    html.has-q body #shelves.sec { padding-top: var(--q-pad, 65.5px); }
-  }
+  html.has-q body #shelves.sec { padding-top: var(--q-pad, 0px); }
   body .gd-brew.gb-wait > .gb-acts > :not(.gb-pause) { display: none; }
   /* the tags' line back to its own height (20 px), so a card's words sit as far from its top as from its bottom */
   #shelves #shelf > .item:not(.bag) .c-top .tags:is(.tags) { line-height: var(--lh); }
   #shelves #shelf > .item:not(.bag):not(.it-open) > .l > .c-top::after { top: 13px; }
   /* (07/12/2026) "the Journal pill: a new look, better aligned, not covering the other pills": Journal (and My bags) is the same black ringed
      round pill as Goccio's, level with the row; the page already moves Goccio and shortens the bar to make room for it */
-  html:is(.has-q, .lv-page) body header.top .nav :is(#journalTop, #bagsTop).on:is(button) { width: var(--pill-h, 50px); height: var(--pill-h, 50px); border: 1px solid #5f6368; box-sizing: border-box; color: var(--ink); }
-  html[data-theme="light"]:is(.has-q, .lv-page) body header.top .nav :is(#journalTop, #bagsTop).on:is(button) { border-color: #dfe1e5; }
+  html:is(.has-q, .lv-page) body header.top .nav :is(#journalTop, #bagsTop).on:is(button) { width: var(--pill-h, 50px); height: var(--pill-h, 50px); border: 0; box-sizing: border-box; }
   body .gd-brew.gb-wait > .gb-acts:is(.gb-acts) { left: auto; right: 0; width: calc(50% - 4px); }
   /* (07/12/2026) "tapping the coffee, not Recipe, should not turn the arrow": it turns only while the recipe itself is open */
   #shelves #shelf > .item.it-open:not(.it-brewing):is(.item)::after { transform: none; }
@@ -1008,8 +1009,8 @@
   #askForm .ask-hints .ah.ah-g .ah-s { font: 400 var(--fs-s, 15px)/var(--lh) var(--sans); }
   /* (07/12/2026) "bars and pills that things scroll under: frosted glass, Apple style": the search box, its hints, Goccio's and the Journal's
      round pills and the inner pages' back pills let the page show through, blurred and a touch brighter, instead of a solid fill */
-  html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .nav #journalTop.on, .ask-line #journalTop.on, .lv-mark, .lv-home), #askForm .ask-box .ask-hints:is(.ask-hints) { background: color-mix(in srgb, #fff 74%, transparent); backdrop-filter: blur(30px) saturate(1.8); }
-  html[data-theme="dark"]:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .nav #journalTop.on, .ask-line #journalTop.on, .lv-mark, .lv-home), html[data-theme="dark"] body #askForm .ask-box .ask-hints:is(.ask-hints) { background: color-mix(in srgb, #1c1c1c 70%, transparent); }
+  html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .lv-mark, .lv-home), #askForm .ask-box .ask-hints:is(.ask-hints) { background: color-mix(in srgb, #fff 74%, transparent); backdrop-filter: blur(30px) saturate(1.8); }
+  html[data-theme="dark"]:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .lv-mark, .lv-home), html[data-theme="dark"] body #askForm .ask-box .ask-hints:is(.ask-hints) { background: color-mix(in srgb, #1c1c1c 70%, transparent); }
   /* (07/12/2026) "the whole first tag line dropped one line down, make sure it never happens": a first tag too long to sit beside Recipe
      jumped under it, leaving the line empty. A tag now wraps inside itself, word by word, instead (its dot stays with its first word) */
   #shelves #shelf > .item:not(.bag) .c-top .tags > .tg:is(.tg)::before { vertical-align: -0.1em; }
@@ -1710,8 +1711,7 @@
      on results the Journal pill sits in the bar's row 8 px before Goccio's round pill, and the bar leaves room for both; tapping the bar
      slides both out to the right together and back, with no fade, so each stays in sight until it has left the screen */
   html.has-q.jr-on body header.top:not(:has(#askIn:focus)) .ask-line .ask-box { width: calc(100vw - 16px - var(--hello, 0px) - 2 * (var(--pill-h, 50px) + 8px)); }
-  html.has-q.jr-on body header.top .ask-line #journalTop.on:is(button) { position: relative; inset: auto; flex: 0 0 var(--pill-h, 50px); width: var(--pill-h, 50px); height: var(--pill-h, 50px); margin: 0 0 0 -8px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--bg); border: 1px solid #5f6368; box-sizing: border-box; box-shadow: none; transform: none; }
-  html.has-q.jr-on[data-theme="light"] body header.top .ask-line #journalTop.on:is(button) { background: #fff; border-color: #dfe1e5; }
+  html.has-q.jr-on body header.top .ask-line #journalTop.on:is(button) { position: relative; inset: auto; flex: 0 0 var(--pill-h, 50px); width: var(--pill-h, 50px); height: var(--pill-h, 50px); margin: 0 0 0 -8px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 0; box-sizing: border-box; box-shadow: none; transform: none; }
   html.has-q.jr-on body header.top .ask-line #journalTop.on > svg { width: 18px; height: 18px; flex: 0 0 18px; }
   body footer .foot-links > * { line-height: var(--lh); }
   /* (07/12/2026) "going back, the avatar and the line under the bar flicker": they used to fade in after the bar had landed. Now Goccio and
@@ -1724,9 +1724,9 @@
   @media (prefers-reduced-motion: reduce) {
     html.mini-home body .wm-screen .wm-tagline { transition: none; }
   }
-  html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .nav #journalTop.on, .ask-line #journalTop.on, .lv-mark, .lv-home), #askForm .ask-box .ask-hints:is(.ask-hints) { -webkit-backdrop-filter: blur(30px) saturate(1.8); }
+  html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .lv-mark, .lv-home), #askForm .ask-box .ask-hints:is(.ask-hints) { -webkit-backdrop-filter: blur(30px) saturate(1.8); }
   @media (prefers-reduced-transparency: reduce) {
-    html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .nav #journalTop.on, .ask-line #journalTop.on, .lv-mark, .lv-home), #askForm .ask-box .ask-hints { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .lv-mark, .lv-home), #askForm .ask-box .ask-hints { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   /* (07/12/2026) "show tasting notes straight away": the notes line is on every card, folded or not */
   /* (07/12/2026) "when I tap the screen to close it, a grey bar flashes for a moment where the bar was": iPhone's own tap highlight, painted on
@@ -1781,7 +1781,7 @@
   /* (09/12/2026) "Top pills: keep the frosted glass everywhere on the website": the search pill, Goccio's and the Journal's round pills and the
      inner pages' pills see-through again (65 %, was 90 %), blurred and a touch brighter, so a card passing under shows as a soft blur. (10/12/2026) "a bit more translucent everywhere": 50 %, and the other top-bar pills a quarter clearer (60 to 48, 88 to 70, 94 to 75 once scrolled; pages 65 to 50) */
   /* (11/12/2026) "All the glass effect pills make them a bit more see through": a quarter clearer again (50 to 38, 48 to 36, 70 to 55, 86 to 70, 75 to 60) */
-  html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .nav #journalTop.on, .ask-line #journalTop.on, .lv-mark, .lv-home) {
+  html:is(.has-q, .lv-page, .ro-page) body header.top :is(#askForm .ask-box #askIn, #askGoccio.ask-goccio, .lv-mark, .lv-home) {
     background: color-mix(in srgb, var(--bg) 38%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); }
   #gdChips button > span.gd-beta:is(.gd-beta) { -webkit-backdrop-filter: none; }
   /* (09/12/2026) "First message make it 8px shorter": the hello's two lines sit 12 px from its top and bottom, not 16 */

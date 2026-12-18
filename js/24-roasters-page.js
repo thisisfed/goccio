@@ -250,7 +250,7 @@
   { const v = $("listView"), H = document.documentElement;
     if (v) {
       // the pages in the page (27/11/2026): roasters (#list, #remove), Privacy (#privacy)
-      const VIEWS = [...document.querySelectorAll("main > .sec.lv")], ROUTES = { "#list": ["listView"], "#remove": ["listView", "lvRemove"], "#privacy": ["pvView"], "#about": ["abView"], "#bags": ["bags"], "#journal": ["journal"] };
+      const VIEWS = [...document.querySelectorAll("main > .sec.lv")], ROUTES = { "#list": ["listView"], "#remove": ["listView", "lvRemove"], "#privacy": ["pvView"], "#about": ["abView"], "#roasters": ["roView"], "#bags": ["bags"], "#journal": ["journal"] };
       let yBack = 0;
       const open = (id, at) => { if (!H.classList.contains("lv-page")) yBack = scrollY;
         VIEWS.forEach((x) => { const on = x.id === id; x.hidden = !on; x.classList.toggle("lv-on", on); }); H.classList.add("lv-page"); H.classList.toggle("ab-on", id === "abView");
@@ -261,16 +261,29 @@
       /* (02/12/2026) "If I click the top pill that shows my bags open chat. Hide my bags page from everywhere": #bags opens the chat on your bags */
       /* (08/12/2026) "add these research features to the homepage search bar and delete the A/Z page": an old /#roasters link lands on the
          homepage, whose search finds a roaster by name, town or country */
-      const route = () => { if (location.hash === "#roasters") { history.replaceState(null, "", location.pathname + location.search); close(); return; } if (location.hash === "#bags") { history.replaceState(null, "", location.pathname + location.search); close(); setTimeout(() => { try { window.__bagsChat && window.__bagsChat(); } catch (e) {} }, 60); return; } const r = ROUTES[location.hash]; if (r) open(r[0], r[1]); else close(); };
+      /* (18/12/2026) "Re add in footer everywhere Roaster Az": every roaster that has coffees, a card a letter, each name opening its roaster page */
+      const tt = (en, it) => LANG === "it" ? it : en, roAz = () => { const box = $("roAz"); if (!box || box.dataset.on) return; box.dataset.on = "1"; const lead = $("roLead");
+        if (lead) lead.textContent = tt("Loading the roasters", "Carico le torrefazioni");
+        (window.__wantList ? window.__wantList() : Promise.resolve()).then(() => { const by = new Map();
+          shelf.forEach((r) => { const o = by.get(r.roaster) || { n: 0, city: "" }; o.n++; if (!o.city && r.roaster_city) o.city = r.roaster_city; by.set(r.roaster, o); });
+          const key = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(the|le|la|il)\s+/i, "").toUpperCase(), L = (n) => { const c = key(n).charAt(0); return c >= "A" && c <= "Z" ? c : "#"; };
+          const names = [...by.keys()].sort((a, b) => key(a).localeCompare(key(b))), groups = new Map();
+          names.forEach((n) => { const l = L(n); if (!groups.has(l)) groups.set(l, []); groups.get(l).push(n); });
+          if (lead) lead.textContent = tt(`${names.length.toLocaleString("en-GB")} roasters, ${shelf.length.toLocaleString("en-GB")} coffees. Each opens its own coffees.`, `${names.length.toLocaleString("it-IT")} torrefazioni, ${shelf.length.toLocaleString("it-IT")} caffè. Ognuna apre i suoi caffè.`);
+          box.innerHTML = [...groups].map(([l, ns]) => `<div class="lv-card"><h3 class="lv-h">${l}</h3><ul class="ro-az">${ns.map((n) => { const o = by.get(n);
+            return `<li><a href="#roaster=${encodeURIComponent(n)}" data-ro="${esc(n)}">${esc(n)}</a><span>${esc([o.city, o.n === 1 ? tt("1 coffee", "1 caffè") : tt(`${o.n} coffees`, `${o.n} caffè`)].filter(Boolean).join(", "))}</span></li>`; }).join("")}</ul></div>`).join("");
+          box.querySelectorAll("a[data-ro]").forEach((a) => a.onclick = (e) => { e.preventDefault(); openRoaster(a.dataset.ro); }); })
+          .catch(() => { delete box.dataset.on; if (lead) lead.textContent = tt("The roasters didn't load. Try again in a moment.", "Le torrefazioni non si sono caricate. Riprova tra poco."); }); };
+      const route = () => { if (location.hash === "#roasters") roAz(); if (location.hash === "#bags") { history.replaceState(null, "", location.pathname + location.search); close(); setTimeout(() => { try { window.__bagsChat && window.__bagsChat(); } catch (e) {} }, 60); return; } const r = ROUTES[location.hash]; if (r) open(r[0], r[1]); else close(); };
       // (30/11/2026) shut from the page itself (Brew on My bags): the address loses its #bags without waiting for the browser
       window.__lvClose = (stay) => { if (!H.classList.contains("lv-page")) return; H.classList.remove("lv-page", "ab-on"); VIEWS.forEach((x) => { x.hidden = true; x.classList.remove("lv-on"); });
         if (ROUTES[location.hash]) history.replaceState(null, "", location.pathname + location.search); requestAnimationFrame(() => window.__setTop && window.__setTop()); if (!stay) requestAnimationFrame(() => scrollTo(0, yBack)); };
       // and never both at once: a coffee opening to brew always shuts a page in the page
       // (30/11/2026) the bookmark pill at the top: My bags, and a second tap goes back to where you were
       { const mk = document.querySelector(".top .lv-mark"); if (mk) { const esc1 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-          // (30/11/2026) every page in the page says where you are beside the name: Goccio → My bags, → Roasters A–Z, → For roasters, → Privacy, → the roaster
+          // (30/11/2026) every page in the page says where you are beside the name: Goccio → My bags, → Roasters A/Z, → For roasters, → Privacy, → the roaster
           const crumb = () => { const it = LANG === "it", v = H.classList.contains("lv-page") ? VIEWS.find((x) => !x.hidden) : null;
-            let w = v ? ({ bags: it ? "I miei sacchetti" : "My bags", journal: it ? "Diario" : "Journal", roView: it ? "Torrefazioni A–Z" : "Roasters A–Z", listView: it ? "Per le torrefazioni" : "For roasters", pvView: "Privacy", abView: it ? "Informazioni" : "About" })[v.id] || "" : "";
+            let w = v ? ({ bags: it ? "I miei sacchetti" : "My bags", journal: it ? "Diario" : "Journal", roView: it ? "Torrefazioni A–Z" : "Roasters A/Z", listView: it ? "Per le torrefazioni" : "For roasters", pvView: "Privacy", abView: it ? "Informazioni" : "About" })[v.id] || "" : "";
             /* (30/11/2026) the page's own title rides next to the arrow (A / Z, 1,311 roasters as you scroll), no pinned title bar under the top */
             if (v && /^(roView|listView|pvView)$/.test(v.id)) { const h = v.querySelector(".lv-title"); if (h && h.textContent.trim()) w = h.textContent.trim(); }
             if (!w && H.classList.contains("ro-page")) { const m = /^#roaster=(.+)$/.exec(location.hash); if (m) try { w = decodeURIComponent(m[1]); } catch (e) {} }
