@@ -49,7 +49,7 @@
   const findCoffee = () => { jumpTo($("shelves")); const bx = document.querySelector(".ask-line .ask-box"); if (!bx) return;
     bx.classList.remove("nudge"); void bx.offsetWidth; setTimeout(() => { bx.classList.add("nudge"); setTimeout(() => bx.classList.remove("nudge"), 1800); }, 450); };
   { const an = $("askNote"), fn = $("fyNote"); if (an && fn) { fn.after(an); an.classList.add("fy-note", "fy-top"); } }   /* what the search found sits where For you's line does, in the same pill */
-  { const sync = () => {  const t = $("roShopTop"); if (t) { t.hidden = $("roShop").hidden || !$("roShop").href; if ($("roShop").href) t.href = $("roShop").href; t.textContent = LANG === "it" ? "Negozio" : "Visit shop"; } };
+  { const sync = () => {  const t = $("roShopTop"); if (t) { t.hidden = $("roShop").hidden || !$("roShop").href; if ($("roShop").href) Object.assign(t, { href: $("roShop").href, target: "_blank", rel: "noopener" }); t.textContent = LANG === "it" ? "Negozio" : "Visit shop"; } };
     sync(); new MutationObserver(sync).observe($("roShop"), { attributes: true, attributeFilter: ["hidden", "href"] }); }
   /* a companion to try, only with ?companion in the address: Goccio's own drop, which looks and leans toward the pointer or finger,
      squashes when pressed, blinks, and dips when the page scrolls. Nothing loads or runs without the flag */

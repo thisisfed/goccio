@@ -90,7 +90,7 @@
     $("roCount").textContent = ""; $("roCount").hidden = true;
     followSync();
     const shop = roShops.get(shelfRo) || (() => { try { return new URL(r0.url).origin; } catch (e) { return ""; } })();
-    $("roShop").hidden = !shop; if (shop) $("roShop").href = shop;
+    $("roShop").hidden = !shop; if (shop) Object.assign($("roShop"), { href: shop, target: "_blank", rel: "noopener" });   /* target and rel with the href: an <a> without one may not carry them */
   }
   $("roBack").onclick = closeRoaster;
   // light roasts only: one tick, like the freezer's in My bags
