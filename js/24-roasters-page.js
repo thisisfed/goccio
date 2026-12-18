@@ -44,7 +44,9 @@
         ask({ u: new URL(u, location.href).href }).then(async (d) => { const keys = d.keys; delete d.keys; d.cols = Object.fromEntries(keys.map((k) => [k, () => ask({ k })])); ok(await unpack(d)); }).catch(no).finally(() => w.terminate()); });
       const getList = (u) => fetch(u, { cache: "no-cache" }).then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
         .then(unpack).then((d) => { if (d && Array.isArray(d.releases)) d.releases = d.releases.filter((r) => !r.not_coffee); return d; });   /* (01/12/2026) a brewer or gift card among the coffees never shows, from whichever file */
-      const packed = LANG === "it" ? "/data/list.it.json" : "/data/list.en.json";
+      /* (18/12/2026) a new address every ten minutes: Cloudflare's edge kept a list.en.json six hours old (and for up to a week) after the
+         file had been taken off the site, so the English page showed an older list than the Italian one. A query no cache has seen goes to the site */
+      const packed = (LANG === "it" ? "/data/list.it.json" : "/data/list.en.json") + "?v=" + Math.floor(Date.now() / 6e5);
       const getFull = () => inWorker(packed).catch(() => getList(packed)).catch(() => getList("/data/list.json")).catch(() => getList("/data/releases.json")).then(ready);
       const startFull = () => { const f = getFull(); f.catch(() => { if (early) lost(); }); return f; };   // list.json: the list without the fields the page never reads (scripts/build.py); releases.json when it isn't there
       /* (16/12/2026) no signal, or a list that never came: the page says so (the search box, a search that finds nothing), tries again every half
