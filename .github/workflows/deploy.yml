@@ -142,7 +142,10 @@ jobs:
           # a page per coffee and per roaster, plus sitemap.xml, for search engines; the recipes come from the app's own engine.
           # Tried twice. If it still fails, nothing is published: the live site keeps yesterday's pages instead of losing them
           # (on 25/11/2026 a quiet "skipped" left the site without them for 15 hours)
-          pip install -q playwright==1.63.0
+          # (18/12/2026) the browser too: when the brews step is skipped (its cache hit), nothing had installed it, so pack.py and the
+          # files for assistants failed on "Executable doesn't exist" every such publish, list.en.json and list.it.json were deleted, and
+          # Cloudflare kept serving a list.en.json days old from its cache (s-maxage a week) while /it fell back to list.json
+          pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
           # (15/12/2026) the guides (/guide/), written before the coffee pages so the sitemap lists them
           python scripts/guide_pages.py /tmp/site || echo "Guides skipped this time"
           python scripts/pages.py /tmp/site || { sleep 20; python scripts/pages.py /tmp/site; } || { echo "::error::Coffee pages failed twice: not publishing, the site stays as it was"; exit 1; }
