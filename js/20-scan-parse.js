@@ -343,7 +343,7 @@
       // Color: the label is a form of its own, REGION, NOTES and TYPE as headings over WHOLE BEAN COFFEE (the big COLOR is often off the photo)
       if (!roaster && (r = kn("color")) && one(/^region$/, 70) && one(/^type$/, 65) && (one(/^not ?e[a-z]?s?$/, 50) || one(/^whole bean coffe/, 70))) mark(r, "Color");
       /* (18/12/2026) or their Artist Reserve line, its small script a letter or two out ("Arsis Resene. Olhuck"): nobody else on the list uses the words */
-      if (!roaster && (r = kn("color")) && ocr.lines.some((l) => { const w = norm(l.text).split(" "); return w.length >= 2 && w.length <= 5 && (l.conf || 0) >= 45 && /^a/.test(w[0]) && /^r/.test(w[1]) && lev(w[0], "artist") <= 2 && lev(w[1], "reserve") <= 2; })) mark(r, "Color"); }
+      if (!roaster && (r = kn("color")) && ocr.lines.some((l) => { const w = norm(l.text).split(" "); return w.length >= 2 && w.length <= 5 && (l.conf || 0) >= 45 && /^a/.test(w[0]) && !/^artis[ai]n/.test(w[0]) && /^r/.test(w[1]) && lev(w[0], "artist") <= 2 && lev(w[1], "reserve") <= 2; })) mark(r, "Color"); }
     if (!roaster) { const all = [...ocr.lines, ...(ocr.rot || [])].map((l) => String(l.text || "").toLowerCase()).join(" "), b = BLEND_OF.find(([, re]) => re.test(all));
       if (b) { const nm = (b[2] || []).find(([re]) => re.test(all)); roaster = { name: b[0], s: 1.1, l: { text: b[0], conf: 90 }, i: -1, listed: true, blend: nm ? nm[1] : null }; } }
     // (30/11/2026) a roaster's name set as one word or with an odd letter ("DARKWOODS", "NA⊥IVE"), alone on its line: that roaster,
@@ -413,7 +413,7 @@
           && plain.every((m) => m === l || (m.h * 1.3 <= l.h && m.y > l.y))
           /* (18/12/2026) or in small letters and no bigger than the title ("heart" over "Benjamin Paz"), when it heads a label set out as a form */
           || !r.geo && !viaThe && r.k.length >= 5 && !HEADISH.test(r.k) && l.h >= bodyH * 1.4 && (l.conf || 0) >= 97 && l.text.trim() === l.text.trim().toLowerCase()
-          && plain.every((m) => m === l || m.y > l.y) && plain.filter((m) => /^(variety|varietal|process|origin|location|region|elevation|altitude|producer)\b.*:/i.test(m.text)).length >= 2;
+          && plain.every((m) => m === l || (m.y > l.y && Math.abs(m.x - l.x) > l.h * 3)) && plain.filter((m) => /^(variety|varietal|process|origin|location|region|elevation|altitude|producer)\b.*:/i.test(m.text)).length >= 2;
         if ((r.everyday || r.geo) && l.h < bodyH * (viaThe ? 1.4 : 2) && !headLogo) continue;
         if (GENERIC_PHRASE.test(r.k) && l.h < bodyH * 1.8) continue;
         if (named && named !== r && !/ /.test(r.k)) continue;
@@ -951,7 +951,12 @@
        for word the name of one of that roaster's coffees. A place, a variety or a process alone is a fact, not the name */
     if (out.roaster && out.roaster.v && out.roaster.c !== "low") { const core = (n) => norm(calm(String(n || "").split(/:|\(| [-–—|] /)[0]));
       const has = out.name && out.name.v ? norm(out.name.v) : "", big = has ? 1.5 : 1.15;   // a title was read: it gives way only to a line in big print ("Dorae knot" over "Rio Atá Geisha", Swerl's name for it)
-      const mine = new Set([...shelf, ...PAST_ROWS].filter((r) => sameRo(r.roaster, out.roaster.v)).map((r) => core(r.name)).filter((n) => n.length >= 5 && !GEO_WORDS.has(n) && !n.split(" ").every((w) => GEO_WORDS.has(w) || SUFFIX.test(w))));
+      /* never words any bag may carry ("DARK ROAST", "Microlot"; "House Blend" and the like only where no title was read), nor a name two of their coffees
+         start with ("Epoch 3" and "Epoch 9"): the first made a sure match of a bag's small print, the second of the wrong sibling */
+      const ANY_BAG = /\b(roast|roasted|coffees?|beans?|origin|micro ?lot|lot|release|edition|reserve|organic)\b/, plainName = (n) => n.split(" ").every((w) => GENERIC_NAME.has(w) || NAME_STOP.has(w) || GEO_WORDS.has(w) || SUFFIX.test(w) || /^(roasted|organic|limited|release|edition|special|specialty|speciality|whole|ground|beans?|micro|sweet|\d+)$/.test(w));
+      const theirs = [...shelf, ...PAST_ROWS].filter((r) => sameRo(r.roaster, out.roaster.v)), sib = new Map();
+      theirs.forEach((r) => { const k = coreWords(r.name).join(" "); if (!sib.has(k)) sib.set(k, new Set()); sib.get(k).add(norm(r.name)); });
+      const mine = new Set(theirs.filter((r) => sib.get(coreWords(r.name).join(" ")).size === 1).map((r) => core(r.name)).filter((n) => n.length >= 5 && !GEO_WORDS.has(n) && !(plainName(n) && (has || !/ /.test(n) || ANY_BAG.test(n)))));
       const ls = L.filter((l) => (l.conf || 0) >= 70 && (l.h >= bodyH * big || (!has && plain.length < 6)) && !roasterKey(out.roaster.v).includes(l.n)).map((l) => ({ ...l, n: l.n.replace(/\b[a-z]blend\b/, "blend") }));   // "oblend": a leaf of the drawing read as a letter
       const pair = (a) => ls.filter((b) => b.y > a.y && b.y - a.y < a.h * 2 && Math.abs(b.h - a.h) <= a.h * 0.35 && Math.abs((b.x + b.w / 2) - (a.x + a.w / 2)) < Math.max(a.w, b.w) * 0.6).map((b) => a.n + " " + b.n);
       const hit = [...new Set(ls.flatMap((l) => [l.n, ...pair(l)]).filter((n) => mine.has(n)))].sort((a, b) => b.length - a.length)[0];
@@ -959,7 +964,9 @@
     /* (18/12/2026, Three Sisters' Tres Reyes) whose bag it is, when that is set over COFFEE ROASTERS but is nobody on the list: shelfMatch then offers
        no other roaster's coffee of the same name */
     if (!(out.roaster && out.roaster.v)) { const by = L.find((l) => (l.conf || 0) >= 80 && /^(coffee roasters?|coffee roastery)$/.test(l.n)), over = by && L.find((l) => l !== by && by.y - l.y > 0 && by.y - l.y < Math.max(l.h, by.h) * 1.6 && (l.conf || 0) >= 45 && l.n.length >= 8 && l.n.split(" ").length >= 2 && l.n.split(" ").length <= 4);
-      if (over && !coffeeNamed(over.n)) Object.defineProperty(out, "sign", { value: over.n, enumerable: false }); }
+      /* said twice (their address, most often), or it may be a logo read badly or a line of praise ("ARTISAN SPECIALITY"), and the offer stands */
+      const twice = over && over.n.split(" ").some((w) => w.length >= 5 && !dullWord(w) && [...L, ...(ocr.rot || []).map((q) => ({ n: norm(q.text) }))].some((m) => m !== over && m.n.replace(/ /g, "").includes(w)));
+      if (twice && !coffeeNamed(over.n)) Object.defineProperty(out, "sign", { value: over.n, enumerable: false }); }
     /* (15/12/2026) no roaster read, but this phone was once told whose label is laid out like this one (formRecall, js/36-scan-forms.js): that
        roaster again, as a likely one the scan asks about ("Dak again?"). Only with the phone's own memory: the bag check's replay has none */
     if (mem && !out.roaster.v) { const fr = formRecall(ocr); if (fr) out.roaster = { v: fr.name, c: "medium", why: "like a bag you scanned before", soft: "again" }; }
