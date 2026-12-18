@@ -168,7 +168,9 @@
   }
   /* (15/12/2026) a roaster known only by its label's form, by a bag this phone remembers or by its drawing is a likely one (soft): a coffee
      found through it is offered, never shown as a match, whatever the corrections have taught the other rules */
-  function shelfMatch(f) { const m = learnedFix(f, shelfMatchBase(f));
+  function shelfMatch(f) { let m = learnedFix(f, shelfMatchBase(f));
+    if (m && f && f.sign) { const ws = f.sign.split(" ").filter((w) => w.length >= 4), like = (r) => norm(r.roaster).split(" ").some((w) => w.length >= 4 && ws.some((x) => lev(x, w) <= 2));   // another name stands over COFFEE ROASTERS on this bag
+      if (m.pick && !like(m.pick)) m = null; else if (m.choices) { const left = m.choices.filter(like); m = left.length ? { ...m, choices: left } : null; } }
     /* (15/12/2026) no roaster read, but one coffee on the list is offered and all of its own tasting notes, three or more, are on the label: its roaster
        is a likely one (soft, as below). A name alone never does it: a farm's or a producer's name is on many roasters' lists */
     try { if (m && m.pick && !m.sure && f && f.roaster && !f.roaster.v) { const NS = noteSight(f); if (NS && NS.hits(m.pick) >= 3 && NS.hits(m.pick) === NS.count(m.pick)) f.roaster = { v: m.pick.roaster, c: "medium", why: "their coffee, by its name and its notes", soft: "coffee" }; } } catch (e) {}

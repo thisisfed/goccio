@@ -456,6 +456,19 @@
       if (opt.budget && performance.now() - t0 > opt.budget) break; }
     return { w: base.width, h: base.height, boxes, ms: Math.round(performance.now() - t0) };
   }
+  // a second look's readings put with the first's: new lines added, a line already read replaced only by a fuller reading of it
+  function ppMerge(had, more) {
+    const box = (b) => { const xs = b.pts.map((q) => q[0]), ys = b.pts.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    const len = (t) => t.replace(/\W/g, "").length, low = (t) => t.toLowerCase().replace(/\W/g, "");
+    const better = (n, o) => len(n.text) > len(o.text) + 2 && n.score >= 0.75 && low(n.text).includes(low(o.text));   // only a fuller reading of the same words ("umb" is "Tumba, Rwanda"): a different reading of a line already read is a guess against a guess
+    const add = [], drop = new Set();
+    more.forEach((nb) => { const nbb = box(nb);
+      // the same line: centres at the same height (within half a letter; a tilted line's box is tall, its letters are not) and overlapping across
+      const th = (q) => Math.hypot(q.pts[3][0] - q.pts[0][0], q.pts[3][1] - q.pts[0][1]), cy = (q) => q.pts.reduce((a, v) => a + v[1], 0) / 4;
+      const olds = had.filter((o) => { const ob = box(o); return Math.abs(cy(o) - cy(nb)) < 0.5 * Math.min(th(o), th(nb)) && Math.min(ob[2], nbb[2]) > Math.max(ob[0], nbb[0]); });
+      if (!olds.length) add.push(nb);
+      else if (olds.every((o) => better(nb, o))) { olds.forEach((o) => drop.add(o)); add.push(nb); } });
+    return had.filter((o) => !drop.has(o)).concat(add); }
   async function readPhoto(file, onStep) {
     try { loadPast(); loadLearned(); } catch (e) {}   // the past coffees, read while the photo is
     const all = Promise.race([wantList(), new Promise((go) => setTimeout(go, window.__noList ? 0 : 20000))]);   // the whole list too: a bag is looked for among every coffee
@@ -476,17 +489,11 @@
             const cx = c.getContext("2d"); cx.imageSmoothingQuality = "high"; cx.drawImage(base, cx0, cy0, cw, ch, 0, 0, c.width, c.height);
             onStep && onStep("Reading the label up close…");
             const r2 = await ppRun(P, c, { budget: 12000, limit: 1280 });
-            const box = (b) => { const xs = b.pts.map((q) => q[0]), ys = b.pts.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-            const len = (t) => t.replace(/\W/g, "").length, low = (t) => t.toLowerCase().replace(/\W/g, "");
-            const better = (n, o) => len(n.text) > len(o.text) + 2 && n.score >= 0.75 && low(n.text).includes(low(o.text));   // only a fuller reading of the same words ("umb" is "Tumba, Rwanda"): a different reading of a line already read is a guess against a guess
-            const add = [], drop = new Set();
-            r2.boxes.forEach((b) => { const nb = { ...b, pts: b.pts.map(([x, y]) => [cx0 + x / sc, cy0 + y / sc]) }, nbb = box(nb);
-              // the same line: centres at the same height (within half a letter; a tilted line's box is tall, its letters are not) and overlapping across
-              const th = (q) => Math.hypot(q.pts[3][0] - q.pts[0][0], q.pts[3][1] - q.pts[0][1]), cy = (q) => q.pts.reduce((a, v) => a + v[1], 0) / 4;
-              const olds = res.boxes.filter((o) => { const ob = box(o); return Math.abs(cy(o) - cy(nb)) < 0.5 * Math.min(th(o), th(nb)) && Math.min(ob[2], nbb[2]) > Math.max(ob[0], nbb[0]); });
-              if (!olds.length) add.push(nb);
-              else if (olds.every((o) => better(b, o))) { olds.forEach((o) => drop.add(o)); add.push(nb); } });
-            res.boxes = res.boxes.filter((o) => !drop.has(o)).concat(add); } } } catch (e) {}
+            res.boxes = ppMerge(res.boxes, r2.boxes.map((b) => ({ ...b, pts: b.pts.map(([x, y]) => [cx0 + x / sc, cy0 + y / sc]) }))); } } } catch (e) {}
+      /* (18/12/2026, Blue Hour's Festive Blend) a bag with five pieces of print or fewer read on it often has a sticker too small or too ornate for the
+         first look: the whole photo is looked at again, finer. Only these bags wait for it */
+      try { if (res.boxes.length < 6) { onStep && onStep("Reading the label up close…");
+          res.boxes = ppMerge(res.boxes, (await ppRun(P, base, { budget: 12000, limit: 1600 })).boxes); } } catch (e) {}
       onStep && onStep("Looking for the roaster’s name…");
       await all; return ppToOcr(res);
     } catch (e) { if (e && e.message === "load") throw e; await all; return readPhotoOld(file, onStep); }
