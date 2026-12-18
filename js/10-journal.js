@@ -4,6 +4,7 @@
   /* (02/12/2026) the chat's taste answer lands in this "picked" (it set a different one, out of reach: Too sour and Too bitter were saved
      to the journal with no taste and no next-time change) */
   window.__pickTaste = (k) => { picked = new Set([k]); renderTaste(); updateSuggest(); saveLog(); };
+  window.__logUntasted = () => { picked = new Set(); saveLog(true); };   /* (18/12/2026) a brew left without a taste is kept all the same (js/chat/03-brew-card.js) */
   function renderTaste() {
     document.querySelectorAll("#quickTaste [data-qt]").forEach((b) => b.setAttribute("aria-pressed", String(picked.has(b.dataset.qt))));
     const tcX = $("tasteChips").scrollLeft;   /* (30/11/2026) a tap keeps the row where it was */
@@ -103,12 +104,12 @@
     if (u && u.style && prefs.styles && prefs.styles[u.style]) prefs.styles[u.style].nailed = (prefs.styles[u.style].nailed || []).filter((x) => x.at !== e.at);
     journal.splice(i, 1); saveJournal(); savePrefs(); renderJournal(); workOut();
   }
-  function saveLog() {
+  function saveLog(bare) {
     if (!recipe) return;
-    if (!picked.size && !$("ddIn").value.trim()) { $("saveLog").textContent = "Pick a taste first"; setTimeout(() => ($("saveLog").textContent = "Save to journal"), 1600); return; }
+    if (!bare && !picked.size && !$("ddIn").value.trim()) { $("saveLog").textContent = "Pick a taste first"; setTimeout(() => ($("saveLog").textContent = "Save to journal"), 1600); return; }
     if (!recipe.bagTaken) { recipe.bagTaken = true; bagUsed(recipe.dose); }   // moka and cold brew have no timer: their grams come off here
     const dd = ddOf(recipe.brewer).parse($("ddIn").value);
-    const s = lastSuggestion;
+    const s = bare ? null : lastSuggestion;
     const r = recipe;
     const before = { clicks: r.clicks, temp: r.temp, ratio: r.ratio };
     const nailed = (picked.has("balanced") || picked.has("sweet")) && !["sour", "bitter", "flat", "harsh", "thin", "heavy"].some((k) => picked.has(k));
@@ -123,7 +124,7 @@
           drained: dd != null ? Math.round(dd) : null, roast: (r.c && r.c.roast) || "", process: (r.c && r.c.process) || "" }) }).catch(() => {}); } catch (e) {} }
     const at = new Date().toISOString(), undo = { key: r.mine ? null : r.key, d: {}, style: null };
     const st0 = (!state.text && !state.bag && jSnap) ? { ...state, ...jSnap } : state; jSnap = null;
-    if (r.key && !r.mine) {
+    if (r.key && !r.mine && !bare) {   // no taste said: nothing learnt, nothing to nudge
       // start from whatever this brew actually used (incl. a style head-start), then apply the one fix
       const pc = { clicks: r.pc.clicks || 0, temp: r.pc.temp || 0, ratio: r.pc.ratio || 0, n: 0, history: [], ...(prefs.coffees[r.key] || {}) };
       if (!prefs.coffees[r.key] || prefs.coffees[r.key].optOut) { pc.clicks = r.pc.clicks || 0; pc.temp = r.pc.temp || 0; pc.ratio = r.pc.ratio || 0; }
@@ -146,10 +147,11 @@
       savePrefs();
     }
     newBag(st0.bag);   // the first brew after a bag was finished (js/38-bag-end.js)
+    if (!bare && journal[0] && journal[0].untasted && Date.now() - Date.parse(journal[0].at) < 6 * 3600e3 && (journal[0].bag || {}).url === ((st0.bag || {}).url)) journal.shift();   // the taste said later replaces the untasted one
     journal.unshift({ at, undo, title: (() => { const t0 = coffeeTitle(st0, r); return t0 === "Your coffee" ? "" : t0; })(), text: st0.text, bag: st0.bag || (st0.card && st0.card.name && st0.card.t === String(st0.text || "").trim() ? { roaster: st0.card.roaster || "", name: st0.card.name, origin: st0.card.origin || "", process: st0.card.process || "" } : null), brewer: r.brewer, goal: state.goal, dose: r.dose,
       method: r.method, mp: V60ISH(r.brewer) && M_PICK.includes(state.method) ? state.method : null, clicks: r.clicks, temp: r.temp, ratio: r.ratio, water: r.water, ice: r.ice || null, lo: r.lo, hi: r.hi,
       pours: (r.pours || []).map((q) => ({ t: q.t, to: q.to, note: q.note || q.lbl || "" })), dd, tastes: [...picked], note: $("logNote").value.trim(),
-      change: s ? s.text : "" });
+      change: s ? s.text : "", ...(bare ? { untasted: true } : {}) });
     saveJournal(); try { navigator.storage.persist(); } catch (e) {}   // asks the browser not to clear it
     picked = new Set(); $("ddIn").value = ""; $("logNote").value = "";
     renderTaste(); workOut(); renderJournal();
