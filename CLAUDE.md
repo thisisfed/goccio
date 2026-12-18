@@ -31,7 +31,7 @@ Look
   On the home page that pill lands level with the G, 8 px after it (t_recipe_beside_the_g); on a search the bar is already there, so it lands 8 px under it.
 - A listed coffee's recipe always opens in its own card on the home page: a shared link, the last-brew pill, a refresh mid-brew (`__openCard`, js/35-feed.js). Never the chat's sheet.
 - A card that ends in a pill (Done, Stop and Pause, Back to coffees, Buy and Recipe) has 18 px under it, the same as at its sides.
-- Home boxes keep one colour each (no rotation): day bar cocoa, For you/Rarest today blueberry, New roasters blackcurrant, Example apricot, alerts ink. A Seasonal card never takes a box colour: no two widgets on screen share a colour.
+- Home boxes keep one colour each (no rotation): day bar cocoa, For you/Rarest today blueberry, New roasters mint, Example honey, alerts ink. Colours never alike on screen (18/12/2026): every colour that can share the screen (boxes, the season's card, the lime pills, the cards, the page) at least 20 apart in CIEDE2000; seasons, never together, 15. A new colour ships only when colour_clashes in test_scan.py says [] (no exceptions list).
 - Footer: the mark and links only. Disclaimer, Methods, Sources and Credits live on About (`.ab-fold`) and stay there: t_about_sections checks.
 
 Content
