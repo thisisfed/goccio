@@ -105,6 +105,11 @@
   const pageTag = (r) => r.headers.get("etag") || r.headers.get("last-modified") || "";
   let loadedTag = "", lastCheck = Date.now();
   fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => { loadedTag = pageTag(r); }).catch(() => {});
+  /* (19/12/2026) the installed app on a slow start: after 4 seconds the copy kept on the phone opens (scripts/sw.js), and that old page took the live one's tag for
+     its own, so it never caught up. A page that took that long asks which code is live and, if it isn't its own and nothing is open yet, loads it */
+  { const nav = (performance.getEntriesByType("navigation") || [])[0], own = document.querySelector('script[src*="/assets/app."]');
+    if (nav && own && nav.responseStart - nav.fetchStart > 3800) fetch(location.pathname, { cache: "no-store" }).then((r) => r.text()).then((t) => { const live = /\/assets\/app\.\w+\.js/.exec(t), H = document.documentElement;
+      if (live && !own.src.endsWith(live[0]) && !/\b(brew-here|gd-open|has-q|lv-page)\b/.test(H.className) && $("camView").hidden && !/INPUT/.test((document.activeElement || {}).tagName || "")) location.reload(); }).catch(() => {}); }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible" || !loadedTag || Date.now() - lastCheck < 20 * 60000) return;
     lastCheck = Date.now();
