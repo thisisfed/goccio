@@ -42,9 +42,12 @@
   // roasters we know, by the words that tell them apart: "Climpson & Sons" is "climpson", "Square Mile Coffee Roasters" is "square mile"
   const ROASTER_GEN = /\b(coffee|roasters?|roastery|roasting|roast|co|company|the|and|sons?|bros|brothers|cafe|caffe|kaffee|torrefazione|tostadores|lab|ltd)\b/g;
   const roasterKey = (n) => norm(n).replace(ROASTER_GEN, " ").replace(/\s+/g, " ").trim();
+  // the one roaster on the list whose name is just these words
+  const listedName = (n) => { const hit = [...roShops.keys()].filter((r) => norm(r) === n); return hit.length === 1 ? hit[0] : null; };
   // the same roaster under two spellings (Kaffa / Kaffa Roastery, Horsham / Horsham Coffee Roaster): the same key, or one key inside
   // the other as whole words. Never as a run of letters: "so" (So Roast Coffee) is not in "climpson"
-  const sameRo = (a, b) => { const x = roasterKey(a), y = roasterKey(b); if (!x || !y) return false; if (x === y) return true;
+  const sameRo = (a, b) => { if (a !== b && roShops && roShops.has(a) && roShops.has(b)) return false;   // two roasters on the list are two, however alike
+    const x = roasterKey(a), y = roasterKey(b); if (!x || !y) return false; if (x === y) return true;
     return (/ /.test(x) && (" " + y + " ").includes(" " + x + " ")) || (/ /.test(y) && (" " + x + " ").includes(" " + y + " ")); };   // "Grind" is not Ride & Grind
   const PLACE_NEAR = ["london", "bristol", "brighton", "leeds", "glasgow", "dublin", "paris", "berlin", "oslo", "york", "manchester", "edinburgh", "cardiff", "belfast", "hackney", "camden", "brixton", "ethiopia", "kenya", "colombia", "brazil", "rwanda", "burundi", "panama", "honduras", "peru"];
   /* (11/12/2026) a growing region is a place too: "Gedeb" alone on a bag was offered as another roaster's Gedeb (Color's bag as Bugan's) */
@@ -90,7 +93,7 @@
     // other roasters' coffee names or tasting notes) is an everyday word, whoever joins the list next
     const seenBy = new Map(); shelf.forEach((r) => { new Set(norm((r.name || "") + " " + (r.notes || "")).split(" ")).forEach((w) => { if (w.length < 3) return; let st = seenBy.get(w); if (!st) seenBy.set(w, st = new Set()); if (st.size < 4) st.add(r.roaster); }); });
     const common = (k, name) => !k.includes(" ") && [...(seenBy.get(k) || [])].filter((ro) => ro !== name).length >= 3;
-    const EVERY2 = /^(elevation|altitude|refill|profile|origins?|valley|dawn|dusk|process|producer|region|roasted|single|nothing|variety|varietal|method|process|proper|world|balance|grind|union|taste|craft|quality|pure|simply|smooth|rich|bold|still|love|bad|drop|drip|mood|mode|calm|album|party|shed|barn|change|create|clever|native|project|source|factory|counter|impact|garage|element|capital|artisan|harmony|supreme|triple|velvet|upside|surface|sustain|sprout|stoked|compass|copper|cooper|dragon|divine|handful|nordic|passage|parcel|routes|tandem|voyager|radical|rascal|replica|glitch|bean|birch|amber|anvil|forge|forth|rebel|scout|roost|lucid|crude|crave|carve|primo|casa|nano|nude|lift|reads|ninth|penny|notes|discovery|beans|world|house|speciality|specialty|black|white|green|golden|royal|little|great|north|south|urban|daily|fresh|local|honest|simple|good|grand|prime|pure|real|true)$/;
+    const EVERY2 = /^(elevation|altitude|refill|profile|origins?|valley|dawn|dusk|process|producer|region|roasted|single|nothing|variety|varietal|method|process|proper|world|balance|grind|union|taste|craft|quality|pure|simply|smooth|rich|bold|still|love|bad|drop|drip|mood|mode|calm|album|party|shed|barn|change|create|clever|native|project|source|factory|counter|impact|garage|element|capital|artisan|harmony|supreme|triple|velvet|upside|surface|sustain|sprout|stoked|compass|copper|cooper|dragon|divine|handful|nordic|passage|parcel|routes|tandem|voyager|radical|rascal|replica|glitch|bean|birch|amber|anvil|forge|forth|rebel|scout|roost|lucid|crude|crave|carve|primo|casa|nano|nude|lift|reads|ninth|penny|notes|discovery|beans|world|house|speciality|specialty|black|white|green|golden|royal|little|great|north|south|urban|daily|fresh|local|honest|simple|good|grand|prime|pure|real|true|bonor|bohnen|bonen|bonner|papu|granos|chicchi)$/;   // the last ones are "beans": a label's MUSIK FÖR BÖNOR is not Bönor och Blad
     // (18/12/2026) a letter from what every bag prints (The Roosters, over COFFEE ROASTERS): everyday too, and never known by that word alone
     const likeSuffix = (t) => ["coffee", "roaster", "roasters", "roastery", "roasting"].some((w) => t !== w && Math.abs(t.length - w.length) <= 1 && lev(t, w) <= 1);
     const list = [...byK].map(([k, name]) => ({ k, name, geo: GEO_WORDS.has(k) || REGION_OF.some(([re]) => re.test(k)), everyday: EVERYDAY_ROASTER.test(k) || EVERY2.test(k) || likeSuffix(k) || common(k, name), shared: !EVERYDAY_ROASTER.test(k) && !EVERY2.test(k) && !likeSuffix(k) && common(k, name),
@@ -451,6 +454,8 @@
     // Union and Grind are on our list (they sell in supermarkets too): found the same way, but not marked as supermarket coffee
     const listed = brand && (roShops && roShops.has(brand) || shelf.some((r) => r.roaster === brand));
     if (!roaster && brand) roaster = { name: brand, s: 1.1, l: { text: brand, conf: 90 }, i: -1, brand: !listed, listed };
+    // a listed roaster's whole name down the side, letter for letter, before any near miss ("KAFFA ROASTERY" was Roastberry)
+    if (!roaster) { const l = (ocr.rot || []).find((q) => (q.conf || 0) >= 80 && !q.alt && / /.test(norm(q.text)) && listedName(norm(q.text))); if (l) roaster = { name: listedName(norm(l.text)), s: 1, l: { text: l.text, conf: l.conf }, i: -1, side: true }; }
     if (!roaster) (ocr.rot || []).forEach((l) => { let n = norm(l.text); if ((l.conf || 0) < 40 || n.length < 4) return;
       // huge letters come apart ("C LIM PSON"): short pieces that join into one word are that word
       if (/ /.test(n) && n.split(" ").every((w) => w.length <= 4) && n.replace(/ /g, "").length >= 6 && known.some((r) => r.k === n.replace(/ /g, ""))) n = n.replace(/ /g, "");
@@ -579,7 +584,10 @@
         if (near.length === 1) roaster = { name: near[0].name, s: 0.7, l: big, i: L.indexOf(big), logoNear: true }; } }
     if (!roaster) { const i = L.findIndex((l) => l.conf >= 60 && /\b(coffee roasters?|roastery|roasting co|coffee co|kaffeerosterei|rosterei|torrefaction|tostadores|torrefazione)\b/.test(l.n) && l.n.split(" ").length <= 6);
       const nm = i >= 0 ? titleCase(L[i].n.replace(/\b(coffee roasters?|roastery|roasting co|coffee co|kaffeerosterei|rosterei|torrefaction|tostadores|torrefazione)\b/g, "").trim()) : "";
-      if (nm && !GEO_WORDS.has(norm(nm)) && !PLACE_NEAR.includes(norm(nm))) roaster = { name: nm, s: 0.7, l: L[i], i }; }
+      /* (19/12/2026, a tester's bag) KAFFA ROASTERY is Kaffa Roastery of Helsinki, not Kaffa of Oslo: a listed name read whole is that roaster */
+      const full = i >= 0 && listedName(L[i].n);
+      if (full) roaster = { name: full, s: 1, l: L[i], i, listed: true };
+      else if (nm && !GEO_WORDS.has(norm(nm)) && !PLACE_NEAR.includes(norm(nm))) roaster = { name: nm, s: 0.7, l: L[i], i }; }
     // (a coffee's name found on today's list never names the roaster here any more: with 10,000 coffees on the list a farm or a
     // variety on the label matches somebody's coffee by chance. The list is asked afterwards, in listFind, and what it finds
     // is offered as a likely match, never written in as read)

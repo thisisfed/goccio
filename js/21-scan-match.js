@@ -35,6 +35,8 @@
     if (top && top.h >= 3 && top.h === top.n && sc.every((x) => x === top || x.r.roaster === top.r.roaster || x.h <= top.h - 2)) return { pick: top.r, h: top.h, n: top.n };
     return { rows: sc.filter((x) => !(x.n >= 2 && x.h === 0)).map((x) => x.r) };
   }
+  /* (19/12/2026) a label's "Anaerobic Natural" is read as anaerobic, the list says anaerobic natural: the same process, not two that disagree */
+  const procFits = (listed, read) => { const k = procKey(listed); return k === read || (k === "annatural" && read === "anaerobic"); };
   let findIdx = null;
   function listIndex() {
     if (findIdx && findIdx.n === shelf.length) return findIdx;
@@ -94,7 +96,7 @@
       let rareN = 0, rareT = 0; dist.forEach((w) => { const g = X.idf(w), m = h.get(w) || 0; tot += g; got += g * m; if (m >= 0.8) { n2++; const inT = titleD.some((t) => near(t, w)); if (inT) inTitle++; if (X.df(w) <= 2 && w.length >= 5) rareN++; if (inT && X.df(w) <= 3 && w.length >= 5) rareT++; } if (m < 1) exact = false; });
       if (!n2) return;
       const coreOk = coreD.length > 0 && coreD.every((w) => (h.get(w) || 0) >= 0.8), cov = got / tot, extra = titleD.filter((t) => !it.nt.some((w) => near(t, w))).length;
-      const oA = oN && r.origin ? (r.origin.split(" / ").some((o) => oN.includes(o)) ? 1 : -1) : 0, pA = pN && r.process && procKey(r.process) !== "auto" ? (procKey(r.process) === pN ? 1 : -1) : 0;
+      const oA = oN && r.origin ? (r.origin.split(" / ").some((o) => oN.includes(o)) ? 1 : -1) : 0, pA = pN && r.process && procKey(r.process) !== "auto" ? (procFits(r.process, pN) ? 1 : -1) : 0;
       const vA = vN && r.variety && norm(r.variety).split(" ").some((w) => w.length > 3 && vN.includes(w)) ? 1 : 0;
       const coreEq = !!titleFull && norm(calm(String(r.name).split(/:|\(| [-–—|] /)[0])) === titleFull, blend = /\bblend\b/i.test(r.name);
       cands.push({ r, cov, n2, exact, inTitle: inTitle + (coreEq ? 1 : 0), rareN, rareT: rareT + (coreEq ? 1 : 0), coreOk, extra, oA: blend && oA < 0 ? 0 : oA, pA: blend && pA < 0 ? 0 : pA, moved: blend && (oA < 0 || pA < 0), clash: kindClash(r.name, lk, lv, r.process), sc: got * (0.5 + 0.5 * cov) + 0.8 * oA + 0.5 * pA + 0.4 * vA, key: coreWords(r.name).join(" "),
@@ -184,12 +186,12 @@
     if (!ro || !o || !p || !v) return null;
     const X = listIndex(), own = norm(ro).split(" "), mine = (w) => w.length >= 5 && !X.plainWord(w) && !own.includes(w), title = norm(ok("name")).split(" ").filter(mine), bag = [...title, ...(f.words || []), ...(f.side || [])].filter(mine);
     const at = (r) => norm(r.name + " " + String(r.url || "").split("/").pop()).split(" ");
-    const fits = shelf.filter((r) => sameRo(r.roaster, ro) && r.origin === o && r.process && procKey(r.process) === p && vs(r.variety || "") === v && at(r).some((w) => bag.includes(w)));
+    const fits = shelf.filter((r) => sameRo(r.roaster, ro) && r.origin === o && r.process && procFits(r.process, p) && vs(r.variety || "") === v && at(r).some((w) => bag.includes(w)));
     return fits.length === 1 ? { pick: fits[0], sure: at(fits[0]).some((w) => title.includes(w)), how: "facts" } : null; }
   function shelfMatchBase(f) {
     const now = shelfMatchNow(f) || byFacts(f); if (now && now.many) return null; if (now && (now.pick || now.choices) || !PAST_ROWS.length) return now;
     const keep = shelf, idx = findIdx; let got = null;
-    try { shelf = PAST_ROWS; findIdx = null; got = shelfMatchNow(f); } catch (e) { got = null; } finally { shelf = keep; findIdx = idx; }
+    try { shelf = PAST_ROWS; findIdx = null; got = shelfMatchNow(f) || byFacts(f); } catch (e) { got = null; } finally { shelf = keep; findIdx = idx; }
     return got && (got.pick || got.choices) ? got : now; }
   function shelfMatchNow(f) {
     const b = listFind(f); if (b && b.pick && b.sure) return b;
@@ -208,10 +210,10 @@
     const cands = [], NS = rk ? null : noteSight(f), plainOnes = [];
     shelf.forEach((r) => { const cw = coreWords(r.name); if (cw.length !== title.length || [...cw].sort().join(" ") !== key) return;
       const full = norm(calm(String(r.name).split(/:|\(| [-–—|] /)[0])) === norm(f.name.v);
-      if (!rk && NS && cw.every((w) => GEO_WORDS.has(w) || GENERIC_NAME.has(w)) && !(full && / /.test(norm(f.name.v)))) { if (!(oN && r.origin && !r.origin.split(" / ").some((o) => oN.includes(o))) && !(pN && r.process && procKey(r.process) !== "auto" && procKey(r.process) !== pN)) plainOnes.push(r); return; }
+      if (!rk && NS && cw.every((w) => GEO_WORDS.has(w) || GENERIC_NAME.has(w)) && !(full && / /.test(norm(f.name.v)))) { if (!(oN && r.origin && !r.origin.split(" / ").some((o) => oN.includes(o))) && !(pN && r.process && procKey(r.process) !== "auto" && !procFits(r.process, pN))) plainOnes.push(r); return; }
       if (rk ? !sameRo(r.roaster, rk) : (cw.every((w) => GEO_WORDS.has(w) || GENERIC_NAME.has(w)) && !(full && / /.test(norm(f.name.v))))) return;   // the bag's roaster: their coffee or none. No roaster read: "Washed" or "Colombia Decaf" alone says nothing
       const blend = /\bblend\b/i.test(r.name), oA = oN && r.origin ? (r.origin.split(" / ").some((o) => oN.includes(o)) ? 1 : -1) : 0; if (!rk && oA < 0 && !blend) return;
-      const pA = pN && r.process && procKey(r.process) !== "auto" ? (procKey(r.process) === pN ? 1 : -1) : 0;
+      const pA = pN && r.process && procKey(r.process) !== "auto" ? (procFits(r.process, pN) ? 1 : -1) : 0;
       let sc = 0.6 * oA + (pA > 0 ? 0.4 : pA < 0 ? -0.6 : 0) + (full ? 0.5 : 0);
       if (vN && r.variety && norm(r.variety).split(" ").some((w) => w.length > 3 && vN.includes(w))) sc += 0.3;
       cands.push({ r, sc, agree: oA >= 0 && pA >= 0 }); });

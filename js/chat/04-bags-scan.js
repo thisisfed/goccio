@@ -129,12 +129,14 @@
         : mt ? T(`Is it ${shownName(mt)} from ${roasteryName(mt.roaster)}?`, `È ${shownName(mt)} di ${roasteryName(mt.roaster)}?`) : T(`I read: ${line}. Is that right?`, `Ho letto: ${line}. Giusto?`), null, curious); };
       /* (15/12/2026) "After match take me to the coffee card so that I can brew from there rather than chat": a sure match is kept in your bags,
          then the list shows that coffee with its recipe open in its card, as Recipe does; if it can't be found there, the chat as before */
-      const toCard = () => { const u = listed(mt), a = $("askIn"), f = $("askForm"); if (!u || !a || !f || typeof shelf === "undefined" || !Array.isArray(shelf) || !shelf.some((r) => r && r.url === u)) return go();
+      const toCard = () => { const u = listed(mt), a = $("askIn"), f = $("askForm"); if (!u || !a || !f || typeof shelf === "undefined" || !Array.isArray(shelf)) return go();
+        const gone = !shelf.some((r) => r && r.url === u); if (gone && !(mt.past && window.__archiveOpen)) return go();   // (19/12/2026) a sold-out coffee has its card too
         try { document.documentElement.classList.remove("mine", "bag-review", "bag-read"); } catch (e) {}
         scanAsk = null; scanFix("sure", ff); const had = window.__bagHas ? window.__bagHas(mt) : true;
         try { const b = had ? null : window.__bagAdd(mt), d = ff && ff.date && window.__parseDay ? window.__parseDay(String(ff.date)) : null; if (b && d && !b.roasted) { b.roasted = d; saveBags(); renderBags(); } window.__ghBags && window.__ghBags(); } catch (e) {}
         { const tk = { done: false }; setTimeout(() => { try { if (u && !had && !tk.done && window.__bagHas && !window.__bagHas(mt)) { tk.done = true; scanFix("undo", ff, { offered: u, sure: 1 }); } } catch (e) {} }, 120000); }
-        a.value = [mt.roaster, mt.name].filter(Boolean).join(" "); a.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit();
+        if (gone) window.__archiveOpen({ ...mt, archived: true });
+        else { a.value = [mt.roaster, mt.name].filter(Boolean).join(" "); a.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit(); }
         let k = 0; const look = () => { const sh = $("shelf"), btn = sh && [...sh.querySelectorAll("button[data-i]")].find((x) => { const r = shelf[+x.dataset.i]; return r && r.url === u; });
           if (btn) { const it = btn.closest(".item"); if (it) it.scrollIntoView({ block: "start" }); btn.click(); return; }
           if (++k < 60) setTimeout(look, 100); };
