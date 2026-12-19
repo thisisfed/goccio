@@ -101,11 +101,22 @@
     const scanNot = (b) => { if (scanJust && !scanJust.shown && b && scanJust.id === b.id && Date.now() < scanJust.until && Array.isArray(nextPills)) { scanJust.shown = true; nextPills.push([T("Not this one", "Non è questo"), "__scannot"]); } };
     const scanKeep = (r, ff, sureScan) => { const b = window.__bagAdd(r); if (!b) return say(T("I couldn't save that one. Try scanning again.", "Non riesco a salvarlo. Riprova."), null, curious);
       try { const d = ff && ff.date && window.__parseDay ? window.__parseDay(String(ff.date)) : null; if (d && !b.roasted) { b.roasted = d; saveBags(); renderBags(); } } catch (e) {}
-      try { window.__ghBags && window.__ghBags(); } catch (e) {}
       say(T(`Got it: ${shownName(b) || b.text}${b.roaster ? ` from ${roasteryName(b.roaster)}` : ""}. It's in your bags.`, `Trovato: ${shownName(b) || b.text}${b.roaster ? ` di ${roasteryName(b.roaster)}` : ""}. È nei tuoi sacchetti.`), null, happy);
       /* (02/12/2026) "Pace those messages like a human would": the line, a breath, the card, a breath, the question */
       if (sureScan && sureScan.url) scanJust = { id: b.id, url: sureScan.url, ff, tk: sureScan.tk, until: Date.now() + 10 * 60000, shown: false };
-      setTimeout(() => { bagCard(b); setTimeout(() => b.roasted ? bagTell(b) : bagAsk(b), 2400); }, 3400); };
+      /* (19/12/2026) a tester's yes left him with his bag's card, no recipe, and one link, to his roaster's other coffees. A yes opens the recipe: a
+         listed or sold-out coffee's in its own card, any other bag's here, from what was read. The roast date is asked after the first cup */
+      if (sureScan) setTimeout(() => { bagCard(b); setTimeout(() => b.roasted ? bagTell(b) : bagAsk(b), 2400); }, 3400);
+      else setTimeout(() => { if (listed(r)) { closeTalk(); setTimeout(() => cardOf(r), 450); } else window.__brewChat({ typed: true, name: b.name || b.text, roaster: b.roaster || "", origin: b.origin || "", process: b.process || "", variety: b.variety || "", roast: b.roast || null, text: b.text }); }, 1400); };
+    /* a coffee's own card with its recipe open: on the home page straight away, else in a search for it; a sold-out one from the archive */
+    const cardOf = (r) => { const u = listed(r), a = $("askIn"), f = $("askForm"), gone = !shelf.some((x) => x && x.url === u);
+      if (gone && r.past && window.__archiveOpen) window.__archiveOpen({ ...r, archived: true });
+      else if (gone || document.documentElement.classList.contains("mini-home")) return window.__brewChat(r);
+      else { a.value = [r.roaster, r.name].filter(Boolean).join(" "); a.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit(); }
+      let k = 0; const look = () => { const sh = $("shelf"), btn = sh && [...sh.querySelectorAll("button[data-i]")].find((x) => { const s = shelf[+x.dataset.i]; return s && s.url === u; });
+        if (btn) { const it = btn.closest(".item"); if (it) it.scrollIntoView({ block: "start" }); btn.click(); return; }
+        if (++k < 60) setTimeout(look, 100); else if (!gone) window.__brewChat(r); };   /* never a list of other coffees without the one that was found */
+      setTimeout(look, 150); };
     /* "When it's a match show it's a match in the middle of the screen, then show chat": a still moment with the coffee's name before the chat opens */
     const matchSplash = (r, then) => { let el = null; try { el = document.createElement("div"); el.className = "gd-match"; el.setAttribute("role", "status");
         el.innerHTML = `<b>${esc(T("It's a Match!", "Trovato!"))}</b>`;   /* only these words, black on lime at 39.27 px (19/12/2026, "smaller font") */
@@ -129,18 +140,13 @@
         : mt ? T(`Is it ${shownName(mt)} from ${roasteryName(mt.roaster)}?`, `È ${shownName(mt)} di ${roasteryName(mt.roaster)}?`) : T(`I read: ${line}. Is that right?`, `Ho letto: ${line}. Giusto?`), null, curious); };
       /* (15/12/2026) "After match take me to the coffee card so that I can brew from there rather than chat": a sure match is kept in your bags,
          then the list shows that coffee with its recipe open in its card, as Recipe does; if it can't be found there, the chat as before */
-      const toCard = () => { const u = listed(mt), a = $("askIn"), f = $("askForm"); if (!u || !a || !f || typeof shelf === "undefined" || !Array.isArray(shelf)) return go();
+      const toCard = () => { const u = listed(mt); if (!u || typeof shelf === "undefined" || !Array.isArray(shelf)) return go();
         const gone = !shelf.some((r) => r && r.url === u); if (gone && !(mt.past && window.__archiveOpen)) return go();   // (19/12/2026) a sold-out coffee has its card too
         try { document.documentElement.classList.remove("mine", "bag-review", "bag-read"); } catch (e) {}
         scanAsk = null; scanFix("sure", ff); const had = window.__bagHas ? window.__bagHas(mt) : true;
-        try { const b = had ? null : window.__bagAdd(mt), d = ff && ff.date && window.__parseDay ? window.__parseDay(String(ff.date)) : null; if (b && d && !b.roasted) { b.roasted = d; saveBags(); renderBags(); } window.__ghBags && window.__ghBags(); } catch (e) {}
+        try { const b = had ? null : window.__bagAdd(mt), d = ff && ff.date && window.__parseDay ? window.__parseDay(String(ff.date)) : null; if (b && d && !b.roasted) { b.roasted = d; saveBags(); renderBags(); } } catch (e) {}
         { const tk = { done: false }; setTimeout(() => { try { if (u && !had && !tk.done && window.__bagHas && !window.__bagHas(mt)) { tk.done = true; scanFix("undo", ff, { offered: u, sure: 1 }); } } catch (e) {} }, 120000); }
-        if (gone) window.__archiveOpen({ ...mt, archived: true });
-        else { a.value = [mt.roaster, mt.name].filter(Boolean).join(" "); a.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit(); }
-        let k = 0; const look = () => { const sh = $("shelf"), btn = sh && [...sh.querySelectorAll("button[data-i]")].find((x) => { const r = shelf[+x.dataset.i]; return r && r.url === u; });
-          if (btn) { const it = btn.closest(".item"); if (it) it.scrollIntoView({ block: "start" }); btn.click(); return; }
-          if (++k < 60) setTimeout(look, 100); };
-        setTimeout(look, 150); };
+        cardOf(mt); };
       if (mt && sure) matchSplash(mt, toCard); else setTimeout(go, 350); };
     /* (15/12/2026) what the phone remembers of a label: when the scan read no roaster and you say whose bag it is (a yes to the coffee offered, a yes
        to "Dak again?", the roaster typed, the coffee picked), the label's form is kept under that roaster, on this phone only (formLearn). Nothing is sent */
@@ -149,7 +155,7 @@
     const findCo = (t) => { const q = norm(t), hits = findCoffees(q, findRoaster(q)).filter((r) => (" " + q + " ").includes(" " + norm(shownName(r) || r.name) + " ")); return hits.length === 1 ? hits[0] : null; };
     const scanCmd = (q) => { if (q === "__scanagain") { scanAsk = null; setTimeout(() => window.__scanBag && window.__scanBag(), 250); return true; }
       if (scanJust && Date.now() < scanJust.until && (q === "__scannot" || /^(not this one|that'?s (not it|wrong|the wrong)|wrong (one|coffee|bag)|non [eè] (questo|lui|quello))\b/i.test(q))) { const j = scanJust; scanJust = null;
-        const b = bagFind(j.id), i = b ? bags.indexOf(b) : -1; if (i >= 0) { bags.splice(i, 1); saveBags(); renderBags(); try { window.__ghBags && window.__ghBags(); } catch (e) {} }
+        const b = bagFind(j.id), i = b ? bags.indexOf(b) : -1; if (i >= 0) { bags.splice(i, 1); saveBags(); renderBags(); }
         if (j.tk && !j.tk.done) { j.tk.done = true; scanFix("undo", j.ff, { offered: j.url, sure: 1 }); }
         bagWait = null; bagRWait = null; scanAsk = { typed: true, ff: j.ff || {}, was: j.url, at: Date.now() }; const inp = $("gdIn"); if (inp) { inp.placeholder = T("Roaster and coffee name", "Torrefazione e nome del caffè"); inp.focus(); }
         say(T("Sorry, my mistake. I've taken it off your bags. Type the roaster and the coffee's name as they're on the bag, and I'll save the right one.", "Scusa, errore mio. L'ho tolto dai tuoi sacchetti. Scrivi torrefazione e nome del caffè come sono sul sacchetto, e salvo quello giusto."), null, smile); return true; }
@@ -197,7 +203,7 @@
         nextPills = [[T("Brew another coffee", "Prepara un altro caffè"), "let's brew"], [T("Pick me a coffee", "Scegli un caffè per me"), "pick one"], ...(bags.filter((x) => x.left == null || x.left > 0).length > 1 ? [[T("My other bags", "Gli altri sacchetti"), "show my bags"]] : [])];
         say(pick([T("Okay, it'll be here. Anything else I can help with?", "Ok, resta qui. Posso aiutarti con altro?"), T("Fine, another time. What else can I do for you?", "Va bene, un'altra volta. Cos'altro posso fare per te?")]), null, smile); return true; }
       if (k === "date") { bagAsk(b); return true; }
-      if (k === "del") { const i = bags.indexOf(b); if (i >= 0) bags.splice(i, 1); saveBags(); renderBags(); try { window.__ghBags && window.__ghBags(); } catch (e) {} sayEl.querySelectorAll(`.gd-bag[data-bag="${CSS.escape(b.id)}"]`).forEach((x) => x.remove());
+      if (k === "del") { const i = bags.indexOf(b); if (i >= 0) bags.splice(i, 1); saveBags(); renderBags(); sayEl.querySelectorAll(`.gd-bag[data-bag="${CSS.escape(b.id)}"]`).forEach((x) => x.remove());
         /* (03/12/2026) "If I delete a bag and there are bags left show them after the deleted message": the list above goes, the bags left come under */
         const left = bags.filter((x) => x.left == null || x.left > 0); if (left.length) sayEl.querySelectorAll(".gd-bag-pick").forEach((x) => { const n = msgs.indexOf(x._rec); if (n >= 0) msgs.splice(n, 1); x.remove(); });
         /* (03/12/2026) one message: "Deleted The Showstopper. Your 3 bags left. Which one?", the bags under it */
