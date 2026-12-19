@@ -30,6 +30,8 @@
        where the page was is kept, and when the chat closes the list, the address and the scroll go back to it */
     window.__brewChat = (r, text, line, kept, n = 0) => { const here = window.__brewHere; window.__brewHere = null;
       /* (19/12/2026) a bag that isn't listed, scanned or typed, opens as a coffee's own card too: on a computer, and a phone showing the computer's page, the chat's window cut its recipe off above Start */
+      /* (19/12/2026) "Chat hidden everywhere": "I have this bag" on a search goes home first, then opens as a coffee's own card, never the chat */
+      if (!here && !text && r && r.typed && !r.url && !document.documentElement.classList.contains("mini-home")) { try { sessionStorage.setItem("goccio.typed", JSON.stringify(r)); } catch (e) {} location.href = "/"; return; }   /* the home page opens it (js/35-feed.js) */
       if (!here && !text && r && r.typed && !r.url && window.__openCard && document.documentElement.classList.contains("mini-home") && document.documentElement.classList.contains("card2")) {
         const own = { notes: [], variety: "", ...r, url: "typed:" + Date.now(), roaster: r.roaster || T("Your coffee", "Il tuo caffè") }, go = () => window.__openCard(own, line, kept) || window.__brewChat({ ...r, url: null, typed: false }, text, line, kept);
         if (talking) { closeTalk(); return setTimeout(go, 450); } return go(); }
