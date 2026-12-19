@@ -260,8 +260,8 @@
       $("toolsBtn").addEventListener("click", () => { y0 = scrollY; }, true); }
     $("toolsBtn").onclick = () => { const t = document.querySelector(".top"), on = !t.classList.contains("tools-open") || t.classList.contains("tools-closing");
       clearTimeout(toolsT); $("toolsBtn").setAttribute("aria-expanded", String(on)); $("toolsBtn").setAttribute("aria-label", on ? "Hide language and appearance" : "Language and appearance");
-      // (30/11/2026) the pills that stay out (Scan a bag, the bookmark) glide to their new places with the box's edge, never jump
-      const stay = () => [$("bagsTop"), $("journalTop"), $("langBtn")].filter((x) => x && x.offsetWidth && (x.id !== "langBtn" ? x.classList.contains("on") : x.classList.contains("as-scan")));
+      // (30/11/2026) the pills that stay out (Scan a bag, the Journal) glide to their new places with the box's edge, never jump
+      const stay = () => [$("journalTop"), $("langBtn")].filter((x) => x && x.offsetWidth && (x.id !== "langBtn" ? x.classList.contains("on") : x.classList.contains("as-scan")));
       const EASE = { duration: 280, easing: "ease" };   /* in step with the box edge, which starts slow */
       if (on) { const before = stay().map((x) => [x, x.getBoundingClientRect().left]); (t.__glide || []).forEach((a) => a.cancel()); t.__glide = [];
         t.classList.remove("tools-closing"); t.classList.add("tools-open"); setTop(); runBridges(true);
