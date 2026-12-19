@@ -96,8 +96,10 @@
     $("gdGo").onclick = () => ask(inEl.value);
     /* (09/12/2026) type first: the home search hands Goccio what a bag says, and he starts the brew with it */
     window.__askGoccio = (q) => { openTalk(true); setTimeout(() => ask(q), 0); };
-    { const mic = $("gdMic"), Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (mic && Rec) { mic.hidden = false; let rec = null;
+    /* (19/12/2026) one way to listen, for the chat's mic and the search bar's: what is said is typed into the box. idle: the box's own words
+       when nobody speaks, hear: while somebody does; say: an error, in words and by its name; done: what was heard, once it is in the box */
+    { const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (Rec) window.__listen = (mic, inEl, { idle, hear, say, done }) => { let rec = null;
         /* (05/12/2026) "On the iPhone it types what I say twice, and the second time it doesn't hear me": Safari's continuous listening hands
            back the same words again as new results, and a stop it never ends left the mic stuck. On an iPhone it listens for one go (it ends at
            the pause), a repeated or growing piece replaces the one before, and a stop that doesn't end within a second is ended by hand */
@@ -107,8 +109,8 @@
           try { rec = new Rec(); rec.lang = LANG === "it" ? "it-IT" : "en-GB"; rec.interimResults = true; rec.continuous = !IOS; rec.maxAlternatives = 5; }   /* five guesses a phrase: the one with the most coffee in it wins */ catch (e) { rec = null; return; }
           /* (02/12/2026) "I say and it types?": the mic types into the box as you speak and keeps listening through pauses; tap it again to stop,
              then read it, fix a word if it misheard, and send with the arrow. Words added to what's already typed */
-          mic.classList.add("on"); const pre = inEl.value.trim() ? inEl.value.trim() + " " : ""; inEl.placeholder = T("Listening… tap the mic to stop", "Ti ascolto… tocca il microfono per fermare"); D.curious(); let heard = "", sent = false;
-          const send = () => { if (sent) return; sent = true; const t = (pre + heard).replace(/\s+/g, " ").trim(); inEl.value = t; inEl.placeholder = T("Ask Goccio about coffee", "Chiedi a Goccio del caffè"); if (t) { try { inEl.focus({ preventScroll: true }); inEl.setSelectionRange(inEl.value.length, inEl.value.length); } catch (er) {} } };
+          mic.classList.add("on"); const pre = inEl.value.trim() ? inEl.value.trim() + " " : ""; inEl.placeholder = hear; D.curious(); let heard = "", sent = false;
+          const send = () => { if (sent) return; sent = true; const t = (pre + heard).replace(/\s+/g, " ").trim(); inEl.value = t; inEl.placeholder = idle; if (t) { try { inEl.focus({ preventScroll: true }); inEl.setSelectionRange(inEl.value.length, inEl.value.length); } catch (er) {} } };
           // everything said so far, the finished parts and the one still being heard; sent once a part is finished
           rec.onresult = (e) => { const parts = []; let now = ""; const norm = (x) => String(x).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
             for (let i = 0; i < e.results.length; i++) { const r0 = e.results[i];
@@ -119,11 +121,12 @@
             let fin = parts.join(" ") + " "; if (now && parts.length && norm(now).startsWith(norm(parts[parts.length - 1]))) { parts.pop(); fin = parts.join(" ") + " "; }
             heard = (fin + now).replace(/\s+/g, " "); inEl.value = (pre + heard).trim(); };
           rec.onerror = (e) => { if (e.error === "aborted") return; if (e.error === "no-speech" && heard) return;
-            sayNow(e.error === "not-allowed" || e.error === "service-not-allowed" ? T("I need the microphone for that: allow it for this site (on an iPhone, Siri and Dictation need to be on). You can type instead.", "Mi serve il microfono: permettilo per questo sito (su iPhone servono Siri e Dettatura attivi). Puoi anche scrivere.")
-              : e.error === "network" ? T("I can't hear you without a connection. Type it instead?", "Senza connessione non ti sento. Scrivilo?") : T("I didn't catch that. Try again or type it?", "Non ho capito. Riprova o scrivilo?"), null, hmm); };
-          const me = rec; finish = () => { if (rec !== me) return; finish = null; mic.classList.remove("on"); rec = null; send(); gdWords(); };
+            say(e.error === "not-allowed" || e.error === "service-not-allowed" ? T("I need the microphone for that: allow it for this site (on an iPhone, Siri and Dictation need to be on). You can type instead.", "Mi serve il microfono: permettilo per questo sito (su iPhone servono Siri e Dettatura attivi). Puoi anche scrivere.")
+              : e.error === "network" ? T("I can't hear you without a connection. Type it instead?", "Senza connessione non ti sento. Scrivilo?") : T("I didn't catch that. Try again or type it?", "Non ho capito. Riprova o scrivilo?"), e.error); };
+          const me = rec; finish = () => { if (rec !== me) return; finish = null; mic.classList.remove("on"); rec = null; send(); done(heard.trim()); };
           rec.onend = () => { if (rec === me && finish) finish(); };   // a late end from an earlier go never ends this one   // stopped before a part was finished (Safari often does): what was heard is sent
-          try { rec.start(); } catch (e) { mic.classList.remove("on"); rec = null; } }; } }
+          try { rec.start(); } catch (e) { mic.classList.remove("on"); rec = null; } }; };
+      const mic = $("gdMic"); if (mic && Rec) { mic.hidden = false; window.__listen(mic, inEl, { idle: T("Ask Goccio about coffee", "Chiedi a Goccio del caffè"), hear: T("Listening… tap the mic to stop", "Ti ascolto… tocca il microfono per fermare"), say: (t) => sayNow(t, null, hmm), done: () => gdWords() }); } }
     inEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ask(inEl.value); } if (e.key === "Escape") closeTalk(); });
     // the bubble lives over the drop; asked from the top bar it docks under the bar instead, wherever you are on the page
     const home = talkEl.parentNode, dock = document.createElement("div"); dock.className = "wb-sign gd-dock"; document.body.appendChild(dock);

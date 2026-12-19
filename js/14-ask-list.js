@@ -547,8 +547,16 @@
     const it = document.querySelector("#shelf .item.it-brewing, #fdCards > .item.it-brewing"), b = it && it.querySelector("button[data-i]"), r = (it && it._r) || (b && shelf[+b.dataset.i]); if (r) window.__fySig("start", r); } catch (x) {} }, true);
   let soldRows = [], soldFor = "";   // the sold-out coffees on screen, and the search they answer
   function showSold(rows, q) { soldRows = rows.filter((x) => !shelf.some((r) => r.url === x.url)).map((x) => Object.assign(x, { sold_out: true })); soldFor = q.trim().toLowerCase(); }
+  // the sold-out coffees for a search, looked for once; the list is drawn again with them, never over an open recipe
+  const oldAsked = (q) => soldFor === q || window.__noList || !window.__archiveFind;
+  const askOld = (q) => { soldFor = q; soldRows = []; window.__archiveFind(q).catch(() => []).then((rows) => { if (soldFor !== q || /\bbrew-(?:here|opening)\b/.test(document.documentElement.className)) return; showSold(rows, q); renderShelf(); }); };
+  /* (19/12/2026) a search that names a coffee ("kaffa sweet and funky colombia") where none is called that: it showed hundreds of lookalikes
+     and no way to brew the bag in hand. Goccio says so and offers its recipe on top of them (shelfBag) */
+  const asksFor = (q) => ASK_INTENT.test(q.replace(/\broast(?:ery|eries|ers?)\b/gi, " "));   // "Kaffa Roastery" is a name, no question
+  const namesOne = (q, w) => callWords(q).length > 1 && (w ? !asksFor(q) && w.max == null && w.min == null && !w.brewer && !w.places.length && (w.words.length || w.roasters.length) : true);
+  let notCalled = false;
   function renderShelf() { try { carryOn(); } catch (e) {} try { const fp = $("fyPill"); if (fp) fp.hidden = !!shelfRo; } catch (e) {}   /* For you shows once it has something to go on: three coffees saved or brewed */
-    const t0 = performance.now();
+    const t0 = performance.now(); notCalled = false;
     // "This week" (27/11/2026): New this week as a page in the page, the list itself cut to the last seven days, in its day bands
     const q0 = $("shelfQ").value.trim().toLowerCase(), td = /^new (?:today|yesterday)$|^nuovi (?:oggi|ieri)$/.test(q0), wk = td || /^(?:new )?this week$|^questa settimana$/.test(q0), q = wk ? "" : q0;   /* (07/12/2026) "New today": the last day's arrivals only */ startFirst = null;
     /* (17/12/2026) "Make the coffee be seen like a normal coffee card and instead of buy pill put sold out": what js/33-archive.js found for this
@@ -580,9 +588,15 @@
     else if (scoped) { list = list.filter(scoped); askWant = null; askRank = null; }
     else if (q && isAsk(q)) { askWant = readAsk(q); const sc = askScore(askWant), rank = new Map();
       list.forEach((r) => { const v = sc(r); if (v > 0) rank.set(r, v); });
-      list = list.filter((r) => rank.has(r)); askRank = rank; }
+      /* a coffee called just that comes first, on sale or not */
+      if (!asksFor(q) && askWant.max == null && askWant.min == null && !askWant.brewer && !askWant.places.length) { const called = list.filter(calledAs(q));
+        called.forEach((r) => rank.set(r, 100 + (rank.get(r) || 0))); notCalled = !called.length && !!namesOne(q, askWant);
+        if (!shelfPart && !oldAsked(q) && !called.some(calledAs(q, false))) askOld(q); }   // a series ("Sweet & Funky") has more lots than those on sale
+      list = list.filter((r) => rank.has(r) && !(notCalled && shelfPart)); askRank = rank; }
     else if (q) { const fit = searchFit(q); fzTypos = false; const sure = list.filter(fit); fzTypos = true;
-      list = sure.length ? sure : list.filter(fit); askWant = null; askRank = null;
+      if (sure.length) list = sure;
+      else { const called = list.filter(calledAs(q)); notCalled = !called.length && namesOne(q); list = called.length ? called : notCalled && shelfPart ? [] : list.filter(fit); if (notCalled && !shelfPart && !oldAsked(q)) askOld(q); }
+      askWant = null; askRank = null;
       { const st = wordAt(q), hayOf = (r) => [r.roaster, r.name, r.origin, r.region, r.variety].join(" "); const a0 = [], b0 = []; list.forEach((r) => (st.test(hayOf(r)) ? a0 : b0).push(r));
         // (30/11/2026: "kolo" showed every Danish "Økologisk") a search that names a roaster, from a word's start, keeps to the words that start so
         if (a0.length && a0.some((r) => st.test(r.roaster || ""))) { list = a0; b0.length = 0; }
@@ -594,7 +608,10 @@
     // nothing, every word of it in the roaster's name, the coffee's name or the name its card shows is enough
     if (q && !list.length && !(q && DROP_Q.test(q.trim()))) { const fd = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const ws = fd(q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1);
-      if (ws.length) { list = list0.filter((r) => { let sn = ""; try { sn = typeof shownName === "function" ? shownName(r) : ""; } catch (e) {} const h = fd([r.roaster, r.name, sn].join(" ")); return ws.every((w) => h.includes(w)); });
+      if (ws.length) { list = list0.filter((r) => { const h = fd(r.roaster + " " + r.name), hit = ws.filter((w) => h.includes(w)).length; if (hit === ws.length) return true;
+          /* (19/12/2026) the name a card shows takes about a millisecond to work out: for all forty thousand it froze the page for a minute, on
+             any name nobody lists. Only for a coffee that already has half the words */
+          if (hit < ws.length / 2) return false; let sn = ""; try { sn = shownName(r); } catch (e) {} const h2 = h + " " + fd(sn); return ws.every((w) => h2.includes(w)); });
         if (list.length) { askWant = null; askRank = null; startFirst = null; } } }
     if (shelfV !== "all") list = list.filter(shelfFit());
     if (shelfO === "light") list = list.filter(isLight);
@@ -777,6 +794,10 @@
       return LANG === "it" ? `Carica altri ${k} (${m.toLocaleString("it-IT", { useGrouping: "always" })} rimasti)` : `Load ${k} more (${m.toLocaleString("en-GB")} left)`;   /* (10/12/2026) "write next to total left" */ /* (09/12/2026) "the total changes every 20 I load": in brackets, how many are still to come */ })() : !list.length && q ? "Clear search" : !list.length && qActive() && !shelfRo ? "Clear the filters" : "Back to top";   // the end of the list: a way back up
     $("shelfMore").dataset.top = left > 0 ? "" : "1"; $("shelfMore").dataset.clear = !list.length && q ? "1" : ""; $("shelfMore").dataset.unfilter = !list.length && !q && qActive() && !shelfRo ? "1" : "";
     /* (07/12/2026) "specialty only": under the list, its size and that it is specialty only, in one grey line ("1,783 coffees. Specialty only.") */
+    const BREW_IT = `<button type="button" class="sp-brew">${LANG === "it" ? "Ce l’ho: dammi la ricetta" : "I have this bag: get its recipe"}</button>`, brewIt = () => window.__brewTyped(document.getElementById("askIn").value.trim() || q);
+    if (notCalled && list.length) { const bag = document.createElement("p"); bag.id = "shelfBag"; bag.className = "shelf-bag";   // over the first coffee, in the list itself
+      bag.innerHTML = `<span class="sp-h">${LANG === "it" ? `Nessun caffè si chiama “${esc(q)}”. Questi ci somigliano.` : `No coffee is called “${esc(q)}”. These come close.`}</span>` + BREW_IT;
+      bag.querySelector(".sp-brew").onclick = brewIt; $("shelf").querySelector(".item").before(bag); }
     { let sp = document.getElementById("shelfSpec"); if (!sp) { sp = document.createElement("p"); sp.id = "shelfSpec"; sp.className = "shelf-spec"; $("shelfMore").before(sp); }
       const it = LANG === "it", whole = !q && !wk && !qActive() && !shelfRo;
       /* (07/12/2026) "no dead ends": a search that finds nothing says so and offers the three nearest things the list does have
@@ -787,11 +808,10 @@
         near.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length); const pick = [...new Set(near.map((x) => x[1]))].slice(0, 3);
         const alt = pick.length ? pick : (it ? ["Gesha", "Naturale dall'Etiopia", "Fruttato, sotto £15"] : ["Gesha", "Natural Ethiopia", "Fruity, under £15"]);
         const esc0 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-        const asked = soldFor === q || window.__noList || !window.__archiveFind; if (!asked && !shelfPart) { soldFor = q; soldRows = []; window.__archiveFind(q).catch(() => []).then((rows) => { if (soldFor !== q) return; showSold(rows, q); renderShelf(); }); }   /* nothing on sale: the coffees that were */
+        const asked = oldAsked(q); if (!asked && !shelfPart) askOld(q);   /* nothing on sale: the coffees that were */
         sp.hidden = false; sp.classList.add("sp-none");
         sp.innerHTML = `<span class="sp-h">${(shelfPart || !asked) && !window.__noList ? (it ? "Cerco tra tutti i caffè…" : "Looking through every coffee…") : window.__noList ? (it ? "Senza segnale ci sono solo i caffè di oggi." : "No signal, so only today's coffees are here.") : `${it ? `Niente per “${esc0(q)}”.` : `Nothing for “${esc0(q)}”.`} ${pick.length ? (it ? "Forse cercavi:" : "Did you mean:") : (it ? "Prova:" : "Try:")}`}</span>` + (shelfPart || !asked ? [] : alt).map((t) => `<button type="button" class="sp-q" data-q="${esc0(t)}">${esc0(t)}</button>`).join("")
-          + `<button type="button" class="sp-brew">${it ? "Ce l’ho: dammi la ricetta" : "I have this bag: get its recipe"}</button>`;
-        sp.querySelector(".sp-brew").onclick = () => window.__brewTyped(document.getElementById("askIn").value.trim() || q);
+          + BREW_IT; sp.querySelector(".sp-brew").onclick = brewIt;
         sp.querySelectorAll(".sp-q").forEach((b) => b.onclick = () => { const a = document.getElementById("askIn"); a.value = b.dataset.q; a.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); });
       } else { sp.classList.remove("sp-none");
       /* (08/12/2026) "Remove that line at the end of the coffee list from everywhere": no "1,783 coffees. Specialty only." under a list;

@@ -132,9 +132,14 @@
   }
   function liveTicks(f) {
     const PL = { washed: "Washed", natural: "Natural", honey: "Honey", anaerobic: "Anaerobic", anwashed: "Anaerobic washed", cofer: "Co-ferment", decaf: "Decaf" };
-    const items = !f ? [] : [f.roaster.v, f.name.v, f.origin.v, f.variety.v, f.process.v ? PL[f.process.v] : null].filter(Boolean);
-    $("camFound").innerHTML = items.map((t) => `<span class="cam-tick">${esc(t)}</span>`).join("");
+    const items = !f ? [] : ["roaster", "name", "origin", "variety", "process"].filter((k) => f[k].v).map((k) => [k, f[k].v, k === "process" ? PL[f[k].v] || f[k].v : f[k].v]);
+    const html = items.map(([k, v, t]) => `<button type="button" class="cam-tick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!(live && live.kept[k] === v)}">${esc(t)}</button>`).join("");
+    if (live && live.ticks !== html) { live.ticks = html; $("camFound").innerHTML = html; }   // only when a word changed: drawn again and again, a tap fell between two drawings
   }
+  /* (19/12/2026) a tester: "Altering removes a few of the words recognised". The camera keeps its last three reads, so a right word could go: tapped,
+     it stays, whatever the next reads say; tapped again, it is let go */
+  $("camFound").addEventListener("click", (e) => { const b = e.target.closest(".cam-tick"); if (!b || !live || !live.now) return;
+    const { k, v } = b.dataset; if (live.kept[k] === v) delete live.kept[k]; else live.kept[k] = v; liveTicks(live.now()); });
   function grabFrame(v, guide) {   // the part of the picture inside the frame on screen, as the reader sees it
     const vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null;
     const box = v.getBoundingClientRect(), g = guide.getBoundingClientRect();
@@ -160,7 +165,7 @@
     $("camDone").textContent = "Use what it read"; $("camDone").disabled = false; view.classList.remove("beans"); st.classList.remove("warn");
     $("camClose").onclick = () => { stopLive(); $("scanMsg").textContent = ""; };
     $("camPhoto").onclick = () => { stopLive(); pickPhoto(); };
-    live = { on: true, frames: 0, reads: [], rot: [], last: "", same: 0, start: Date.now() };
+    live = { on: true, frames: 0, reads: [], rot: [], last: "", same: 0, start: Date.now(), kept: {}, ticks: null };
     const me = live;
     { const ct = $("camTitle"); if (ct) ct.innerHTML = LANG === "it" ? 'Scansiona il sacchetto<span class="beta">Beta</span>' : 'Scan a bag<span class="beta">Beta</span>'; }   /* (01/12/2026) what this camera is for, over its first words */
     view.hidden = false; document.body.style.overflow = "hidden"; st.textContent = "Starting the camera…"; liveTicks(null);
@@ -175,17 +180,19 @@
     if (!me.on) return;
     if (!P) { try { const T = await loadOcr(); if (!me.on) return; me.worker = await newWorker(T); if (!me.on) { me.worker.terminate(); return; } }
       catch (e) { stopLive(); msg.textContent = "Couldn’t load the reader. Check your connection and try again."; return; } }
-    const TIP = P ? "Point at the front of the bag and hold it steady." : "Fill the frame with the label, straight on. Move slowly across it.";
+    const TIP = P ? (LANG === "it" ? "Inquadra il fronte del sacchetto. Le parole che legge appaiono qui." : "Point at the front of the bag. The words it reads appear here.") : "Fill the frame with the label, straight on. Move slowly across it.";
     view.classList.toggle("wide", !!P);   // the whole picture is read: the frame is a light guide, not a mask
     st.textContent = TIP;
-    const now = () => readFields(P ? { ...mergeReads(me.reads), rot: me.rot, pp: true } : { ...mergeReads(me.reads), rot: me.rot }, scanMem());
+    const KEEP = LANG === "it" ? "Tocca una parola giusta per tenerla." : "Tap a word that’s right to keep it.";
+    const now = me.now = () => { const f = readFields(P ? { ...mergeReads(me.reads), rot: me.rot, pp: true } : { ...mergeReads(me.reads), rot: me.rot }, scanMem());
+      Object.entries(me.kept).forEach(([k, v]) => { if (f[k].v !== v || f[k].soft) f[k] = { v, c: "high", why: "kept by you" }; }); return f; };
     const bagSec = () => { document.documentElement.classList.add("mine"); try { jumpTo($("coffee")); } catch (e) {} };   // only now, with something to say there
     const finish = (f) => { stopLive(); const other = me.reads.length ? notCoffee(mergeReads(me.reads), now()) : null; if (other) { bagSec(); msg.textContent = notCoffeeMsg(other); return; } if (f && Object.values(f).some((x) => x && x.v)) showReview(f, me.reads); else { bagSec(); msg.textContent = "Couldn’t make out the label. Try more light, or take a photo instead."; } };
     const tick = async () => {
       if (!me.on) return;
       const c = P ? grabView(v) : grabFrame(v, $("camGuide"));
       if (c) {
-        const tip = frameAdvice(c); st.textContent = tip || (me.frames ? "Reading… hold it there." : TIP); st.classList.toggle("warn", !!tip);
+        const tip = frameAdvice(c); st.textContent = tip || (me.ticks ? KEEP : me.frames ? (LANG === "it" ? "Leggo… tienilo fermo." : "Reading… hold it there.") : TIP); st.classList.toggle("warn", !!tip);
         try {
           if (P) {   // one pass reads the whole frame, whichever way the print runs; the last few frames are kept, so a glint on one is covered by the next
             const o = ppToOcr(await ppRun(P, c, { limit: 960, max: 70, budget: 7000 })); if (!me.on) return;
