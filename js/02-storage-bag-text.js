@@ -37,7 +37,7 @@
     // anything after "Notes:" is tasting notes; never read process or roast from it
     const parts = raw.split(/\b(?:tasting notes|notes|flavou?r notes|tastes like)\s*[:\-–]/i);
     const t = " " + IT_WORDS.reduce((x, [re, en]) => x.replace(re, en), parts[0].toLowerCase()) + " ";
-    const bagNotes = parts[1] ? parts[1].split(/[,·;\/]|\band\b/).map((s) => s.trim().replace(/\.$/, "")).filter((s) => s && s.length < 30).slice(0, 5) : [];
+    const bagNotes = parts[1] ? parts[1].split(/[,·;\/]|\band\b/).map((s) => s.trim().replace(/\.$/, "")).filter((s) => s && s.length < 30).slice(0, 12) : [];
     let process = null;
     if (/\bdecaf|swiss water|mountain water|\bea process|sugar ?cane (?:decaf|process)|ethyl acetate/.test(t)) process = "decaf";
     else if (/yeast|inoculat|levadura/.test(t) && !/co-?ferment|infus|fruit|thermal|barrel|koji/.test(t)) process = "yeast";   /* (01/12/2026) a yeast alone is not a co-ferment */
