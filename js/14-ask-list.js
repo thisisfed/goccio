@@ -168,7 +168,6 @@
   
   // the card: two or three of the roaster's tasting notes (words you searched for lit), and the price with the bag's weight and
   // the price per 100 g, which is a plain link to the shop; Save is an icon beside Brew
-  const BAG_ICO = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
   const cardHits = () => { const w = []; if (askWant) { askWant.tastes.forEach((t) => w.push(...t.list)); }
     else { const q = ($("shelfQ").value || "").trim().toLowerCase(); if (q) q.split(/\s*,\s*|\s+/).filter((x) => x.length > 2).forEach((x) => { const f = tasteWords(x); w.push(...(f || ["\u0001" + (x.length > 4 ? x.replace(/(ies|y|s)$/, "") : x)])); }); }
     return w.filter((x) => x.replace("\u0001", "").length > 2); };
@@ -867,10 +866,10 @@
       const r = shelf[+a.dataset.pl]; if (!r) return; e.preventDefault();
       openListed(r); });
     // Save saves straight away; Saved asks first: one tap shows a red Remove?, a second takes it out of your bags. Back to Saved after 3 s
-    $("shelf").querySelectorAll("button[data-b]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.b], adding = !hasBag(r), from = b.getBoundingClientRect(), k = rowKey(r);
+    $("shelf").querySelectorAll("button[data-b]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.b], adding = !hasBag(r), k = rowKey(r);
       if (!adding && b.classList.contains("rm") === false) return;   /* Saved, the first 3 s: a second tap does nothing; Remove takes it out */
       if (adding) savedAt.set(k, Date.now()); else savedAt.delete(k);
-      toggleBag(r); renderShelf(); if (adding) { flyToBags(from); setTimeout(() => { if (!hasBag(r)) return; const nb = [...$("shelf").querySelectorAll("button[data-b]")].find((x) => shelf[+x.dataset.b] === r); if (!nb) return;
+      toggleBag(r); renderShelf(); if (adding) { setTimeout(() => { if (!hasBag(r)) return; const nb = [...$("shelf").querySelectorAll("button[data-b]")].find((x) => shelf[+x.dataset.b] === r); if (!nb) return;
         const it = LANG === "it"; nb.classList.add("rm"); nb.textContent = it ? "Rimuovi" : "Remove"; nb.setAttribute("aria-label", it ? "Togli dai miei sacchetti" : "Remove from my bags"); }, 3000); } });
     $("shelf").querySelectorAll("button[data-bx]").forEach((b) => b.onclick = () => { const r = shelf[+b.dataset.bx]; if (r && hasBag(r)) { toggleBag(r); renderShelf(); } });
     /* (30/11/2026) on a phone, a coffee swiped right is saved to My bags, swiped left opens its recipe. The card follows the finger
@@ -921,9 +920,8 @@
       const swDo = (el, k) => { try { window.__swHintAct && window.__swHintAct(); } catch (e) {} try { localStorage.setItem("v60.swiped", "1"); document.documentElement.classList.remove("sw-hint"); } catch (e) {}
         if (k === "save") { const b = el.querySelector("button[data-b]"), r = b && shelf[+b.dataset.b], sv = el.querySelector(":scope > .sw-acts .sw-save");
           if (!r || hasBag(r) || !sv) return close(el);
-          /* the button answers under the thumb at once (Saved), the dot flies to My bags from it, then the notes come back; the list redraws only when nothing is moving */
-          const from = sv.getBoundingClientRect(); toggleBag(r); sv.textContent = IT ? "Salvato" : "Saved"; sv.classList.add("done");
-          try { flyToBags({ left: from.left + from.width / 2 - 8, top: from.top + from.height / 2 - 8, width: 16, height: 16 }); } catch (e) {}
+          /* the button answers under the thumb at once (Saved), then the notes come back; the list redraws only when nothing is moving */
+          toggleBag(r); sv.textContent = IT ? "Salvato" : "Saved"; sv.classList.add("done");
           const redraw = () => (open || it) ? setTimeout(redraw, 500) : renderShelf();
           setTimeout(() => { close(el); setTimeout(redraw, 420); }, 420); return; }
         if (k === "brew") { const b = el.querySelector("button.btn[data-i]"); clearTimeout(el.__st); if (open === el) open = null; tidy(el); if (b) b.click(); } };

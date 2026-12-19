@@ -107,30 +107,6 @@
     if ((m = /\b(\d{1,2}) ([a-zà-ù]{3,})\.?(?: (\d{2,4}))?\b/.exec(q)) && mon(m[2])) return fix(m[3] ? +m[3] : null, mon(m[2]), +m[1], !!m[3]);
     if ((m = /\b([a-zà-ù]{3,})\.? (\d{1,2})(?: (\d{4}))?\b/.exec(q)) && mon(m[1])) return fix(m[3] ? +m[3] : null, mon(m[1]), +m[2], !!m[3]);
     return null; };
-  /* (02/12/2026) "Adding widgets with someone's saved bags… a square as wide and tall as pills in hero. They can change colour and say when resting and / or
-     are ready to brew": one square per open bag under the hero's buttons, its day since roasting in it. Grey resting, orange ready, an outline past its
-     best, a ? with no roast date. A tap takes it to the chat */
-  function renderTiles() { const box = $("bagTiles"); if (!box) return; const it = LANG === "it";
-    const open = bags.filter((b) => b.left == null || b.left > 0), ORD = { ready: 0, rest: 1, none: 2, frozen: 3, past: 4 };
-    /* (02/12/2026) "TF is this question mark": a bag with no roast date says nothing as a square, so it stays off the hero; the chat asks its date */
-    const L = open.map((b) => [bagState(b), b]).filter(([st]) => st.k !== "none").sort((a, z) => ORD[a[0].k] - ORD[z[0].k] || (a[0].k === "rest" ? (a[0].from - a[0].day) - (z[0].from - z[0].day) : 0)).slice(0, 8);
-    /* (02/12/2026) "I don't like that, it's taking so much space and it's graphically not nice": no row of tiles in the hero. The bags pill at the top
-       carries it instead: orange when a bag is ready, a ring filling round while the nearest one rests */
-    box.hidden = true; box.textContent = "";
-    { const bt = $("bagsTop"), rd = L.find(([st]) => st.k === "ready"), rs = L.find(([st]) => st.k === "rest"); if (bt) { bt.classList.toggle("bags-ready", !!rd); bt.classList.toggle("bags-rest", !rd && !!rs);
-        if (rs) bt.style.setProperty("--f", Math.min(1, rs[0].day / Math.max(1, rs[0].from)).toFixed(3)); else bt.style.removeProperty("--f");
-        const lab = rd ? (it ? `${shownName(rd[1])} è pronto` : `${shownName(rd[1])} is ready to brew`) : rs ? (it ? `${shownName(rs[1])} riposa, giorno ${rs[0].day} di ${rs[0].from}` : `${shownName(rs[1])} is resting, day ${rs[0].day} of ${rs[0].from}`) : "";
-        if (lab) bt.title = lab; else bt.removeAttribute("title"); } }
-    if (true) return;
-    L.forEach(([st, b]) => { const t = document.createElement("button"); t.type = "button"; t.className = "bag-tile bt-" + st.k; t.dataset.id = b.id;
-      const nm = [b.name, b.roaster].filter(Boolean).join(it ? " di " : " from ");
-      const say = st.k === "none" ? (it ? "data di tostatura mancante" : "no roast date yet") : st.k === "frozen" ? (it ? "in freezer" : "frozen")
-        : st.k === "rest" ? (it ? `giorno ${st.day}, a riposo fino al giorno ${st.from}` : `day ${st.day}, resting until day ${st.from}`)
-        : st.k === "ready" ? (it ? `giorno ${st.day}, pronto` : `day ${st.day}, ready to brew`) : (it ? `giorno ${st.day}, oltre il meglio` : `day ${st.day}, past its best`);
-      t.innerHTML = st.k === "none" ? "<b>?</b>" : st.k === "frozen" ? "<b>❄</b>" : `<b>${st.day}</b><i>${it ? "g" : "d"}</i>`;
-      t.setAttribute("aria-label", `${nm}: ${say}`); t.title = `${nm}: ${say}`;
-      if (st.k === "rest") t.style.setProperty("--f", Math.min(1, st.day / Math.max(1, st.from)).toFixed(3));
-      t.onclick = () => { try { window.__bagChat && window.__bagChat(b.id); } catch (e) {} }; box.appendChild(t); }); try { window.__pull && requestAnimationFrame(window.__pull); } catch (e) {} }
   // a couple of brews or less left: say so, with the shop link when there is one
   // running low (30 g or less): the grams go red and a Buy again pill appears beside them; no line of text
   const isLow = (b) => b.left != null && b.left > 0 && b.left <= 30;
@@ -148,23 +124,6 @@
             <label>Coffee left<span class="bag-gw"><span class="bag-g${isLow(b) ? " low" : ""}"><input type="number" inputmode="numeric" min="0" max="5000" step="1" data-k="left" data-i="${i}" value="${b.left ?? ""}" style="--w:${String(b.left ?? "").length || 1}ch"><span>g</span></span></span></label><div class="bag-rest bag-top bag-under">${bagBand(b)}</div></div>`;   /* (30/11/2026) the alerts under Roasted and Coffee left; the roast level only by Scan the beans */
   // and the rest of it under a coffee in the list: Freeze, Buy again when it's low, and how fresh it is
   const bagX = (b, i) => `<div class="bag-x">${bagF(b, i, "S")}<div class="r bag-xr">${buyAgain(b)}</div><p class="rp-msg bag-rp" id="bagRpS-${i}" hidden></p></div>`;
-  // (30/11/2026) a saved coffee's bookmark flies up to the bookmark in the top bar
-  function flyToBags(from) { try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      // (30/11/2026) it lands on the pill itself: its place is read again every frame, so a pill still sliding in, or a bar still settling, is met where it is
-      const t = $("bagsTop"); if (!t) return;
-      /* (30/11/2026) the number goes up when the bookmark lands on it, not before */
-      const nn = $("bagsTopN"), was = Math.max(0, bags.length - 1); window.__bagHold = true; if (nn) nn.textContent = was ? String(was) : "";
-      const land = () => { window.__bagHold = false; if (nn) nn.textContent = bags.length > 99 ? "99+" : bags.length ? String(bags.length) : ""; }; setTimeout(land, 1200);
-      const f = document.createElement("div"); f.className = "bag-fly"; f.innerHTML = BAG_ICO.replace('fill="none"', 'fill="currentColor"');
-      const x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
-      f.style.cssText = `position:fixed;left:0;top:0;width:16px;height:16px;z-index:9999;pointer-events:none;color:var(--ink);will-change:transform`;
-      document.body.appendChild(f); const t0 = performance.now(), D = 650, ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      const step = (now) => { const k = Math.min(1, (now - t0) / D), e = ease(k), sv = t.querySelector("svg"), to = (sv && sv.offsetWidth ? sv : t).getBoundingClientRect();
-        const x1 = to.left + to.width / 2, y1 = to.top + to.height / 2, x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(Math.PI * e) * 40, sc = 1.4 - .4 * e;
-        f.style.transform = `translate(${x - 8}px,${y - 8}px) scale(${sc})`;
-        if (k < 1) requestAnimationFrame(step); else { f.remove(); land(); t.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 220, easing: "ease-out" }); } };
-      requestAnimationFrame(step); } catch (e) {} }
-
   /* (30/11/2026) Goccio's own date picker in place of the browser's: Monday first, months by the footer's chevrons, no day after today */
   (function () {
     let box = null, inp = null, ym = null;
@@ -201,16 +160,7 @@
   const roPick = new Set();   /* (30/11/2026) bags whose roast levels are open to pick by hand: "or pick it yourself", or a scan that couldn't read it */
   const roEdit = new Set();   // (30/11/2026) bags whose Roast level row is open again, from a tap on their roast tag
   function renderBags() {
-    try { renderTiles(); window.__ghBags && window.__ghBags(); } catch (e) {}
-    { const bt = $("bagsTop"); if (bt) { const on = !!bags.length; const nn = $("bagsTopN"); if (nn && !window.__bagHold) nn.textContent = bags.length > 99 ? "99+" : bags.length ? String(bags.length) : ""; bt.setAttribute("aria-label", (LANG === "it" ? "I miei sacchetti" : "My bags") + (bags.length ? ` (${bags.length})` : "")); if (!on && bt.classList.contains("on") && window.__bagsShown && !bt.__bye) { bt.__bye = true; if (nn) nn.textContent = "0";   /* (30/11/2026) the last bag taken out: the pill says 0 for a moment, then fades away */   /* (30/11/2026) the last bag taken out: the pill says 0 for a moment, then fades away */
-        setTimeout(() => { bt.classList.add("bt-bye"); setTimeout(() => { bt.__bye = false; bt.classList.remove("bt-bye"); if (!bags.length) { if (nn) nn.textContent = ""; const tp = document.querySelector(".top"); if (tp) tp.classList.add("snap"); bt.classList.remove("on"); if (window.__setTop) window.__setTop(); requestAnimationFrame(() => { if (window.__setTop) window.__setTop(); requestAnimationFrame(() => tp && tp.classList.remove("snap")); }); } }, 260); }, 900); }
-      else if (bt.__bye) { if (on) { bt.__bye = false; bt.classList.remove("bt-bye"); } }
-      if (!bt.__bye && bt.classList.contains("on") !== on) { const tp = document.querySelector(".top"); if (tp) tp.classList.add("snap");   /* the box and the pills step into their new places at once; only the bookmark moves */
-        bt.classList.toggle("on", on); if (window.__setTop) window.__setTop(); requestAnimationFrame(() => { if (window.__setTop) window.__setTop(); requestAnimationFrame(() => tp && tp.classList.remove("snap")); });
-        /* (30/11/2026) the first bag saved: the bookmark comes out of the + with the same liquid spring as the little Goccio */
-        if (on && window.__bagsShown && !matchMedia("(prefers-reduced-motion: reduce)").matches) { bt.classList.remove("bt-out"); void bt.offsetWidth; bt.classList.add("bt-out"); setTimeout(() => bt.classList.remove("bt-out"), 900);
-          const pl = $("toolsBtn"); if (pl) { pl.classList.remove("spit", "gulp"); void pl.offsetWidth; pl.classList.add("spit"); } } }
-      window.__bagsShown = true; } }   /* (30/11/2026) My bags is its own page, from the bookmark pill at the top */
+    try { window.__ghBags && window.__ghBags(); } catch (e) {}
     { const em = $("bagEmpty"); if (em) em.hidden = !!bags.length; }
     try { renderShelfO(); } catch (e) {}   // For you appears once it knows three of your coffees
     /* (03/12/2026) the card showed the recipe's own short word for the newer processes ("Honeyd", "Annatural", "Cofer") */
