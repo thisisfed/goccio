@@ -19,10 +19,20 @@
   // a coffee's own numbers after one fix: what is kept for its next brew
   const nudged = (pc, d) => ({ ...pc, clicks: clamp((pc.clicks || 0) + (d.clicks || 0), -8, 8), temp: clamp((pc.temp || 0) + (d.temp || 0), -6, 6), ratio: clamp((pc.ratio || 0) + (d.ratio || 0), -3, 3) });
   function suggest(r, tags, dd) {
-    const L = fixes(r, tags, dd); if (!L) return null;
+    let L = fixes(r, tags, dd); if (!L) return null;
+    if (isGround()) L = [...L.filter(([, d = {}]) => !d.clicks), ...groundFixes(r, tags)];
     for (const [text, d = {}] of [...L, ["This recipe has gone as far as it can. Try another one for this coffee."]]) {
       const q = tried(r, d); if (!q) continue;
-      const t = typeof text === "function" ? text(q) : text; return { text: t.charAt(0).toUpperCase() + t.slice(1), d }; }
+      let t = typeof text === "function" ? text(q) : text; if (isGround()) t = t.replace(/ Same grind\.$/, "").replace(/^Same grind[,.] (an? )?/, ""); return { text: t.charAt(0).toUpperCase() + t.slice(1), d }; }
+  }
+  // coffee bought ground: the grind is what it is, so heat, water and time do its work
+  function groundFixes(r, tags) {
+    const up = ["sour", "flat"].some((k) => tags.has(k)), down = ["bitter", "harsh"].some((k) => tags.has(k)), shot = r.kind === "shot", hot = (n) => [`${Math.abs(n)}°C ${n > 0 ? "hotter" : "cooler"}.`, { temp: n }], wet = (words, n) => [(q) => `${words}, 1:${Math.round(q.ratio * 10) / 10}.`, { ratio: n }];
+    /* when no number is left to move: how it is poured or stirred */
+    const hand = up || tags.has("thin") ? [[shot ? "Same numbers. Break up the clumps, level the bed and tamp flat." : r.brewer === "aiden" ? "Keep the numbers. A longer bloom on Aiden, 45 s, so the whole bed wets evenly." : r.kind === "pour" ? "Swirl a little more in the bloom." : "Stir a little longer."]] : [];
+    if (up === down) return hand;
+    if (r.temp == null) return r.brewer === "moka" ? [[up ? "Fill the basket right to the top." : "Lower flame, and off the heat as soon as it turns pale."]] : r.brewer === "mocca" ? (up ? [["Stir well when the basket fills so every ground is wet."]] : [wet("A lighter ratio", 1), ["Ask for it ground coarser next time."]]) : [[up ? "Steep a few hours longer." : "Steep a few hours less."]];
+    return up ? [...(shot ? [] : [hot(2)]), hot(1), wet(shot ? "A longer shot" : "More water", 1), ...hand] : [...(shot ? [wet("A shorter shot", -1)] : [hot(-2)]), hot(-1), ...(shot ? [] : [[r.brewer === "aiden" ? "Ask for it ground coarser next time." : r.kind === "pour" ? "Gentler pours." : "Stir less."]])];
   }
   // the next recipe with this fix in it, or null when the fix wouldn't show in it
   function tried(r, d) {
@@ -151,7 +161,7 @@
     journal.unshift({ at, undo, title: (() => { const t0 = coffeeTitle(st0, r); return t0 === "Your coffee" ? "" : t0; })(), text: st0.text, bag: st0.bag || (st0.card && st0.card.name && st0.card.t === String(st0.text || "").trim() ? { roaster: st0.card.roaster || "", name: st0.card.name, origin: st0.card.origin || "", process: st0.card.process || "" } : null), brewer: r.brewer, goal: state.goal, dose: r.dose,
       method: r.method, mp: V60ISH(r.brewer) && M_PICK.includes(state.method) ? state.method : null, clicks: r.clicks, temp: r.temp, ratio: r.ratio, water: r.water, ice: r.ice || null, lo: r.lo, hi: r.hi,
       pours: (r.pours || []).map((q) => ({ t: q.t, to: q.to, note: q.note || q.lbl || "" })), dd, tastes: [...picked], note: $("logNote").value.trim(),
-      change: s ? s.text : "", ...(bare ? { untasted: true } : {}) });
+      change: s ? s.text : "", ...(bare ? { untasted: true } : {}), ...(isGround() ? { ground: true } : {}) });
     saveJournal(); try { navigator.storage.persist(); } catch (e) {}   // asks the browser not to clear it
     picked = new Set(); $("ddIn").value = ""; $("logNote").value = "";
     renderTaste(); workOut(); renderJournal();
@@ -271,10 +281,16 @@
   // (16/12/2026) how fresh a coffee is: the date on its bag, kept by coffee, and what the roaster or its roast says of resting (js/16-bags.js)
   const coffeeId = (b) => (b && (b.url || b.name) ? String(b.url || (b.roaster || "") + "|" + b.name).toLowerCase() : "");
   const roastedOn = (b) => { const id = coffeeId(b), own = store.get("v60.roasted", {})[id], x = own || !id ? null : bags.find((y) => coffeeId(y) === id); return own || (x && x.roasted) || ""; };
-  function freshOf(b) { const date = roastedOn(b); if (!date) return null; const id = coffeeId(b), kept = (store.get("v60.again", {})[id] || {}).r, r = (b.url && shelf.find((x) => x.url === b.url)) || kept || b;
-    const st = bagState({ ...r, roasted: date, frozen: "", frozenDays: 0 }), it = LANG === "it", on = (n) => isoDmy(addDays(date, n)), d = it ? `giorno ${st.day}` : `day ${st.day}`;
-    return { date, k: st.k, short: st.k === "rest" ? (it ? `a riposo fino al ${on(st.from)}` : `resting until ${on(st.from)}`) : d,
-      line: cap1(d) + (st.k === "rest" ? (it ? `, a riposo fino al ${on(st.from)}.` : `, resting until ${on(st.from)}.`) : st.k === "ready" ? (it ? `, al meglio fino al ${on(st.until)}.` : `, at its best until ${on(st.until)}.`) : it ? ", oltre il meglio." : ", past its best.") }; }
+  /* (19/12/2026) the freezer stops the clock: the day a coffee went in and the days it has spent there, kept by coffee as its roast date is. A day picked
+     before the roast date counts from the roast date */
+  const iceOf = (b) => { const f = store.get("v60.frozen", {})[coffeeId(b)], r = roastedOn(b); return f ? { on: f.on && r && f.on < r ? r : f.on, days: f.days || 0 } : { on: "", days: 0 }; };
+  const setIce = (b, f) => { const all = store.get("v60.frozen", {}), id = coffeeId(b); if (f && (f.on || f.days)) all[id] = f; else delete all[id]; store.set("v60.frozen", all); };
+  function askFrozen(btn, b, after) { const f = iceOf(b); if (f.on) { btn.onclick = () => { setIce(b, { on: "", days: f.days + daysBetween(f.on, todayIso()) }); after(); }; return; }
+    btn.value = ""; btn.onclick = () => window.gcalOpen(btn); btn.addEventListener("change", () => { if (btn.value) { setIce(b, { on: btn.value, days: f.days }); after(); } }); }
+  function freshOf(b) { const date = roastedOn(b); if (!date) return null; const ice = iceOf(b), id = coffeeId(b), kept = (store.get("v60.again", {})[id] || {}).r, r = (b.url && shelf.find((x) => x.url === b.url)) || kept || b;
+    const st = bagState({ ...r, roasted: date, frozen: ice.on, frozenDays: ice.days }), it = LANG === "it", on = (n) => isoDmy(addDays(date, n + frozenFor({ frozen: ice.on, frozenDays: ice.days }))), d = it ? `giorno ${st.day}` : `day ${st.day}`;
+    return { date, k: st.k, short: st.k === "rest" ? (it ? `a riposo fino al ${on(st.from)}` : `resting until ${on(st.from)}`) : st.k === "frozen" ? d + (it ? ", in freezer" : ", frozen") : d,
+      line: cap1(d) + (st.k === "rest" ? (it ? `, a riposo fino al ${on(st.from)}.` : `, resting until ${on(st.from)}.`) : st.k === "frozen" ? (it ? `, in freezer dal ${isoDmy(ice.on)}: lì non invecchia.` : `, in the freezer since ${isoDmy(ice.on)}: it doesn't age there.`) : st.k === "ready" ? (it ? `, al meglio fino al ${on(st.until)}.` : `, at its best until ${on(st.until)}.`) : it ? ", oltre il meglio." : ", past its best.") }; }
   // a button that opens the calendar on this coffee's roast date
   function askRoasted(btn, b, after) { btn.value = roastedOn(b); btn.onclick = () => window.gcalOpen(btn);
     btn.addEventListener("change", () => { const all = store.get("v60.roasted", {}), id = coffeeId(b); if (btn.value) all[id] = btn.value; else delete all[id]; store.set("v60.roasted", all);
@@ -293,8 +309,8 @@
     const rest = groups.length - journalN, stop = (t) => (/[.!?]$/.test(t) ? t : t + ".");
     const cupWord = { balanced: say("Just right", "Perfetto"), sour: say("Sour", "Acido"), bitter: say("Bitter", "Amaro"), thin: say("Weak", "Leggero"), heavy: say("Strong", "Forte"), harsh: say("Drying", "Astringente") };   // the words tapped after the brew
     const brewLine = (i) => { const e = journal[i], tl = (e.tastes || []).map((k) => cupWord[k] || (TASTES.find((x) => x[0] === k) || [k, k])[1]), ok = (e.tastes || []).includes("balanced");
-      const short = [e.clicks != null ? esc(grindLine(e.clicks).replace(/,.*/, "")) : "", e.temp != null ? `${e.temp}\u00a0°C` : "", `${e.water}\u00a0g`].filter(Boolean).join(", ");
-      const all = [esc((BREWERS[e.brewer] || BREWERS.v60).name), esc(e.method), e.clicks != null ? esc(grindLine(e.clicks)) : "", `${e.dose}\u00a0→\u00a0${e.water}\u00a0g`, e.temp != null ? `${e.temp}\u00a0°C` : "", e.dd != null ? `${ddOf(e.brewer).word} ${ddOf(e.brewer).show(e.dd)}` : ""].filter(Boolean).join(", ");
+      const short = [e.ground ? say("already ground", "già macinato") : e.clicks != null ? esc(grindLine(e.clicks).replace(/,.*/, "")) : "", e.temp != null ? `${e.temp}\u00a0°C` : "", `${e.water}\u00a0g`].filter(Boolean).join(", ");
+      const all = [esc((BREWERS[e.brewer] || BREWERS.v60).name), esc(e.method), e.ground ? say("already ground", "già macinato") : e.clicks != null ? esc(grindLine(e.clicks)) : "", `${e.dose}\u00a0→\u00a0${e.water}\u00a0g`, e.temp != null ? `${e.temp}\u00a0°C` : "", e.dd != null ? `${ddOf(e.brewer).word} ${ddOf(e.brewer).show(e.dd)}` : ""].filter(Boolean).join(", ");
       return `<details class="j-brew"><summary><span class="j-when">${dmy(e.at)}</span><span class="j-what">${tl.length ? `<span class="${ok ? "j-hl" : "j-taste"}">${esc(tl.join(", "))}</span>, ` : ""}${short}</span></summary>
         <p class="j-l">${all}.</p>${e.note ? `<p class="j-l j-note">${say("Note: ", "Nota: ")}${esc(e.note)}</p>` : ""}
         <p class="j-l j-act">${ok ? `<button type="button" class="j-link" data-pdf="${i}">PDF</button>` : ""}<button type="button" class="j-link del" data-del="${i}" aria-label="Delete this brew">${say("Delete", "Elimina")}</button></p></details>`; };
@@ -312,9 +328,10 @@
       ${f ? `<p class="j-l j-fresh">${esc(f.line)}</p>` : ""}
       <div class="j-brews">${lines.length > 4 ? lines.slice(0, 3).join("") + past(lines.slice(3), say(`${lines.length - 3} earlier`, `${lines.length - 3} precedenti`)) : lines.join("")}</div>
       ${ch ? `<p class="j-l j-next"><span class="j-hl">${say("Next time: ", "La prossima volta: ")}${esc(stop(ch.charAt(0).toLowerCase() + ch.slice(1)))}</span></p>` : ""}
-      <p class="j-l j-act"><button type="button" class="j-link" data-i="${i}">${say("Brew again", "Rifallo")}</button>${known ? `<button type="button" class="j-link" data-roast="${i}">${say("Roast date", "Data di tostatura")}</button><button type="button" class="j-link" data-end="${i}">${say("Finished", "Finito")}</button>` : ""}</p></div>`; }).join("")
+      <p class="j-l j-act"><button type="button" class="j-link" data-i="${i}">${say("Brew again", "Rifallo")}</button>${known ? `<button type="button" class="j-link" data-roast="${i}">${say("Roast date", "Data di tostatura")}</button>${f ? `<button type="button" class="j-link" data-ice="${i}">${iceOf(bg).on ? say("Out of the freezer", "Fuori dal freezer") : say("In the freezer", "In freezer")}</button>` : ""}<button type="button" class="j-link" data-end="${i}">${say("Finished", "Finito")}</button>` : ""}</p></div>`; }).join("")
       + (rest > 0 ? `<button type="button" class="j-more">${say(`Load ${Math.min(12, rest)} more (${rest} left)`, `Altri ${Math.min(12, rest)} (${rest} rimasti)`)}</button>` : "");   // (16/12/2026) up to 200 brews are kept and only 12 ever showed
     box.querySelectorAll("button[data-roast]").forEach((b) => askRoasted(b, journal[+b.dataset.roast].bag, renderJournal));
+    box.querySelectorAll("button[data-ice]").forEach((b) => askFrozen(b, journal[+b.dataset.ice].bag, renderJournal));
     box.querySelectorAll("button[data-end], button[data-unend]").forEach((b) => b.onclick = () => { endBag(journal[+(b.dataset.end || b.dataset.unend)].bag, !!b.dataset.end); renderJournal(); });
     { const mb = box.querySelector(".j-more"); if (mb) mb.onclick = () => { journalN += 12; renderJournal(); }; }
     box.querySelectorAll("input[data-name]").forEach((inp) => { const save = () => { const v = inp.value.trim(); if (!v || inp.dataset.done) return; const e = journal[+inp.dataset.name]; if (!e) return; inp.dataset.done = "1"; e.title = v; e.bag = Object.assign({}, e.bag || {}, { name: v }); saveJournal(); setTimeout(renderJournal, 0); };
