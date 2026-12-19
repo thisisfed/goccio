@@ -124,7 +124,7 @@ jobs:
           python scripts/latest.py /tmp/site || echo "No small first file this time"
           python scripts/build.py /tmp/site || echo "Page not split this time: it goes out whole"   # code and styles into minified files kept for a year, a lighter coffee list, cache times (_headers)
           # (04/12/2026) Cloudflare refuses files over 25 MiB: should build.py stop before it shrinks releases.json, it is written without its spaces here
-          python3 -c "import json,os;p='/tmp/site/data/releases.json';(os.path.getsize(p)>24*1048576) and open(p,'w',encoding='utf-8').write(json.dumps(json.load(open(p,encoding='utf-8')),ensure_ascii=False,separators=(',',':')))"; ls -la /tmp/site/data/releases.json
+          python3 -c "import json,os;p='/tmp/site/data/releases.json';d=os.path.getsize(p)>24*1048576 and json.load(open(p,encoding='utf-8'));d and open(p,'w',encoding='utf-8').write(json.dumps(d,ensure_ascii=False,separators=(',',':')))"; ls -la /tmp/site/data/releases.json   # (19/12/2026) read first, then written: it used to empty the file before reading it
           python scripts/italian.py /tmp/site || echo "No Italian page this time"   # goccio.co.uk/it: the same page in Italian at its own address   # the newest coffees, shown before the full list arrives
           python scripts/numbers.py /tmp/site || echo "Numbers left as they are this time"   # (06/12/2026) the description and the hero line say that day's counts
           cp -r functions /tmp/site/functions
