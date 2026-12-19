@@ -512,7 +512,7 @@
     const near = VAR_WORDS.filter((k) => k.length >= 5 && varLev(varBare(k), b) === 1 && varBare(k) + "s" !== b && b + "s" !== varBare(k));
     return near.length === 1 ? near[0] : w; };   // a shop's typo ("Catuaci", "Boubon"); anything else, acronyms too (JARC, SLN), as written
   const VAR_JUNK = /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?:\s+(?:19|20)\d\d)?$|\bharvest\b|\bcosecha\b|\braccolto\b|\b(?:meters|metres|masl|m\.?s\.?l\.?)\b/i;
-  const varName = (v) => { let t = String(v).trim(); if (/^74\s?\/?\d{2,3}\b/.test(t)) return "Ethiopian " + t.replace(/74\s?\/(\d)/g, "74$1"); if (/^[\d\s,.]+$/.test(t)) return "";
+  const varName = (v) => { let t = String(v).trim(); t = t.replace(/\bsl ?-?(\d{1,2})\b/gi, "SL$1");   /* Kii's "sL24" */ if (/^74\s?\/?\d{2,3}\b/.test(t)) return "Ethiopian " + t.replace(/74\s?\/(\d)/g, "74$1"); if (/^[\d\s,.]+$/.test(t)) return "";
     t = t.split(/\s*,\s*(?!\d{3}\b)/).filter((x) => x && !VAR_JUNK.test(x)).map((x) => { const shout = /[A-Z]{3}/.test(x) && x === x.toUpperCase();   // a part all in capitals: every word calmed but the codes (JARC, SLN, IHCAFE, SL28)
         return x.split(/(\s+|-)/).map((w) => shout && /^[A-ZÀ-Ý]{3,}$/.test(w) && !/^(?:JARC|SLN|IHCAFÉ?|CCI|EAP)$/.test(w) ? varWord(w[0] + w.slice(1).toLowerCase()) : varWord(w)).join(""); }).join(", "); return t; };
   // a long list of varieties (York's Magarciy names seven) keeps the first two and says how many more, so the tag stays on its line (28/11/2026)
