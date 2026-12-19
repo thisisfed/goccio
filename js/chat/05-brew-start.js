@@ -184,7 +184,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       const carded = r && coShown === r; coShown = null;
       /* (04/12/2026) brewed before: straight to the card, as last time (againGet, in 02-brew-setup) */
       { const a = r && !text && !line ? againGet(r) : null;
-        if (a) { const { t, r: kept0, ...k } = a; Object.assign(gbs, k, { setupAsked: true, again: true });
+        if (a) { const { t, r: kept0, ...k } = a; Object.assign(gbs, k, { setupAsked: true, again: true }, a.ground ? { millNote: T("already ground", "già macinato") } : {});
           return gbGo(gbs, ""); } }   /* nothing said before the card: it says the set-up itself */
       /* (04/12/2026) a coffee whose card is just above: nothing said, the brew card joins it */
       if (carded || (r && window.__brewHereEl)) return gbGo(gbs, "");   /* (06/12/2026) in a coffee's card: no "lovely" line typed first, the recipe at once */
