@@ -205,6 +205,16 @@
     const nq = noteWord(q), hq = wordIn(q);
     return (r) => { const notes = tasteText(r), hay = [r.roaster, r.roaster_city, r.name, r.origin, r.region, r.process, r.variety].join(" ").toLowerCase();
       return hq.test(hay) || nq.test(notes) || tests.every((ok) => ok(hay, notes)) || fzHas([r.roaster, r.name].join(" "), q); }; };
+  /* (19/12/2026) a tester's "Sweet and Funky, Colombia, Kaffa": many shops put a series before the coffee's name, and only the page's address
+     keeps it (/products/sweet-funky-colombia-...). A coffee is called what was typed when every word of it is in its name, its roaster, what
+     it is or its address */
+  const CALL_SKIP = /^(coffees?|roasters?|roastery|roasting|beans?|bag|from|by|with|for|my|process|processed)$/;
+  const callWords = (q) => fzWords(q).map((w) => w === "columbia" ? "colombia" : w).filter((w) => w.length > 1 && !CALL_SKIP.test(w));
+  const calledAs = (q, address = true) => { const ws = callWords(q), long = [...ws].sort((a, b) => b.length - a.length)[0];
+    return (r) => { if (ws.length < 2) return false; const t = [r.roaster, r.name, r.origin, r.process, r.variety, address ? String(r.url || "").replace(/[?#].*/, "").split("/").slice(3).join(" ") : ""].join(" ");
+      if (!/[^\x00-\x7f]/.test(t) && !t.toLowerCase().replace(/[^a-z0-9]/g, "").includes(long)) return false;   // the quick no, for a list of forty thousand
+      const have = fzWords(t), run = have.join("");   // "redbrick", as the phone hears it, is Red Brick
+      return ws.every((w) => have.some((h) => h === w || (w.length >= 4 && h.startsWith(w))) || (w.length >= 6 && run.includes(w))); }; };
   // a word typed against the tasting notes: from the start of a word, and a short one (3 letters or fewer) only as a whole
   // word, so "van" doesn't find vanilla, while "vanil" (on the way to vanilla) does
   // a word typed against roaster, name, origin…: from the start of a word ("ken" finds Kenya, "van" no longer finds AdVANced)
