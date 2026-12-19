@@ -313,11 +313,7 @@
             /* (02/12/2026) "Just refreshed the page scrolled down. Little Goccio should be there, not scroll in laterally, appear after a short delay":
                no entrance on load any more: he is simply in the bar when he belongs there */ } } } }
     // the little Goccio is simply in its pill from the first moment: no fly-in, no hello bubble, no hints
-    const isQuestion = (t) => /\?\s*$/.test(t) || /^(goccio\b|hey goccio|hi goccio|ciao goccio|what|why|how|who|where|when|which|is it|are|does|do i|can|should|tell me|explain|cos|perch[eé]|come mai|come si|quando|dove|chi|quant[oai])(?![\wà-ÿ])/i.test(t.trim());
-    // (14/12/2026) at the document, on the way down: on the form itself Safari ran the plain search first, so a question typed in the bar also searched
-    document.addEventListener("submit", (e) => { if (e.target !== $("askForm")) return; const a = $("askIn"), t = a.value.trim(); if (window.__gdSearching || !t || !isQuestion(t)) return;
-      e.preventDefault(); e.stopImmediatePropagation(); a.value = ""; a.dispatchEvent(new Event("input", { bubbles: true })); a.blur();
-      const q = t.replace(/^(hey |hi |ciao )?goccio[,:!\s]*/i, "").trim() || t; openTalk(true); setTimeout(() => ask(q), 350); }, true);
+    /* (19/12/2026) "Chat hidden everywhere": a question typed in the search bar is searched like anything else; Goccio no longer answers in a chat */
     // Goccio's own labels follow the site's language (the markup is English): set them now and whenever they're about to show
     const gdWords = () => { const set = (id, attr, en, it) => { const x = $(id); if (x) attr ? x.setAttribute(attr, T(en, it)) : (x.textContent = T(en, it)); };
       { let nm0 = ""; try { nm0 = (localStorage.getItem("v60.dropName") || "").trim(); } catch (e) {}
