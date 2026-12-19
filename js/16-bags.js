@@ -227,7 +227,7 @@
       return `<article class="item bag">
         <div class="l">
           ${tags ? `<p class="tags">${tags}</p>` : ""}
-          <p class="name sent bag-t ss">${sentenceHTML(Object.assign({}, lst || {}, { roaster: b.roaster || "" }), { name: ttl, tastes: lst ? sentenceNotes(noteList(lst)) : [] })}</p>
+          <p class="name sent bag-t ss">${sentenceHTML(Object.assign({}, lst || {}, { roaster: b.roaster || "" }), { name: ttl, tastes: lst ? sentenceNotes(noteList(lst), 4) : [] })}</p>
           ${bagF(b, i)}
         </div>
         <div class="r">
