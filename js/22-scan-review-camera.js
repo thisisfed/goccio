@@ -107,8 +107,16 @@
   $("scanBtn").onclick = () => { closeReview(); startScan(); };
   // a computer has no camera to scan with: the scan pills show a QR code that opens this page, this recipe, on the phone
   const DESK = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  // a word from the scanner (couldn't read it, not a coffee, no connection) brings the bag's section into view with it (29/11/2026)
-  { const sm = $("scanMsg"); if (sm && "MutationObserver" in window) new MutationObserver(() => { if (!sm.textContent.trim() || document.documentElement.classList.contains("mine")) return; document.documentElement.classList.add("mine"); try { jumpTo($("coffee")); } catch (e) {} }).observe(sm, { childList: true, characterData: true, subtree: true }); }
+  /* (19/12/2026) "I thought for a second that it got stuck": the scanner's words (how far a photo is, or why it couldn't be read) went to a part of the page
+     hidden since the redesign: seven seconds of nothing, and nothing at all when a photo failed. They have a screen of their own: the step and how far it
+     is while it reads; what went wrong, and two ways on, when it can't */
+  let photoOn = false; const it0 = LANG === "it", note = document.createElement("div"); note.className = "scan-note"; note.hidden = true; note.setAttribute("role", "status");
+  note.innerHTML = `<p class="scan-say"></p><p class="scan-far"></p><div class="scan-on"><button type="button" class="scan-go">${it0 ? "Riprova" : "Try again"}</button><button type="button">${it0 ? "Scrivilo" : "Type it in"}</button></div>`; document.body.appendChild(note);
+  const [noteAgain, noteType] = note.querySelectorAll("button"), say = note.querySelector(".scan-say"), far = note.querySelector(".scan-far");
+  const noteShow = () => { const t = $("scanMsg").textContent.trim(), m = /^(.*?)\s*(\d+)%$/.exec(t); note.hidden = !t || !$("scanReview").hidden; if (note.hidden) return; say.textContent = m ? m[1] : t; far.textContent = m ? m[2] + "%" : ""; note.classList.toggle("scan-busy", photoOn); };
+  new MutationObserver(noteShow).observe($("scanMsg"), { childList: true, characterData: true, subtree: true });
+  noteAgain.onclick = () => { $("scanMsg").textContent = ""; startScan(); };
+  noteType.onclick = () => { $("scanMsg").textContent = ""; const g = document.querySelector(".fd-yc-go"); if (!g || !g.getClientRects().length) { $("askIn").focus(); return; } if (g.getAttribute("aria-expanded") !== "true") g.click(); g.scrollIntoView({ block: "center" }); };
   function showQR() {
     const ov = $("qrView"), draw = () => { const q = qrcode(0, "M"); q.addData(location.href.replace(/[?&]scantest\b/, "")); q.make();
       const n = q.getModuleCount(); let d = ""; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
@@ -235,7 +243,7 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden && live) stopLive(); });
   $("scanIn").addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0]; if (!file) return;
-    const msg = $("scanMsg"), btn = $("scanBtn"); btn.disabled = true;
+    const msg = $("scanMsg"), btn = $("scanBtn"); btn.disabled = photoOn = true;
     // one steady 0 to 100%, slower than the reader itself: each step gets its own line and its own share of the bar
     let nR = 0; try { nR = askRoasterList().length; } catch (e) {}
     /* (19/12/2026) bug hunt: these steps were English on /it ("Cleaning up the photo… 12%") */
@@ -254,27 +262,26 @@
         pc = pc < base ? Math.min(base, pc + 0.6) : Math.min(end, pc + Math.max(0.03, (end - pc) * 0.015)); }
       show(); }, 90);
     const stage = (k) => { if (k > floor) floor = k; };
-    // the label's read: the rest of the bar takes at least 2 s, and the whole scan at least 5 s, so each step can be read as it
-    // passes (it was 4 s and 10 s when the old reader itself took that long; the new one reads a label in a second or two)
-    const finishBar = () => new Promise((ok) => { done = Date.now(); tE = Math.max(t0 + 5000, done + 2000);
+    // the label's read: the rest of the bar takes half a second, the whole scan at least a second and a half (19/12/2026: it held a label read in two for seven)
+    const finishBar = () => new Promise((ok) => { done = Date.now(); tE = Math.max(t0 + 1500, done + 500);
       const w = setInterval(() => { if (pc >= 99.9) { clearInterval(w); clearInterval(tick); pc = 100; show(); setTimeout(ok, 300); } }, 60); });
     show();
     try {
       const markP = startMark(file);   // (15/12/2026) the drawing is looked for while the label is read
       const ocr = await readPhoto(file, (t) => { if (/^Getting/.test(t)) { load = t.replace("Getting the reader…", "Getting the reader (once)…"); return; } if (load) { load = ""; t0 = Date.now(); }
         stage(/^Cleaning/.test(t) ? 0 : /^Reading/.test(t) ? 1 : /^Looking/.test(t) ? 2 : st); });
-      await finishBar();
+      await finishBar(); photoOn = false;
       let f = readFields(ocr, scanMem());
       const other = notCoffee(ocr, f); if (other) { msg.textContent = notCoffeeMsg(other); return; }
       f = await withMark(markP, f);
       if (review && review.adding && review.fields) f = mergeFields(review.fields, f);   // the back of the bag adds to the front
       if (!Object.values(f).some((x) => x && x.v)) { msg.textContent = "Couldn’t make out the label. Try flat, close and in good light, or type it."; return; }
       if (!["roaster", "name", "origin", "process", "variety"].some((k) => f[k] && f[k].v)) { msg.textContent = "Couldn’t find a coffee label in that photo. Try the front of the bag, or type it."; return; }
-      showReview(f, ocr);
+      msg.textContent = ""; showReview(f, ocr);
       if (f.roaster && f.roaster.mark) showMark();
-    } catch (err) {
+    } catch (err) { photoOn = false;
       msg.textContent = err && err.message === "load" ? "Couldn’t load the reader. Check your connection and try again." : "Couldn’t read that photo. Try another, or type it.";
-    } finally { clearInterval(tick); btn.disabled = false; }
+    } finally { clearInterval(tick); btn.disabled = photoOn = false; }
   });
   // a photo sent to Goccio in the chat (26/11/2026): beans get a roast from their colour, a bag gets its label read, both on this phone
   /* (02/12/2026) a photo of the roast date alone: the same reader, only its date kept (ISO), or null */
