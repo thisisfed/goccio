@@ -34,8 +34,9 @@
       "pacamara", "maragogype", "mundo novo", "catimor", "sarchimor", "sidra", "wush wush", "laurina", "eugenioides", "heirloom", "landrace", "74110", "74112", "74158", "kurume", "dega", "wolisho", "chiroso",
       "tabi", "parainema", "marsellesa", "obata", "villa sarchi", "mokka", "jarc", "k7", "java", "pacas", "tekisic", "acaia", "ombligon", "bourbon sidra", "red catuai", "yellow catuai"],
   };
-  const REGION_OF = [[/cerrado|mineir|minas gerais|mogiana|sul de minas|chapada/, "Brazil"], [/yirga|sidam|guji|gedeo|limu|jimma|harrar|hambela|bensa|shakiso|kaffa|bench maji|west arsi|uraga|chelbesa|gera\b/, "Ethiopia"],
-    [/nyeri|kirinyaga|kiambu|murang|embu|meru|othaya|kieni/, "Kenya"], [/huila|narino|cauca|tolima|antioquia|quindio|santander|risaralda/, "Colombia"], [/boquete|chiriqui|volcan/, "Panama"],
+  const REGION_WHY = "from the region named on the label";
+  const REGION_OF = [[/cerrado|mineir|minas gerais|mogiana|sul de minas|chapada|pocos de caldas/, "Brazil"], [/yirga|sidam|guji|gedeo|limu|jimma|harrar|hambela|bensa|shakiso|kaffa|bench maji|west arsi|uraga|chelbesa|gera\b/, "Ethiopia"],
+    [/nyeri|kirinyaga|kiambu|murang|embu|meru|othaya|kieni/, "Kenya"], [/huila|narino|cauca|tolima|antioquia|quindio|santander|risaralda|caldas|anserma/, "Colombia"], [/boquete|chiriqui|volcan/, "Panama"],
     [/tarrazu|west valley|central valley|naranjo|brunca/, "Costa Rica"], [/huehuetenango|antigua|atitlan|acatenango|coban/, "Guatemala"], [/santa barbara|marcala|copan|ocotepeque/, "Honduras"],
     [/cajamarca|cusco|amazonas|jaen|san ignacio/, "Peru"], [/caranavi|yungas/, "Bolivia"], [/nyamasheke|rusizi|huye|nyaruguru/, "Rwanda"], [/kayanza|ngozi|kirundo/, "Burundi"],
     [/aceh|gayo|toraja/, "Indonesia"], [/chiapas|veracruz|oaxaca/, "Mexico"]];
@@ -267,7 +268,7 @@
       out.origin = { v: list.map((f) => f.name).join(" / "), c: cf(s, Math.min(...list.map((f) => f.l.conf))), why: list.length > 1 ? "several countries: a blend" : "“" + list[0].l.text + "”" };
     } else if (titleHit && titleHit.land) { out.origin = { v: titleHit.land, c: "medium", why: "“" + titleHit.l.text + "”" };
     } else { const all = L.map((l) => l.n).join(" "), hit = REGION_OF.find(([re]) => re.test(all));
-      out.origin = hit ? { v: hit[1], c: "medium", why: "from the region named on the label" } : { v: null, why: "No country on this side" }; }
+      out.origin = hit ? { v: hit[1], c: "medium", why: REGION_WHY } : { v: null, why: "No country on this side" }; }
     const regLine = L.find((l, i) => i !== nIdx && /(region|region|area|zone)\s*[:\-]/i.test(l.text));
     // variety: all the cultivars named, outside the notes and outside the big name (a farm called Arara is not the variety)
     const maxH = Math.max(1, ...L.map((l) => l.h)), nBig = L.filter((l) => l.h >= maxH * 0.72).length, isBig = (l) => nBig <= 4 && l.h >= maxH * 0.72;
@@ -671,6 +672,9 @@
     out.roaster = roaster && roaster.name ? { v: roaster.name, c: roaster.whole || roaster.side || roaster.web || roaster.brand || roaster.listed ? "high" : roaster.cut || roaster.logoNear || roaster.house ? "medium" : cf(Math.min(1, roaster.s), roaster.l.conf),
         why: roaster.whole ? `their name, “${roaster.l.text}”` : roaster.house ? "their label’s house style" : roaster.web ? `their ${roaster.web} “${roaster.l.text}”` : roaster.brand ? "a supermarket brand" : roaster.logo ? "the logo looks like it" : roaster.faint ? `“${roaster.l.text}” printed on the bag` : roaster.side ? "the name down the side of the bag" : roaster.cut === "round" ? "the start of their name round their logo" : roaster.cut ? "the start of their name, cut off by the edge of the photo" : roaster.logoNear ? "the logo reads “" + roaster.l.text + "”, a letter out" : "“" + roaster.l.text + "”" }
       : { v: null, why: "No roaster name found: it’s often a logo, or on the back" };
+    /* (19/12/2026) Kaffa is a region of Ethiopia and a roaster in Helsinki: a region read only in the roaster's own name is no origin */
+    if (out.roaster.v && out.origin && out.origin.why === REGION_WHY) { const k = roasterKey(out.roaster.v), hit = k && REGION_OF.find(([re]) => re.test(L.map((l) => l.n).join(" ").split(k).join(" ")));
+      if (k) out.origin = hit ? { ...out.origin, v: hit[1] } : { v: null, why: "No country on this side" }; }
     if (roaster && roaster.brand) Object.defineProperty(out, "brand", { value: roaster.name, enumerable: false });
     if (roaster && roaster.soft && out.roaster.v) out.roaster.soft = roaster.soft;
     // coffee name: the biggest print, with the short lines it's set in (THE / ESTATE, BROADWAY / BLEND). Never the small line

@@ -160,7 +160,6 @@
   const roPick = new Set();   /* (30/11/2026) bags whose roast levels are open to pick by hand: "or pick it yourself", or a scan that couldn't read it */
   const roEdit = new Set();   // (30/11/2026) bags whose Roast level row is open again, from a tap on their roast tag
   function renderBags() {
-    try { window.__ghBags && window.__ghBags(); } catch (e) {}
     { const em = $("bagEmpty"); if (em) em.hidden = !!bags.length; }
     try { renderShelfO(); } catch (e) {}   // For you appears once it knows three of your coffees
     /* (03/12/2026) the card showed the recipe's own short word for the newer processes ("Honeyd", "Annatural", "Cofer") */

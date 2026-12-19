@@ -171,11 +171,9 @@
     const fullHead = () => { if (talkEl.querySelector(".gd-head")) return; const h = document.createElement("span"); h.className = "gd-head"; const sv = $("askGoccio") && $("askGoccio").querySelector("svg"); if (sv) { const c = sv.cloneNode(true); c.style.opacity = "";   /* its own names for its gradients: the button's copy is hidden now, and a hidden gradient paints nothing (01/12/2026) */
         c.querySelectorAll("[id]").forEach((e) => { const o = e.id, nw = "gh" + o; e.id = nw; c.querySelectorAll("*").forEach((x) => [...x.attributes].forEach((at) => { if (at.value.includes("#" + o + ")")) x.setAttribute(at.name, at.value.split("#" + o + ")").join("#" + nw + ")")); })); });
         h.appendChild(c); }
-      h.insertAdjacentHTML("beforeend", `<button type="button" class="gh-new gh-bags" hidden></button>`);
       /* (02/12/2026) "put Goccio avatar in the middle and to the left move the Bags pill. Remove Goccio typed and Beta": only his face, centred */
       { const mid = document.createElement("span"); mid.className = "gh-mid"; [...h.querySelectorAll(":scope > svg")].forEach((x) => mid.appendChild(x)); h.prepend(mid); }
       talkEl.prepend(h);   /* (02/12/2026) "Show bags pill top right when in chat. Maybe remove New chat": the chat starts afresh by itself after 20 quiet minutes, and "new chat" typed still does it */
-      window.__ghBags = () => { const bt = h.querySelector(".gh-bags"); if (!bt) return; const n = bags.filter((b) => b.left == null || b.left > 0).length; bt.hidden = !n; bt.innerHTML = T("Bags", "Sacchetti") + ` <span class="gh-cnt">(<i>${n}</i>)</span>`;   /* (02/12/2026) "space before and after the number, perfectly in the middle of the ( )" */ }; window.__ghBags();
       /* (02/12/2026) "add the chat pull down to close": drag the chat down by its top bar, like a sheet on iPhone. It follows the finger and
          fades a little; let go past a quarter of the screen, or with a quick flick, and it slides away and closes, otherwise it springs back */
       { let y0 = null, t0 = 0, dy = 0, on = false;
@@ -196,7 +194,6 @@
         document.addEventListener("keydown", (e) => { if (e.key === "Escape" && talking) closeTalk(); }); }
       // a fresh start: the messages go, and Goccio says hello again (a pill with words, so it never reads as a second close)
       window.__newChat = (quiet) => { sayGen++; finishTyping(); msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; pendingYes = null; ctx = null; replyTo = null; lastMine = null; gbs = null; whichCo = null; try { gbStop(); } catch (e) {} if (!quiet) hello(); };
-      h.querySelector(".gh-bags").addEventListener("click", () => bagList());
       /* the old 70 px swipe that shut the chat at once is gone: the pull above follows the finger (02/12/2026) */ };
     /* (11/12/2026) "chat x is moving at open, keep in position. Chat perfectly aligned to top bar too": the X takes the G pill's exact place from
        the first frame (inline, so no later rule moves it), and the first bubble's top lines up with the search pill's */
