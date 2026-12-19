@@ -47,6 +47,9 @@
   try { sysDark.addEventListener("change", () => { if (theme === "auto") applyTheme("auto"); }); } catch (e) {}   // the device switches (by hand, or its own sunset schedule): the page follows at once
   window.__theme = { get: () => theme, set: (t) => { theme = t; try { localStorage.setItem("v60.theme", t); } catch (e) {} applyTheme(t); } };   // Goccio's laser flips the look and puts it back
   // IT / EN: kept on this device, and the page reloads in the other language
+  /* (19/12/2026) "the /it links stay Italian": in Italian the G, About, Get listed and Privacy keep to /it/ (Methods and the coffee pages are English only) */
+  if (LANG === "it") { const toIt = (e) => { const x = e.target.closest && e.target.closest('a[href="/"], a[href^="/#"]'); if (x && x.id !== "langLink") x.setAttribute("href", "/it" + x.getAttribute("href")); };   /* as they are tapped: cards drawn later have them too */
+    document.addEventListener("pointerdown", toIt, true); document.addEventListener("click", toIt, true); document.addEventListener("focusin", toIt, true); }
   if ($("langLink")) { const a = $("langLink"); if (LANG === "it") { a.textContent = "English"; a.lang = "en"; a.href = "/"; a.setAttribute("aria-label", "English"); a.title = "English"; }   /* (05/12/2026) the other language as its flag, in one pill */
     a.onclick = (e) => { e.preventDefault(); try { localStorage.setItem("v60.lang", LANG === "it" ? "en" : "it"); } catch (x) {} location.href = (LANG === "it" ? "/" : "/it/") + location.search; }; }
   if ($("langBtn")) { const b = $("langBtn"); if (LANG === "it") { b.textContent = "EN"; b.lang = "en"; b.setAttribute("aria-label", "English"); }
