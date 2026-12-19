@@ -166,7 +166,7 @@
     $("camClose").onclick = () => { stopLive(); $("scanMsg").textContent = ""; };
     $("camPhoto").onclick = () => { stopLive(); pickPhoto(); };
     live = { on: true, frames: 0, reads: [], rot: [], last: "", same: 0, start: Date.now(), kept: {}, ticks: null };
-    const me = live;
+    const me = live; loadPast(); loadLearned();   // the sold-out coffees too, as for a photo: the camera never asked for them
     { const ct = $("camTitle"); if (ct) ct.innerHTML = LANG === "it" ? 'Scansiona il sacchetto<span class="beta">Beta</span>' : 'Scan a bag<span class="beta">Beta</span>'; }   /* (01/12/2026) what this camera is for, over its first words */
     view.hidden = false; document.body.style.overflow = "hidden"; st.textContent = "Starting the camera…"; liveTicks(null);
     try {
