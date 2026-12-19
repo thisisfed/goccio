@@ -183,6 +183,11 @@
      when it is elsewhere. The facts alone offered six wrong coffees on the 622 stored bags (a new lot of the same farm's country and variety) */
   function byFacts(f) {
     const ok = (k) => f && f[k] && f[k].v && f[k].c !== "low" && !f[k].soft ? f[k].v : "", ro = ok("roaster"), o = ok("origin"), p = ok("process"), vs = (t) => [...varsOf(norm(t).split(" "))].sort().join(" "), v = vs(ok("variety"));
+    /* (19/12/2026) no roaster read (Gábor's "Sweet & Funky, Colombia, Castillo, anaerobic"): a name of two words or more, all of them in one coffee's name or shop address, with the same
+       origin, process and varieties, is asked about; never sure, and never when two coffees have it */
+    if (!ro && o && p && v) { const ws = norm(ok("name")).split(" ").filter((w) => w.length >= 4); if (ws.length < 2) return null;
+      const hit = shelf.filter((r) => r.origin === o && r.process && procFits(r.process, p) && vs(r.variety || "") === v && (() => { const a = norm(r.name + " " + String(r.url || "").split("/").pop()).split(" "); return ws.every((w) => a.includes(w)); })());
+      return hit.length === 1 ? { pick: hit[0], sure: false, how: "facts" } : null; }
     if (!ro || !o || !p || !v) return null;
     const X = listIndex(), own = norm(ro).split(" "), mine = (w) => w.length >= 5 && !X.plainWord(w) && !own.includes(w), title = norm(ok("name")).split(" ").filter(mine), bag = [...title, ...(f.words || []), ...(f.side || [])].filter(mine);
     const at = (r) => norm(r.name + " " + String(r.url || "").split("/").pop()).split(" ");

@@ -28,7 +28,11 @@
     let coShown = null;   /* (04/12/2026) "No need to mention the coffee again in the first message below the widget": its card is just above */
     /* (05/12/2026) "When I click Brew or Brew again the page shouldn't change. Should stick to what it is and just open the widgets on top of it":
        where the page was is kept, and when the chat closes the list, the address and the scroll go back to it */
-    window.__brewChat = (r, text, line, kept, n = 0) => { const here = window.__brewHere; window.__brewHere = null; 
+    window.__brewChat = (r, text, line, kept, n = 0) => { const here = window.__brewHere; window.__brewHere = null;
+      /* (19/12/2026) a bag that isn't listed, scanned or typed, opens as a coffee's own card too: on a computer, and a phone showing the computer's page, the chat's window cut its recipe off above Start */
+      if (!here && !text && r && r.typed && !r.url && window.__openCard && document.documentElement.classList.contains("mini-home") && document.documentElement.classList.contains("card2")) {
+        const own = { notes: [], variety: "", ...r, url: "typed:" + Date.now(), roaster: r.roaster || T("Your coffee", "Il tuo caffè") }, go = () => window.__openCard(own, line, kept) || window.__brewChat({ ...r, url: null, typed: false }, text, line, kept);
+        if (talking) { closeTalk(); return setTimeout(go, 450); } return go(); }
       if (!here && !text && r && r.url && r.roaster && document.documentElement.classList.contains("mini-home") && $("feed")) { if (window.__openCard) { if (window.__openCard(r, line, kept)) return; }
         else if (n < 100) return setTimeout(() => window.__brewChat(r, text, line, kept, n + 1), 100); }   /* (17/12/2026) on the home page a recipe opens in its coffee's card, whoever asks for it (js/35-feed.js); the cards may still be on their way */
       /* (06/12/2026) "you click Brew and the widget expands in height to give space to brewing instructions": from the list, the brew opens
