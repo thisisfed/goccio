@@ -479,7 +479,7 @@
   let myCcy = "GBP"; try { const m = JSON.parse(localStorage.getItem("v60.ccy") || "null"); if (m && GBP_PER[m.c]) myCcy = m.c; } catch (e) {}
   if (/[?&]ccy=([A-Z]{3})\b/.test(location.search) && GBP_PER[RegExp.$1]) myCcy = RegExp.$1;   // ?ccy=EUR: to see it as a visitor there does
   else if (!/[?&]scantest\b/.test(location.search)) try { const m = JSON.parse(localStorage.getItem("v60.ccy") || "null"); if (!m || Date.now() - (m.at || 0) > 864e5)
-    fetch("/api/where", { cache: "no-store" }).then((x) => x.json()).then((w) => { const c = CCY_OF[w && w.country] || (w && w.country ? "GBP" : null); if (!c) return; try { localStorage.setItem("v60.ccy", JSON.stringify({ c, at: Date.now() })); } catch (e) {}
+    window.__ccyKnown = fetch("/api/where", { cache: "no-store" }).then((x) => x.json()).then((w) => { const c = CCY_OF[w && w.country] || (w && w.country ? "GBP" : null); if (!c) return; try { localStorage.setItem("v60.ccy", JSON.stringify({ c, at: Date.now() })); } catch (e) {}
       if (c !== myCcy) { myCcy = c; try { renderShelf(); } catch (e) {} } }).catch(() => {}); } catch (e) {}
   const cardBuy = (r, priceOnly) => { if (!r.url) return ""; const it = LANG === "it", own = r.price ? esc(r.price.replace(/^From\s+/i, "")) : "";
     // another currency: about this much in pounds, from the shop's currency (or the symbol on the price), bag weight or not

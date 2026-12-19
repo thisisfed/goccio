@@ -108,6 +108,8 @@
         /* the plain home page waits to be asked (wantList); a link into a search, a roaster, a coffee or the chat starts the list at once */
         waits = !!(d0 && d0.home) && !location.search && !location.hash && !sessionStorage.getItem("v60.chatOpen");
         if (!waits) full = startFull();
+        /* (19/12/2026) a first visit's money is asked of /api/where: drawn before it came, the list was drawn twice (385 ms on a slow phone); it waits for it, half a second at most */
+        if (window.__ccyKnown) await Promise.race([window.__ccyKnown, new Promise((ok) => setTimeout(ok, 500))]).catch(() => {});
         if (d0 && Array.isArray(d0.releases) && d0.releases.length >= 5) { apply(d0, true); early = true; } } catch (e) {}
       if (waits && early) { await wanted; full = startFull(); apply(await full, false); return; }   // what follows is for the links that bring someone in
       if (!full) full = startFull();
