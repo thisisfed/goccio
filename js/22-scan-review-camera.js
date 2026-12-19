@@ -231,7 +231,10 @@
     const msg = $("scanMsg"), btn = $("scanBtn"); btn.disabled = true;
     // one steady 0 to 100%, slower than the reader itself: each step gets its own line and its own share of the bar
     let nR = 0; try { nR = askRoasterList().length; } catch (e) {}
-    const ST = [["Cleaning up the photo", 12], ["Reading the label", 62], ["Looking for the roaster’s name", 78],
+    /* (19/12/2026) bug hunt: these steps were English on /it ("Cleaning up the photo… 12%") */
+    const it = LANG === "it", ST = it ? [["Pulisco la foto", 12], ["Leggo l’etichetta", 62], ["Cerco il nome della torrefazione", 78],
+      [nR ? `Controllo ${nR.toLocaleString("it-IT", { useGrouping: "always" })} torrefazioni` : "Controllo le torrefazioni", 92], ["Trovo il caffè", 100]]
+      : [["Cleaning up the photo", 12], ["Reading the label", 62], ["Looking for the roaster’s name", 78],
       [nR ? `Checking ${nR.toLocaleString("en-GB")} roasters` : "Checking the roasters", 92], ["Matching the coffee", 100]];
     // the bar never jumps: the reader's real progress only sets how far it may go, and it gets there at its own pace
     let st = 0, pc = 0, floor = 0, done = 0, tE = 0, load = ""; let t0 = Date.now();
