@@ -327,7 +327,7 @@
     return { line: `<p class="c-notes nb-line">${top.map((n, k) => lit(low(n, k))).join(", ")}${rest.length ? `<span class="nb-more">, ${rest.map((n) => lit(low(n, 1))).join(", ")}</span>` : ""}</p>`,
       big: top.map((n, k) => `<span class="nb${k + 1}">${lit(low(n, k))}${k < top.length - 1 ? "," : ""}</span>`).join(" "),
       rest: rest.length ? `<p class="c-notes">${LANG === "it" ? "Anche " : "Also "}${rest.map((n) => lit(low(n, 1))).join(", ")}</p>` : "" }; };
-  const cardNotes = (r) => { const ns = (Array.isArray(r.notes) ? r.notes : []).filter((n) => !NOTE_JUNK.test(n) && !NOTE_BREW.test(String(n).trim()) && !NOTE_BADGE.test(String(n).trim()) && !NOTE_SENT.test(String(n))).map(noteClean).filter((n) => /\p{L}/u.test(n)); if (!ns.length) return cardTypical(r);   // every note the roaster lists, not the first three
+  const cardNotes = (r) => { const ns = (Array.isArray(r.notes) ? r.notes : []).filter((n) => !NOTE_JUNK.test(n) && !NOTE_BREW.test(String(n).trim()) && !NOTE_BADGE.test(String(n).trim()) && !NOTE_SENT.test(String(n))).map(noteClean).filter((n) => /\p{L}/u.test(n)); if (!ns.length) return cardTypical(r);   // the roaster's notes, the first four
     if (ns.length === 1 && !/\s/.test(ns[0].trim())) { const t = cardTypical(r); if (t) return t; }   // a single word ("Nuts") says less than what the origin usually gives; a phrase ("Frosted Cinnamon Bun") is the roaster's own and stays
     const reE = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const hits = cardHits(), lit = (n) => { let h = esc(n); hits.forEach((w) => { const own = w[0] === "\u0001", t = own ? w.slice(1) : w;
@@ -336,6 +336,9 @@
       h = h.replace(rx, "<mark>$1</mark>"); }); return h; };
     // one style for every card: the first note starts with a capital, the others in lower case; a word all in capitals or with
     // digits (SL28, EA) and a name inside a note keep theirs only when the whole word is capitals
+    /* (20/12/2026) "I thought we limited notes to 4?": four on a card, one line or two at most; a later note that a search lights takes the fourth place */
+    { const hit = (n) => hits.some((w) => String(n).toLowerCase().includes((w[0] === "\u0001" ? w.slice(1) : w).toLowerCase()));
+      if (ns.length > 4) { const lit4 = ns.slice(4).filter(hit); ns.splice(4); if (lit4.length) ns[3] = lit4[0]; } }
     const low = (n, k) => { const t = itNote(n.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ")); return k ? t : t.charAt(0).toUpperCase() + t.slice(1); };
     return `<p class="c-notes">${ns.map((n, k) => lit(low(n, k))).join(", ")}</p>`; };
   /* (01/12/2026) where it was roasted, small and grey under the notes: "Roasted in London, England". The city and the nation (England,
