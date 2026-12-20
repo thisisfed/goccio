@@ -54,7 +54,10 @@
          into G": the totals alone beside the word, Search with them from the fold on, picked once for the room the bar ends with */
       const hc = document.documentElement.classList, moving = false, bare = hc.contains("hello") || hc.contains("hello-move");   /* (20/12/2026, Fable) the hint changes after the fold, never during it (js/35-feed.js asks again at the end) */
       if (moving && hintText.mv) return hintText.mv; if (!moving) hintText.mv = null;
-      const F = bare ? forms.map((t) => t.startsWith(S0) ? t.slice(S0.length) : t).filter((t) => t !== S1) : forms;
+      const kR = String(typeof K !== "undefined" ? K : "").replace(/[.,]\d(?=k)/i, "");
+      /* (20/12/2026) "make something readable in the search bar": beside the long Goccio the bar had room for 32 px and showed "49.3k" cut in half;
+         it ends with the round thousands, whole ("49k coffees", then "49k") */
+      const F = bare ? [...forms.map((t) => t.startsWith(S0) ? t.slice(S0.length) : t).filter((t) => t !== S1), ...(kR ? [it ? `${kR} caffè` : `${kR} coffees`, kR] : [])] : forms;
       const room = hintText.room && hintText.room + (moving ? 54 : 0); if (!room) { hintText.room = null; return F[0]; }
       // measured once per wording and width (28/11/2026): it is asked every 250 ms while the list loads, and each measure forced a layout of the whole page
       const fk = room + "|" + F.join("|"); if (hintText.k === fk) return hintText.v;
