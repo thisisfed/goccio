@@ -111,6 +111,9 @@
         /* (19/12/2026) a first visit's money is asked of /api/where: drawn before it came, the list was drawn twice (385 ms on a slow phone); it waits for it, half a second at most */
         if (window.__ccyKnown) await Promise.race([window.__ccyKnown, new Promise((ok) => setTimeout(ok, 500))]).catch(() => {});
         if (d0 && Array.isArray(d0.releases) && d0.releases.length >= 5) { apply(d0, true); early = true; } } catch (e) {}
+      /* (20/12/2026) "Now Goccio doesn't shrink to G at all": the plain home page draws today's coffees and loads the whole list only when asked,
+         so the fold waited for a list that never came (8 s). Today's coffees drawn is the page being ready */
+      if (waits && early) setTimeout(() => { if (!window.__fullAt) { window.__fullAt = performance.now(); try { dispatchEvent(new Event("goccio:full")); } catch (e) {} } }, 0);
       if (waits && early) { await wanted; full = startFull(); apply(await full, false); return; }   // what follows is for the links that bring someone in
       if (!full) full = startFull();
       /* (20/12/2026, Fable) the G folds only once the list is in and drawn: the fold started at a fixed 1.6 s while the phone was still parsing it, one long task blocked painting and the move snapped to its end (js/35-feed.js) */
