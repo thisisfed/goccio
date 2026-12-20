@@ -29,7 +29,7 @@
       addEventListener("scroll", () => { window.__scrollAt = performance.now(); }, { passive: true });
       const breath = () => new Promise((ok) => { if (document.documentElement.classList.contains("hello") || performance.now() - (window.__scrollAt || -1e9) < 400) { requestAnimationFrame(() => setTimeout(ok, 0)); return; }
         const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
-      const eachOf = async (a, f) => { let t = performance.now(); for (let i = 0; i < a.length; i++) { f(a[i], i); if (!(i & 31) && performance.now() - t > 8) { await breath(); t = performance.now(); } } };
+      const eachOf = async (a, f) => { const H = document.documentElement; let t = performance.now(); for (let i = 0; i < a.length; i++) { f(a[i], i); if (!(i & 7) && performance.now() - t > (H.classList.contains("hello") ? 4 : 8)) { await breath(); t = performance.now(); } } };   /* 4 ms slices while the G folds */
       const unpack = async (d) => { if (!d || !d.cols) return d; const out = Array.from({ length: d.n }, () => ({}));
         for (const k of Object.keys(d.cols)) { const c = typeof d.cols[k] === "function" ? await d.cols[k]() : d.cols[k];
           if (c.h) await eachOf(c.i, (h, i) => { out[i][k] = c.h[h] + c.t[i]; });
