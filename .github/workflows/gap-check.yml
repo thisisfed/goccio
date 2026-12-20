@@ -1,0 +1,43 @@
+name: Gap check
+
+# (20/12/2026) Coffees with a blank field (notes, process, variety, roast): their pages kept as a 7-day artifact, to measure offline
+# how often the page states what the list lacks and to write the free scanner's rules against real pages (scripts/gap_check.py).
+# No Claude, nothing saved to the repo.
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "Coffees per field"
+        default: "250"
+      seed:
+        description: "Sample seed"
+        default: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Read the pages
+        env:
+          SEED: ${{ inputs.seed }}
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          python3 scripts/gap_check.py data/releases.json ${{ inputs.n }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: gap-pages
+          path: /tmp/gaps
+          retention-days: 7
