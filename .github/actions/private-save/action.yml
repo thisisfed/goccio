@@ -41,6 +41,8 @@ runs:
           for f in $FILES; do [ -f "../data/$f" ] || continue
             case "$f" in notes_learned.json|notes_cues.json) [ "${LEARNED_REFUSED:-}" = "1" ] && continue;; esac   # refused by the tests above
             mkdir -p "$(dirname "data/$f")"   # (09/12/2026) a file in a folder, such as archive/2026.json
+            # (20/12/2026) Claude's counts too: two runs that ended together, and the later one put the old counts back
+            if [ "$f" = ai_spend.json ] && [ -f "data/$f" ] && python3 -c "import sys;sys.path.insert(0,'scripts');import ai_spend;ai_spend.join(sys.argv[1],sys.argv[2])" "data/$f" "../data/$f"; then continue; fi
             case "$f" in *_seen.json) if [ -f "data/$f" ]; then python3 -c "import json,sys;a=json.load(open(sys.argv[1]));b=json.load(open(sys.argv[2]));[a.__setitem__(k,max(v,a.get(k,v))) for k,v in b.items()];open(sys.argv[1],'w').write(json.dumps(dict(sorted(a.items())),indent=0)+chr(10))" "data/$f" "../data/$f"; else cp "../data/$f" "data/$f"; fi;;
               *) cp "../data/$f" "data/$f";; esac; done
           git add data
