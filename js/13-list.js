@@ -14,7 +14,7 @@
   /* (17/12/2026) the whole list (37,000 coffees) comes when something needs it, not on every visit: a search, a filter, a page of roasters, a scan,
      For you, a finished bag. Today's coffees, the recipes, the timer and the Journal don't. wantList() asks for it; listIn is done once it is in */
   let wantGo, listGo; const wanted = new Promise((go) => { wantGo = go; }), listIn = new Promise((go) => { listGo = go; });
-  function wantList() { wantGo(); return listIn; }
+  function wantList() { const go = () => (document.documentElement.classList.contains("hello") ? setTimeout(go, 100) : wantGo()); go(); return listIn; }   /* (20/12/2026) not while the G folds: the whole list sorted and drawn mid-fold froze it */
   window.__wantList = wantList;
   ["focusin", "pointerdown"].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest("#askForm, #shelfMore, #fdMore, .fd-lime, input:not(.j-name, .fd-sw)")) wantList(); }, true));   // asked for as the finger lands, not when the words are in
   addEventListener("hashchange", () => { if (!/^#?(journal|brew=.*)?$/.test(location.hash.replace("#", ""))) wantList(); });

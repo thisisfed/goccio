@@ -24,7 +24,11 @@
       // the full list starts once the small first file is in, so the two don't share a slow connection (the first screen comes sooner)
       /* (17/12/2026) the list packed by column (scripts/pack.py): the coffees put back together, as list.json has them */
       /* (17/12/2026) in slices of 8 ms, so the page never stops under the finger: it froze for two seconds on a slow phone when the search was tapped */
-      const breath = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+      /* (20/12/2026) "as soon as someone scrolls, super smooth": a message between slices doesn't let the phone paint, so the slices ran for 0.6 s
+         with no frame and the G's fold and the scroll froze. While the G folds or a finger is scrolling, each slice waits for a painted frame */
+      addEventListener("scroll", () => { window.__scrollAt = performance.now(); }, { passive: true });
+      const breath = () => new Promise((ok) => { if (document.documentElement.classList.contains("hello") || performance.now() - (window.__scrollAt || -1e9) < 400) { requestAnimationFrame(() => setTimeout(ok, 0)); return; }
+        const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
       const eachOf = async (a, f) => { let t = performance.now(); for (let i = 0; i < a.length; i++) { f(a[i], i); if (!(i & 31) && performance.now() - t > 8) { await breath(); t = performance.now(); } } };
       const unpack = async (d) => { if (!d || !d.cols) return d; const out = Array.from({ length: d.n }, () => ({}));
         for (const k of Object.keys(d.cols)) { const c = typeof d.cols[k] === "function" ? await d.cols[k]() : d.cols[k];
