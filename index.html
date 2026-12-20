@@ -535,7 +535,7 @@ ext(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNo
 (function(){var q=function(s){return document.querySelector(s)},run=0,until=0,none=false,GAP=8;   /* (05/12/2026) 8 px, as every gap on the site */
 function tr(e){var v=e.style.getPropertyValue("translate");var m=/(-?[\d.]+)px/.exec(v||"");return m?parseFloat(m[1]):0}
 function vis(e){if(!e)return false;var c=getComputedStyle(e);return c.display!=="none"&&e.offsetWidth>0}
-function frame(){var box=q(".top .ask-box"),g=q("#askGoccio"),sc=q("#langBtn");if(!box){run=0;return}
+function frame(){var box=q(".top .ask-box"),g=q("#askGoccio"),sc=q("#langBtn");if(!box||document.documentElement.classList.contains("hello")){run=0;return}   /* (20/12/2026) not while the G folds: measuring every frame of that move made it stutter; the end of the fold lines the pills up */
   if(!vis(box)){[g,sc].forEach(function(e){if(e)e.style.removeProperty("translate")});run=0;return}   /* (02/12/2026) no search box (a page in the page): nothing to chain from; the pills were being lined up from the left edge, over the title */   /* every width: the desktop bar is laid out the same (02/12/2026: "Top bar move not fluid on desktop") */
   var H=document.documentElement,gOn=g&&vis(g)&&!g.classList.contains("ag-gone")&&!g.classList.contains("ag-hero")&&!H.classList.contains("gd-big-on");
   var order=[];if(sc&&sc.classList.contains("as-scan")&&vis(sc))order.push([sc,sc.classList.contains("sc-in")?0:1]);if(g&&vis(g))order.push([g,gOn?1:0]);   /* (18/12/2026) the Journal pill isn't in the chain: it sits in the bar's own row, 8 px after the box, and moves with it */
