@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  issues: write   # (20/12/2026) a red night opens an issue, as Site check does: it failed every night from 18/12 and nobody saw
 
 concurrency:
   group: chat-nightly
@@ -32,4 +33,24 @@ jobs:
           python3 scripts/latest.py . > /dev/null   # (19/12/2026) the home page reads data/latest.json, made at publish: without it the tests saw another home page
           python3 scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 2
-          python3 scripts/test_chat.py
+          python3 scripts/test_chat.py 2>&1 | tee chat.log; exit ${PIPESTATUS[0]}
+      - name: Open or update the issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create chat-tests --color d93f0b --description "The nightly chat tests failed" 2>/dev/null || true
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body="$(grep -E '^FAIL' chat.log 2>/dev/null | cut -c1-300 | head -30 || true)
+
+          Run: $url"
+          n=$(gh issue list --label chat-tests --state open --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "Chat tests, nightly: some failed" --label chat-tests --body "$body"; fi
+      - name: Close the issue when it's fixed
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label chat-tests --state open --json number -q '.[].number'); do
+            gh issue close "$n" --comment "All chat tests pass again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          done
