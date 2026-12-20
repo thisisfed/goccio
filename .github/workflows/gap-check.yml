@@ -1,8 +1,7 @@
 name: Gap check
 
-# (20/12/2026) Coffees with a blank field (notes, process, variety, roast): their pages kept as a 7-day artifact, to measure offline
-# how often the page states what the list lacks and to write the free scanner's rules against real pages (scripts/gap_check.py).
-# No Claude, nothing saved to the repo.
+# (20/12/2026) Coffees with a blank field (notes, process, variety, roast): how often the page states what the list lacks, and the
+# label lines the free scanner doesn't read yet (scripts/gap_check.py). No Claude, no page kept: the report is a 7-day artifact and in the log.
 on:
   workflow_dispatch:
     inputs:
@@ -38,6 +37,6 @@ jobs:
           python3 scripts/gap_check.py data/releases.json ${{ inputs.n }}
       - uses: actions/upload-artifact@v6
         with:
-          name: gap-pages
-          path: /tmp/gaps
+          name: gap-report
+          path: /tmp/gaps/report.json
           retention-days: 7
