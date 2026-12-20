@@ -113,6 +113,8 @@
         if (d0 && Array.isArray(d0.releases) && d0.releases.length >= 5) { apply(d0, true); early = true; } } catch (e) {}
       if (waits && early) { await wanted; full = startFull(); apply(await full, false); return; }   // what follows is for the links that bring someone in
       if (!full) full = startFull();
+      /* (20/12/2026, Fable) the G folds only once the list is in and drawn: the fold started at a fixed 1.6 s while the phone was still parsing it, one long task blocked painting and the move snapped to its end (js/35-feed.js) */
+      full.then(() => setTimeout(() => { window.__fullAt = performance.now(); try { dispatchEvent(new Event("goccio:full")); } catch (e) {} }, 0), () => { window.__fullAt = performance.now(); });
       /* (06/12/2026) "if I click Start on a coffee's page it should show the timer, now I see a different coffee": the page hands its coffee over,
          so the brew opens on it at once instead of after the whole list (several seconds on a phone, with the home list showing meanwhile) */
       let goR = null; try { const mm = location.hash.match(/^#brew=([^&]+)/), g = JSON.parse(sessionStorage.getItem("goccio.goR") || "null"); sessionStorage.removeItem("goccio.goR");

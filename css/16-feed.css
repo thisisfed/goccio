@@ -1106,18 +1106,17 @@
      "occio"; the pill is that much longer and the bar that much shorter, and all of it moves together when .hello goes */
   html.hello { --hello: 54px; }
   /* (16/12/2026) the hint is already the one the bar ends with: while the bar is short it is cut clean, no …, and the bar uncovers the rest as it grows */
-  html:is(.hello, .hello-move) .ask-line .ask-ph .ph-t { text-overflow: clip; }
+  html.hello .ask-line .ask-ph .ph-t { text-overflow: clip; }
   /* (20/12/2026) "Search bar and Goccio move is not fluid": while the G folds the hint no longer rolls up (on the phone the old words rose
      above the bar and Search landed lower, two motions against the bar's own); it crossfades in place while the bar grows */
-  html.hello-move .ask-line .ask-ph .ph-t:is(.in, .out) { transform: none; }
-  html.hello-move .ask-line .ask-ph .ph-t { transition: opacity .3s linear; }
   body .fd-g { width: calc(50px + var(--hello, 0px)); }
   .fd-gw { width: calc(var(--hello, 0px) + .04em); margin-left: -.04em; overflow: hidden; white-space: nowrap; text-align: left; letter-spacing: -.04em; }
   /* (16/12/2026) "more fluid": it sets off at once and glides in. "Still not fluid to the very end": the old curve's long tail left a sliver of
      the o beside the G for a quarter of a second, then the word was taken away with a last jump. Now "occio" fades as it goes, narrows to nothing
      (not to the .04em it kept) and the curve lands without the long tail, so the word's removal at the end changes no pixel */
-  html.hello-move body :is(header.top, .lv-mark, .fd-g, .fd-gw) { transition: left .5s cubic-bezier(.33, 1, .68, 1), width .5s cubic-bezier(.33, 1, .68, 1), margin .5s cubic-bezier(.33, 1, .68, 1), opacity .3s linear; }
-  html.hello-move .fd-gw { width: 0; margin-left: 0; opacity: 0; }
+  /* (20/12/2026) the fold is a class on the four moving pieces (js/35-feed.js), not on <html>: no restyle of the whole page as it starts */
+  body :is(header.top, .lv-mark, .fd-g, .fd-gw).g-fold { --hello: 0px; transition: left .5s cubic-bezier(.33, 1, .68, 1), width .5s cubic-bezier(.33, 1, .68, 1), margin .5s cubic-bezier(.33, 1, .68, 1), opacity .3s linear; }
+  body .fd-gw.g-fold { width: 0; margin-left: 0; opacity: 0; }
   /* (14/12/2026) "Take this coffee card to a 10": the name golden from 15 px (15 × 1.618 = 24.27 px) in balanced lines, the roaster quiet;
      Buy and Recipe two equal quiet pills (40 px, a 3.5% fill), the grams inside Buy, the ↗ and ▾ at each pill's end. Closed cards only: an open card keeps its one-line bar */
   :is(#feed .item.fd-c, #shelves #shelf > .item:not(.bag)):not(.it-brewing):not(.it-open) .name.sent > :is(.ss-f, .ss-n) { font-size: 24.27px; line-height: var(--lh); letter-spacing: -.02em; text-wrap: balance; }
