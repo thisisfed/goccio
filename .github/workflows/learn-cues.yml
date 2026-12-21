@@ -2,8 +2,16 @@ name: Learn shop cues
 
 # (07/12/2026) Federico: "Pass all the knowledge to free scanner". Where each shop writes its notes, learned from the pages Claude read
 # (scripts/learn_cues.py, data/notes_cues.json in the private repo), measured before and after on the half of the pages it did not learn from
+# (21/12/2026) and daily, started by the scan clock with days=7: only shops new in the last 7 days that have no cue yet, so a new shop's own label
+# for its notes is learned the day after Claude first reads it, not the Monday after. The time split (private repo, scripts/time_split.py) is
+# the honest measure; the daily run skips the before and after
 on:
   workflow_dispatch:
+    inputs:
+      days:
+        description: "Only shops with no cue yet and a coffee found in the last N days (empty: every shop, as on Mondays)"
+        required: false
+        default: ""
   schedule:   # (18/12/2026) re-armed: GitHub stopped firing every schedule on 17/12 15:55
     - cron: "41 4 * * 1"   # Mondays: new shops, and shops whose pages changed
 
@@ -29,16 +37,21 @@ jobs:
         with:
           python-version: "3.12"
       - name: Before (the free scanner as it is, on the pages the cues are not learned from)
+        if: inputs.days == ''
         run: |
           pip install -q -r scripts/requirements.txt 2>/dev/null || true
           mkdir -p /tmp/keep && cp data/scan_vs_ai.json /tmp/keep/ 2>/dev/null || true
           mv data/notes_cues.json /tmp/keep/notes_cues.json 2>/dev/null || true
           HOLDOUT=1 SEED=341 python3 scripts/scan_vs_ai.py 300 | head -n 20
       - name: Learn
+        env:
+          CUES_NEW_DAYS: ${{ inputs.days }}
         run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
           [ -f /tmp/keep/notes_cues.json ] && cp /tmp/keep/notes_cues.json data/ || true
           python3 scripts/learn_cues.py
       - name: After (same pages)
+        if: inputs.days == ''
         run: |
           HOLDOUT=1 SEED=341 python3 scripts/scan_vs_ai.py 300 | head -n 20
           cp /tmp/keep/scan_vs_ai.json data/ 2>/dev/null || true   # the daily measure keeps its own history
