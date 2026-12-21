@@ -38,9 +38,6 @@ jobs:
         run: |
           [ -f /tmp/keep/notes_cues.json ] && cp /tmp/keep/notes_cues.json data/ || true
           python3 scripts/learn_cues.py
-      - name: Learn the process, variety and roast labels (20/12/2026, scripts/learn_field_cues.py)
-        run: |
-          CUES_MINUTES=60 python3 scripts/learn_field_cues.py || echo "field cues not learned this time"
       - name: After (same pages)
         run: |
           HOLDOUT=1 SEED=341 python3 scripts/scan_vs_ai.py 300 | head -n 20
@@ -50,5 +47,5 @@ jobs:
         uses: ./.github/actions/private-save
         with:
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-          files: "notes_cues.json field_cues.json"
+          files: "notes_cues.json"   # field labels: field-cues.yml, daily (21/12/2026)
           message: "Shop cues learned from Claude"
