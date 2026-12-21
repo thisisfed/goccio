@@ -1,0 +1,40 @@
+name: Field cues
+
+# (21/12/2026, Fable) Where each shop writes its process, variety and roast, learned from the coffees Claude read (scripts/learn_field_cues.py,
+# data/field_cues.json in the private repo). Daily, shops with no cue first, until the backlog is learned: roast read right where the page states
+# it was 65%, and new shops (found since 14/12) 49%. Started by the scan clock at 10:53; a cue is kept only when two pages agree.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learn-cues
+  cancel-in-progress: false
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Learn
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          CUES_MINUTES=170 python3 scripts/learn_field_cues.py
+      - name: Save the private files
+        if: success()
+        uses: ./.github/actions/private-save
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          files: "field_cues.json"
+          message: "Shop field labels learned from Claude"
