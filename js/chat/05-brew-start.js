@@ -147,8 +147,10 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       const r = (b.url && shelf.find((x) => x.url === b.url)) || (againGet(b) || {}).r; if (!r) return null;
       const words = d.clicks ? look ? T(d.clicks < 0 ? "a touch finer" : "a touch coarser", d.clicks < 0 ? "un filo più fine" : "un filo più grossa") : T(`${n} ${n > 1 ? "clicks" : "click"} ${d.clicks < 0 ? "finer" : "coarser"}`, `${n} ${n > 1 ? "scatti" : "scatto"} più ${d.clicks < 0 ? "fine" : "grossa"}`)
         : d.temp ? T(`${Math.abs(d.temp)} °C ${d.temp > 0 ? "hotter" : "cooler"}`, `${Math.abs(d.temp)} °C in ${d.temp > 0 ? "più" : "meno"}`) : d.ratio ? T(d.ratio > 0 ? "more water" : "less water", d.ratio > 0 ? "più acqua" : "meno acqua") : "";
-      const f = freshOf(b);
-      return { at: e.at, name: r._nm || r.name, words: f && f.k === "rest" ? f.short : f ? f.short + ", " + (words || T("as last time", "come l'ultima volta")) : words ? T(`${words} today`, `oggi ${words}`) : T("as last time", "come l'ultima volta"), go: () => window.__brewChat(r) }; };
+      const f = freshOf(b), said = f && f.k === "rest" ? f.short : f ? f.short + ", " + (words || T("as last time", "come l'ultima volta")) : words ? T(`${words} today`, `oggi ${words}`) : T("as last time", "come l'ultima volta");
+      /* (21/12/2026) "A": the process in words ahead of the rest ("Natural, as last time"), in the pill's own grey; no colour for it */
+      const pk = String(r.process || b.process || "").trim(), pw = pk && !/^(auto|unsure|anwashed|annatural|honeyd|cofer|hulled|yeast|aerobic)$/i.test(pk) ? String(tr(pk)) : "";
+      return { at: e.at, name: r._nm || r.name, words: pw ? pw.charAt(0).toUpperCase() + pw.slice(1) + ", " + said.charAt(0).toLowerCase() + said.slice(1) : said, go: () => window.__brewChat(r) }; };
     /* a bag Goccio doesn't list: what was typed is the coffee, and its recipe opens at once (it was "Nothing for …", or a chat asking for the variety) */
     window.__brewTyped = (t) => { const c = parseCoffee(t); window.__brewChat({ typed: true, name: t.trim().replace(/^./, (x) => x.toUpperCase()), roaster: "", origin: c.origin || "", process: c.process || "", variety: c.variety || "", roast: c.roast || null, text: t }); };
     const hbWhat = () => { try { const o = hbBags(); if (o.length === 1) return { k: "bag", b: o[0], name: shownName(o[0]) || o[0].name || o[0].text };
