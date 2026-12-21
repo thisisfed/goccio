@@ -1,0 +1,70 @@
+name: Trained reader
+
+# (21/12/2026) Federico: "I want to improve that free scanner much more… I thought the plan was to teach daily and improve constantly!" A small
+# model that learns from every coffee Claude has read which words on a page are the coffee's notes, and which its varieties
+# (scripts/note_model.py). Free: no API, no hosted model, scikit-learn on this machine. Each run opens Claude-read coffees it has not kept yet,
+# the newest first (robots.txt obeyed, 2 s between a shop's pages), keeps only numbers of them (each word's hashed features, in this
+# workflow's cache: no page text, never in a repo), trains on everything kept and saves the weights (data/note_model.json.gz, private repo).
+# The bench's hold-out shops are never opened. Started daily by the scan clock at 13:29; by hand for the backlog
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minutes for opening pages"
+        default: "150"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: note-model
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: What earlier runs kept (numbers only)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/note_feats
+          key: note-feats-v1-${{ github.run_id }}
+          restore-keys: note-feats-v1-
+      - name: Open new pages, train
+        env:
+          MINUTES: ${{ inputs.minutes || '150' }}
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          pip install -q numpy scipy scikit-learn
+          cp data/note_model.json.gz /tmp/model_before.json.gz 2>/dev/null || true
+          python3 scripts/note_model.py train data/releases.json "$MINUTES" 2>&1 | cut -c1-1500
+      - name: Keep the numbers for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/note_feats
+          key: note-feats-v1-${{ github.run_id }}
+      - name: Every reported mistake's test, with the new model
+        run: |
+          if ! python3 scripts/test_scan.py > /tmp/model_tests.log 2>&1; then
+            grep '^FAIL' /tmp/model_tests.log | cut -c1-160 || true
+            echo "::error::The new model breaks a reported mistake's fix: it is not saved (the one in use stays)"
+            exit 1
+          fi
+      - name: Save the model
+        if: success()
+        uses: ./.github/actions/private-save
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          files: "note_model.json.gz"
+          message: "Trained reader: learned from Claude's reads"
