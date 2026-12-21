@@ -10,14 +10,14 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Minutes for opening pages"
+        description: "Minutes for opening pages (0: train again on the pages kept, at once)"
         default: "150"
 
 permissions:
   contents: read
 
 concurrency:
-  group: note-model
+  group: note-model-${{ inputs.minutes == '0' && github.run_id || 'daily' }}   # a train-only run does not wait behind one that is opening pages
   cancel-in-progress: false
 
 jobs:
@@ -44,12 +44,13 @@ jobs:
         env:
           MINUTES: ${{ inputs.minutes || '150' }}
         run: |
+          set -o pipefail
           pip install -q -r scripts/requirements.txt 2>/dev/null || true
-          pip install -q numpy scipy scikit-learn
+          pip install -q numpy scipy "scikit-learn>=1.8"
           cp data/note_model.json.gz /tmp/model_before.json.gz 2>/dev/null || true
           python3 scripts/note_model.py train data/releases.json "$MINUTES" 2>&1 | cut -c1-1500
       - name: Keep the numbers for the next run
-        if: always()
+        if: always() && inputs.minutes != '0'
         uses: actions/cache/save@v4
         with:
           path: data/note_feats
