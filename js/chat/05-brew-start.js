@@ -394,8 +394,8 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         if (!d) return miss(); g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [g.brewer]: d }); saveMem(); gbGo(g, ""); return true; }
       if (g.step === "switchway") { const emi = /fukahori|\bemi\b|\bmame\b/i.test(ql), nas = !emi && /jaafar|\bnas\b|champion|campion|world|wbrc|2026/i.test(ql), kas = /kasuya|hybrid|ibrido|usual|standard|normal|classic|classico|solito/i.test(ql) || unsure || /^no\b/i.test(ql);
         if (!emi && !nas && !kas) return miss(); g.switchWay = emi ? "fukahori" : nas ? "jaafar" : "kasuya"; g.tries = 0; gbGo(g, ""); return true; }
-      if (g.step === "aeroway") { const pop = /n[ée]mo|\bpop\b|world aeropress|champion|campion/i.test(ql), wen = !pop && /wendelboe|\btim\b|oslo/i.test(ql), inv = !pop && !wen && /invert|upside|capovolt|testa in gi/i.test(ql), std = /standard|normal|regular|classic|right way|usual|way up|classico|normale/i.test(ql) || unsure || /^no\b/i.test(ql);
-        if (!pop && !wen && !inv && !std) return miss(); g.aeroWay = pop ? "pop" : wen ? "wendelboe" : inv ? "inverted" : "standard"; g.tries = 0;
+      if (g.step === "aeroway") { const old = /n[ée]mo|\bpop\b|2025/i.test(ql), roa = !old && /derlin|\broa\b|world aeropress|champion|campion/i.test(ql), pop = old || roa, wen = !pop && /wendelboe|\btim\b|oslo/i.test(ql), inv = !pop && !wen && /invert|upside|capovolt|testa in gi/i.test(ql), std = /standard|normal|regular|classic|right way|usual|way up|classico|normale/i.test(ql) || unsure || /^no\b/i.test(ql);
+        if (!pop && !wen && !inv && !std) return miss(); g.aeroWay = roa ? "roa" : pop ? "pop" : wen ? "wendelboe" : inv ? "inverted" : "standard"; g.tries = 0;
         gbGo(g, inv ? T("Inverted it is: nothing drips before you flip.", "Capovolto: non gocciola niente finché non giri.") : ""); return true; }
       if (g.step === "method") { const mm = gbMethodOf(ql, true);
         if (!mm && (/\?\s*$/.test(ql) || /differen|which|what|explain|mean|recommend|suggest|should|quale|cosa|spiega|consigli|meglio/i.test(ql))) { g.tries = 0;
