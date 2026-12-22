@@ -213,8 +213,8 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       /* (02/12/2026) "I wanted to brew and a brew timer and widget started in the chat up above": a new brew puts the last one's card and clock away first */
       try { if (gbRun) gbStop(); sayEl.querySelectorAll(".gd-brew:not(.gd-bag)").forEach((c) => c.remove()); } catch (e) {}
       if (kept) { gbs = { ...kept, tries: 0, quiet: true }; window.__gbSeen = gbs; ctx = null; return gbGo(gbs, ""); }
-      gbs = { at: Date.now(), r: r || null, text: text || null, tries: 0 }; window.__gbSeen = gbs; ctx = null; gbFill(gbs, coExtra, true); gbFill(gbs, line || (coExtra && !gbs.brewer ? coExtra : line));
-      { const w = window.__linkWay; window.__linkWay = null; if (w && r) { Object.assign(gbs, w); if (w.method) gbs.picked = Object.assign({}, gbs.picked, { method: true }); } }   /* (17/12/2026) a shared recipe's method, roast and process (js/39-dialled.js) */
+      gbs = { at: Date.now(), r: r || null, text: text || null, tries: 0, line: line || null }; window.__gbSeen = gbs; ctx = null; gbFill(gbs, coExtra, true); gbFill(gbs, line || (coExtra && !gbs.brewer ? coExtra : line));
+      { const w = window.__linkWay; window.__linkWay = null; if (w) { Object.assign(gbs, w); if (w.method) gbs.picked = Object.assign({}, gbs.picked, { method: true }); } }   /* (17/12/2026) a shared recipe's method, roast and process (js/39-dialled.js) */
       try { window.__gbLine = [gbs.method || null, gbs.brewer || null, gbs.dose || null]; } catch (e) {}
       /* (05/12/2026) a line that names the brewer or the grinder (a coffee page's Brew link) is your pick, as a tap on its pill is */
       if (line) { const L = { method: null, brewer: null, dose: null, mill: null }; try { gbFill(L, line, true); } catch (e) {} gbs.picked = Object.assign({}, gbs.picked, L.brewer ? { brewer: true, dose: true } : {}, L.mill ? { mill: true } : {}, L.dose ? { dose: true } : {}); }   /* (04/12/2026) what the line itself named, before your usual and the brewer's own fill the rest */
@@ -380,18 +380,18 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         if (!k) { if (isQ) return miss(); g.mill = "words"; g.millNote = T("grind in words", "macinatura a parole"); g.tries = 0; gbGo(g, T("I don't have a chart for that one, so I'll give the grind in Comandante clicks and in words.", "Non ho la tabella per quello, quindi ti do la macinatura in scatti Comandante e a parole.")); return true; }
         g.mill = k; g.tries = 0; mem.millOk = k; saveMem(); gbFill(g, q, true); gbGo(g, gv("aMill", [T(`The ${gbMillName(k)}, great.`, `Il ${gbMillName(k)}, ottimo.`), T("Good grinder.", "Bel macinino."), T(`Got it, the ${gbMillName(k)}.`, `Capito, il ${gbMillName(k)}.`), T("Nice, I know its settings.", "Bene, conosco le sue regolazioni."), T("That'll do nicely.", "Andrà benissimo."), ""])); return true; }
       if (g.step === "dose") { const B = RECIPE_BREWERS[g.brewer], gm = ql.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|grams?|grammi)\b/) || ql.match(/^\s*(\d{2,3}(?:[.,]\d+)?)\s*$/), cm = ql.match(/\b(\d|one|a|single|two|double|three|four|six|una|un|due|tre|quattro|sei|singolo|doppio)\b/);
-        const near = (x) => B.doses.map(([d]) => d).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+        const dk = window.doseKey(g.brewer, g), all = window.dosesOf(g.brewer, g).map(([v]) => v), near = (x) => [...all].sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
         let d = null;
-        if (gm) { const x = parseFloat(gm[1].replace(",", ".")), ds = B.doses.map(([v]) => v);
-          if (!ds.includes(x) && window.doseFits(B, Math.round(x * 2) / 2)) { d = Math.round(x * 2) / 2; g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [g.brewer]: d }); saveMem(); gbGo(g, ""); return true; }
+        if (gm) { const x = parseFloat(gm[1].replace(",", ".")), ds = all;
+          if (!ds.includes(x) && window.doseFits(B, Math.round(x * 2) / 2, g)) { d = Math.round(x * 2) / 2; g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [dk]: d }); saveMem(); gbGo(g, ""); return true; }
           if (!ds.includes(x)) { const lo = Math.min(...ds), hi = Math.max(...ds), nr = near(x); g.tries = 0;
-            say(T(`The ${B.name} takes ${lo} to ${hi} g here, so ${x} g ${x > hi ? "would overflow it" : x < lo ? "is too little for it" : "isn't one of its doses"}. The closest is ${nr} g. Which one?`, `Il ${B.name} qui prende da ${lo} a ${hi} g, quindi ${x} g ${x > hi ? "lo farebbe traboccare" : x < lo ? "sono troppo pochi" : "non è una delle sue dosi"}. Il più vicino è ${nr} g. Quale?`) + gbList(g, gbDoses(B)), null, hmm); return true; }
+            say(T(`The ${B.name} takes ${lo} to ${hi} g here, so ${x} g ${x > hi ? "would overflow it" : x < lo ? "is too little for it" : "isn't one of its doses"}. The closest is ${nr} g. Which one?`, `Il ${B.name} qui prende da ${lo} a ${hi} g, quindi ${x} g ${x > hi ? "lo farebbe traboccare" : x < lo ? "sono troppo pochi" : "non è una delle sue dosi"}. Il più vicino è ${nr} g. Quale?`) + gbList(g, gbDoses(B, g)), null, hmm); return true; }
           d = x; }
         else if (g.brewer === "moka" && /\b(1|one|una?)\b/.test(ql)) d = 7; else if (g.brewer === "moka" && /\b(6|six|sei)\b/.test(ql)) d = 30; else if (g.brewer === "moka" && /\b(3|three|tre)\b/.test(ql)) d = 16;
         else if (cm) { const n = { one: 1, a: 1, single: 1, una: 1, un: 1, singolo: 1, two: 2, double: 2, due: 2, doppio: 2, three: 3, tre: 3, four: 4, quattro: 4, six: 6, sei: 6 }[cm[1]] || +cm[1] || 1;
-          d = B.shot ? (n >= 2 ? 18 : 14) : near(B.dose * n); }
-        else if (yes && mem.doses && window.doseFits(B, mem.doses[g.brewer])) d = mem.doses[g.brewer]; else if (yes || unsure) d = B.dose;
-        if (!d) return miss(); g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [g.brewer]: d }); saveMem(); gbGo(g, ""); return true; }
+          d = B.shot ? (n >= 2 ? 18 : 14) : near((window.ownDose(g.brewer, g) || B.dose) * n); }
+        else if (yes || unsure) d = window.doseFor(g.brewer, g, yes ? mem.doses : null);
+        if (!d) return miss(); g.dose = d; g.tries = 0; mem.doses = Object.assign({}, mem.doses, { [dk]: d }); saveMem(); gbGo(g, ""); return true; }
       if (g.step === "switchway") { const emi = /fukahori|\bemi\b|\bmame\b/i.test(ql), nas = !emi && /jaafar|\bnas\b|champion|campion|world|wbrc|2026/i.test(ql), kas = /kasuya|hybrid|ibrido|usual|standard|normal|classic|classico|solito/i.test(ql) || unsure || /^no\b/i.test(ql);
         if (!emi && !nas && !kas) return miss(); g.switchWay = emi ? "fukahori" : nas ? "jaafar" : "kasuya"; g.tries = 0; gbGo(g, ""); return true; }
       if (g.step === "aeroway") { const old = /n[ée]mo|\bpop\b|2025/i.test(ql), roa = !old && /derlin|\broa\b|world aeropress|champion|campion/i.test(ql), pop = old || roa, wen = !pop && /wendelboe|\btim\b|oslo/i.test(ql), inv = !pop && !wen && /invert|upside|capovolt|testa in gi/i.test(ql), std = /standard|normal|regular|classic|right way|usual|way up|classico|normale/i.test(ql) || unsure || /^no\b/i.test(ql);

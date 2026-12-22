@@ -159,7 +159,7 @@
     newBag(st0.bag);   // the first brew after a bag was finished (js/38-bag-end.js)
     if (!bare && journal[0] && journal[0].untasted && Date.now() - Date.parse(journal[0].at) < 6 * 3600e3 && (journal[0].bag || {}).url === ((st0.bag || {}).url)) journal.shift();   // the taste said later replaces the untasted one
     journal.unshift({ at, undo, title: (() => { const t0 = coffeeTitle(st0, r); return t0 === "Your coffee" ? "" : t0; })(), text: st0.text, bag: st0.bag || (st0.card && st0.card.name && st0.card.t === String(st0.text || "").trim() ? { roaster: st0.card.roaster || "", name: st0.card.name, origin: st0.card.origin || "", process: st0.card.process || "" } : null), brewer: r.brewer, goal: state.goal, dose: r.dose,
-      method: r.method, mp: V60ISH(r.brewer) && M_PICK.includes(state.method) ? state.method : null, clicks: r.clicks, temp: r.temp, ratio: r.ratio, water: r.water, ice: r.ice || null, lo: r.lo, hi: r.hi,
+      method: r.method, mp: V60ISH(r.brewer) && M_PICK.includes(state.method) ? state.method : null, way: r.brewer === "aero" ? state.aeroWay : r.brewer === "switch" ? state.switchWay : null, clicks: r.clicks, temp: r.temp, ratio: r.ratio, water: r.water, ice: r.ice || null, lo: r.lo, hi: r.hi,
       pours: (r.pours || []).map((q) => ({ t: q.t, to: q.to, note: q.note || q.lbl || "" })), dd, tastes: [...picked], note: $("logNote").value.trim(),
       change: s ? s.text : "", ...(bare ? { untasted: true } : {}), ...(isGround() ? { ground: true } : {}) });
     saveJournal(); try { navigator.storage.persist(); } catch (e) {}   // asks the browser not to clear it
@@ -347,7 +347,7 @@
       /* (01/12/2026) "If I click brew again in journal take me to chat": the same coffee, brewer and amount, Goccio asks only what's missing */
       { const e = journal[+b.dataset.i], bg = e && e.bag, L = typeof shelf !== "undefined" ? shelf : [];
         const r = bg && (L.find((x) => bg.url && x.url === bg.url) || L.find((x) => x.roaster === bg.roaster && x.name === bg.name)) || null, B = RECIPE_BREWERS[e && e.brewer];
-        if (e && window.__brewChat) { try { if (window.__lvClose) window.__lvClose(true); window.__brewChat(r, r ? null : (e.text || e.title || null), B ? `${B.name}${e.dose && !B.cup ? ` ${e.dose} g` : ""}${e.ice ? " iced" : ""}${e.mp && M_SHORT[e.mp] ? `, ${M_SHORT[e.mp]} method` : ""}` : null); return; }   /* (03/12/2026) iced and a picked method come back too */ catch (x) {} } }
+        if (e && window.__brewChat) { try { if (window.__lvClose) window.__lvClose(true); if (e.way) window.__linkWay = { [e.brewer === "aero" ? "aeroWay" : "switchWay"]: e.way }; window.__brewChat(r, r ? null : (e.text || e.title || null), B ? `${B.name}${e.dose && !B.cup ? ` ${e.dose} g` : ""}${e.ice ? " iced" : ""}${e.mp && M_SHORT[e.mp] ? `, ${M_SHORT[e.mp]} method` : ""}` : null); return; }   /* (03/12/2026) iced and a picked method come back too */ catch (x) {} } }
     });
   }
 
