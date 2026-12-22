@@ -20,7 +20,7 @@
     const HL = document.documentElement, land = (on) => { if (on) { window.__landY = p.y; HL.classList.add("landing"); } else if (window.__landY != null) { window.__landY = null; HL.classList.remove("landing"); requestAnimationFrame(() => { try { window.__setTop && window.__setTop(); } catch (e) {} }); } };
     if (p.y > 0) { land(true); setTimeout(() => land(false), 3200); }
     let stop = false; const quit = () => { stop = true; land(false); };
-    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) => addEventListener(ev, quit, { once: true, passive: true }));
+    ["wheel", "touchstart", "keydown", "pointerdown", "click"].forEach((ev) => addEventListener(ev, quit, { once: true, passive: true, capture: true }));   /* (22/12/2026) a screen reader's tap is a click alone: the page went back to the top from the coffee just picked */
     const put = () => { if (stop) return; const el = all()[p.i], html = document.documentElement;
       const y = el && !el.hidden && el.offsetHeight ? el.getBoundingClientRect().top + window.scrollY + p.o : p.y;
       const sb = html.style.scrollBehavior; html.style.scrollBehavior = "auto"; window.scrollTo(0, Math.round(y)); html.style.scrollBehavior = sb; };
