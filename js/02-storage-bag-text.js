@@ -49,9 +49,9 @@
     else if (/wet[- ]hulled|giling basah/.test(t)) process = "hulled";
     else if (/monsoon/.test(t)) process = "monsooned";
     else if (/\baerobic/.test(t)) process = "aerobic";
-    else if (/\bnatural\b|dry[- ]process|sun[- ]dried/.test(t)) process = "natural";
+    else if (/\bnatural\b|dry[- ]process|sun[- ]dried/.test(t) && !/pulped natural|natural pulped|cereja descascada/.test(t)) process = "natural";   /* (22/12/2026) a pulped natural brews as a honey, as the list's */
     else if (/\b(?:red|black|dark)\s+honey\b/.test(t)) process = "honeyd";
-    else if (/\bhoney\b|pulped natural|semi[- ]washed/.test(t)) process = "honey";
+    else if (/\bhoney\b|pulped natural|natural pulped|cereja descascada|semi[- ]washed/.test(t)) process = "honey";
     else if (/\bwashed\b|wet[- ]process/.test(t)) process = "washed";
     let roast = null;
     if (/very light|ultra[- ]light|nordic|extra[- ]light/.test(t)) roast = "vlight";
