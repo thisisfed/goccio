@@ -235,7 +235,7 @@
       /* worked out only once typing pauses (it reads the whole list): never on each key */
       clearTimeout(draw.nT); const q1 = inp.value; draw.nT = setTimeout(() => { if (inp.value !== q1 || document.activeElement !== inp) return;
         /* (07/12/2026) a coffee no longer sold, from the archive, before "did you mean" */
-        if (window.__archiveFind) window.__archiveFind(q1).then((old) => { if (inp.value !== q1 || document.activeElement !== inp) return; if (old.length) { el.innerHTML = oldH(old, q); el.hidden = false; fitH(); } else near0(); }).catch(near0); else near0(); }, 280); return; }
+        if (window.__archiveFind) window.__archiveFind(q1).then((old) => { if (inp.value !== q1 || document.activeElement !== inp) return; if (old.length) { el.innerHTML = oldH(old, q) + typeH(); el.hidden = false; fitH(); } else near0(); }).catch(near0); else near0(); }, 280); return; }
     function near0() { const q = fold(inp.value.trim()), all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [], it = LANG === "it", IC = (d) => `<svg class="ah-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
       if (draw.tSrc !== all) { draw.tSrc = all; draw.terms = new Map(); for (const r of all) [r.roaster, ...String(r.origin || "").split(/\s*\/\s*/), r.variety && String(r.variety).split(",")[0], ...(Array.isArray(r.notes) ? r.notes.slice(0, 3) : [])].forEach((t) => { if (!t) return; const k = fold(String(t)); if (k.length >= 3 && k.length <= 28 && !draw.terms.has(k)) draw.terms.set(k, String(t).trim()); }); }
       const lev = (a, b) => { if (Math.abs(a.length - b.length) > 3) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let pr = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, pr + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = t; } } return d[b.length]; };
@@ -243,7 +243,7 @@
       for (const [k, t] of draw.terms) { let best = 9; for (const w of ws) for (const kw of k.split(/\s+/)) { const dd = lev(w, kw.slice(0, w.length + 2)); if (dd < best) best = dd; } if (best <= lim) near.push([best, t]); }
       near.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length); const pick = [...new Set(near.map((x) => x[1]))].slice(0, 4);
       const I_TRY0 = IC('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>');
-      el.innerHTML = `<div class="ah-h">${window.__noList ? (it ? "Senza segnale ci sono solo i caffè di oggi." : "No signal, so only today's coffees are here.") : it ? `Niente per “${esc(inp.value.trim())}”.` : `Nothing for “${esc(inp.value.trim())}”.`}${pick.length ? (it ? " Forse cercavi:" : " Did you mean:") : ""}</div>` + pick.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_TRY0}<span class="ah-t">${esc(t)}</span></button>`).join("");
+      el.innerHTML = `<div class="ah-h">${window.__noList ? (it ? "Senza segnale ci sono solo i caffè di oggi." : "No signal, so only today's coffees are here.") : it ? `Niente per “${esc(inp.value.trim())}”.` : `Nothing for “${esc(inp.value.trim())}”.`}${pick.length ? (it ? " Forse cercavi:" : " Did you mean:") : ""}</div>` + pick.map((t) => `<button type="button" class="ah ah-g" data-q="${esc(t)}">${I_TRY0}<span class="ah-t">${esc(t)}</span></button>`).join("") + typeH();
       el.hidden = false; fitH(); return; }
     const top = rs[0] && rs[0][0], own = top ? cs.filter((r) => r.roaster === top && !at.test(fold(nm(r)))) : [], named = cs.filter((r) => at.test(fold(nm(r))));
     const plR = plc ? [...plc.ro.keys()].filter((n) => !rs.some((x) => x[0] === n)).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })).slice(0, 4) : [];
@@ -262,6 +262,8 @@
       if (old.length) { el.insertAdjacentHTML("beforeend", oldH(old.slice(0, Math.max(2, 8 - el.querySelectorAll(".ah").length)), q)); fitH(); } }).catch(() => {}), 160); } };
   /* the archive's coffees in the hints: name, then its roaster and the day it was last sold. A tap opens its recipe */
   let OLD = [];
+  /* (22/12/2026) "where am I supposed to see the type in?": the last line of this box when nothing on the list matches, before any search: the Your coffee card, with what was typed in it */
+  const typeH = () => `<button type="button" class="ah ah-g ah-type"><svg class="ah-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg><span class="ah-t">${LANG === "it" ? "Non c’è? Scrivilo" : "Not listed? Type it in"}</span></button>`;
   const oldH = (list, q) => { const it = LANG === "it"; OLD = list; const I_OLD = `<svg class="ah-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11v2h-11z"/><path d="M3.5 6.5v7h9v-7M6.5 9h3"/></svg>`;
     return `<div class="ah-h">${it ? "Non più in vendita" : "No longer sold"}</div>` + list.map((x, i) => { const d = window.__archiveUntil ? window.__archiveUntil(x) : "";
       const sub = x.roaster + (d ? (it ? `, in vendita fino al ${d}` : `, sold until ${d}`) : "") + (x.earlier ? (it ? " (lotto precedente)" : " (an earlier lot)") : "");
@@ -283,7 +285,8 @@
     const vv = window.visualViewport, kb = vv ? vv.offsetTop + vv.height : Infinity, lim = Math.min(ft, kb);
     const top = el.getBoundingClientRect().top; el.style.maxHeight = isFinite(lim) ? Math.max(86, Math.floor(lim - 8 - top)) + "px" : ""; };
   addEventListener("resize", fitH); if (window.visualViewport) visualViewport.addEventListener("resize", fitH);
-  const go = (b) => { if (b.dataset.arch != null && OLD[+b.dataset.arch] && window.__archiveOpen) { const x = OLD[+b.dataset.arch]; el.hidden = true; inp.blur(); window.__archiveOpen(x); return; }   /* (07/12/2026) a coffee no longer sold: its recipe */
+  const go = (b) => { if (b.classList.contains("ah-type")) { const t = inp.value; inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; window.__hintPress = 0; inp.blur(); window.__typeIn(t); return; }   /* __hintPress 0: the page leaves its typing look at once, or the card opens behind nothing */
+    if (b.dataset.arch != null && OLD[+b.dataset.arch] && window.__archiveOpen) { const x = OLD[+b.dataset.arch]; el.hidden = true; inp.blur(); window.__archiveOpen(x); return; }   /* (07/12/2026) a coffee no longer sold: its recipe */
     if (b.classList.contains("ah-ro") && typeof window.openRoaster === "function") { /* (07/12/2026) "a roastery hint shows the roastery's page" */
       el.hidden = true; inp.value = ""; inp.blur(); try { const sq0 = document.getElementById("shelfQ"); if (sq0 && sq0.value) { sq0.value = ""; sq0.dispatchEvent(new Event("input")); } } catch (e) {}
       window.openRoaster(b.dataset.q); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([b.dataset.q, ...rc.filter((t) => t !== b.dataset.q)].slice(0, 10))); } catch (e) {} return; }
