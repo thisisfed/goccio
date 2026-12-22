@@ -17,7 +17,7 @@
   /* (17/12/2026) the coffee a brew is for: its words, its roast and process, and the usual kit. Nothing on the page moves or is drawn;
      the kit picked for the brew comes next (js/chat/02-brew-setup.js), then the recipe (workOut) */
   function takeCoffee(r) {
-    Object.assign(state, listState(r)); state.roastPhoto = null; state.goal = "light";   // every coffee opens on the cup the recipe is built for
+    Object.assign(state, listState(r)); state.roastPhoto = null;   // the cup comes with it (cupOf, site-js/17-equipment.js)
     // and on the same kit every time (Federico, 30/11/2026): Hario V60 and grinder Other, whatever was picked last
     state.brewer = "v60"; prefs.mill = "words"; savePrefs();
     // a roast or process you said for this coffee is kept for it (28/11/2026): a refresh, or opening it again, doesn't ask twice
