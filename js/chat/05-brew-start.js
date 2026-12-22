@@ -84,7 +84,7 @@
         /* (08/12/2026) "when I select on the menu do not scroll up to the coffee name and tags": a choice picked in the card (kit, cup, water,
            roast, grams) never moves the page: no glide starts, and one under way stops, for 4 s after a pick */
         const picked = () => performance.now() - (window.__gbPickAt || -1e9) < 4000;
-        let gl = 0; const glide = (it) => { if (gl || picked()) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), off = false; const t00 = performance.now();
+        let gl = 0; const glide = (it) => { if (gl) return; if (document.documentElement.classList.contains("brew-lock")) { if (!picked() && it.scrollTop) it.scrollTo({ top: 0, behavior: "smooth" }); return; } if (picked()) return; const H = document.documentElement, sb = H.style.scrollBehavior; let v = 0, last = performance.now(), off = false; const t00 = performance.now();
           const stop = () => { off = true; }, evs = ["touchstart", "wheel", "pointerdown", "keydown"];
           const end = () => { cancelAnimationFrame(gl); gl = 0; H.style.scrollBehavior = sb; evs.forEach((ev) => removeEventListener(ev, stop, true)); };
           if (Math.abs(it.getBoundingClientRect().top - topAt()) < 1) return;   /* (07/12/2026) "micro vibrations once it has scrolled up": under a pixel off is close enough; chasing it (the phone scrolls in thirds of a pixel) shook the page */
@@ -100,6 +100,15 @@
             gl = requestAnimationFrame(step); };
           gl = requestAnimationFrame(step); };
         glide(here);
+        /* (22/12/2026) "When recipe is open avoid scrolling up and down out of recipe": on a phone, once the card has glided to its place, it scrolls by itself between its
+           own top and end; the page behind stays where it was, out of sight, and is back exactly there when the recipe closes */
+        if (matchMedia("(max-width: 600px)").matches) { const H = document.documentElement, lock = (n) => { const it = window.__brewHereEl; if (!it || !it.isConnected || !H.classList.contains("brew-here") || H.classList.contains("brew-lock")) return; if (gl && n < 20) return setTimeout(lock, 60, n + 1);
+            cancelAnimationFrame(gl); gl = 0; const b = it.getBoundingClientRect(), box = it.parentElement, y = scrollY, t = topAt(), in0 = t - b.top, sb = H.style.scrollBehavior;
+            const up = H.classList.contains("mini-home") ? t : 0;   /* on the home page it runs to the screen's own top; on a search it stops under the bar */
+            H.style.setProperty("--lock-t", t - up + "px"); H.style.setProperty("--lock-p", up + "px"); H.style.setProperty("--lock-l", b.left + "px"); H.style.setProperty("--lock-w", b.width + "px"); box.style.minHeight = box.offsetHeight + "px"; H.classList.add("brew-lock"); it.scrollTop = Math.max(0, in0);
+            const free = () => { mo2.disconnect(); H.classList.remove("brew-lock"); box.style.minHeight = ""; H.style.scrollBehavior = "auto"; scrollTo(0, y); H.style.scrollBehavior = sb; }, mo2 = new MutationObserver(() => { if (!H.classList.contains("brew-here")) free(); });
+            mo2.observe(H, { attributes: true, attributeFilter: ["class"] }); if (Math.abs(it.getBoundingClientRect().top - (t - up)) > 2) free(); };   /* held inside a box that moves it: left as it was */
+          setTimeout(lock, 700, 0); }
         const url = r && r.url, sh = $("shelf");
         const follow = () => { const cur = window.__brewHereEl; if (!cur || cur.isConnected) return; let it = null;
           try { it = [...sh.querySelectorAll(":scope > .item")].find((x) => { const m = x.querySelector(".r .row-more"); return m && m.dataset.more === url; }); } catch (e) {}
@@ -131,7 +140,7 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
         if (!document.__tabClose) { document.__tabClose = 1; document.addEventListener("click", (e) => { if (!window.__brewHereEl || !e.target.closest) return;
           if (e.target.closest("header.top .ask-go")) { try { closeTalk(); } catch (er) {} } }, true); }
         if (!talkEl.__startGlide) { talkEl.__startGlide = 1; talkEl.addEventListener("click", (e) => { if (!e.target.closest(".gb-pause")) return;
-          [60, 350, 800].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected && it.getBoundingClientRect().top < topAt() - 1) glide(it); }, t)); }); } }
+          [60, 350, 800].forEach((t) => setTimeout(() => { const it = window.__brewHereEl; if (it && it.isConnected && (it.scrollTop || it.getBoundingClientRect().top < topAt() - 1)) glide(it); }, t)); }); } }
       try { if (window.__newChat) window.__newChat(true); else { msgs = []; saveChat(); sayEl.textContent = ""; chipsEl.textContent = ""; } } catch (e) {} openTalk(true, true);   /* (03/12/2026) after a refresh the last chat's greeting stayed above the new one: the chat's head (where the new chat is made) isn't built until the chat first opens */
       let wait = 350; try { if (r && r.name && (r.roaster || r.typed) && !here) { const mine = bags.find((b) => (r.url && b.url === r.url) || (b.id && b.id === r.id)), c = mine ? bagCardEl(mine) : coCard(r); gbTop(c); setTimeout(() => { sayEl.appendChild(c); toBottom(); }, 120); wait = 160; coShown = r; } } catch (e) {}   /* (03/12/2026) the coffee's card, then straight on: it waited 2 s */
       if (here) wait = 0;   /* (06/12/2026) "the brew toggle is too slow": in a coffee's card there is no chat bubble to wait for */
