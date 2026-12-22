@@ -116,7 +116,7 @@
   const noteShow = () => { const t = $("scanMsg").textContent.trim(), m = /^(.*?)\s*(\d+)%$/.exec(t); note.hidden = !t || !$("scanReview").hidden; if (note.hidden) return; say.textContent = m ? m[1] : t; far.textContent = m ? m[2] + "%" : ""; note.classList.toggle("scan-busy", photoOn); };
   new MutationObserver(noteShow).observe($("scanMsg"), { childList: true, characterData: true, subtree: true });
   noteAgain.onclick = () => { $("scanMsg").textContent = ""; startScan(); };
-  noteType.onclick = () => { $("scanMsg").textContent = ""; const g = document.querySelector(".fd-yc-go"); if (!g || !g.getClientRects().length) { $("askIn").focus(); return; } if (g.getAttribute("aria-expanded") !== "true") g.click(); g.scrollIntoView({ block: "center" }); };
+  noteType.onclick = () => { $("scanMsg").textContent = ""; if (window.__typeIn) window.__typeIn(""); else $("askIn").focus(); };
   function showQR() {
     const ov = $("qrView"), draw = () => { const q = qrcode(0, "M"); q.addData(location.href.replace(/[?&]scantest\b/, "")); q.make();
       const n = q.getModuleCount(); let d = ""; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;

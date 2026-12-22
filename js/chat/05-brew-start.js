@@ -153,6 +153,18 @@ const d = it.getBoundingClientRect().top - (window.__brewTop != null ? window.__
       return { at: e.at, name: r._nm || r.name, words: pw ? pw.charAt(0).toUpperCase() + pw.slice(1) + ", " + said.charAt(0).toLowerCase() + said.slice(1) : said, go: () => window.__brewChat(r) }; };
     /* a bag Goccio doesn't list: what was typed is the coffee, and its recipe opens at once (it was "Nothing for …", or a chat asking for the variety) */
     window.__brewTyped = (t) => { const c = parseCoffee(t); window.__brewChat({ typed: true, name: t.trim().replace(/^./, (x) => x.toUpperCase()), roaster: "", origin: c.origin || "", process: c.process || "", variety: c.variety || "", roast: c.roast || null, text: t }); };
+    /* (22/12/2026) "Not listed? Type it in" on a search that finds nothing: the Your coffee card, over the home page's coffees, with what was searched already in it.
+       A roaster only when the words start or end with one's own name (never a guess), the process and the roast in their tags, every other word the coffee's name */
+    window.__typeIn = (t) => { t = String(t || "").replace(/\s+/g, " ").trim(); const c = t ? parseCoffee(t) : {}, o = { o: c.origin || "", p: c.process || "", r: c.roast || "", ro: "", nm: t };
+      try { const n = norm(t); for (const ro of new Set(shelf.map((x) => x.roaster))) { const k = norm(ro || ""), j = roasterKey(ro || ""); if (k.length < 3 || ro.length <= o.ro.length) continue;
+          for (const m of new Set([k, j])) { if (!m || m.length < 4 && m !== k) continue; const at = n === m || n.startsWith(m + " ") ? 0 : m === k && n.endsWith(" " + m) ? 1 : -1; if (at < 0) continue;
+            const w = t.split(" "), z = m.split(" ").length; if (norm(at ? w.slice(-z).join(" ") : w.slice(0, z).join(" ")) !== m || Object.values(PROCESS).some((x) => x.label === m) || (c.origin && norm(c.origin) === m)) continue;
+            if (m !== k && z === 1 && (w.length === 1 || shelf.some((x) => x.roaster !== ro && norm(x.name).split(" ").includes(m)))) continue;   /* a short form ("Climpson") only when no other roaster's coffee is called that: "Sunny Hill" isn't Sunny Coffee's */
+            o.ro = ro; o.nm = (at ? w.slice(0, -z) : w.slice(z)).join(" "); break; } } } catch (e) {}
+      let nm = o.nm; if (c.process) nm = nm.replace(/\b(?:anaerobic|anaerobico|natural[ei]?|naturale|washed|lavat[oa]|honey|decaf|decaffeinato|pulped|process(?:ed)?)\b/gi, " "); if (c.roast) nm = nm.replace(/\b(?:very |ultra |extra )?(?:light|medium|dark)(?:[- ](?:light|dark))?(?: roast(?:ed)?)?\b|\btostatura (?:molto )?(?:chiara|media|scura)\b/gi, " ");
+      nm = nm.replace(/\s+/g, " ").replace(/^[\s,]+|[\s,]+$/g, ""); o.nm = c.origin && norm(nm) === norm(c.origin) ? "" : nm.replace(/^./, (x) => x.toUpperCase());
+      if (document.documentElement.classList.contains("mini-home") && window.__typeCard) { window.__typeCard(o); return; }
+      try { sessionStorage.setItem("goccio.typein", JSON.stringify(o)); } catch (e) {} location.href = "/"; };
     const hbWhat = () => { try { const o = hbBags(); if (o.length === 1) return { k: "bag", b: o[0], name: shownName(o[0]) || o[0].name || o[0].text };
       if (o.length > 1) return { k: "bags" }; const l = mem.last; if (!l || !l.url || !l.name || bagEnded(l)) return null;
       const r = shelf.find((x) => x.url === l.url) || (againGet(l) || {}).r; return r ? { k: "last", r, name: l.name } : shelf.length ? null : { k: "last", r: null, name: l.name }; } catch (e) { return null; } };

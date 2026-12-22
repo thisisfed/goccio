@@ -796,7 +796,7 @@
       return LANG === "it" ? `Carica altri ${k} (${m.toLocaleString("it-IT", { useGrouping: "always" })} rimasti)` : `Load ${k} more (${m.toLocaleString("en-GB")} left)`;   /* (10/12/2026) "write next to total left" */ /* (09/12/2026) "the total changes every 20 I load": in brackets, how many are still to come */ })() : !list.length && q ? "Clear search" : !list.length && qActive() && !shelfRo ? "Clear the filters" : "Back to top";   // the end of the list: a way back up
     $("shelfMore").dataset.top = left > 0 ? "" : "1"; $("shelfMore").dataset.clear = !list.length && q ? "1" : ""; $("shelfMore").dataset.unfilter = !list.length && !q && qActive() && !shelfRo ? "1" : "";
     /* (07/12/2026) "specialty only": under the list, its size and that it is specialty only, in one grey line ("1,783 coffees. Specialty only.") */
-    const BREW_IT = `<button type="button" class="sp-brew">${LANG === "it" ? "Ce l’ho: dammi la ricetta" : "I have this bag: get its recipe"}</button>`, brewIt = () => window.__brewTyped(document.getElementById("askIn").value.trim() || q);
+    const BREW_IT = `<button type="button" class="sp-brew">${LANG === "it" ? "Non c’è? Scrivilo" : "Not listed? Type it in"}</button>`, brewIt = () => window.__typeIn(document.getElementById("askIn").value.trim() || q);
     if (notCalled && list.length) { const bag = document.createElement("p"); bag.id = "shelfBag"; bag.className = "shelf-bag";   // over the first coffee, in the list itself
       bag.innerHTML = `<span class="sp-h">${LANG === "it" ? `Nessun caffè si chiama “${esc(q)}”. Questi ci somigliano.` : `No coffee is called “${esc(q)}”. These come close.`}</span>` + BREW_IT;
       bag.querySelector(".sp-brew").onclick = brewIt; $("shelf").querySelector(".item").before(bag); }
