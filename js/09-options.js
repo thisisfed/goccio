@@ -7,7 +7,7 @@
     state.doses = { ...(state.doses || {}), [old]: state.dose };
     state.brewer = v;
     const B = BREWERS[v], d = state.doses[v];
-    state.dose = window.doseFits(B, d) ? d : B.dose;
+    state.dose = window.doseFits(B, d, state) ? d : B.dose;
     if (state.goal === "tea" && !TEA_OK.has(v) && !TEA_DIL.has(v)) state.goal = "light";
   }
   // Hot or Iced is a summer question: May to September, or November to March south of the equator (told by the time zone). The rest of the year the recipe is hot
@@ -159,13 +159,13 @@
     if (!keep) state.text = str(o.t, 400);
     if (BREWERS[o.b] && o.b !== brewerOf(state)) setBrewer(o.b);
     const B = BREWERS[brewerOf(state)];
-    if (window.doseFits(B, o.d)) state.dose = Number(o.d);
     if (GOAL[o.g]) state.goal = o.g;
     if (o.m && GRINDERS[o.m] && o.m !== prefs.mill) { prefs.mill = o.m; savePrefs(); }   // (03/12/2026) the grinder picked on a coffee's own page
     if (o.s === "hot" || o.s === "iced") state.serve = o.s;   // an iced recipe used to open hot on the other phone: the link never said which
     if (["best", "hoffmann", "fourSix", "ten", "rao", "onyx", "cafec", "winton", "hedrick", "peng"].includes(o.me)) state.method = o.me;
     if (["standard", "inverted", "wendelboe", "roa", "pop"].includes(o.aw)) state.aeroWay = o.aw;
     if (["kasuya", "jaafar", "fukahori"].includes(o.sw)) state.switchWay = o.sw;
+    if (window.doseFits(B, o.d, state)) state.dose = Number(o.d);   // after the way: an author's own grams fit only their recipe
     state.process = PROCESS[o.p] || o.p === "auto" ? o.p : "auto";
     state.roast = ROAST[o.ro] || o.ro === "auto" ? o.ro : "auto";
     state.roastPhoto = null; state.listProc = null;
