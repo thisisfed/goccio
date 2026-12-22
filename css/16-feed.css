@@ -61,10 +61,6 @@
   .fd-box { background: var(--pill); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
   .fd-mu { color: var(--muted); }
   .fd-big { font-size: 39.27px; line-height: var(--lh-big); }
-  .fd-ex .fd-big + .fd-mu { margin-top: -10px; }
-  .fd-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .fd-nums > span { display: flex; flex-direction: column; }
-  .fd-rows > .fd-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; }
   .fd-meth { gap: 0; }
   .fd-meth > a { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
   .fd-meth > a + a { border-top: 1px solid var(--rule); }
@@ -73,13 +69,6 @@
   }
   .fd-join { height: var(--pill-h, 50px); padding: 0 24px; border: 0; border-radius: calc(var(--pill-h, 50px) / 2); font: 400 15px/var(--lh) var(--sans); cursor: pointer; }
   /* Slide to brew: a short pill, centred (the example's and the brew card's) */
-  .fd-slide-w { justify-content: center; }
-  .fd-slide { position: relative; width: 260px; max-width: 100%; height: var(--pill-h, 50px); border: 0; border-radius: calc(var(--pill-h, 50px) / 2); color: color-mix(in srgb, #000 calc((1 - var(--sp, 0)) * 100%), transparent); font: 400 15px/var(--lh) var(--sans); padding: 0 16px 0 var(--pill-h, 50px); touch-action: none; -webkit-user-select: none; cursor: grab; overflow: hidden; }
-  .fd-slide::before, .fd-slide::after { content: ""; position: absolute; border-radius: 50%; transform: translateX(var(--sx, 0px)); transition: transform .25s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
-  .fd-slide::before { background: #000; }
-  .fd-slide::after { background: var(--hl); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 20px 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 20px 20px no-repeat; }
-  .fd-slide.fd-sliding { cursor: grabbing; }
-  .fd-slide.fd-sliding::before, .fd-slide.fd-sliding::after { transition: none; }
   /* the word Goccio over the footer, centred, on every page */
   .foot-mark { font: 400 39.27px/var(--lh-big) var(--sans); }
   /* the new coffee card (closed list cards and the feed's) */
@@ -133,8 +122,7 @@
   #feed .item.fd-c .c-pr .fd-rec { margin: 0; }
   :root, :root[data-theme="dark"], :root[data-theme="light"] { --mark: currentColor; }
   /* (11/12/2026) "fillets in the example and the methods": the rules between the pours and between the methods drawn so they show on the card */
-  #feed :is(.fd-rows > .fd-row, .fd-meth > a + a) { border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
-  #feed .fd-rows { border-bottom: 0; }
+  #feed .fd-meth > a + a { border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
   /* (11/12/2026) "the arrow next to the price bigger, it's invisible": drawn as a line arrow 0.75 em wide, in the price's colour */
   body :is(#shelves #shelf > .item:not(.bag), #feed .item.fd-c) .c-pr .c-pr-a { font-size: 0; display: inline-block; margin: 0 0 0 3px; padding: 0; vertical-align: 0; align-self: center; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9 9 3M4.5 3H9v4.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9 9 3M4.5 3H9v4.5'/%3E%3C/svg%3E") center / contain no-repeat; }
   body :is(#shelves #shelf > .item:not(.bag), #feed .item.fd-c) .c-pr .c-pr-a + .c-pr-g { margin-left: .3em; }
@@ -196,7 +184,6 @@
   html.feed.mini-home body footer p.foot-links::after { position: absolute; left: 0; right: 0; top: 100%; height: 40px; background: var(--bg); }
   html.feed.has-q body footer p.foot-links { display: flex; }
   /* the results too: Goccio and the links always at the foot of the screen */
-  #fdEx { transition: opacity .25s ease; }
   /* (11/12/2026) "in light mode try the background a light light grey and the pills white": the page #f2f2f2, every card, box and pill white */
   :root:not([data-theme="dark"]):root:root { --bg: #f2f2f2; --card: #f2f2f2; --wash: #fff; --pill: #fff; --rule: #e6e6e6; }
   html:not([data-theme="dark"]) body, html:not([data-theme="dark"]) { background: #f2f2f2; }
@@ -231,12 +218,10 @@
   body :is(#shelves #shelf > .item:not(.bag), #feed .item.fd-c) .c-top .tags > .tg.vdot::before { width: 8.5px; height: 8.5px; min-width: 8.5px; min-height: 8.5px; transform: none; rotate: 45deg; scale: none; border-radius: 1px; }
   /* (11/12/2026) "remove Slide to brew from beside the methods, and the alerts centred on the screen on big screens": the example ends with its
      recipe; the alerts sit alone on the next row, half the width, in the middle */
-  #feed .fd-slide-w { display: none; }
   @media (min-width: 1000px) {
     #feed .fd-side > .fd-sec:nth-child(3) .fd-h { justify-content: center; }
   }
   /* (11/12/2026) the example: no opening line; the brewer under the coffee, labelled and as big as the numbers */
-  #feed .fd-ex .fd-brw { display: flex; flex-direction: column; }
   /* (11/12/2026) "remove the glass effect": the chat's X a plain pill like every other (the blur behind an open chat stays) */
   #gdX.gd-x { background: var(--pill); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 0; }
   /* (11/12/2026) "I don't like the titles on the home page": no big titles; each box says what it is in a small grey label at its top, and New today
@@ -284,14 +269,12 @@
   #feed [data-w="xmas"] { --lc: #00804a; --lr: 50%; }
   #feed [data-w="rare"] { --lc: #8a4dff; --lt: 45deg; }
   #feed [data-w="ro"] { --lc: #1a66cc; }
-  #feed [data-w="ex"] { --lc: #00a88f; --lr: 50%; }
   #feed [data-w="meth"] { --lc: #e8a400; }
   #feed [data-w="al"] { --lc: #000; --lt: 45deg; }
   /* level with the other boxes' labels */
   /* (11/12/2026) "spaces inside pills and widgets all exactly the same" (the site's uniform spacing rule): every box has 18 px from its edge
      to its first and last line, as the coffee cards do. The last row of a list ends at its text; boxes keep their own height, never stretched */
   #feed .fd-box { padding: 18px; }
-  #feed .fd-rows > .fd-row:last-child { margin-bottom: 0; }
   #feed .fd-lbl { padding-top: 0; }
   #feed .fd-side { align-items: start; }
   #feed .fd-side > .fd-sec > .fd-box { flex: none; }
@@ -374,13 +357,8 @@
   body *:not(.foot-links)::before, body *:not(.foot-links)::after { letter-spacing: normal; }
   /* (11/12/2026) "keep the spaces consistent": inside every box 18 px from one block's letters to the next one's (label to content, name to
      Brewer, Brewer to the numbers, the numbers to the steps, the words to the button), and every list row 12 px above and below its words */
-  #feed :is(#fdEx, .fd-al, .fd-cover) { gap: 0; }
-  #feed :is(#fdEx, .fd-al, .fd-cover) > * { margin-top: 0; margin-bottom: 0; }
-  #feed #fdEx .fd-rows > .fd-row { padding-top: 12px; padding-bottom: 12px; min-height: 0; }
-  #feed #fdEx > .fd-big { margin-top: 12px; }
-  #feed #fdEx > .fd-brw { margin-top: 19px; }
-  #feed #fdEx > .fd-nums { margin-top: 19px; }
-  #feed #fdEx > .fd-rows { margin-top: 6px; }
+  #feed :is(.fd-al, .fd-cover) { gap: 0; }
+  #feed :is(.fd-al, .fd-cover) > * { margin-top: 0; margin-bottom: 0; }
   #feed :is(.fd-meth, .fd-list) > .fd-lbl { padding-bottom: 4px; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l { background: var(--pill); border-radius: 25px; padding: 18px; box-shadow: none; border: 0; }
   #shelves #shelf > .item:is(.it-open, .it-brewing) > .l > :is(.c-top, .name) { opacity: 1; }
@@ -744,7 +722,6 @@
   body :is(#shelves #shelf > .item:not(.bag), #feed .item.fd-c) .c-top .tags:has( > .tg.v-full) > .tg:nth-child(4):not(.v-full) { display: flex; }
   /* (12/12/2026) "Slide to brew 100% long on mobile": on a phone the slide runs the card's full width */
   @media (max-width: 640px) {
-    body .fd-slide { width: 100%; max-width: none; }
   }
   #feed .fd-cover.fd-lime .fd-cv-f { justify-content: center; padding: 0; }
   #feed .fd-cover.fd-lime .fd-cv-f > span:not(.fd-go) { display: none; }
@@ -774,11 +751,10 @@
      every other, every season, the lime, the cards and the page (test_scan.py, colour_clashes). Blackcurrant sat beside blueberry, cocoa beside
      Valentine's red: New roasters is mint, cocoa a touch deeper; the Autumn and Cup of Excellence cards moved off apricot (js/35-feed.js) */
   #feed [data-pal="mint"] { --pal: #00d9b8; --pal-ink: #000; --pal-pill: color-mix(in srgb, var(--pal) 70%, #fff); }
-  #feed [data-pal="apricot"] { --pal: #ff9436; --pal-ink: #000; --pal-pill: color-mix(in srgb, var(--pal) 70%, #fff); }
   #feed [data-pal="cocoa"] { --pal: #733811; --pal-ink: #fff; }
   #feed [data-pal="ink"] { --pal: #000; --pal-ink: #fff; }   /* (17/12/2026) New coffee alerts: black with white words, white with black on a dark page */
   :root[data-theme="dark"] #feed [data-pal="ink"] { --pal: #fff; --pal-ink: #000; }
-  #feed [data-pal] :is(.fd-rows > .fd-row, .fd-meth > a + a, .fd-li > :is(a, button) + :is(a, button)) { border-top-color: var(--pal-ink); }   /* (17/12/2026) "Fillets here white no opacity": the lines on a coloured card are its text colour, full */
+  #feed [data-pal] :is(.fd-meth > a + a, .fd-li > :is(a, button) + :is(a, button)) { border-top-color: var(--pal-ink); }   /* (17/12/2026) "Fillets here white no opacity": the lines on a coloured card are its text colour, full */
   #feed .fd-join { display: inline-flex; align-items: center; justify-content: center; align-self: center; margin: 0 auto; text-align: center; background: var(--pal-ink); color: var(--pal); }   /* (17/12/2026) "Text colour background and background colour for the text" */
   /* (12/12/2026) "When the website first loads some widgets show one colour, then change. Stick to one": a box that takes a palette colour is
      not shown until it has it (js/35-feed.js paints it the moment it appears) */
