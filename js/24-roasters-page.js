@@ -3,13 +3,11 @@
   function cdStop(el) { clearInterval(el._cdT); el._cdT = 0; }
   function cdRun(el, ms, end) { cdStop(el); const until = performance.now() + ms;   // end() once the time is up
     el._cdT = setInterval(() => { if (!el.isConnected) return cdStop(el); if (performance.now() < until) return; cdStop(el); if (end) end(); }, 100); }
-  const keepShelfTop = () => { requestAnimationFrame(fitShelf); setTimeout(fitShelf, 120); setTimeout(fitShelf, 350); };
   // the price first; a tap shows Buy?, a second tap goes to the shop
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest(".buy-pill[data-price]"); if (!a || a.classList.contains("armed")) return;
     e.preventDefault(); document.querySelectorAll(".buy-pill.armed").forEach((o) => { cdStop(o); o.classList.remove("armed"); o.textContent = o.dataset.price; });
     a.classList.add("armed"); a.textContent = "Buy?";
     cdRun(a, 5000, () => { a.classList.remove("armed"); a.textContent = a.dataset.price; }); });
-  ["shelfR", "shelfF", "shelfX"].forEach((id) => $(id).addEventListener("click", keepShelfTop));
   const ccyMap = (d) => new Map((d.roasters || []).filter((r) => r && r.name && r.currency).map((r) => [r.name, r.currency]));
   /* one card per coffee: the cheaper (smaller) bag of two kept, with the notes and the earlier date either has */
   const onePer = () => { const at = new Map(), out = [], pn = (r) => { const m = /[\d.,]+/.exec(String(r.price || "")); return m ? parseFloat(m[0].replace(/,(?=\d{3}\b)/g, "").replace(",", ".")) : Infinity; };
@@ -60,6 +58,10 @@
           getFull().then((d) => { window.__noList = false; clearInterval(tick); removeEventListener("online", again); apply(d, false); }).catch(() => {}).finally(() => { busy = false; }); };
         const tick = setInterval(again, 30000); addEventListener("online", again); };
       let full = null, waits = false;
+      /* (23/12/2026) a recipe opened from a search before the whole list was in closed itself as the list came and was drawn: the list waits for the recipe to be closed and folded */
+      const shut = () => new Promise((ok) => { const H = document.documentElement, open = () => H.classList.contains("brew-here") && document.querySelector("#shelf > .it-brewing"); if (!open()) return ok();
+        const mo = new MutationObserver(() => { if (H.classList.contains("brew-here")) return; mo.disconnect(); setTimeout(() => ok(shut()), 500); }); mo.observe(H, { attributes: true, attributeFilter: ["class"] }); });
+      const takeIn = async () => { const d = await full; await shut(); apply(d, false); };
       const apply = (d, part) => {
       shelfPart = part ? (d.total || 0) : 0; if (part) window.__homeFirst = d.home || null; else listGo();
       shelfDayN = part && d.day_n ? d.day_n : null; shelfDayRo = part && d.day_ro ? d.day_ro : null; shelfSibs = part && Array.isArray(d.sibs) ? d.sibs.filter((r) => r && r.name && r.roaster) : [];   // the small first file says how many each day holds in the whole list, and brings the coffees that share a name with one on it, so nothing on screen changes when the full list takes over
@@ -82,7 +84,7 @@
           const it0 = LANG === "it", when = aDay === ymd0(0) ? (it0 ? "oggi" : "today") : aDay === ymd0(1) ? (it0 ? "ieri" : "yesterday") : aDay ? (it0 ? "il " : "on ") + isoDm(aDay) : "";
           // and how many roasters joined that day (the totals are in the search box): "202 coffees and 12 roasters added yesterday."
           const aR = part && d.added_roasters_n != null ? d.added_roasters_n : (() => { const has = new Set(shelf.map((x) => x.roaster)); return (d.roasters || []).filter((x) => x && x.first_seen === aDay && has.has(x.name)).length; })();
-          window.__roN = nR; window.__coN = nC; window.__addN = aN; window.__addDay = aDay;   // one count for the whole site: the hero, the search box, the list button and Goccio all say this
+          window.__roN = nR; window.__coN = nC;   // one count for the whole site: the hero, the search box, the list button and Goccio all say this
           const loc0 = it0 ? "it-IT" : "en-GB";
           // only the roasters now ("24 roasters added yesterday."): the day's coffees are counted over the list, "Added yesterday, 345 coffees"
           if (window.__searchHint) try { window.__searchHint(); } catch (e) {}
@@ -96,7 +98,7 @@
           { const ld2 = document.querySelector(".wm-more .wm-lead"); if (ld2 && nR >= 100) ld2.textContent = it0 ? `Caffè nuovi da ${nR.toLocaleString(loc0, g0)} torrefazioni, ogni giorno e gratis` : `New coffees from ${nR.toLocaleString(loc0, { useGrouping: "always" })} roasters, daily and free`; }
           } }
       /* on the plain home page the list is out of sight: it is drawn when nothing else moves (17/12/2026), unless a search has drawn it by then */
-      const draw = () => { renderShelfV(); renderShelf(); }, home = () => document.documentElement.classList.contains("mini-home"), busy = () => /\b(wait|pic|hello|hello-move|brew-here|gd-open)\b/.test(document.documentElement.className) || document.activeElement === $("askIn");
+      const draw = () => renderShelf(), home = () => document.documentElement.classList.contains("mini-home"), busy = () => /\b(wait|pic|hello|hello-move|brew-here|gd-open)\b/.test(document.documentElement.className) || document.activeElement === $("askIn");
       if (waits && home()) { const now = shelf, idle = window.requestIdleCallback || ((f) => setTimeout(f, 200)); const later = () => { if (shelf !== now) return; if (!home()) draw(); else if (busy()) setTimeout(later, 500); else idle(draw); }; setTimeout(later, 100); }
       else draw();
       document.documentElement.classList.remove("wait");
@@ -118,7 +120,7 @@
       /* (20/12/2026) "Now Goccio doesn't shrink to G at all": the plain home page draws today's coffees and loads the whole list only when asked,
          so the fold waited for a list that never came (8 s). Today's coffees drawn is the page being ready */
       if (waits && early) setTimeout(() => { if (!window.__fullAt) { window.__fullAt = performance.now(); try { dispatchEvent(new Event("goccio:full")); } catch (e) {} } }, 0);
-      if (waits && early) { await wanted; full = startFull(); apply(await full, false); return; }   // what follows is for the links that bring someone in
+      if (waits && early) { await wanted; full = startFull(); await takeIn(); return; }   // what follows is for the links that bring someone in
       if (!full) full = startFull();
       /* (20/12/2026, Fable) the G folds only once the list is in and drawn: the fold started at a fixed 1.6 s while the phone was still parsing it, one long task blocked painting and the move snapped to its end (js/35-feed.js) */
       full.then(() => setTimeout(() => { window.__fullAt = performance.now(); try { dispatchEvent(new Event("goccio:full")); } catch (e) {} }, 0), () => { window.__fullAt = performance.now(); });
@@ -126,7 +128,7 @@
          so the brew opens on it at once instead of after the whole list (several seconds on a phone, with the home list showing meanwhile) */
       let goR = null; try { const mm = location.hash.match(/^#brew=([^&]+)/), g = JSON.parse(sessionStorage.getItem("goccio.goR") || "null"); sessionStorage.removeItem("goccio.goR");
         if (mm && g && g.url && g.url === decodeURIComponent(mm[1])) goR = g; } catch (e) {}
-      if (goR) full.then((d) => { try { apply(d, false); } catch (e) {} }); else apply(await full, false);
+      if (goR) full.then((d) => { try { apply(d, false); } catch (e) {} }); else await takeIn();
       // a coffee's own page links here with #brew=<its shop link>: open its recipe straight away
       { let m = location.hash.match(/^#brew=([^&]+)(?:&b=([a-z0-9]+))?(?:&r=([A-Za-z0-9_-]+))?(&go)?$/); const goT = !!(m && m[4]); if (goT) { document.documentElement.classList.add("go-brew"); setTimeout(() => document.documentElement.classList.remove("go-brew"), 12000); }   /* the recipe isn't shown on the way to the timer */   /* &go: from a coffee's own page, straight to the timer (03/12/2026) */
         if (m) try { if (sessionStorage.getItem("v60.doneBrew") === decodeURIComponent(m[1])) { history.replaceState(history.state, "", location.pathname + location.search); m = null; } } catch (e) {}   /* (01/12/2026) a coffee already brewed and logged: home, not its recipe again */
@@ -314,7 +316,6 @@
           if (!H.classList.contains("lv-page")) { if (H.classList.contains("ro-page") && $("roBack")) { e.preventDefault(); $("roBack").click(); requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, 0))); } return; }   /* on a roaster's page, Home is the way back to every coffee */
           e.preventDefault(); close(); requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, 0))); };
         if (hm) hm.addEventListener("click", home); if (mk) mk.addEventListener("click", home); }
-      if ($("lvBack")) $("lvBack").onclick = () => { if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) history.back(); else close(); };
       VIEWS.forEach((vv) => vv.querySelectorAll("form").forEach((f) => { const go = f.querySelector("button"), msg = f.querySelector(".lv-msg");
         f.addEventListener("submit", async (e) => { e.preventDefault(); go.disabled = true; msg.className = "lv-msg"; msg.textContent = f.id === "lvList" ? "Checking your shop…" : "Sending…";
           try { const r = await fetch("/api/list", { method: "POST", body: new FormData(f) }), d = await r.json(); msg.className = "lv-msg " + (d.ok ? "ok" : "no"); msg.textContent = d.msg; if (d.ok) f.reset(); }

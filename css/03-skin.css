@@ -8,12 +8,12 @@
 }
 @layer base {
   :root {   /* (01/12/2026) light is white and neutral greys: modern, not vintage */
-    --blue: #000; --accent: #000; --coffee: #000; --lift: none; --lift-hi: none; --grain: none;
+    --blue: #000; --lift: none;
     --r: calc(var(--pill-h, 50px) / 2);   /* (01/12/2026) half a pill: one-line buttons and fields are capsules, taller boxes just get round corners */
-    --opt-dim: #8f8f8f; --tab-dim: #6a6a6a;   /* the options not picked: as pale as they can go and still pass 3:1 on the page; #5c5c5c in the dark, 3.1:1 (29/11/2026) */
+    --opt-dim: #8f8f8f;   /* the options not picked: as pale as they can go and still pass 3:1 on the page; #5c5c5c in the dark, 3.1:1 (29/11/2026) */
   }
   :root[data-theme="dark"] {
-    --blue: #fff; --accent: #fff; --coffee: #fff; --lift: none; --lift-hi: none; --grain: none; --opt-dim: #5c5c5c; --tab-dim: #8a8a8a; }
+    --blue: #fff; --lift: none; --opt-dim: #5c5c5c; }
   body { background: var(--bg); font: 500 var(--fs-s)/var(--lh) var(--sans); }
   a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); text-underline-offset: 2px; }
   a:hover { text-decoration-color: var(--ink); }
@@ -48,9 +48,6 @@
   .btn.ghost { background: var(--pill); color: var(--ink); }
 
   /* the example recipe as a spec table */
-  .glimpse { width: 100%; max-width: 520px; background: none; border-radius: 0; box-shadow: none; padding: 10px 0 0; gap: 10px; }
-  .g-name { font: 500 var(--fs-s)/var(--lh) var(--sans); }
-  .g-specs b { font-weight: 500; }
   .g-pours::before { height: 2px; background: var(--rule); }
   .g-pours li::before { width: 8px; height: 8px; top: -3px; background: var(--ink); box-shadow: 0 0 0 3px var(--bg); }
   .g-pours li b { font-weight: 500; }
@@ -109,9 +106,6 @@
   .entry .what .serif { font-weight: 500; }
   .entry button.del.armed { background: var(--hl); color: var(--on-hl); box-shadow: none; }
   /* the end: same small type, left aligned */
-  .outro { border-top: 1px solid var(--line); }
-  .litext { font-weight: 500; }
-  .outro-end { font-weight: 500; }
   footer { grid-template-columns: minmax(0, 1fr); }
   .dock { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 1px solid var(--line); }
   .dock .btn { font-weight: 500; padding: 0 14px; }
@@ -121,17 +115,12 @@
   /* (06/12/2026) "Keep 16px everywhere not 15 on computer" */
   /* (06/12/2026) "the small font on mobile a touch bigger everywhere": on a phone the small size is 16 px (every 15 px now reads this one value) */
   *, *::before, *::after { text-transform: none; }
-  body, .ask label, .need h3, .log h3, .sec-head .cap:first-child, .mark, .mark .serif, .item .name, .entry .what .serif, .dock .btn, .detected, .need p, .col p, details.clk, .suggest, details.clk > summary, .g-name, .field textarea, .pours td.m, .pours td.how, .pours tr.act td.to, .island { font-size: var(--fs); }
+  body, .ask label, .need h3, .log h3, .sec-head .cap:first-child, .mark, .mark .serif, .item .name, .entry .what .serif, .dock .btn, .detected, .need p, .col p, details.clk, .suggest, details.clk > summary, .field textarea, .pours td.m, .pours td.how, .pours tr.act td.to, .island { font-size: var(--fs); }
   .cap, .sec-head .cap, .nav button, .nav .theme-btn, .chip, .need .chip, .taste .chip, .opt > span, .spec .sub2, .item .who, .item .tn, .grp, .pill, .oc, .pours th, .col h3, .entry button, footer, .spec .badge, .btn { font-size: var(--fs-s); }
-  .pours td.to, .col .big, .g-specs b, .litext, .outro-end { font-size: var(--fs-m); }
+  .pours td.to, .col .big { font-size: var(--fs-m); }
   /* header: only the buttons until the big name has scrolled away */
   .mark { opacity: 0; transform: translateY(4px); transition: opacity .25s ease, transform .25s ease; }
   .mark-on .mark { opacity: 1; transform: none; }
-  /* the wordmark animation */
-  .mark.abc { gap: 0; }
-  .mark.abc .k { white-space: pre; }
-  /* the header reads A B to a C until tapped */
-  .mark.abc .r { display: inline-block; overflow: hidden; white-space: pre; vertical-align: bottom; padding-bottom: .26em; margin-bottom: -.26em; }
   /* opened by abcOpen(), the same as the big wordmark */
   /* hero: words and intro on top, the big name sitting on the bottom of the first screen */
   /* the first screen is empty white with the big name resting on its bottom edge; the rest follows below */
@@ -161,14 +150,5 @@
   /* buy me a coffee: plain, like everything else */
   /* ---------- brew mode, in the same black and white ---------- */
   .bv { background: var(--bg); color: var(--ink); font-family: var(--sans); }
-  .bv-bar { background: color-mix(in srgb, var(--ink) 10%, transparent); height: 6px; border-radius: 2px; }
-  .bv-bar .seg { background: color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 2px; }
-  .bv-bar .seg.done { background: var(--ink); }
-  .pour .bv-bar { background: color-mix(in srgb, var(--bg) 18%, transparent); }
-  .pour .bv-bar .seg { background: color-mix(in srgb, var(--bg) 35%, transparent); }
-  .pour .bv-bar .seg.done { background: var(--bg); }
-  .bv-bar .win { border-radius: 2px; }
-  .bv-bar .head { background: var(--ink); box-shadow: none; }
-  .pour .bv-bar .head { background: var(--bg); }
   .spec.key { background: none; box-shadow: none; border-radius: 0; }
 }

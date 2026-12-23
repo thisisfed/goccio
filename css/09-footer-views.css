@@ -1,13 +1,7 @@
 /* the footer's folds (Example, Disclaimer, Methods, Sources, Credits): 44 px line to line, as the top bar, the kinds row and the day band (27/11/2026) */
-@keyframes liveGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 55%,transparent),0 0 8px 1px color-mix(in srgb,var(--hl) 60%,transparent)}70%{box-shadow:0 0 0 9px color-mix(in srgb,var(--hl) 0%,transparent),0 0 8px 1px color-mix(in srgb,var(--hl) 60%,transparent)}100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 0%,transparent),0 0 8px 1px color-mix(in srgb,var(--hl) 60%,transparent)}}
 /* the roaster's name in white; "from", the city and the date stay grey */
-@keyframes specChg{0%,45%{color:var(--hl-t)}100%{color:inherit}}
 /* (30/11/2026) Scan a bag in the bar: it comes in from the right and leaves to the right, its room opening and closing as it goes,
    so the search box grows and shrinks smoothly beside it; never into the box */
-@keyframes scIn2{0%,45%{opacity:0}to{opacity:1}}
-@keyframes scOut2{from{opacity:1}40%,to{opacity:0}}
-@keyframes barIn{0%{opacity:0;scale:.82}35%{opacity:0;scale:.82}100%{opacity:1;scale:1}}
-@keyframes barOut{0%{opacity:1;scale:1}40%,100%{opacity:0;scale:.82}}
 @keyframes rigidIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 @keyframes rigidOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(12px)}}
 @layer base {
@@ -38,19 +32,13 @@
     #shelves:not(.ro-on) .shelf > .item, #shelves .shelf > .item {flex-direction:column}
     body .shelf > .item > .r {align-self:stretch;}
   }
-  body :is(#bagList .item, .shelf .item .bag-x) .c-where a.rn {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
   /* IT and the theme pill are square too */
   body .top { position:fixed; left:0; right:0; }
   body {padding-top:var(--top-h, 49px)}
   /* one white thing per coffee: its name (and the roaster's name, the link). New, the tags and the notes are grey detail round it; the tags' shapes keep their colours */
-  body .shelf .item .c-where .ji {color:var(--muted)}
   body .shelf .item .tags, body .shelf .item .tags > *, body .shelf .item .tags .tg {color:var(--muted)}
   body .shelf .item .c-notes, body .shelf .item .c-notes:not(.c-typ) {color:var(--muted)}
   /* on a roaster's page a row opens with "Released yesterday": no "New" before it */
-  body .item .c-where a.rn {transition:text-decoration-color .15s ease}
-  @media (hover:hover) {
-    body .item .c-where a.rn:hover, body :is(#bagList .item, .shelf .item .bag-x) .c-where a.rn:hover {text-decoration-color:transparent}
-  }
   /* the roaster's line goes on hover, like the footer's links */
   .sr-x { width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
   /* (01/12/2026) read aloud, not seen: which coffee a Buy pill buys */
@@ -117,7 +105,6 @@
   html.ro-page body #roShopTop[hidden] {display:none}
   #roShopTop {text-decoration:none;color:var(--ink)}
   /* the alert rides on top of the bottom bar, and comes down to the foot of the screen when the bar slides away */
-  #toast {transition:opacity .25s ease,translate .25s ease,bottom .6s cubic-bezier(.4,0,.2,1)}
   /* a mouse over a coffee: the row lights up a touch, so you can feel which one you're on. Computers only: a phone has no hover, and a tapped row would stay lit */
   @media (hover:hover) and (pointer:fine) {
     body .shelf .item, body :is(#bagList .item, .shelf .item .bag-x) {position:relative;isolation:isolate}
@@ -294,7 +281,7 @@
   /* (01/12/2026) the second headline ("New coffees. The recipe for each bag.") and its paragraph are gone at every width: the hero says it once */
   @media (min-width:761px) {
     body .wm-more {justify-items:center}
-    body .wm-more .wm-ctas {width:min(100%, max(440px, var(--wm-w, 472px)));margin-left:auto;margin-right:auto}
+    body .wm-more .wm-ctas {width:min(100%, 472px);margin-left:auto;margin-right:auto}
     body .wm-more .wm-lead {text-align:center;text-wrap:balance}
   }
   body :is(#detected .roast-scan, .bag-rorow.rl .rl-scan) .rp-go svg {font-size:inherit;width:.7em;height:.7em;min-width:.7em;align-self:center}
@@ -346,22 +333,16 @@
      each line a word in ink then the rest in grey */
   /* a roaster's own page: the bottom bar carries Visit shop and Back to all coffees, and nothing else */
   /* the dose is stepped with < and >, in square pills the size of every other pill */
-  /* the recipe's actions: Use my own recipe, Buy, Save, Copy, Share */
-  body .shelf .item .c-where a.rn {color:var(--ink)}
   /* (30/11/2026) Reserve and For you in the row's own grey, like every tab */
   /* orange is for the thing to press: "New" is white. Icon buttons are square, as every other pill is */
   body .shelf .item > .r > .bag-add.ico, body .chip.gear-more, #toolsBtn {border-radius:var(--r)}
-  /* the roaster's name is a link and looks like one: the thin white line every link on the page has */
-  body .shelf .item .c-where a.rn {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;text-decoration-color:currentColor}
   /* side by side, two coffees keep their buttons on one line whatever the length of their names */
   /* a bag's roaster line is written as the list writes it: the name white and underlined, then the city in grey */
-  body :is(#bagList .item, .shelf .item .bag-x) .c-where .rn {color:var(--ink)}
   body :is(#bagList .item, .shelf .item .bag-x) > .r > .bag-fzp:not([aria-pressed="true"]) {border:0;outline:0;box-shadow:none;background:var(--pill);color:var(--ink)}
   /* Freeze looks like Brew and Remove until it is on */
   /* the top bar is fixed to the screen, not stuck to the page: on an iPhone a stuck bar rides with the page when it bounces or the browser's own bars fold */
   body .top .chip, body .top button {border-radius:var(--r)}
   body .top { width:auto; }
-  #shelves.ro-on .item .c-where .ji {display:none}
   .sr-x { position:absolute; }
   #logBox:not(.quick) #quickTaste {display:none}
   #shelfMore.fits {display:none}
@@ -405,15 +386,11 @@
   /* leaves by fading where it is, never across the search box */
   /* (30/11/2026) the My bags pill is its count alone: the number, no bookmark */
   /* (30/11/2026) the pill only fades, in its place: in once the box's edge has cleared it, out before the edge reaches it */
-  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-out {animation:scIn2 .28s ease both}
-  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-in {animation:scOut2 .28s ease both}
   /* (01/12/2026) the bar's pills and the search box on one slow clock as the hero scrolls away and back: .5 s, eased at both ends. The box's edge
      and each pill's room move together; a pill fades up with a little growth as its room opens and fades out as it closes. No pops, no second thoughts */
   /* (01/12/2026) the little Goccio always the furthest right in the bar: drawn after the scan pill, each moved by the other's width. The
      room in the layout stays where it was (the search box's edge, the chat hanging from his pill, all measured from where he is drawn) */
   body .top .ask-line .ask-goccio, body .top .nav #langBtn {transition-property:translate, width, margin, opacity, transform, scale, background-color}
-  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-out {animation:barIn .5s cubic-bezier(.4,0,.2,1) both}
-  body .top:not(.tools-open):not(.tools-closing) .nav #langBtn.as-scan.sc-in {animation:barOut .5s cubic-bezier(.4,0,.2,1) both}
   @media (prefers-reduced-motion:reduce) {
     body .top .nav #langBtn.as-scan:is(.sc-in, .sc-out) {animation:none}
   }

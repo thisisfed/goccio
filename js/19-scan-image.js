@@ -279,53 +279,7 @@
   // read as one, the name of one with the notes of another. The photo's text splits into one group per bag: first by columns with a clear gap
   // between them, then, inside a column, by a heading every label repeats ("Producer/Region", "VARIETY", the roaster's web address), each copy
   // the seed of one bag. One bag in the photo: one group, as before
-  function splitBags(ocr) {
-    const L = (ocr.lines || []).filter((l) => l.w > 0 && (l.conf == null || l.conf >= 45));
-    if (L.length < 6) return [ocr];
-    const hs = L.map((l) => l.h).sort((a, b) => a - b), mh = hs[Math.floor(hs.length / 2)] || 20;
-    const cx = (l) => l.x + l.w / 2, cy = (l) => l.y + l.h / 2;
-    // columns: the lines' spans across the photo, joined where they overlap; a gap of two letters' height or more parts two bags
-    const iv = L.map((l) => [l.x, l.x + l.w, l]).sort((a, b) => a[0] - b[0]), cols = [];
-    iv.forEach(([a, b, l]) => { const c = cols[cols.length - 1]; if (c && a <= c.b + mh * 2) { c.b = Math.max(c.b, b); c.ls.push(l); } else cols.push({ a, b, ls: [l] }); });
-    const groups = (cols.length > 1 && cols.every((c) => c.ls.length >= 3) ? cols.map((c) => c.ls) : [L]).flatMap((G) => {
-      // a heading repeated inside the column: each copy is one bag's
-      const cnt = new Map(); G.forEach((l) => { const k = norm(l.text); if (k.length >= 4 && /[a-z]{3}/.test(k)) cnt.set(k, (cnt.get(k) || []).concat(l)); });
-      let seeds = null; for (const [, ls] of cnt) if (ls.length >= 2 && ls.length <= 4 && (!seeds || ls.length > seeds.length)) seeds = ls;
-      // or each bag's own code in big print ("M15", "M16", "M11" on Module's boxes), when there are more of those than of any heading
-      { const codes = G.filter((l) => /^[A-Z]{1,2}\d{1,3}$/.test(l.text.trim()) && l.h >= mh * 1.3 && (l.conf == null || l.conf >= 80));
-        if (codes.length >= 2 && codes.length <= 4 && new Set(codes.map((l) => l.text.trim())).size === codes.length && (!seeds || codes.length > seeds.length)) seeds = codes; }
-      if (!seeds) return [G];
-      let C = seeds.map((l) => [cx(l), cy(l)]), parts = [];
-      for (let it = 0; it < 6; it++) { parts = C.map(() => []);
-        G.forEach((l) => { let bi = 0, bd = Infinity; C.forEach(([x, y], i) => { const d = Math.hypot(cx(l) - x, cy(l) - y); if (d < bd) { bd = d; bi = i; } }); parts[bi].push(l); });
-        C = parts.map((ps, i) => ps.length ? [ps.reduce((a, l) => a + cx(l), 0) / ps.length, ps.reduce((a, l) => a + cy(l), 0) / ps.length] : C[i]); }
-      return parts.every((ps) => ps.length >= 3) ? parts : [G]; });
-    if (groups.length < 2) return [ocr];
-    const box = (G) => [Math.min(...G.map((l) => l.x)), Math.min(...G.map((l) => l.y)), Math.max(...G.map((l) => l.x + l.w)), Math.max(...G.map((l) => l.y + l.h))];
-    const bbs = groups.map(box), near = (x, y) => { let bi = 0, bd = Infinity; bbs.forEach((b, i) => { const d = Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3])); if (d < bd) { bd = d; bi = i; } }); return bi; };
-    const rest = (ocr.lines || []).filter((l) => !L.includes(l)), rot = ocr.rot || [];
-    return groups.map((G, i) => ({ ...ocr, lines: G.concat(rest.filter((l) => near(l.x + (l.w || 0) / 2, l.y) === i)).sort((a, b) => a.y - b.y),
-      rot: rot.filter((l) => near(l.x, l.y) === i), logo: [], faint: [], part: i, of: groups.length }));
-  }
   // the bags in one photo, each read on its own; a roaster read on one of a set of the same label is every one's
-  function readBags(ocr, mem) {
-    const parts = splitBags(ocr); if (parts.length < 2) return null;
-    const out = parts.map((o) => ({ ocr: o, f: readFields(o, mem) })).filter((x) => { const n = x.f.name && x.f.name.v ? norm(x.f.name.v) : "";
-      // a bag of its own has a real name (not a heading such as "Taste like", nor a process) and says something about the coffee beyond
-      // the country: one half of a label set in two columns has only the origin ("Tasto like: Huehuetenango, Guatemala", Climpson)
-      return n && x.f.name.c !== "low" && !/^(tast\w*|taste?s? like|notes|tasting notes|origin|process|variety|flavou?r)\b/.test(n) && !GEO_WORDS.has(n)
-        && ["process", "variety", "notes"].some((k) => x.f[k] && x.f[k].v); });
-    if (out.length < 2) return null;
-    // bags with the same label (the same headings and small print: "Light · Dark · Clean · Funky", "12OZ / 340G WHOLE BEAN COFFEE") are one
-    // roaster's: a roaster read on one, or the one the list finds for it, is the others' too
-    const sig = (x) => new Set(x.ocr.lines.map((l) => norm(l.text)).filter((k) => k.length >= 4)), sigs = out.map(sig);
-    const same = (i, j) => [...sigs[i]].filter((k) => sigs[j].has(k)).length >= 2;
-    out.forEach((x, i) => { if (x.f.roaster && x.f.roaster.v) return;
-      for (let j = 0; j < out.length; j++) { if (j === i || !same(i, j)) continue; const y = out[j];
-        let ro = y.f.roaster && y.f.roaster.v; if (!ro) { const m = shelfMatch(y.f); ro = m && m.pick ? m.pick.roaster : null; }
-        if (ro) { x.f.roaster = { v: ro, c: "medium", why: "the same label as the other bag in the photo" }; break; } } });
-    return out;
-  }
 
   // ---- 2. OCR: two passes (cleaned grey, then binarised), merged line by line keeping the more confident reading ----
   function mergeReads(reads) {

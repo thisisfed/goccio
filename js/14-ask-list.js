@@ -161,8 +161,6 @@
     };
   }
   // for the tests only (?scantest): how an ask is read, and how many coffees fit it
-  if (/[?&]scantest\b/.test(location.search)) window.__ask = (q) => { const w = readAsk(q), sc = askScore(w), pool = shelf.filter((r) => sc(r) > 0);
-    return { lands: w.lands, proc: w.proc, places: (w.places || []).map((p) => p.label || p.city || "near"), decaf: w.decaf, roasters: (w.roasters || []).map((x) => x.name), words: w.words, tastes: w.tastes.map((t) => t.w), n: pool.length, half: pool.filter((r) => HALFCAF_RX.test(r.name || "")).length, decafs: shelf.filter(isDecaf).length }; };
   // what the ask was read as, in a line under the menu
   
   
@@ -317,16 +315,6 @@
     return !FAM || !A.some((o, j) => j !== i && String(o).trim().toLowerCase() !== f && FAM.test(String(o).toLowerCase())); });
   // notes first (27/11/2026): a coffee that lists how it tastes says so in big type, where its name was, the first note in ink and the
   // next two fading; the name comes under it, in the roaster line's weight. Guessed "typical" notes never go big: they stay a small line
-  const bigNotes = (r) => { const ns = noteList(r); if (!ns.length || (ns.length === 1 && !/\s/.test(ns[0].trim()))) return null;
-    const hits = cardHits(), reE = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), lit = (n) => { let h = esc(n); hits.forEach((w) => { const own = w[0] === "\u0001", t = own ? w.slice(1) : w;
-      const rx = own ? new RegExp(`(?<![a-z])(${reE(t)}${t.length >= 4 ? "[a-z]*" : ""})(?![a-z])`, "gi") : new RegExp(`(${reE(t)}[a-z]*)`, "gi"); h = h.replace(rx, "<mark>$1</mark>"); }); return h; };
-    // (01/12/2026) translated first, then put in lower case: the Italian came back with its own capital ("Albicocca, Pesca e Lampone")
-    const lc = (t) => t.split(" ").map((x) => /^[A-ZÀ-Ý][a-zà-ÿ'’-]*$/.test(x) ? x.toLowerCase() : x).join(" ");
-    const low = (n, k) => { const t = lc(itNote(lc(n))); return k ? t : t.charAt(0).toUpperCase() + t.slice(1); };
-    const top = ns.slice(0, 3), rest = ns.slice(3);
-    return { line: `<p class="c-notes nb-line">${top.map((n, k) => lit(low(n, k))).join(", ")}${rest.length ? `<span class="nb-more">, ${rest.map((n) => lit(low(n, 1))).join(", ")}</span>` : ""}</p>`,
-      big: top.map((n, k) => `<span class="nb${k + 1}">${lit(low(n, k))}${k < top.length - 1 ? "," : ""}</span>`).join(" "),
-      rest: rest.length ? `<p class="c-notes">${LANG === "it" ? "Anche " : "Also "}${rest.map((n) => lit(low(n, 1))).join(", ")}</p>` : "" }; };
   const cardNotes = (r) => { const ns = (Array.isArray(r.notes) ? r.notes : []).filter((n) => !NOTE_JUNK.test(n) && !NOTE_BREW.test(String(n).trim()) && !NOTE_BADGE.test(String(n).trim()) && !NOTE_SENT.test(String(n))).map(noteClean).filter((n) => /\p{L}/u.test(n)); if (!ns.length) return cardTypical(r);   // the roaster's notes, the first four
     if (ns.length === 1 && !/\s/.test(ns[0].trim())) { const t = cardTypical(r); if (t) return t; }   // a single word ("Nuts") says less than what the origin usually gives; a phrase ("Frosted Cinnamon Bun") is the roaster's own and stays
     const reE = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -343,17 +331,8 @@
     return `<p class="c-notes">${ns.map((n, k) => lit(low(n, k))).join(", ")}</p>`; };
   /* (01/12/2026) where it was roasted, small and grey under the notes: "Roasted in London, England". The city and the nation (England,
      Scotland, Wales) or the country; a roaster with no city on file, the country alone. Never mixed up with where the coffee grew */
-  const NATION_IT = { England: "Inghilterra", Scotland: "Scozia", Wales: "Galles", "Northern Ireland": "Irlanda del Nord" };
   let regionName = null; try { regionName = new Intl.DisplayNames([LANG === "it" ? "it" : "en"], { type: "region" }); } catch (e) {}
   /* (01/12/2026) where it was roasted goes in the big sentence, after the roaster: "Dear Green, Glasgow: …". The city alone; the country only when there's no city */
-  const cardCity = (r) => { const it = LANG === "it", city = String(r.roaster_city || "").trim(), cc = String(r.roaster_country || "").trim().toUpperCase(); if (city) return cityL ? cityL(city) : city;
-    let land = r.roaster_nation ? (it ? NATION_IT[r.roaster_nation] || r.roaster_nation : r.roaster_nation) : ""; if (!land && /^[A-Z]{2}$/.test(cc)) { try { land = regionName ? regionName.of(cc) : cc; } catch (e) { land = cc; } } return land; };
-  const cardWhere = (r) => { const it = LANG === "it", city = String(r.roaster_city || "").trim(), cc = String(r.roaster_country || "").trim().toUpperCase();
-    let land = r.roaster_nation ? (it ? NATION_IT[r.roaster_nation] || r.roaster_nation : r.roaster_nation) : "";
-    if (!land && /^[A-Z]{2}$/.test(cc)) { try { land = regionName ? regionName.of(cc) : cc; } catch (e) { land = cc; } }
-    if (land === "United Kingdom" && !it) land = "UK";
-    const c = city && cityL ? cityL(city) : city, where = [c, land && land !== c ? land : ""].filter(Boolean).join(", ");
-    return where ? `<p class="c-where">${it ? "Tostato a " : "Roasted in "}${esc(where)}</p>` : ""; };
   const cardPrice = (r) => { return "";   // no price-per-weight line: the price is on Buy
     };
   // Buy is a pill with the price in it, in the card's one row of actions: Brew, Buy, and Save at the end
@@ -557,7 +536,7 @@
   const asksFor = (q) => ASK_INTENT.test(q.replace(/\broast(?:ery|eries|ers?)\b/gi, " "));   // "Kaffa Roastery" is a name, no question
   const namesOne = (q, w) => callWords(q).length > 1 && (w ? !asksFor(q) && w.max == null && w.min == null && !w.brewer && !w.places.length && (w.words.length || w.roasters.length) : true);
   let notCalled = false;
-  function renderShelf() { try { carryOn(); } catch (e) {} try { const fp = $("fyPill"); if (fp) fp.hidden = !!shelfRo; } catch (e) {}   /* For you shows once it has something to go on: three coffees saved or brewed */
+  function renderShelf() { try { carryOn(); } catch (e) {}
     const t0 = performance.now(); notCalled = false;
     // "This week" (27/11/2026): New this week as a page in the page, the list itself cut to the last seven days, in its day bands
     const q0 = $("shelfQ").value.trim().toLowerCase(), td = /^new (?:today|yesterday)$|^nuovi (?:oggi|ieri)$/.test(q0), wk = td || /^(?:new )?this week$|^questa settimana$/.test(q0), q = wk ? "" : q0;   /* (07/12/2026) "New today": the last day's arrivals only */ startFirst = null;
@@ -615,7 +594,6 @@
              any name nobody lists. Only for a coffee that already has half the words */
           if (hit < ws.length / 2) return false; let sn = ""; try { sn = shownName(r); } catch (e) {} const h2 = h + " " + fd(sn); return ws.every((w) => h2.includes(w)); });
         if (list.length) { askWant = null; askRank = null; startFirst = null; } } }
-    if (shelfV !== "all") list = list.filter(shelfFit());
     if (shelfO === "light") list = list.filter(isLight);
     if (shelfT) list = list.filter(isTopLot);
     if (shelfGV) list = list.filter(isValue);
@@ -637,7 +615,6 @@
     if (qf.price === "cheap") list = list.filter((r) => r._p100 != null && r._p100 >= 2).sort((a, b) => a._p100 - b._p100);   // per 100 g, so bag sizes compare fairly
     const fyEmpty = shelfY && !shelfRo && !fy; if (fyEmpty) list = [];   /* (01/12/2026) For you with nothing to learn from yet: what it needs, and no coffees under it (the list of everything there read as its picks) */
     // For you ticked: under the menu, why these (or, before it knows three coffees, what it needs; the list stays as it was)
-    { const fp = $("fyPill"); if (fp) { fp.setAttribute("aria-pressed", String(!!shelfY && !shelfRo)); fp.hidden = !!shelfRo; fp.classList.toggle("fy-ready", fyReady()); try { fp.classList.toggle("fy-new", fyReady() && !shelfY && localStorage.getItem("v60.fySeen") !== "1"); } catch (e) {}   /* (01/12/2026) For you just learned enough: it blinks in the accent until it is tapped once */   /* (30/11/2026) once it knows you, the Reserve colour */   /* (30/11/2026) always in the row: tapped before it knows you, it says how it works */ fp.textContent = LANG === "it" ? "Per te" : "For you"; } }
     if (!shelfPart) followNote(); else if (q || wk || qActive() || shelfRo || shelfY || qf.price) wantList();
     { const n = $("fyNote"); n.hidden = !(shelfY && !shelfRo); if (!n.hidden) n.textContent = fyWhy();
       // nothing to learn from yet: the note stays for as long as it takes to read it ON SCREEN (time scrolled away or with the
@@ -782,7 +759,7 @@
           /* nothing found: one sentence with ways on, searches that work in it; then, on its own line, the way to ask for a roaster */
           if (shelfY) return "";   /* (01/12/2026) For you with nothing to learn from: its own note only, no "Try instead" */
           const tries = tryPicks(LANG === "it").map((x) => `<a href="#" class="try-q" data-q="${x}">${x}</a>`).join(", ");
-          const mail = `<a href="#" class="mail-me" data-s="Missing coffee">${shelfV !== "all" ? "email me" : "Email me"}</a> and I’ll add it.`;
+          const mail = `<a href="#" class="mail-me" data-s="Missing coffee">Email me</a> and I’ll add it.`;
           void mail; const msg = (LANG === "it" ? "Prova invece: " : "Try instead: ") + tries + ".";   // the Try line is back (30/11/2026: "if the search gives zero results re-add try instead"), the email line stays out
           const tryQ = "";
           if (!msg) return "";

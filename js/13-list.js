@@ -18,23 +18,9 @@
   window.__wantList = wantList;
   ["focusin", "pointerdown"].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest("#askForm, #shelfMore, #fdMore, .fd-lime, input:not(.j-name, .fd-sw)")) wantList(); }, true));   // asked for as the finger lands, not when the words are in
   addEventListener("hashchange", () => { if (!/^#?(journal|brew=.*)?$/.test(location.hash.replace("#", ""))) wantList(); });
-  let shelf = [], shelfF = "all", shelfR = "all", shelfAll = false, shelfV = "all", shelfO = "all", shelfRo = "", shelfN = 10;   // (05/12/2026) ten first again; one list: every coffee
+  let shelf = [], shelfF = "all", shelfR = "all", shelfAll = false, shelfO = "all", shelfRo = "", shelfN = 10;   // (05/12/2026) ten first again; one list: every coffee
   /* (15/12/2026) "fill gap and load multiples of three in big screen": the list's columns (16-feed.css), so its last row is always full, and how many a tap adds */
   const shelfCols = () => matchMedia("(min-width: 1100px)").matches ? 3 : matchMedia("(min-width: 641px)").matches ? 2 : 1, shelfStep = () => shelfCols() === 3 ? 21 : 20;
-  // Made for, picked by you (Everything until you do). Filter: roasted for filter or omni, single origins, and blends
-  // only when the roaster says filter. Espresso & moka: espresso roasts, blends, coffees named espresso, medium and darker,
-  // or listed for moka or espresso. A medium-roast single origin fits both.
-  const forFilter = (r) => (!r.blend || r.roast_for === "filter") && r.roast_for !== "espresso" && !/espresso/i.test(r.name || "") && !r.roast_level;
-  const forEspresso = (r) => !!(r.blend || r.roast_for === "espresso" || /espresso/i.test(r.name || "") || r.roast_level
-    || ["medium", "mdark", "dark"].includes(r.roast) || (r.methods || []).some((m) => /moka|espresso/.test(m)));
-  const SHELF_V = [["all", "Everything"], ["filter", "Filter"], ["espresso", "Espresso & moka"]];
-  const shelfFit = () => shelfV === "filter" ? forFilter : shelfV === "espresso" ? forEspresso : () => true;
-  function renderShelfV() {
-    if (!$("shelfV")) return;   // Made for is gone from the menu: every coffee shows, filter or espresso
-    $("shelfV").innerHTML = SHELF_V.map(([v, t]) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${shelfV === v}">${t}</button>`).join("");
-    $("shelfV").querySelectorAll("button").forEach((b) => b.onclick = () => { shelfV = b.dataset.v; shelfAll = false; renderShelfV(); renderShelf(); });
-    fillSel("shelfVSel", SHELF_V, shelfV, (v) => { shelfV = v; shelfAll = false; renderShelfV(); renderShelf(); });
-  }
   // roast, as the roaster states it (shop page or listing): light keeps very light and light, nothing guessed
   const isLight = (r) => r.roast === "light" || r.roast === "vlight";
   // ---- decaf after 2 pm ----
@@ -71,7 +57,7 @@
   function closeRoaster() {
     if (!shelfRo) return; shelfRo = ""; shelfAll = false;
     if (roParam()) history.pushState(null, "", location.pathname + location.search);
-    renderShelf(); if (window.checkShelfWrap) checkShelfWrap(); keepShelfTop();
+    renderShelf(); if (window.checkShelfWrap) checkShelfWrap();
   }
   // the browser's back with a coffee open: it closes, as Back did (29/11/2026)
   window.addEventListener("popstate", () => { const n = roParam(); if (n !== shelfRo) { shelfRo = n; shelfAll = false; renderShelf(); if (!n && window.checkShelfWrap) checkShelfWrap(); } });
@@ -312,18 +298,10 @@
   // today's coffees, best match first: the top 30 that share something with what you like
   let fyHold = null, fyT = 0, fySeen = 0;
   const fyStop = () => { clearInterval(fyT); fyT = 0; fySeen = 0; };
-  const fyRead = (n) => { if (fyT) return; let last = performance.now();
-    fyT = setInterval(() => { const now = performance.now(), dt = now - last; last = now;
-      const r = n.getBoundingClientRect(), bar = document.querySelector(".top"), tb = bar ? bar.getBoundingClientRect().bottom : 0;
-      if (!document.hidden && r.height && r.top >= tb - 1 && r.bottom <= innerHeight + 1) fySeen += dt;
-      const need = Math.max(5000, 1500 + n.textContent.split(/\s+/).length * 300);
-      if (fySeen < need) return;
-      fyStop(); if (shelfY && !fyProfile()) { shelfY = false; fyHold = null; fySave(); renderShelfO(); renderShelf(); } }, 200); };
   // For you, with nothing yet to learn from, switches itself off once you've read why. From the first moment its pill
   // morphs into a circle (a springy squeeze, the words blurring out), counts down with each number dropping in,
   // the pill turning grey as it shrinks
   
-  function fyNum(c, n) { c._fyN = n; c.innerHTML = `<span class="fy-n" aria-hidden="true">${n}</span>`; c.setAttribute("aria-label", `For you, switching off in ${n}`); }
   let fyBecause = new WeakMap();   // why each pick was picked, in words, for the line on the coffee
   function forYou() {
     const pr = fyProfile(); if (!pr) return null;
@@ -407,7 +385,6 @@
     const on = xs.filter(([v]) => extraOn(v)).map(([, t]) => t);
     fillSel("shelfXSel", [["", on.length ? on.join(", ") : "None"]], "", () => {});   // the folded row's pill says what's ticked
   }
-  const renderShelfT = renderShelfO;
 
   // newest first, strictly by date inside each group, so the dates down the list never jump back and forth. Within one day
   // the shops take turns (one coffee each per round) so no single shop fills the screen, and coffees whose process isn't
@@ -425,7 +402,6 @@
     const v = (JSON.parse(localStorage.getItem(TAP_KEY) || "[]") || []).filter((t) => t && t.u !== u); v.unshift({ u, f }); localStorage.setItem(TAP_KEY, JSON.stringify(v.slice(0, 12))); } catch (e) {} };
   const tapLike = (r) => { if (!TAP0.length) return false; const f = fyFeat(r), u = r.url || [r.roaster, r.name].join(" ");
     return TAP0.some((t) => { if (t.u === u) return true; let s = 0; t.f.forEach((k) => { if (f.has(k)) s += FY_W[k[0]] || 1; }); return s >= TAP_MIN; }); };
-  if (/[?&]scantest\b/.test(location.search)) window.__tapLike = (min) => { const day = shelf.filter((r) => r.just_in); return { taps: TAP0.length, today: day.length, like: day.filter(tapLike).length, all: shelf.filter(tapLike).length }; };
   function interleave(list) {
     const out = [];
     for (const grp of [list.filter((r) => r.just_in), list.filter((r) => r.new && !r.just_in), list.filter((r) => !r.new && !r.just_in)]) {
@@ -452,7 +428,7 @@
   // a tap on one picks it and folds the row again. The select stays in the page for anything that can't run this
   function fillSel(id, items, cur, on) { const el = $(id); if (!el) return;
     el.innerHTML = items.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("");
-    el.onchange = () => { on(el.value); keepShelfTop(); };
+    el.onchange = () => on(el.value);
     const row = el.closest(".opt"), chips = row && row.querySelector(".chips"); if (!row || !chips) return;
     let b = row.querySelector(".shelf-dd");
     if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "shelf-dd"; b.setAttribute("aria-controls", chips.id); row.appendChild(b);
@@ -472,7 +448,7 @@
   function closeShelfRows() { clearTimeout(rowT); document.querySelectorAll(".shelf-tools .opt.open").forEach((r) => { const c = r.querySelector(".chips"); if (c) {  } r.classList.remove("open"); const b = r.querySelector(".shelf-dd"); if (b) b.setAttribute("aria-expanded", "false"); }); }
   { const tools = document.querySelector(".shelf-tools");
     // a pill picked in an unfolded row: fold it back and keep the list starting right under the bar
-    tools.addEventListener("click", (e) => { const row = e.target.closest(".opt.open"); if (row && e.target.closest(".chips button")) { setTimeout(() => { const f = document.activeElement && row.contains(document.activeElement); closeShelfRows(); if (f) { const b = row.querySelector(".shelf-dd"); if (b) b.focus(); } keepShelfTop(); }, 0); } }, true);   // capture: the row is found before the pick re-draws the pills
+    tools.addEventListener("click", (e) => { const row = e.target.closest(".opt.open"); if (row && e.target.closest(".chips button")) { setTimeout(() => { const f = document.activeElement && row.contains(document.activeElement); closeShelfRows(); if (f) { const b = row.querySelector(".shelf-dd"); if (b) b.focus(); } }, 0); } }, true);   // capture: the row is found before the pick re-draws the pills
     document.addEventListener("click", (e) => { if (!e.target.closest(".shelf-tools .opt.open")) closeShelfRows(); }, true);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.querySelector(".shelf-tools .opt.open")) { const b = document.querySelector(".shelf-tools .opt.open .shelf-dd"); closeShelfRows(); if (b) b.focus(); } }); }
   function renderShelfR() {
@@ -491,7 +467,6 @@
   // one dot for the origin: a blend keeps its countries together, Ethiopia / Colombia, under the first one's colour
   /* (01/12/2026) vivid, one colour per growing region: Africa and Yemen green, Central America, Mexico and the Caribbean blue,
      South America yellow, Asia and the Pacific red; the country is in the words */
-  const O_REG = { africa: "#30d158", central: "#0a84ff", south: "#ffcc00", asia: "#ff3b30" };
   const oReg = (o) => /ethiopia|kenya|rwanda|burundi|uganda|tanzania|congo|malawi|zambia|zimbabwe|cameroon|yemen|madagascar|sierra|ivory|c[oô]te/i.test(o) ? "africa"
     : /guatemala|honduras|costa rica|el salvador|nicaragua|panama|mexico|jamaica|dominican|cuba|haiti|puerto|hawai/i.test(o) ? "central"
     : /colombia|brazil|peru|ecuador|bolivia|venezuela|paraguay|argentina/i.test(o) ? "south"
@@ -519,7 +494,6 @@
   const varShort = (v) => { const ps = String(v).split(/\s*,\s*|\s+(?:and|&|e)\s+/).filter(Boolean); return ps.length > 3 ? `${ps.slice(0, 2).join(", ")} +${ps.length - 2}` : v; };
   /* (01/12/2026) vivid, one colour per family: Gesha, Ethiopian landraces, the Bourbon line (Caturra, Catuai, SL28…), the Typica line
      (Maragogype, Java, Pacamara…), the hybrids (Castillo, Catimor, Batian…); anything else grey */
-  const V_FAM = { gesha: "#5e5ce6", landrace: "#00c7be", bourbon: "#ff9f0a", typica: "#ac8e68", hybrid: "#a8e000" };   /* no two colours alike in one row: shape says the kind, colour the group */
   const vFam = (v) => /gei?sha/i.test(v) ? "gesha" : /heirloom|landrace|ethiopian|jarc|74\d|wush|kurume|dega|welicho|mixed ethiop/i.test(v) ? "landrace"
     : /castillo|catimor|sarchimor|colombia\b|cenicafe|parainema|marsellesa|obat[aã]|batian|ruiru|icatu|lempira|tabi|starmaya|chandragiri|hemavathi|selection ?9|sln ?9|topazio|esperanza|milenio|centroamericano|h1|anacafe|ihcaf|catuca[ií]|arara|tupi|chiroso|s795|s\.?795|sln|andung|sigarar|ateng|tim ?tim|timor|abyssinia|lini s|p88|gayo/i.test(v) ? "hybrid"
     : /bourbon|caturra|catua[ií]|pacas\b|villa sarchi|sarchi|mundo novo|sidra|sl[- ]?(?:2[89]|34|14)|nyasaland|k7|french mission|tekisic|pink|laurina|rume sudan|sudan rume|mokka|moka|caturr/i.test(v) ? "bourbon"

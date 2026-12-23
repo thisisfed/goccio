@@ -8,8 +8,6 @@
   // (30/11/2026) Freeze is gone: a bag left frozen comes out, keeping the days it spent in there
   try { let ch = false; bags.forEach((b) => { if (b && b.frozen) { const d = Math.max(0, Math.round((Date.now() - new Date(b.frozen + "T12:00:00")) / 864e5)); b.frozenDays = (b.frozenDays || 0) + d; b.frozen = ""; ch = true; } }); if (ch) saveBags(); } catch (e) {}
   // the roaster's city: saved with the bag, or found in today's list for bags saved before it was kept
-  const bagCC = (b) => { const c = b.roaster_country || ((shelf || []).find((r) => r.roaster === b.roaster && r.roaster_country) || {}).roaster_country || ""; return c === "GB" ? "UK" : c; };
-  const bagCity = (b) => cityL(b.city || ((shelf || []).find((r) => r.roaster === b.roaster && r.roaster_city) || {}).roaster_city || "");   // shown only: in Italian on the Italian page
   const bagId = (r) => r.url ? "u:" + r.url : "t:" + norm([r.roaster, r.name].filter(Boolean).join(" ") || r.text || "");
   const hasBag = (r) => bags.some((b) => b.id === bagId(r));
   // one short line over the bottom bar that goes by itself
@@ -111,7 +109,6 @@
   // running low (30 g or less): the grams go red and a Buy again pill appears beside them; no line of text
   const isLow = (b) => b.left != null && b.left > 0 && b.left <= 30;
   const buyAgain = (b) => isLow(b) && b.url ? `<a class="pill bag-buy" href="${esc(b.url)}" target="_blank" rel="noopener">Buy again</a>` : "";
-  const lowLine = () => "";
   // the roaster didn't say how dark it is (and it isn't a typed coffee): the bag has a Roast dropdown, and your answer stays with it
   
   const bagNeedsRoast = (b) => !!(b.roaster || b.name) && !bagRoastKey(b);   // once picked (or stated), the dropdown goes: the roast shows under the coffee
@@ -123,7 +120,6 @@
   const bagF = (b, i, pfx = "") => `<div class="bag-f">${bagNeedsRoast(b) || roEdit.has(b.id) ? `<div class="bag-rorow rl"><span class="bag-rol">${LANG === "it" ? "Livello di tostatura" : "Roast level"}${roPick.has(b.id) ? `<span class="sx-nav"><span role="button" class="sx-more sx-less sx-in" data-ronav="-1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span><span role="button" class="sx-more sx-in on" data-ronav="1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></span>` : `<span class="sx-nav"><span class="sx-more sx-less sx-in" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span><span class="sx-more sx-in on" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></span><a href="#" class="rl-pick" data-rop="${i}">${LANG === "it" ? "Sceglilo tu" : "Pick it yourself"}</a>`}</span><span class="rl-scan">${PHOTO_CHIP.replace('class="chip rp-go"', `class="chip rp-go" data-scan="${i}" data-pfx="${pfx}"`)}</span>${roPick.has(b.id) ? `<span class="rl-row" role="listbox">${[["vlight", "Very light"], ["light", "Light"], ["medium", "Medium"], ["mdark", "Medium-dark"], ["dark", "Dark"]].map(([k, t]) => `<button type="button" data-ro="${i}" data-k="${k}">${t}</button>`).join("")}</span>` : ""}</div>` : ""}<label>Roasted<span class="bag-d${b.roasted ? "" : " empty"}"><span class="bag-dv">${bagDv(b.roasted)}</span><input type="date" data-k="roasted" data-i="${i}" value="${esc(b.roasted || "")}"></span></label>
             <label>Coffee left<span class="bag-gw"><span class="bag-g${isLow(b) ? " low" : ""}"><input type="number" inputmode="numeric" min="0" max="5000" step="1" data-k="left" data-i="${i}" value="${b.left ?? ""}" style="--w:${String(b.left ?? "").length || 1}ch"><span>g</span></span></span></label><div class="bag-rest bag-top bag-under">${bagBand(b)}</div></div>`;   /* (30/11/2026) the alerts under Roasted and Coffee left; the roast level only by Scan the beans */
   // and the rest of it under a coffee in the list: Freeze, Buy again when it's low, and how fresh it is
-  const bagX = (b, i) => `<div class="bag-x">${bagF(b, i, "S")}<div class="r bag-xr">${buyAgain(b)}</div><p class="rp-msg bag-rp" id="bagRpS-${i}" hidden></p></div>`;
   /* (30/11/2026) Goccio's own date picker in place of the browser's: Monday first, months by the footer's chevrons, no day after today */
   (function () {
     let box = null, inp = null, ym = null;

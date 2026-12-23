@@ -4,32 +4,6 @@
   // one tap after the brew: how it tasted, saved at once, and the next recipe for this coffee moves to fix it (the full journal is still there below)
   document.querySelectorAll("#quickTaste [data-qt]").forEach((b) => b.onclick = () => { const k = b.dataset.qt, was = picked.has(k); ["sour", "balanced", "bitter"].forEach((x) => picked.delete(x)); if (!was) picked.add(k); renderTaste(); updateSuggest(); });   /* (30/11/2026) picks; Save to journal saves */
   $("qtMore").onclick = (e) => { e.preventDefault(); $("logBox").classList.remove("quick"); };   // the whole journal form: drain time, more tastes, a note
-  // bottom: light the words one by one as the paragraph scrolls up through the screen
-  // "one brew away": each visit, the brew is one of the things a brewer asks of you. No animation.
-  // the word in the closing line: a different one each visit, and another each tap, all of them things you do brewing coffee
-  (function verb() { const box = $("verb"); if (!box) return;
-    const V = LANG === "it" ? ["versata", "infusione", "mescolata", "pressata", "fioritura", "macinatura", "pesata", "regolazione", "correzione",
-        "prova", "ricetta", "tazza", "assaggio", "sorso", "risciacquo", "rotazione", "filtrata", "spremuta", "colata", "tostatura", "annusata", "carica", "percolazione"]
-      : ["pour", "brew", "bloom", "swirl", "steep", "stir", "press", "plunge", "grind", "tweak", "sip", "taste", "rinse", "weigh", "shot", "cup", "dial",
-        "drip", "slurp", "sniff", "recipe", "click", "tamp", "pull", "spin", "agitation", "pulse", "decant"];
-    box.textContent = V[Math.floor(Math.random() * V.length)];   // a different word on every visit, a plain word of the sentence
-  })();
-  (function outro() {
-    const words = [...document.querySelectorAll("#litext > span:not(.outro-end)")], end = document.querySelector(".outro-end");
-    if (!words.length) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { words.forEach((w) => w.classList.add("lit")); return; }
-    let ticking = false;
-    const paint = () => {
-      ticking = false;
-      const r = $("litext").getBoundingClientRect(), vh = innerHeight;
-      const k = Math.max(0, Math.min(1, (vh * .25 - r.top) / Math.max(120, r.height - vh * .55)));   // stays dim until it is the thing being read: it starts lighting a quarter of the way down the screen, so the field above it is what you see on arriving
-      const n = Math.round(k * words.length);
-      words.forEach((w, i) => w.classList.toggle("lit", i < n));
-      end.classList.toggle("on", n >= words.length);   // lights up last, straight after "wanted."
-    };
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true });
-    addEventListener("resize", paint); paint();
-  })();
   // the address is put together only when someone taps, so it never sits in the page for scrapers
   document.addEventListener("click", (e) => {
     const a = e.target.closest(".mail-me"); if (!a) return;
@@ -46,8 +20,6 @@
   // Find a coffee: to the list, and the search box in the bar glows twice, so you see where to say what you like
   /* (01/12/2026) the hero's first button is Ask Goccio: it opens the chat (the list is right below, and the old Find a coffee only scrolled to it) */
   if ($("wmFind")) $("wmFind").onclick = () => { const g = $("askGoccio"); if (g) g.click(); };
-  const findCoffee = () => { jumpTo($("shelves")); const bx = document.querySelector(".ask-line .ask-box"); if (!bx) return;
-    bx.classList.remove("nudge"); void bx.offsetWidth; setTimeout(() => { bx.classList.add("nudge"); setTimeout(() => bx.classList.remove("nudge"), 1800); }, 450); };
   { const an = $("askNote"), fn = $("fyNote"); if (an && fn) { fn.after(an); an.classList.add("fy-note", "fy-top"); } }   /* what the search found sits where For you's line does, in the same pill */
   { const sync = () => {  const t = $("roShopTop"); if (t) { t.hidden = $("roShop").hidden || !$("roShop").href; if ($("roShop").href) Object.assign(t, { href: $("roShop").href, target: "_blank", rel: "noopener" }); t.textContent = LANG === "it" ? "Negozio" : "Visit shop"; } };
     sync(); new MutationObserver(sync).observe($("roShop"), { attributes: true, attributeFilter: ["hidden", "href"] }); }

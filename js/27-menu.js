@@ -1,5 +1,5 @@
   const shared = readShared();
-  renderTaste(); fitChoices(); workOut(); renderJournal(); renderShelfR(); renderShelfF(); renderShelfV(); try { if (shelfY && !fyProfile()) { shelfY = false; fySave(); } } catch (e) {} renderShelfO(); loadShelf();   // For you kept from last time only if it can work
+  renderTaste(); fitChoices(); workOut(); renderJournal(); renderShelfR(); renderShelfF(); try { if (shelfY && !fyProfile()) { shelfY = false; fySave(); } } catch (e) {} renderShelfO(); loadShelf();   // For you kept from last time only if it can work
   // a refresh lands where you were: the section you were in and how far into it, kept for this tab only.
   // Measured from the section, not the page top, so the coffee list loading in above doesn't push you off
   (function keepPlace() {
@@ -45,5 +45,4 @@
   { const g = $("bagEmptyGo"); if (g) g.onclick = (e) => { e.preventDefault(); if (location.hash === "#bags") location.hash = ""; setTimeout(() => jumpTo($("shelves")), 140); }; }
   // a + that opens the rest of a list says how many are behind it ("+6"); a bare + is kept for adding something
   function plusN(n) { return n > 0 ? `<span class="pn">+ ${n}</span>` : `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`; }
-  var PN_PLUS = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-      PN_MINUS = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  var PN_MINUS = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;

@@ -4,7 +4,6 @@
    centred across by its letters' own outline (not the line box) and at the foot, as far from the bottom as from the sides, by fitMark below */
 @font-face { font-family: "ALT Riviera Regular"; src: url("/fonts/alt-regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
 @page{size:A4;margin:0}
-@keyframes fyIn{0%{opacity:0;filter:blur(6px);transform:translateY(-70%) scale(.5)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
 @property --fy-p{syntax:"<number>";inherits:true;initial-value:1}
 @layer base {
   .wm-screen { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); margin-top: -10px; }
@@ -41,7 +40,6 @@
   .wm-screen .wordmark { width: auto; overflow: visible; }
   .wm-screen .wordmark #wm { padding: 0; will-change: transform; }
   /* Updated every day sits as far under the photo as the text sits from the edge of the screen */
-  .hero { --hero-gap: 24px; }
   /* (13/12/2026) a brewing coffee is a small pill, its name at 15 px */
   /* the coffee list: Search, Region and Process stay under the top bar while you scroll the coffees */
   .shelf-tools { top: calc(var(--top-h, 49px) - var(--q-h, 0px)); z-index: 5; background: var(--bg); padding: 12px 0; margin-top: -12px; border-bottom: 1px solid transparent; }
@@ -60,40 +58,18 @@
     .hero .stage { display: none; }
   }
   /* brew mode: Keep screen on and Sound share the full width, 4 px apart like Start / Reset / Done; no Haptics */
-  /* rotating example: brewer under the coffee, steps placed by their own time, labels only where they fit */
-  .g-brewer { font-size: var(--fs-s); color: var(--muted); margin-top: -10px; line-height: var(--lh); }
   /* the example: coffee and brewer one block, the brewer on the next line */
   .g-pours li { gap: 0; line-height: var(--lh); }
   /* each pour's time and grams: one block, a line apart */
   .g-pours li:not(.end) { left: calc(var(--p, 0) * 100%); }
-  .g-specs { flex-wrap: wrap; }
-  /* example: brew mode's bar instead of the dotted line; the times and grams sit under their segments */
-  .glimpse .g-bar { margin-top: 2px; }
-  .glimpse .g-pours { padding-top: 0; height: 50px; }
-  .glimpse .g-pours li { visibility: visible; }
-  .glimpse .g-pours li > * { visibility: visible; white-space: nowrap; }
-  .glimpse .g-pours::before, .glimpse .g-pours li::before { display: none; }
-  .glimpse .g-pours li { padding-top: 6px; }
   /* the appearance switch: an icon in a pill the same height as the menu */
   .nav .theme-ic { background: var(--pill); color: var(--ink); }
   .nav .theme-ic svg { width: 18px; height: 18px; }
   /* the language button: the same square as the appearance button next to it */
   .nav .lang-btn { align-items: center; justify-content: center; width: var(--pill-h); height: var(--pill-h); flex: none; }
-  .glimpse .g-bar .seg.on { background: #ff9f0a; }
-  .glimpse .g-bar .seg.done { background: var(--ink); }
   /* My bags: Roasted and Left line up with the pills in every other row (same label column, same 12 / 10 px gap) */
   .bag-f label { justify-content: start; }
-  .glimpse .g-bar .win { transition: background-color .25s ease; }
-  .glimpse .g-bar .win.lit { background: rgba(48, 209, 88, .75); }
   /* example: Done turns into a drawn tick at the end, back to Done when it restarts */
-  .glimpse .g-pours li.end i {display:grid;justify-items:end}
-  .glimpse .g-pours li.end i > * {grid-area:1/1}
-  .glimpse .g-pours li.end i em {font-style:normal;transition:opacity .2s}
-  .ex-tick {width:1.25em;height:1.25em;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;align-self:center}
-  .ex-tick path {stroke-dasharray:1;stroke-dashoffset:1}
-  .glimpse .g-pours li.end.hit i em {opacity:0}
-  .glimpse .g-pours li.end.hit .ex-tick {opacity:1}
-  .glimpse .g-pours li.end.hit .ex-tick path {stroke-dashoffset:0;transition:stroke-dashoffset .45s cubic-bezier(.2,.7,.2,1)}
   .bag-f input {-webkit-appearance:none;appearance:none;box-sizing:border-box;max-height:var(--pill-h);margin:0;display:inline-flex;align-items:center;overflow:hidden}
   .bag-f input::-webkit-date-and-time-value {text-align:left;margin:0}
   .bag-f input::-webkit-datetime-edit {padding:0}
@@ -108,15 +84,11 @@
   /* My bags: freezer toggle, a pill that goes ink when the bag is in the freezer */
   /* What are you brewing? opens its section with the same black rule as every other section */
   #coffee .ask {border-top-color:var(--line)}
-  /* closing text in short paragraphs: a gap of half a line between them */
-  .litext .pb {display:block;height:.5em}
   /* the changing word: a pill like every other on the site, sitting in the big line; a tap brings another */
   /* the credit closes the page: after the footer, right at the bottom with a small margin */
   .page > .credit {padding:0 0 0;margin:-24px 0 0}
   /* My bags with a single coffee: no rule under it */
   /* the last coffee of a list: no rule under it */
-  /* every section ends flush, so the space under its last line is the page gap and nothing else */
-  .page > .outro { padding-bottom: 0; }
   /* coffee details are plain text: origin (with its colour dot), process, variety; only tappable things are pills */
   .item .tags {margin:2px 0 0;font-size:var(--fs-s);line-height:var(--lh);color:var(--ink)}
   .item .tags .oc {display:inline;background:none;padding:0;height:auto;border-radius:0;font-weight:inherit;color:inherit}
@@ -215,8 +187,6 @@
   .ps-foot span:last-child {color:#ad4e12}
   /* My bags: the Brew / Remove column keeps one width, so Sure? never narrows Brew */
   :is(#bagList .item, .shelf .item .bag-x) > .r {flex:none}
-  /* the example folds away under See an example; the brew clock counts up with the playhead */
-  .g-ex {width:100%;max-width:520px}
   /* under the intro, as wide as it */
   /* (the Example used to sit under the recipe) */
   /* under the recipe's buttons, as far below them as the rule above: the row midway between its two rules */
@@ -225,40 +195,20 @@
   #shelf > .grp.bare:first-child {display:none}
   .shelf-tools:not(:has( > :not([hidden]))) {display:none}
   /* nothing to say under the heading: no empty block   /* the first coffee opens under the Coffees heading with no rule of its own */
-  /* the Example sits between What's brewing and the closing text, its last line as close to the rule as the rows above */
-  .g-ex > .glimpse {border-top:0;padding-top:0}
-  /* a new example fades in under a steady caption: Example and its arrow never move */
-  .g-ex > .glimpse > :not(figcaption), .g-ex > .glimpse .g-name {transition:opacity .3s ease}
-  .g-ex > .glimpse.swap > :not(figcaption), .g-ex > .glimpse.swap .g-name {opacity:0}
   /* folded: only Example and its arrow, on the right */
-  /* Example: grey, on the right of the coffee's name, the fold's handle */
-  .g-ex.fold > .glimpse > :not(figcaption), .g-ex.fold .g-name {display:none}
-  .g-ex.fold > .glimpse {min-height:0;gap:0}
-  .g-ex.fold figcaption {justify-content:flex-end}
-  .glimpse figcaption button.g-tag {background:none;border:0;padding:0;cursor:pointer;font:inherit;gap:8px;align-items:center;margin-left:auto;flex:none}
-  /* the fold arrow every other fold wears (the Region / Process select's): down when shut, up when open */
-  .glimpse figcaption button.g-tag::after {content:"";width:10px;height:10px;flex:none;background:currentColor;
-    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
-    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") center / 10px 10px no-repeat;
-    transition:transform .25s ease}
-  .glimpse figcaption button.g-tag[aria-expanded="true"]::after {transform:rotate(180deg)}
   /* on a phone Coffees' top rule sits as close under the example as the example is under its own rule (13px), open or folded */
   #coffee {margin-bottom:-56px}
   /* For you's countdown: the pill squeezes into a circle on a spring, the words blur away, each second drops in, and an
      the pill turns grey as it shrinks */
-  .fy-n {display:inline-block;animation:fyIn .4s ease both}
   @media (prefers-reduced-motion: reduce) {
-    #shelfX .chip, .fy-n { animation:none; }
+    #shelfX .chip { animation:none; }
   }
   /* Load 10 more: halfway between the last coffee's pills and the next section's rule (55px each side) */
   #shelves {margin-bottom:-17px}
   /* What's brewing: the next rule as close under its last row as its own rule is above its heading */
   @media (max-width: 760px) {
-    #shelves {margin-top:-67px}
-    html.ex-fold #shelves {margin-top:-60px}
+    body #shelves {margin-top:-60px}
   }
-  /* measured from the baseline, so Example sits centred between the rules */
-  .g-ex > .glimpse {margin-top:0}
   /* Example: grey, on the right, like Stored on this device only */
   /* the coffee Goccio showed you, lit for a moment */
   /* the count ("44 added today") is no longer a line under the Coffees title: it shows as soon as it pins under the bar.
@@ -385,7 +335,7 @@
   :is(#bagList .item, .shelf .item .bag-x) > .r > .btn { font:500 var(--fs-s)/var(--lh) var(--sans); }
   #printSheet.ps-measure { display:block; }
   @media (prefers-reduced-motion: reduce) {
-    #shelfX .chip, .fy-n { transition:none; }
+    #shelfX .chip { transition:none; }
   }
   /* and always the whole line, "43 coffees added today", so the words never change as it pins */
   /* words as soon as it pins: never an empty bar */

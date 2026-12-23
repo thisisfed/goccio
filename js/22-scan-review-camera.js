@@ -66,7 +66,6 @@
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   function closeReview() { const b = $("scanReview"); b.hidden = true; b.innerHTML = ""; b.classList.remove("only-match"); review = null; document.documentElement.classList.remove("bag-review"); }
-  window.__showReview = (f, raw) => showReview(f, raw);   // for checking the review sheet by hand
   function applyReview(land = true) {
     const f = review.fields, v = (k) => (f[k] && f[k].v) || null, PL = { washed: "washed", natural: "natural", honey: "honey", anaerobic: "anaerobic", anwashed: "anaerobic washed", cofer: "co-fermented", decaf: "decaf" };
     // the roast isn't on the review sheet: only today's list (or a bag you confirmed before) can say it; otherwise you pick it or scan the beans
@@ -345,7 +344,6 @@
       if (p < 1 && upTo < n) { const y = (m.pts[2 * upTo + 1] - y0) * k; cx.globalAlpha = 0.9; cx.fillStyle = paper; cx.fillRect(0, y, Wc, 1.5); }   // the line that reads it
       if (p < 1 && wrap.isConnected) requestAnimationFrame(paint); };
     requestAnimationFrame(paint); };
-  window.__showMark = showMark;
   window.__chatPhoto = async (file, onStep) => {
     const b = await beansFromPhoto(file);
     if (b && !b.err && b.roast && b.roast.key) return { kind: "beans", key: b.roast.key, label: ROAST[b.roast.key].label, why: b.roast.why || "",
@@ -369,55 +367,9 @@
       return { kind: "bag", pick, guess, roaster: v("roaster"), name: v("name"), origin: v("origin"), process: v("process"), variety: v("variety"),
         brew: (r) => { if (r || pick) return openListed(r || pick); $("wmBag").click(); setTimeout(() => { showReview(f, ocr); if (f.roaster && f.roaster.mark) showMark(); }, 350); } };
     } catch (e) { return { kind: "error", load: !!(e && e.message === "load") }; } };
-  // test hook (only with ?scantest): run the whole photo pipeline on a file and return the fields
-  if (/[?&]scantest\b/.test(location.search)) window.__read = async (blob) => { const T = await loadOcr(), img = await loadImg(blob), w = await newWorker(T, () => {}), r = await w.recognize(toCanvas(img)); await w.terminate(); return r.data.lines.map((l) => [l.text.trim(), Math.round(l.confidence)]); };
-  if (/[?&]scantest\b/.test(location.search)) window.__wl = async (blob) => { const T = await loadOcr(), img = await loadImg(blob), pn = whiteLabel(img); if (!pn) return null; const w = await newWorker(T, () => {}), r = await w.recognize(pn.canvas); await w.terminate(); return { size: [pn.canvas.width, pn.canvas.height], lines: r.data.lines.map((l) => [l.text.trim(), Math.round(l.confidence)]) }; };
-  if (/[?&]scantest\b/.test(location.search)) window.__logo = async (blob) => { const T = await loadOcr(), img = await loadImg(blob), pn = panel(img, 1.4, 0.04, 0.2, 0.5); if (!pn) return null; const w = await newWorker(T, () => {}), out = [[pn.sx, pn.sy, pn.sw, pn.sh, pn.w0]]; window.__shots = logoShots(img, pn).map((c) => c.toDataURL("image/png")); window.__pn = pn.canvas.toDataURL("image/jpeg", 0.7);
-    for (const psm of ["7", "8", "13"]) { await w.setParameters({ tessedit_pageseg_mode: psm }); for (const c of logoShots(img, pn)) { const r = await w.recognize(c); out.push([psm, c.width, r.data.text.trim(), Math.round(r.data.confidence)]); } } await w.terminate(); return out; };
-  if (/[?&]scantest\b/.test(location.search)) window.__faint = async (blob) => { const T = await loadOcr(), img = await loadImg(blob), wl = darkLabel(img); if (!wl) return "no label"; const st = faintStrips(img, wl), w = await newWorker(T, () => {}), out = [[wl.sx, wl.yb, wl.sw, st.length]];
-    window.__shots = st.map((c) => c.toDataURL("image/png")); for (const c of st) { const r = await w.recognize(c); out.push(r.data.lines.map((l) => [l.text.trim(), Math.round(l.confidence)])); } await w.terminate(); return out; };
-  if (/[?&]scantest\b/.test(location.search)) window.__panel = async (blob) => { const img = await loadImg(blob), pn = panel(img); return pn ? pn.canvas.toDataURL("image/jpeg", 0.8) : null; };
-  if (/[?&]scantest\b/.test(location.search)) { window.__prep = async (blob) => { const img = await loadImg(blob), c0 = toCanvas(img); const pre = prepare(img);
-      return { angle: pre.angle, inv: pre.inverted, gray: pre.gray.toDataURL("image/jpeg", 0.7), bin: pre.bin.toDataURL("image/png"), edge: pre.edge.toDataURL("image/png") }; }; }
-  if (/[?&]scantest\b/.test(location.search)) window.__readAt = async (blob, long, psm, dir, mode) => { const T = await loadOcr(), img = await loadImg(blob), w = await newWorker(T, () => {}); if (psm) await w.setParameters({ tessedit_pageseg_mode: String(psm) });
-    let c = toCanvas(img, long); if (dir) c = quarter(c, dir, long);
-    if (mode === 1) { const x = c.getContext("2d"), im = x.getImageData(0, 0, c.width, c.height), p = im.data; for (let i = 0; i < p.length; i += 4) { p[i] = 255 - p[i]; p[i + 1] = 255 - p[i + 1]; p[i + 2] = 255 - p[i + 2]; } x.putImageData(im, 0, 0); }
-    if (mode === 2) { const g0 = minCh(c), W = c.width, H = c.height, loc = medianBg(g0, W, H, Math.max(14, Math.round(Math.max(W, H) / 12))), e = new Float32Array(g0.length); for (let i = 0; i < e.length; i++) e[i] = 255 - Math.min(255, Math.abs(g0[i] - loc[i]) / 80 * 255); c = fromGray(e, W, H); }
-    const r = await w.recognize(c); await w.terminate(); return r.data.lines.map((l) => [l.text.trim(), Math.round(l.confidence), l.bbox.y1 - l.bbox.y0]); };
-  if (/[?&]scantest\b/.test(location.search)) window.__pp = (raw) => ppToOcr(raw);
-  // (test hook) the list matcher at scale: bags made up from the list's own entries, read with gaps and misreadings. What a label
-  // would give: the name's words, origin, variety and a couple of tasting notes, a fifth of the words lost and a tenth a letter out
-  if (/[?&]scantest\b/.test(location.search)) window.__findTest = (N, seed) => {
-    let sd = seed || 7; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
-    const mess = (w) => { if (w.length < 5 || rnd() > 0.1) return w; const i = 1 + Math.floor(rnd() * (w.length - 2)); return w.slice(0, i) + "abcdefghijklmnopqrstuvwxyz"[Math.floor(rnd() * 26)] + w.slice(i + 1); };
-    const label = (r, withRo) => { const nm = calm(String(r.name).split(/:|\(| [-–—|] /)[0]).trim(), ws = norm([r.name, r.origin, r.variety, (Array.isArray(r.notes) ? r.notes : String(r.notes || "").split(",")).slice(0, 3).join(" ")].join(" ")).split(" ").filter((w) => w.length >= 3 && rnd() > 0.2).map(mess);
-      const f = { name: { v: nm, c: "high" }, roaster: withRo ? { v: r.roaster, c: "high" } : { v: null }, origin: r.origin ? { v: r.origin, c: "high" } : { v: null }, process: r.process && procKey(r.process) !== "auto" ? { v: procKey(r.process), c: "high" } : { v: null }, variety: r.variety ? { v: r.variety, c: "high" } : { v: null } };
-      Object.defineProperty(f, "words", { value: [...new Set([...ws, ...norm(nm).split(" ")])], enumerable: false }); Object.defineProperty(f, "side", { value: [], enumerable: false }); return f; };
-    const same = (a, b) => a && b && a.roaster === b.roaster && coreWords(a.name).join(" ") === coreWords(b.name).join(" ");
-    const out = { onListRo: { n: 0, sure: 0, likely: 0, none: 0, wrongSure: 0, wrongLikely: 0 }, onListNoRo: { n: 0, sure: 0, likely: 0, choice: 0, none: 0, wrongSure: 0, wrongLikely: 0 }, offListRo: { n: 0, sure: 0, likely: 0, none: 0 }, offListNoRo: { n: 0, sure: 0, likely: 0, choice: 0, none: 0 }, ex: [] };
-    const keep = shelf, reset = () => { findIdx = null; knownKeysCache = null; };
-    const tally = (bk, m, r, f) => { bk.n++; if (!m) return bk.none++; if (m.choices) return bk.choice = (bk.choice || 0) + 1;
-      const right = r && same(m.pick, r), note = (kind) => { bk.how = bk.how || {}; const hk = kind + ":" + (m.how || "title"); bk.how[hk] = (bk.how[hk] || 0) + 1; bk.exn = (bk.exn || 0) + 1; if (bk.exn <= 7) out.ex.push([bk.tag, kind, (r ? r.roaster + " | " + r.name : "(off) " + (f.roaster.v || "?") + " | " + f.name.v), "→", m.pick.roaster + " | " + m.pick.name, m.how || "title"]); };
-      if (m.sure) { bk.sure++; if (r !== undefined && !right) { bk.wrongSure = (bk.wrongSure || 0) + 1; note("sure"); } }
-      else { bk.likely++; if (r !== undefined && !right) { bk.wrongLikely = (bk.wrongLikely || 0) + 1; note("likely"); } } };
-    Object.entries(out).forEach(([k, v]) => { if (k !== "ex") v.tag = k; });
-    try {
-      for (let i = 0; i < N; i++) { const r = pick(keep); tally(out.onListRo, shelfMatch(label(r, true)), r); tally(out.onListNoRo, shelfMatch(label(r, false)), r); }
-      // bags that are not on the list: a tenth of the roasters taken off it whole (roaster unread), then single coffees taken off (roaster read)
-      const ros = [...new Set(keep.map((r) => r.roaster))], gone = new Set(ros.filter(() => rnd() < 0.1));
-      shelf = keep.filter((r) => !gone.has(r.roaster)); reset(); const off = keep.filter((r) => gone.has(r.roaster));
-      for (let i = 0; i < N; i++) { const r = pick(off), f = label(r, false); tally(out.offListNoRo, shelfMatch(f), null, f); }
-      const lone = []; for (let i = 0; i < N; i++) lone.push(pick(keep)); const loneKeys = new Set(lone.map((r) => r.roaster + "|" + coreWords(r.name).join(" ")));
-      shelf = keep.filter((r) => !loneKeys.has(r.roaster + "|" + coreWords(r.name).join(" "))); reset();
-      lone.forEach((r) => { const f = label(r, true); tally(out.offListRo, shelfMatch(f), null, f); });
-    } finally { shelf = keep; reset(); }
-    return out; };
-  if (/[?&]scantest\b/.test(location.search)) window.__ppRaw = async (blob, long, opt) => { const P = await loadPP(), img = await loadImg(blob), base = toCanvas(img, long || 2048); return ppRun(P, base, opt || {}); };
   // (test hooks) the photo's read on its own, and the fields from a read: the slow half is done once, the parsing tried many times
   if (/[?&]scantest\b/.test(location.search)) { window.__ocr = async (blob) => readPhoto(blob);
     window.__scanAs = (ocr) => { const f = readFields(ocr, scanMem()); showReview(f, ocr); return { ro: (f.roaster && f.roaster.v) || null, soft: (f.roaster && f.roaster.soft) || null }; };   // (15/12/2026) a made-up read taken the way a photo's is, the phone's memory included, and on to the chat
     window.__fields = (ocr) => { const f = readFields(ocr, null), m = shelfMatch(f); return { fields: f, brand: f.brand || null, other: notCoffee(ocr, f),
       match: !m ? null : m.pick ? m.pick.roaster + " | " + m.pick.name + (m.sure ? "" : " (?)") : "choose: " + m.choices.map((r) => r.roaster).join(", ") }; }; }
-  if (/[?&]scantest\b/.test(location.search)) window.__scan = async (blob) => { const ocr = await readPhoto(blob); return { logo: ocr.logo, faint: ocr.faint, rot: (ocr.rot || []).map((l) => [l.text, Math.round(l.conf)]), fields: readFields(ocr, null), other: notCoffee(ocr, readFields(ocr, null)), lines: ocr.lines.map((l) => [l.text, Math.round(l.conf), l.h]), rot: (ocr.rot || []).map((l) => [l.text, Math.round(l.conf)]), angle: ocr.angle, inverted: ocr.inverted, match: (() => { const m = shelfMatch(readFields(ocr, null)); return !m ? null : m.pick ? m.pick.roaster + " | " + m.pick.name + (m.sure ? "" : " (?)") : "choose: " + m.choices.map((r) => r.roaster).join(", "); })(),
-    parts: splitBags(ocr).map((o) => o.lines.map((l) => l.text).join(" ¦ ")), bags: (readBags(ocr, null) || []).map((x) => { const m = shelfMatch(x.f); return { fields: x.f, match: !m ? null : m.pick ? m.pick.roaster + " | " + m.pick.name + (m.sure ? "" : " (?)") : "choose: " + (m.choices || []).map((r) => r.roaster).join(", ") }; }) }; };
 

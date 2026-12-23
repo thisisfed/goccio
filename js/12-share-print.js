@@ -31,4 +31,3 @@
     window.addEventListener("afterprint", done);
     { const im = sheet.querySelector("img"), go = () => setTimeout(() => window.print(), 60); if (im && !im.complete) { im.onload = im.onerror = go; setTimeout(go, 1500); } else go(); }
   }
-  window.__printSheet = printSheet;   // for checking the sheet by hand

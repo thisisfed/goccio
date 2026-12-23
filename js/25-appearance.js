@@ -45,7 +45,6 @@
   }
   let theme = "auto";
   try { sysDark.addEventListener("change", () => { if (theme === "auto") applyTheme("auto"); }); } catch (e) {}   // the device switches (by hand, or its own sunset schedule): the page follows at once
-  window.__theme = { get: () => theme, set: (t) => { theme = t; try { localStorage.setItem("v60.theme", t); } catch (e) {} applyTheme(t); } };   // Goccio's laser flips the look and puts it back
   // IT / EN: kept on this device, and the page reloads in the other language
   /* (19/12/2026) "the /it links stay Italian": in Italian the G, About, Get listed and Privacy keep to /it/ (Methods and the coffee pages are English only) */
   if (LANG === "it") { const toIt = (e) => { const x = e.target.closest && e.target.closest('a[href="/"], a[href^="/#"]'); if (x && x.id !== "langLink") x.setAttribute("href", "/it" + x.getAttribute("href")); };   /* as they are tapped: cards drawn later have them too */

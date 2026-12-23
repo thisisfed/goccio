@@ -1011,7 +1011,6 @@
   const NAME_STOP = new Set(["the", "and", "del", "des", "los", "las", "von", "der", "die", "das", "les", "of", "di", "da", "de", "la", "el", "le", "il"]);
   const coreWords = (name) => norm(calm(String(name || "").split(/:|\(| [-–—|] /)[0])).split(" ").filter((w) => w.length >= 3 && !NAME_STOP.has(w));
   const GENERIC_NAME = new Set(["washed", "natural", "honey", "decaf", "blend", "espresso", "filter", "house", "seasonal", "single", "origin", "omni", "coffee", "anaerobic", "lot", "microlot", "reserve", "classic", "dark", "light", "medium", "roast", "roaster", "roasters", "choice"]);   /* (11/12/2026) "Roaster's Choice": every roaster has one */
-  const near1 = (t, w) => t === w || (w.length >= 6 && Math.abs(t.length - w.length) <= 1 && lev(t, w) <= 1);   // a letter out counts from six letters up (Moon is not Noon)
   /* The roaster is read (its name runs down the side of the bag) but the coffee's name came out in scraps: "STAT E" for THE ESTATE,
      "ADWAY" for BROADWAY, "LACEBO / DECAF" for THE PLACEBO / THE DECAF. That roaster has only so many coffees on today's list, so
      the scraps are tried against each of their names: one coffee whose every name word is on the label, whole or as a long piece

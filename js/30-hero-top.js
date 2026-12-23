@@ -90,13 +90,12 @@
   // (07/12/2026) "the last coffee, no need to scroll this far": a page that scrolls ends with just the room the pinned links take, plus 8 px
   const linksRoom = () => { if (H.classList.contains("mini-home")) return; const l = document.querySelector("footer p.foot-links"); if (!l || !l.offsetHeight) return;
     const rm = Math.round(innerHeight - l.getBoundingClientRect().top - 16 + 8) + "px"; if (H.style.getPropertyValue("--links-room") !== rm) H.style.setProperty("--links-room", rm); };
-  const check = () => { try { gaps(); linksRoom(); } catch (e) {} H.classList.toggle("has-q", !full && (!!sq().trim() || H.classList.contains("ro-page")) && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); { const hd = document.getElementById("heroDrop"); if (hd && hd.__agChk) requestAnimationFrame(hd.__agChk); } if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; }
+  const check = () => { try { gaps(); linksRoom(); } catch (e) {} H.classList.toggle("has-q", !full && (!!sq().trim() || H.classList.contains("ro-page")) && !/^\/(coffee|new|health)\//.test(location.pathname)); const m = home(); if (m !== H.classList.contains("mini-home")) { H.classList.toggle("mini-home", m); if (!m) { H.classList.add("mini-was"); const hs = document.querySelector(".hero-sec"); if (hs) hs.style.transform = ""; hsY = 0; }
       /* (08/12/2026) "I just went back home with the back arrow and I saw this" (Goccio over the search bar): the window had changed size while the
          results were up, so he was sized and placed while hidden (nothing to measure). Back home, he is sized and placed afresh, now that he
          can be measured, and once more when the page has settled */
-      else { const again = () => { try { if (!H.classList.contains("mini-home")) return; window.__wmFit && window.__wmFit(); window.__wmW && window.__wmW(); window.__heroPlace && window.__heroPlace(); } catch (e) {} place(); }; again(); requestAnimationFrame(again); setTimeout(again, 350); setTimeout(again, 900); } } if (m) place(); };
-  { const fl = document.querySelector("footer .foot-links"); if (fl && !document.getElementById("footAsk")) {   /* (12/12/2026) "Remove Ask Goccio from the footer": the G at the top asks */ const b = document.createElement("button"); b.type = "button"; b.id = "footAsk"; b.className = "foot-ask"; b.style.setProperty("color", "var(--hl-t)", "important");   /* (06/12/2026) "Ask Goccio in the accent colour" */ b.textContent = "Ask Goccio";
-      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const g = document.getElementById("wmFind"); if (g) setTimeout(() => g.click(), 0); }); b.hidden = true; b.style.setProperty("display", "none", "important"); fl.append(b);   /* (12/12/2026) "Remove Ask Goccio from the footer": kept out of sight (other code looks for #footAsk); the G at the top asks */
+      else { const again = () => { if (H.classList.contains("mini-home")) place(); }; again(); requestAnimationFrame(again); setTimeout(again, 350); setTimeout(again, 900); } } if (m) place(); };
+  { const fl = document.querySelector("footer .foot-links"); if (fl) {
       // (06/12/2026) "New this week": the coffees the daily scan added in the last seven days, as the results page; first in the footer
       if (!document.getElementById("footWeek")) { const it = (document.documentElement.lang || "").startsWith("it"), a = document.createElement("a"); a.href = "#"; a.id = "footWeek"; a.textContent = it ? "Nuovi questa settimana" : "New this week";
         a.addEventListener("click", (e) => { e.preventDefault(); window.__noRecent = true; inp.value = it ? "Questa settimana" : "New this week"; inp.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("askForm").requestSubmit(); inp.blur(); }); fl.prepend(a); }
@@ -334,7 +333,7 @@
 })();
 // (06/12/2026) "if I click outside the chat, close it": on a big screen a click anywhere outside the open chat closes it, as its X does
 document.addEventListener("pointerdown", (e) => { const H = document.documentElement; if (!H.classList.contains("gd-open") || H.classList.contains("gd-full")) return;
-  const t = document.getElementById("gdTalk"); if (!t || !t.closest(".gd-dock") || t.contains(e.target) || e.target.closest("#heroDrop, #footAsk, #wmFind, #askGoccio, .gd-hint")) return;
+  const t = document.getElementById("gdTalk"); if (!t || !t.closest(".gd-dock") || t.contains(e.target) || e.target.closest("#wmFind, #askGoccio, .gd-hint")) return;
   const x = document.getElementById("gdX"); if (x) x.click(); }, true);
 
 // (06/12/2026) "hints in the chat while I type, like on the home page": coffees and roasters whose names start with what is typed, over the
@@ -498,7 +497,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   box.style.cssText = "position:fixed;left:4px;right:4px;top:66px;z-index:99999;max-height:32vh;overflow:auto;margin:0;padding:6px;font:11px/1.3 monospace;background:#000;color:#0f0;opacity:.85;pointer-events:none;white-space:pre-wrap";
   document.addEventListener("DOMContentLoaded", () => document.body.appendChild(box));
   const t0 = performance.now(), name = (e) => !e || !e.tagName ? String(e) : e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (e.classList && e.classList.length ? "." + [...e.classList].slice(0, 2).join(".") : "");
-  const log = (s) => { box.textContent = (Math.round(performance.now() - t0) + " " + s + "\n" + box.textContent).slice(0, 4000); }; window.__tapLog = log;
+  const log = (s) => { box.textContent = (Math.round(performance.now() - t0) + " " + s + "\n" + box.textContent).slice(0, 4000); }; 
   for (const ev of ["touchstart", "touchend", "touchcancel", "pointerdown", "click", "focusin", "focusout"])
     document.addEventListener(ev, (e) => { const t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0];
       log(ev + " on " + name(e.target) + (t ? " @" + Math.round(t.clientX) + "," + Math.round(t.clientY) : "") + " prevented=" + e.defaultPrevented + " active=" + name(document.activeElement)
