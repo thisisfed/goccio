@@ -195,7 +195,7 @@
       aeropress: ["aero"], "french press": ["press"], clever: ["clever"], switch: ["switch"], espresso: ["espresso"], moka: ["moka"], "cold brew": ["cold"], moccamaster: ["mocca"], aiden: ["aiden"], "fellow aiden": ["aiden"] };
     const cand = cur === "espresso" && rr0.espresso ? { brewer: "espresso", ...rr0.espresso } : rr0;
     return cand && (RB[cand.brewer] || []).includes(cur) && (cand.dose || cand.ratio || cand.per_l || cand.temp || cand.clicks || cand.grind_um || cand.grind) ? cand : null; }
-  window.__roRecMatch = roRecMatch; window.__shelfFind = (f) => shelf.find(f); window.__roNow = () => ({ ro: !!(recipe && recipe.ro), water: recipe && recipe.water, temp: recipe && recipe.temp, dose: recipe && recipe.dose, clicks: recipe && recipe.clicks });   /* the tests pick a coffee from the list */
+  window.__shelfFind = (f) => shelf.find(f); window.__roNow = () => ({ ro: !!(recipe && recipe.ro), water: recipe && recipe.water, temp: recipe && recipe.temp, dose: recipe && recipe.dose, clicks: recipe && recipe.clicks });   /* the tests pick a coffee from the list */
   // follow a roaster: kept on this device. Coming back, the list says what's new from the roasters you follow since your last visit
   const FOLLOW_KEY = "v60.follow", FSEEN_KEY = "v60.followSeen";
   const follows = () => { try { return JSON.parse(localStorage.getItem(FOLLOW_KEY) || "[]"); } catch (e) { return []; } };

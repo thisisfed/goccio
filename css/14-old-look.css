@@ -147,7 +147,6 @@
   #gdSay .gd-brew .gb-prep .gp-step .gp-b:disabled { opacity: .35; cursor: default; }
   /* (05/12/2026) "Keep brewing widget always the same height": the line under the numbers always has its two lines' room, empty or not,
      and the countdown shows the steps' bar like every other moment of the brew (it showed a thin line of its own) */
-  #gdSay > .gd-brew.gb-one:not(.gb-wait):not(.gb-steps) .gb-note { display: block; }
   #gdSay > .gd-brew.gb-one.gb-cd .gb-dots { display: flex; }
   /* (05/12/2026) "Running line make it curved on the right": the fill of each step's bar is round at its moving end, as the bar itself is */
   #gdSay > .gd-brew.gb-one .gb-dots i b { border-radius: 4px; }
@@ -524,7 +523,7 @@
   /* (06/12/2026) Why this recipe open: the reasons stand where the kettle tip was; the tip and the set-up line step aside; the pill is a red × */
   #gdSay .gd-brew.gb-why-on .gb-prep > :is(.gp-tip, .gp-setup) { display: none; }
   #gdSay .gd-brew .gb-prep > .gb-why { flex: 1 1 100%; width: 100%; margin: 0; }
-  #gdSay .gd-brew .gb-more button.gb-why-x { position: relative; width: var(--pill-h, 50px); min-width: var(--pill-h, 50px); padding: 0; background: var(--warn); color: #fff; font-size: 0; }
+  #gdSay .gd-brew .gb-more button.gb-why-x { position: relative; }
   #gdSay .gd-brew .gb-more button.gb-why-x::before, #gdSay .gd-brew .gb-more button.gb-why-x::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 1.5px; margin: -.75px 0 0 -7px; border-radius: 1px; background: #fff; transform: rotate(45deg); }
   #gdSay .gd-brew .gb-more button.gb-why-x::after { transform: rotate(-45deg); }
   /* (06/12/2026) "space between the pills in the footer always the same": every pill 8 px from the next, by gaps alone (no margins). On two
@@ -574,9 +573,6 @@
   @media (max-width:640px) {
     body .hero .wm-screen {padding-top:max(8px, calc(100vh - var(--hero-below, 672px)));padding-top:max(8px, calc(100svh - var(--hero-below, 672px)))}
   }
-  /* 2. "Nothing covers anything": a band in the page's own colour behind the bars that stay at the top, so a coffee scrolling up goes
-     under them instead of showing through and round them (js/31-06-12.js sets its height) */
-  #topBand {position:fixed;left:0;right:0;top:0;pointer-events:none;background:var(--bg)}
   /* 7. Tasting notes on every coffee, open or not */
   /* 8. The kinds row is kinds of coffee only: For you and Christmas leave it, and Map is a button in the search box */
   /* 9. The tags keep their shapes (round origin, square process, diamond variety, triangle roast) in the tags' own grey: colour on a card
@@ -643,8 +639,6 @@
   /* (06/12/2026) "When one coffee is open on the home page give even more opacity to all the other ones": the others step further back */
   /* (09/12/2026) "even higher": the other coffees fade further while one is open (was 20%) */
   html.brew-here body #shelf > .item:not(.it-brewing) { opacity: .1; }
-  /* the band behind the bars sits under a stuck day line too (its own layer is 4) */
-  #topBand { z-index: 3; }
   /* (06/12/2026) "Save, the price and Brew: make them appear outside the widget": an open coffee is its card (tags, name, notes) and, 8 px
      under it, its pills on their own, as on a coffee's own page. The card's colour, corners and outline move from the whole entry to its top */
   #shelves #shelf > .item.it-open { padding: 0; }
@@ -763,7 +757,7 @@
   html.mini-home body .wm-screen :is(p.wordmark, #wm) { font-size: calc(var(--wm-b, 38px) * 2.618);   /* (06/12/2026) the golden ratio twice over a coffee's name (1.618 x 1.618): 115.19 px on a laptop, 99.5 px on a phone */   /* (06/12/2026) the same size as a coffee's name in the list: 38 px on a phone, 44 px wider */
     line-height: var(--lh); height: auto; }
   /* (06/12/2026) "Bottom links, on the home page and everywhere else, not inside a pill: simple text" */
-  body footer p.foot-links :is(a, .foot-ask) { background: none; border: 0; backdrop-filter: none; width: auto; border-radius: 0; font: 500 var(--fs-s, 15px)/var(--lh) var(--sans); text-decoration: none; }
+  body footer p.foot-links a:link { background: none; border: 0; backdrop-filter: none; width: auto; border-radius: 0; font: 500 var(--fs-s, 15px)/var(--lh) var(--sans); text-decoration: none; }
   #askForm .ask-hints .ah-x { flex: none; margin-left: auto; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); }
   #askForm .ask-hints .ah-x svg { width: 10px; height: 10px; }
   /* (08/12/2026) "Put the Roasters A to Z link back in footer" (hidden since 06/12) */
@@ -771,7 +765,7 @@
      home page behind the chat (blurred by the chat's own scrim), its bar and footer go under the scrim, and the chat has no handle at the top */
   html.mini-home.gd-open body footer { z-index: 1; }
   html.gd-full body #gdTalk.gd-talk .gd-head::before { display: none; }
-  #askForm .ask-hints .ah.ah-rc .ah-x { width: var(--pill-h, 50px); height: var(--pill-h, 50px); margin-right: -6px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); color: var(--ink); }
+  #askForm .ask-hints .ah.ah-rc .ah-x { width: var(--pill-h, 50px); height: var(--pill-h, 50px); margin-right: -6px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
   #askForm .ask-hints .ah.ah-rc .ah-x svg { width: 11px; height: 11px; }
   #askForm .ask-hints > .ah.ah-rc:only-child .ah-x { margin-right: 0; }
   /* (06/12/2026) "scrolling up and down": the hero is fixed like the bar and the footer, so the page's bounce (a trackpad, the phone's pull to
@@ -825,8 +819,7 @@
   /* (06/12/2026) "Goccio 3 times the search bar": his drawing 150 px tall over a 50 px bar (the drawing is 0.838 of his box) */
   /* (06/12/2026) "before the S in the search bar, a blinking type bar": with the box empty and not in use, a caret blinks where the typing
      starts, as in a text field waiting for you; it goes at the first letter typed */
-  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown)::after { content: ""; position: absolute; left: 16px; top: 50%; width: 1.5px; height: 1.25em;
-    translate: -3px -50%; background: var(--ink); border-radius: 1px; pointer-events: none; z-index: 3; font-size: var(--fs-s, 15px); animation: ask-caret 1.06s steps(1, end) infinite; }
+  html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown)::after { content: ""; position: absolute; top: 50%; background: var(--ink); border-radius: 1px; pointer-events: none; z-index: 3; font-size: var(--fs-s, 15px); animation: ask-caret 1.06s steps(1, end) infinite; }
   html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus)) #askIn::placeholder { text-indent: 3px; }
   /* (14/12/2026) "I just wanted a blinking type hint vertical bar": the drawn caret stays once the box is tapped, until the first letter
      (an iPhone did not always draw its own in the empty box); the box's own caret is hidden meanwhile, so there are never two */
@@ -846,7 +839,6 @@
   html.mini-home body .hero-sec { height: 100svh; }
   /* (06/12/2026) the footer: no Email us (the address is on the About page), Ask Goccio in the accent colour, About added */
   body footer .foot-links a.mail:not(.lv-pill) { display: none; }
-  body footer .foot-links #footAsk.foot-ask, body footer .foot-links #footAsk.foot-ask:is(:hover, :active, :focus) { color: var(--hl-t); }
   /* (06/12/2026) About: the old footer's sections as cards */
   /* (06/12/2026) the inner pages (Get listed, Privacy, About): the bar 8 px from the top and 8 px over the first card, like the results */
   html.lv-page body header.top { padding-top: 0; }
@@ -901,7 +893,6 @@
   html.mini-home body footer { bottom: calc(27px - (var(--pill-h, 50px) - 1em) / 2 + env(safe-area-inset-bottom, 0px)); }
   /* (07/12/2026) "links in every page the same, stuck 8 px to the bottom of the screen": on the results and inner pages too, the same row
      (Ask Goccio included), pinned where the home page has it; the page ends with room for it, and the coffees fade out under it */
-  body footer .foot-links .foot-ask { align-items: center; cursor: pointer; }
   html:not(.mini-home) body footer p.foot-links { z-index: 60; 
     width: auto; max-width: none;
     }
@@ -931,7 +922,6 @@
      above or behind the bar; the coffees pass under the pills, which keep their own fill */
   body::after { display: none; }
   body header.top, body header.top :is(.top-in, .ask-line, #askForm, .ask-box), body header.top::before, body header.top::after, body header.top .top-in::before, body header.top .top-in::after { box-shadow: none; backdrop-filter: none; -webkit-mask: none; mask: none; }
-  #topBand { display: none; }
   /* (07/12/2026) the black band behind the bar: gone, the pills keep their fill */
   /* (07/12/2026) "the small pills on the top bar the same look as the long one": Goccio's round pill on the results page is filled and ringed
      like the search pill (no glass) */
@@ -996,7 +986,6 @@
   :root[data-theme="light"].gd-full body #gdTalk.gd-talk { --bg: #fdfdfd; --card: #fdfdfd; --rule: #e6e6e6; }
   /* (07/12/2026) "space between links 16, line height 16" */
   body footer p.foot-links { line-height: var(--lh); }
-  html.mini-home.mh-typing body .wm-screen .wm-tagline { translate: 0 calc(8px + env(safe-area-inset-top, 0px) - var(--mh-top)); }
   html.mini-home body .hero-sec { transition: opacity .1s ease 0s; }
   html.mini-home body footer { transition: opacity .3s ease .1s; }
   /* (07/12/2026) the hints in groups: a small grey label over each kind, one pictogram per kind (all 15 px, drawn alike), one type size */
@@ -1613,7 +1602,7 @@
     border-radius: calc(var(--pill-h, 50px) / 2); font: 500 var(--fs-big, 38px)/var(--lh-big) var(--sans); color: var(--ink); max-width: none; }
   html[data-theme="light"] body #gdSay .gd-brew .gb-kit > .gb-sum:not(.it-brewing .gb-sum) { color: var(--ink); }
   /* (06/12/26) "No hover on X, fix": the open card's Close darkens a step on hover, like every other pill */
-  #toast { top: var(--toast-top, 0px); bottom: auto; z-index: 29; padding: 12px 12px 13px; transition: opacity .25s ease, translate .35s cubic-bezier(.2,.8,.2,1); }
+  #toast { top: var(--toast-top, 0px); bottom: auto; z-index: 29; transition: opacity .25s ease, translate .35s cubic-bezier(.2,.8,.2,1); }
   /* (06/12/2026) "Follow no weird border": the button's own border was showing */
   /* (06/12/2026) "The following bar still has the old look": the note is a pill like the rest, no rule, 8 px in from the edges */
   #toast { left: 12px; right: 12px; width: auto; padding: 12px 18px 13px; border-radius: var(--r, 22px); background: var(--pill); color: var(--ink); margin-top: 8px; }
@@ -1640,7 +1629,7 @@
      it is not locked either, so the phone's own pull to refresh works from the top */
   /* set on the page itself, so the body's clip below stays the body's */
   html.mini-home:not(.mh-ready) body :is(.hero-sec, header.top) { visibility: hidden; }
-  body footer p.foot-links :is(a, .foot-ask) { box-shadow: none; }
+  body footer p.foot-links a:link { box-shadow: none; }
   /* (06/12/2026) "The x pill as big as the row, and in line with the magnifying glass": in a recent search, the x is a round pill the row's
      height (43 px), its middle right under the search icon above */
   #askForm .ask-hints .ah.ah-rc { padding-right: 0; }
@@ -1648,7 +1637,7 @@
   #askForm .ask-hints .ah.ah-rc .ah-x { box-shadow: none; }
   /* (06/12/2026) "With only one hint, keep it like the search bar": a single hint is a pill the bar's own shape and height, no inner padding */
   #askForm .ask-box .ask-hints:has( > .ah:only-child) { padding: 0; border-radius: calc(var(--pill-h, 50px) / 2); }
-  #askForm .ask-hints > .ah:only-child { border-radius: calc(var(--pill-h, 50px) / 2); padding-left: 20px; }
+  #askForm .ask-hints > .ah:only-child { border-radius: calc(var(--pill-h, 50px) / 2); }
   /* hint words start 16 px from the card's edge, under the search words */
   #askForm .ask-hints > .ah:only-child { padding-left: 16px; }
   @media (hover:hover) and (pointer:fine) {
@@ -1689,12 +1678,11 @@
   /* (07/12/2026) "when I tap x the bar goes nearly full width and the next pill peeks out": typing, the bar is the whole row (8 px from each
      edge) and Goccio's round pill steps out of the way, not pushed half off the screen */
   html.has-q body header.top:has(#askIn:focus) .ask-line { flex: 1 1 auto; width: auto; max-width: none; margin-right: 0; left: 0; right: 0; }
-  html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box { width: calc(100vw - 16px); max-width: none; flex: 0 0 auto; }
+  html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box { max-width: none; flex: 0 0 auto; }
   html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box #askIn { width: 100%; max-width: none; }
   #shelves #shelf > .item.it-open:not(.bag) .c-top .tags .tg.c-buy { right: calc(var(--pill-h, 50px) / 2 + 10px); }
   /* (07/12/2026) the price is the tags' first item, floated to the right of their first line, just left of Recipe: the tags flow round it, so
      only that line gives way and the lines under it run full width */
-  #shelves #shelf > .item:not(.bag) .c-top .tags .tg.c-buy { position: static; float: right; height: 24px; line-height: 24px; margin: 0 calc(4.4em + 20px - 18px + var(--pill-h, 50px) / 2 - 10px) 0 12px; }
   #shelves #shelf > .item.it-open:not(.bag) .c-top .tags .tg.c-buy { margin-right: calc(var(--pill-h, 50px) / 2 - 18px + 6px + 10px); }
   /* Recipe and its arrow on the middle of the tags' first line (24 px), level with the price */
   /* (07/12/2026) "hide the journal pill for now": the Journal pill (top bar and anywhere it shows as a shortcut) goes; the journal itself stays */
@@ -1702,7 +1690,7 @@
      status bar (the safe area at the top), then 8 px */
   html.mini-home.mh-typing body header.top { translate: 0 calc(8px + env(safe-area-inset-top, 0px) - var(--mh-top)); }
   /* (07/12/2026) "the price goes back to being one of the tags": the last tag, in the tags' row, wrapping with them; Recipe keeps its room */
-  #shelves #shelf > .item:not(.bag) .c-top .tags .tg.c-buy { float: none; position: static; margin: 0; height: 24px; line-height: 24px; }
+  #shelves #shelf > .item:not(.bag) .c-top .tags .tg.c-buy { float: none; position: static; margin: 0; }
   html.has-q body header.top .ask-line .ask-box { transition: width .32s cubic-bezier(.32, .72, 0, 1); }
   html.has-q body header.top.g-fold .ask-line .ask-box { transition: width .5s cubic-bezier(.33, 1, .68, 1); }   /* as the G folds (css/16), so the Journal pill stays at the edge */
   html.has-q body header.top:has(#askIn:focus) .ask-line .ask-box { width: calc(100vw - 16px); }
@@ -1745,7 +1733,6 @@
   /* (07/12/2026) "when I tap the screen to close it, a grey bar flashes for a moment where the bar was": iPhone's own tap highlight, painted on
      whatever sits under the finger. Off everywhere: every control here shows its own pressed state */
   html, html * { -webkit-tap-highlight-color: transparent; }
-  #shelves #shelf > .item:not(.bag) .c-top .tags > .tg.c-buy { white-space: nowrap; }
   #askForm .ask-box:has(#askIn:focus) #askIn { padding-left: 44px; }
   html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:focus)::after { left: 44px; }   /* the drawn caret where the typing starts, after the arrow back */
   #shelves #shelf > .item:not(.bag) .c-top .tags:is(.tags)::before { content: none; display: none; }
@@ -1831,10 +1818,10 @@
   #shelves #askNote.nb-drop { position: static; top: auto; }
   /* (06/12/2026) "Remove hover effect from footer pills, not the links at the bottom": Example, Disclaimer, Methods, Sources and Credits keep
      their colour under the mouse; Roasters, Get listed, Email, Privacy and IT keep theirs */
-  body footer p.foot-links :is(a, .foot-ask) { -webkit-backdrop-filter: none; color: var(--muted); }
+  body footer p.foot-links a:link { -webkit-backdrop-filter: none; color: var(--muted); }
   /* (06/12/2026) "Ask Goccio like all the other footer links": no colour or weight of its own */
   @media (hover:hover) and (pointer:fine) {
-    body footer p.foot-links :is(a, .foot-ask):hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    body footer p.foot-links a:link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   }
   html.mini-home body #askForm .ask-box:has(#askIn:placeholder-shown:not(:focus)) #askIn::placeholder { text-indent: 0; }
   #shelves #shelf > .item .c-top .tags .tg.c-buy::before { display: none; }

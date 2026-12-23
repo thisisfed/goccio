@@ -149,7 +149,7 @@
      - alias: the words a bag carries, when people kept picking the same coffee for them, find that coffee though its name or roaster never reads. */
   let LEARNED = null, learnedP = null;
   const loadLearned = () => learnedP || (learnedP = fetch("/data/scan_learned.json").then((x) => x.ok ? x.json() : {}).then((d) => { LEARNED = d && typeof d === "object" ? d : {}; return LEARNED; }).catch(() => (LEARNED = {})));
-  window.__loadLearned = loadLearned; window.__setLearned = (d) => { LEARNED = d || {}; };   // (the second: for the tests)
+  window.__setLearned = (d) => { LEARNED = d || {}; };   // (the second: for the tests)
   function learnedFix(f, m) {
     const L = LEARNED; if (!L || !f) return m;
     try { const R = L.rules || {}, has = (k, how) => Array.isArray(R[k]) && R[k].includes(how), never = new Set(Array.isArray(L.never) ? L.never : []);

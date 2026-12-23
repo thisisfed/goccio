@@ -1,4 +1,4 @@
-  $("shelfQ").addEventListener("input", () => { $("shelfQx").hidden = !$("shelfQ").value; shelfAll = false; renderShelf(); keepShelfTop(); });
+  $("shelfQ").addEventListener("input", () => { $("shelfQx").hidden = !$("shelfQ").value; shelfAll = false; renderShelf(); });
   // the cross clears what you typed and leaves the cursor in the box
   // the hint in the ask box: the question, in white, held a while (on a phone, where there's no room for it beside the box), then
   // examples in quick succession, one of each kind of ask: taste, price, place, roaster, brewer, process, roast, origin, new, decaf
@@ -80,7 +80,7 @@
   // the ask line: its words go into the search (which reads them as an ask), the brewer it names becomes the brewer, and the page goes to the list
   // the brewer the ask names becomes the brewer; "6 cup" (or 3-cup, 1 cup) picks that size where the brewer has one
   const askBrewer = (q) => { if (!isAsk(q)) return; const w = readAsk(q); if (!w.brewer || !BREWERS[w.brewer]) return;
-    if (w.brewer !== brewerOf(state)) { setBrewer(w.brewer); renderShelfV(); renderShelf(); }
+    if (w.brewer !== brewerOf(state)) { setBrewer(w.brewer); renderShelf(); }
     const cm = q.match(/\b(\d{1,2})[- ]?(?:cups?|tazze?)\b/), B = BREWERS[w.brewer];
     if (cm) { const hit = B.doses.find(([, l]) => new RegExp(`^${cm[1]}-cup`).test(l)); if (hit) state.dose = hit[0]; }
     fitChoices(); saveState(); workOut(); };
@@ -212,7 +212,6 @@
     f.addEventListener("submit", () => setTimeout(sync, 0)); }
   $("shelfQx").onclick = () => { const q = $("shelfQ"); q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); };
   renderBags();
-  try { renderExample(); } catch (e) {}
   { const setTop = () => { const t = document.querySelector(".top"), r = document.querySelector(".top-in"); if (t) document.documentElement.style.setProperty("--top-h", t.getBoundingClientRect().height + "px");
       if (r) document.documentElement.style.setProperty("--row-h", r.getBoundingClientRect().height + "px");
       // on a phone the question is the hint in the box (there's no room for both)
@@ -322,17 +321,6 @@
   // checked every second and painted when the minute turns: a single wait to the next minute can be held back by the phone
   let cfMin = -1; setInterval(() => { const m = Math.floor(Date.now() / 60000); if (m !== cfMin) { cfMin = m; cfTick(); } }, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) cfTick(); }); addEventListener("pageshow", cfTick); addEventListener("focus", cfTick);
-  // a filter tapped while the bar is stuck: keep the list starting right under it
-  // after a search or a filter: if the bar is stuck and the list now starts behind it, scroll back so the first
-  // coffee sits right under the bar. Measured after layout, and again once the bar has settled (it can change height)
-  /* (05/12/2026) "Space under the horizontal menu always the same, and no overlapping": with the kinds row stuck at the top, the list is
-     put back so its first thing (a note, the count, or the first coffee) starts the same 8 px under the row as everywhere else */
-  const fitShelf = () => { const tabs = $("coTabs"); if (!tabs || !tabs.offsetHeight || tabs._push) return;   /* pushed off by Load more: never scroll the page to fit it (that moved Goccio too) */ const tb = tabs.getBoundingClientRect(), stk = parseFloat(getComputedStyle(tabs).top) || 0, GAP = 8;
-    if (tb.top > stk + 1) return;
-    const n = ["askNote", "fyNote", "followNote", "shelfMeta"].map($).find((e) => e && !e.hidden && e.offsetHeight), first = [...$("shelf").querySelectorAll("article.item")].find((e) => e.offsetHeight) || $("shelf");
-    const st = first.getBoundingClientRect(), d = (n ? tb.bottom + 8 + n.offsetHeight + GAP : tb.bottom + GAP) - st.top; if (Math.abs(d) < .5) return;
-    const y = Math.max(0, window.scrollY - d), html = document.documentElement, sb = html.style.scrollBehavior;
-    html.style.scrollBehavior = "auto"; window.scrollTo(0, y); html.style.scrollBehavior = sb; };   // plain two-number scrollTo: instant in every browser
 /* (06/12/2026) "a weird alignment between the search bar and Ask Goccio / Scan a bag": once the list is scrolled, the hero's two pills slide
    under the pinned search bar and showed through its glass, a second row of pills a pixel off the first. They now fade as the bar covers
    them: fully there while they are on screen on their own, gone once wholly under the bar */

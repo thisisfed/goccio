@@ -3,7 +3,7 @@
     // what Goccio means, how many coffees and roasters, the time, the weather where you are) and looks coffee words up in the list.
     // Anything else, it says it doesn't know
   { let talking = false, openTalk = () => {}, closeTalk = () => {}; const el = $("gdrop");
-    const D = makeBuddy(el, { paused: () => talking, tap: () => talking ? closeTalk() : openTalk() }); window.__gdBuddy = D;
+    const D = makeBuddy(el, { paused: () => talking, tap: () => talking ? closeTalk() : openTalk() });
     if (D) { const { happy, curious, yes, smile, hmm, surprised, dance } = D, still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /*= js/chat/01-talk.js */
 /*= js/chat/02-brew-setup.js */
