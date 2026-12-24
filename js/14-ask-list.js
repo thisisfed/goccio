@@ -676,7 +676,7 @@
     // Catuai) keep the rest of their own name, so they read as two coffees, not one listed twice
     // only the coffees on screen and their roaster's others are looked at (each name worked out once and kept), so it costs nothing
     // the variety and the process are in the tags: said again at the end of the name ("El Pergamino Bourbon Natural") they only make it long
-    const nm = (r) => r._nm ?? (r._nm = tailTrim(coffeeName(r) ?? shortName(r), r)), seen = new Map();
+    const nm = (r) => r._nm ?? (r._nm = keptName(r)), seen = new Map();
     if (!shelf._byRo) { shelf._byRo = new Map(); shelf.concat(shelfPart ? shelfSibs : []).forEach((r) => { const a = shelf._byRo.get(r.roaster); a ? a.push(r) : shelf._byRo.set(r.roaster, [r]); }); }
     const inList = new Set(list); const whole = shelfPart && list.length === shelf.length; if (whole) shelfSibs.forEach((r) => inList.add(r));   // the whole list on screen, only its first part in: the namesakes still waiting count too
     // two coffees of one roaster under one short name get their full names, unless the tags already tell them apart (El Pergamino: natural, honey, washed)
