@@ -12,6 +12,12 @@ Scanner floor (data/bagphotos/floor.json): measure it only against the list kept
 Run that before merging any scanner change; it must say "floor held". Raise a number only after the fix is on main, and only to what the
 pinned run gives. Never set it from today's list (without --pinned), never by hand to a number main doesn't reach, never lower it to pass.
 
+Bugs (24/12/2026, "do 1 2 3")
+- Fix the cause, not the coffee: a fact put right by hand counts only once a rescan of that roaster keeps it (scan.yml, `only`). The pages kept between scans
+  are read again by themselves when the reading code changes (reading_rules in scan.py): no number to raise.
+- Every page change runs the whole chat suite on its branch before the merge (chat-nightly.yml, workflow 457659814, about 35 minutes), not a hand-picked few.
+- No new features until 31/12/2026: only fixes, unless Federico asks for one by name.
+
 Look
 - Dates DD/MM/YY. × for multiplication. No middle dots. Uniform spacing. Alerts stay red. Never hide the hero logo or its pills.
 - Clean CSS: no !important, no #n0, no doubled classes. Inline styles only for numbers worked out at runtime. Delete what a change makes dead.

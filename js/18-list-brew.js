@@ -31,7 +31,7 @@
   }
   // the coffee's name as the list shows it (M26, not M26 Aquiares Estate): the same in the list, the recipe and My bags
   const listName = (x) => { const s = x && x.roaster ? shelf.find((r) => r.roaster === x.roaster && r.name === x.name) : null;
-    try { return (s ? coffeeName(s) ?? shortName(s) : x.roaster ? coffeeName(x) ?? shortName(x) : x.name) || x.name; } catch (e) { return x.name; } };
+    try { return (s ? coffeeName(s) ?? keptName(s) : x.roaster ? coffeeName(x) ?? keptName(x) : x.name) || x.name; } catch (e) { return x.name; } };
   /* (05/12/2026) "This is gorgeous. Can you put it online?": each coffee is a card of its own (on every screen since "Do it on desktop too"), folded to its tags, its name and
      its roaster, with Brew. A tap on the card (its name too) opens it: where the roaster is, what it tastes like, Buy and Save, and Brew
      turns orange. One card open at a time; the card tapped stays where it was on the screen. Styles at the end of css/14-old-look.css */

@@ -363,7 +363,13 @@
       return out.replace(/\s+(?:x|×|&|\+|and|with|e|y)$/i, "");   // a joiner left hanging once the origin is cut off: "City Bloc x" (Brazil Montanari) -> "City Bloc"
     };
   // the name a coffee has in the list, everywhere it is named (Goccio too): "Cosmic Gâteau", not the shop's "Cosmic Gâteau *new*"
-  const shownName = (r) => r.typed ? r.name : r._nm ?? tailTrim(coffeeName(r) ?? shortName(r), r);   // (16/12/2026) not kept on the coffee: the home cards show r._nm, so asking for a name renamed its card
+  /* (24/12/2026) 1,100 coffees read "Natural", "Supremo" or "Dark Roast" with nothing to say which coffee it was: a name with only such words left keeps
+     the roaster's own ("Rwanda Natural"), without the bag's weight */
+  const ONLY_KIND = /^(?:(?:naturals?|washed|fully|semi|wet|hulled|honey|yellow|red|black|white|anaerobic|pulped|decaf|decaffeinated|carbonic|maceration|process(?:ed)?|swiss|royal|water|mountain|sugar|cane|ea|co|ferment(?:ed|ation)?|lavado|lavato|naturale|slow|sun|dried|double|g1|g2|grade|\d+|aa|ab|peaberry|organic|light|medium|dark|roast(?:ed)?|espresso|filter|supremo|excelso|and|in)(?![\p{L}\d])[\s\-–|,.:()&+#/]*)+$/iu;
+  const keptName = (r) => { const n = tailTrim(coffeeName(r) ?? shortName(r), r); if (!ONLY_KIND.test(n)) return n;
+    const own = String(r.name || "").replace(/[\u200b\ufeff]/g, "").replace(/[\s,(\[|–-]*\b\d+(?:[.,]\d+)?\s?(?:g|gr|kg|oz|lbs?)\b[)\]]*/gi, " ").replace(/\s{2,}/g, " ").replace(/^[\s\-–|,:;/]+|[\s\-–|,:;/]+$/g, "");
+    return own.length > n.length ? own : n; };
+  const shownName = (r) => r.typed ? r.name : r._nm ?? keptName(r);   // (16/12/2026) not kept on the coffee: the home cards show r._nm, so asking for a name renamed its card
   const shortName = (r) => {
   const name = String(r.name || "").replace(/[\u200b\ufeff]/g, "").trim();
   const drop = [...(r.origin || "").split(" / "), (r.origin || "").includes(" / ") ? "" : r.region || "", ...(/decaf/i.test(r.process || "") ? ["Decaffeinated", "Decaf"] : [])]
