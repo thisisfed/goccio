@@ -312,15 +312,6 @@
       eat = performance.now() + 700; try { document.activeElement && document.activeElement.blur(); } catch (er) {} m.onclick(); });
     document.addEventListener("click", (e) => { if (performance.now() < eat && e.isTrusted) { e.stopPropagation(); e.preventDefault(); } }, true); }
   $("shelfMore").onclick = () => $("shelfMore").dataset.unfilter ? (qk.clear(), Object.keys(qf).forEach((k) => delete qf[k]), qOpen = null, shelfN = 10, renderShelf()) : $("shelfMore").dataset.clear ? (() => { const a = $("askIn"), q = $("shelfQ"); try { a.blur(); } catch (e) {} a.value = ""; delete a.dataset.fy; q.value = ""; q.dispatchEvent(new Event("input")); try { window.syncAskGo && syncAskGo(); } catch (e) {} a.dispatchEvent(new Event("blur")); })() :   /* cleared outright: with the cursor still in the box, the box's own button means Search, and "clearing" ran the search again */ $("shelfMore").dataset.top ? jumpTo($("shelves")) : loadMore();
-  const cfSet = (v) => { cfLift = true; try { localStorage.setItem(CF_KEY, v); } catch (e) {} shelfAll = false; renderShelfO(); renderShelf(); };
-  $("cfAll").onclick = () => cfSet("skip:" + nightOf());
-  $("cfOff").onclick = () => cfSet("off");
-  // the clock moves on while the page is open: at 2 pm the list turns decaf, at 5 am it comes back
-  const cfTick = () => { const on = curfewOn(); if (cfWas !== null && on !== cfWas && shelf.length) { shelfAll = false; renderShelfO(); renderShelf(); } else renderCurfew(); cfWas = on; };
-  // on the minute, so the time at the top of the alert is always now
-  // checked every second and painted when the minute turns: a single wait to the next minute can be held back by the phone
-  let cfMin = -1; setInterval(() => { const m = Math.floor(Date.now() / 60000); if (m !== cfMin) { cfMin = m; cfTick(); } }, 1000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) cfTick(); }); addEventListener("pageshow", cfTick); addEventListener("focus", cfTick);
 /* (06/12/2026) "a weird alignment between the search bar and Ask Goccio / Scan a bag": once the list is scrolled, the hero's two pills slide
    under the pinned search bar and showed through its glass, a second row of pills a pixel off the first. They now fade as the bar covers
    them: fully there while they are on screen on their own, gone once wholly under the bar */

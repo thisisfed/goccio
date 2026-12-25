@@ -598,14 +598,13 @@
     if (shelfT) list = list.filter(isTopLot);
     if (shelfGV) list = list.filter(isValue);
     if (shelfFi) list = list.filter((r) => r.roast_for !== "espresso");
-    if (shelfD && !curfewOn()) list = list.filter(isDecaf);
+    if (shelfD) list = list.filter(isDecaf);
     // browsing with no espresso machine in My equipment: espresso roasts step aside (a search or a roaster's page still shows them)
     if (!q && !shelfRo && ownBrewers().length && !ownBrewers().includes("espresso")) list = list.filter((r) => r.roast_for !== "espresso" && !/\bespresso\b/i.test(r.name || ""));
     // the quick pills: narrow the list without typing
     ["where", "price", "proc"].forEach((k) => { const f = qf[k] && QF[k][qf[k]]; if (f) list = list.filter(f); });
     if (qf.origin) { const o = qf.origin.toLowerCase(); list = list.filter((r) => String(r.origin || "").toLowerCase().includes(o)); }
     paintQuick();
-    renderCurfew();   // the list always shows everything: the late nudge lives at the recipe, where you brew
     if (wk) { const d0 = new Date(); d0.setDate(d0.getDate() - 6); const since = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}-${String(d0.getDate()).padStart(2, "0")}`;
       list = list.filter((r) => String(shelfDate(r) || "").slice(0, 10) >= since);
       if (td) { const last = list.reduce((m, r) => { const d = String(shelfDate(r) || "").slice(0, 10); return d > m ? d : m; }, ""); list = list.filter((r) => String(shelfDate(r) || "").slice(0, 10) === last); } }

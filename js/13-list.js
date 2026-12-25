@@ -32,19 +32,6 @@
   // a half-caf or low-caf is not a decaf: asked for a decaf, or picked for the evening, it still has caffeine in it (28/11/2026: "Half Caff" came back for "decaf from London")
   const HALFCAF_RX = /\b(half|low)[- ]?caff?(eine|einated)?\b|\bmezz[ao][- ]?caff/i;
   const isDecaf = (r) => DECAF_RX.test([r.name, r.process, r.text].filter(Boolean).join(" ")) && !HALFCAF_RX.test(String(r.name || ""));
-  // ?decaf in the address shows it at any hour (Show all coffees still lifts it for that visit)
-  const CF_FORCE = /[?&]decaf\b/.test(location.search); let cfLift = false;
-  const CF_KEY = "v60.curfew2", lateNow = (d = new Date()) => CF_FORCE || d.getHours() >= 14 || d.getHours() < 5;
-  const nightOf = (d = new Date()) => { const x = new Date(d); if (x.getHours() < 5) x.setDate(x.getDate() - 1); return `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`; };
-  const cfPref = () => { try { return localStorage.getItem(CF_KEY) || ""; } catch (e) { return ""; } };
-  const curfewOn = () => CF_FORCE ? !cfLift : lateNow() && cfPref() !== "off" && cfPref() !== "skip:" + nightOf();
-  let cfWas = null;
-  // the clock in the alert: "It's 16:54: decaf only after 14:00."
-  
-  function renderCurfew() {
-    const on = curfewOn(), box = $("curfew"); if (box) box.hidden = true;
-    return on;
-  }
   // ---------- roaster page: one roaster's coffees, where it roasts, and its shop. Lives in the address (#roaster=…) so it can be shared
   let roShops = new Map(), roFirst = new Map();   // roaster name -> shop address, and the day Goccio first listed it, from the scan
   const roParam = () => { const m = location.hash.match(/^#roaster=(.+)$/); return m ? decodeURIComponent(m[1]) : ""; };
@@ -380,7 +367,7 @@
     const xrow = $("shelfX").closest(".opt"); xrow.classList.add("xrow"); xrow.classList.toggle("xall", xOpen); xrow.classList.toggle("xnone", !anyX);   // nothing ticked: a dropdown like Region
     const more = $("shelfX").querySelector(".x-more"); if (more) more.onclick = (e) => { e.stopPropagation(); xOpen = true; renderShelfO(); xWait(); };
     $("shelfX").querySelectorAll("button[data-v]").forEach((b) => b.onclick = () => { const v = b.dataset.v; if (xTap.v === v && performance.now() - xTap.t < 700) return; xTap = { v, t: performance.now() }; if (xOpen) xWait();
-      if (v === "foryou") { shelfY = !shelfY; fySave(); } else if (v === "light") shelfO = shelfO === "light" ? "all" : "light"; else if (v === "top") { shelfT = !shelfT; if (shelfT) shelfGV = false; } else if (v === "value") { shelfGV = !shelfGV; if (shelfGV) shelfT = false; } else if (v === "filter") shelfFi = !shelfFi; else if (curfewOn()) { shelfD = false; cfSet("skip:" + nightOf()); return; } else shelfD = !shelfD;   // unticking the evening's Decaf = Show all coffees tonight
+      if (v === "foryou") { shelfY = !shelfY; fySave(); } else if (v === "light") shelfO = shelfO === "light" ? "all" : "light"; else if (v === "top") { shelfT = !shelfT; if (shelfT) shelfGV = false; } else if (v === "value") { shelfGV = !shelfGV; if (shelfGV) shelfT = false; } else if (v === "filter") shelfFi = !shelfFi; else shelfD = !shelfD;
       shelfAll = false; renderShelfO(); renderShelf(); });
     const on = xs.filter(([v]) => extraOn(v)).map(([, t]) => t);
     fillSel("shelfXSel", [["", on.length ? on.join(", ") : "None"]], "", () => {});   // the folded row's pill says what's ticked
