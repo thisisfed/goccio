@@ -30,9 +30,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium > /dev/null
       - run: |
-          python3 scripts/latest.py . > /dev/null   # (19/12/2026) the home page reads data/latest.json, made at publish: without it the tests saw another home page
-          python3 scripts/serve.py 8765 --bind 127.0.0.1 > /dev/null 2>&1 &
-          sleep 2
+          # (25/12/2026) the tests start their own copy of the site, with a coffee list, a day and dice kept still (scripts/still_site.py)
           python3 scripts/test_chat.py 2>&1 | tee chat.log; exit ${PIPESTATUS[0]}
       - name: Open or update the issue
         if: failure()
