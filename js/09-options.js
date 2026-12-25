@@ -10,14 +10,9 @@
     state.dose = window.doseFits(B, d, state) ? d : B.dose;
     if (state.goal === "tea" && !TEA_OK.has(v) && !TEA_DIL.has(v)) state.goal = "light";
   }
-  // Hot or Iced is a summer question: May to September, or November to March south of the equator (told by the time zone). The rest of the year the recipe is hot
-  // (03/12/2026: was March to August, and March is early for ice in London)
-  const SUMMER = (() => { const m = new Date().getMonth(); let south = false;
-    try { south = /^(?:Australia|Antarctica)\/|^Pacific\/(?:Auckland|Chatham|Fiji)|^America\/(?:Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo|Asuncion|La_Paz|Lima)|^Africa\/(?:Johannesburg|Maputo|Windhoek|Harare|Gaborone|Lusaka|Maseru|Mbabane)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) {}
-    return south ? m >= 10 || m <= 2 : m >= 4 && m <= 8; })();
-  // choices that don't fit the brewer, the coffee or the month go back to the usual ones (the method's own rule is methodGuard)
+  // choices that don't fit the brewer or the coffee go back to the usual ones (the method's own rule is methodGuard)
   function fitChoices() { methodGuard();
-    if (brewerOf(state) !== "aero" && state.aeroWay !== "standard") state.aeroWay = "standard"; if (brewerOf(state) !== "switch" && state.switchWay !== "kasuya") state.switchWay = "kasuya"; if (!cupsFor(state).includes(state.goal)) state.goal = "light";   /* the cup is yours to pick again (28/11/2026), among those that suit this coffee */ if (!SUMMER && state.serve === "iced" && !document.documentElement.classList.contains("gd-set")) state.serve = "hot";   /* (02/12/2026) an iced brew asked for in the chat is brewed in any month */ }
+    if (brewerOf(state) !== "aero" && state.aeroWay !== "standard") state.aeroWay = "standard"; if (brewerOf(state) !== "switch" && state.switchWay !== "kasuya") state.switchWay = "kasuya"; if (!cupsFor(state).includes(state.goal)) state.goal = "light";   /* the cup is yours to pick again (28/11/2026), among those that suit this coffee */ }
   // Tea-like is offered only for brewers with paper and coffees it suits (see teaFits); otherwise the cup falls back to Light & sweet
   const teaAvail = (b) => (TEA_OK.has(b) || TEA_DIL.has(b)) && teaFits({ roast: pickedOf("roast"), process: pickedOf("process") });
   const pickedOf = (k) => state[k] !== "auto" ? state[k] : (resolved(state)[k] || "unsure");
