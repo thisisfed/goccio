@@ -44,5 +44,6 @@ Look
 
 Content
 - Specialty roasters only, in their own wording. A shop with no coffees appears nowhere. No sites that sell several brands.
+- Keep or ditch a shop is never a question for Federico (26/12/2026): research it (its own pages, who roasts it, any sister brand), decide by the rules, act, say why in one line.
 - Scan the bag is free and on the phone: no bag photo leaves it, Claude never reads bags, nobody else's photos or artwork are stored.
 - Scraping: respect robots.txt and a shop's refusal, 2 s between pages, free ways first. Reddit and Instagram's internal API are off limits.
