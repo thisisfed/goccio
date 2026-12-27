@@ -3,27 +3,20 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
-  read:
+  print:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
-    strategy:
-      fail-fast: false
-      matrix:
-        k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
     steps:
-      - uses: actions/checkout@v5
-      - uses: ./.github/actions/private
+      - uses: actions/download-artifact@v8
         with:
-          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - run: python list_read.py ${{ matrix.k }}/20 > log.txt 2>&1; tail -3 log.txt
-        env:
-          PYTHONUNBUFFERED: "1"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: list-${{ matrix.k }}
-          path: list_read.json
-          retention-days: 1
+          pattern: list-*
+          path: parts
+          run-id: 52171772034
+          github-token: ${{ github.token }}
+      - run: |
+          python3 - <<'PY'
+          import json, glob
+          for f in sorted(glob.glob("parts/*/list_read.json")):
+              for x in json.load(open(f)): print("ROW " + json.dumps(x, ensure_ascii=False))
+          PY
