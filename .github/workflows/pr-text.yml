@@ -46,6 +46,10 @@ jobs:
                   b = pr.get("body") or ""
                   if b and strip(b) != b.rstrip():
                       call(tok, f"{base}/pulls/{pr['number']}", {"body": strip(b)}, "PATCH"); n += 1
+              for i in pages(tok, base + "/issues?state=all&per_page=100"):   # (28/12/2026) an issue's own text too: a ticked box brought the line back
+                  b = i.get("body") or ""
+                  if b and not i.get("pull_request") and strip(b) != b.rstrip():
+                      call(tok, f"{base}/issues/{i['number']}", {"body": strip(b)}, "PATCH"); n += 1
               for c in pages(tok, base + "/issues/comments?per_page=100"):
                   b = c.get("body") or ""
                   if strip(b) != b.rstrip():
