@@ -43,8 +43,13 @@
   window.openRoaster = openRoaster;   // Goccio's "See their coffees" uses it too
   // (29/12/2026) a roaster searched for, by its hint or its full name, opens its own page (/coffee/<roaster>/), with its checks. Those pages
   // are in English and need a signal: in Italian, or with none, it opens here
-  window.__roasterPage = (name) => { const r = LANG !== "it" && navigator.onLine && shelf.find((x) => x.roaster === name);
-    if (r) location.href = window.__pagePath(r, true); else openRoaster(name); };
+  // The search is cleared only when staying: clearing it goes a step back, which called off the way there
+  window.__roasterPage = (name) => { const inp = $("askIn"), sq = $("shelfQ"), r = LANG !== "it" && navigator.onLine && shelf.find((x) => x.roaster === name);
+    try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([name, ...rc.filter((t) => t.toLowerCase() !== name.toLowerCase())].slice(0, 10))); } catch (e) {}
+    inp.value = r ? sq.value : ""; inp.blur();
+    if (r) { location.href = window.__pagePath(r, true); return; }
+    if (sq.value) { sq.value = ""; sq.dispatchEvent(new Event("input")); }
+    openRoaster(name); };
   function closeRoaster() {
     if (!shelfRo) return; shelfRo = ""; shelfAll = false;
     if (roParam()) history.pushState(null, "", location.pathname + location.search);
