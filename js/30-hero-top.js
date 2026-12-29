@@ -139,7 +139,7 @@
      are a view, not a search. Tapped, the words stay, selected, so typing replaces them; the hints are the box's own, never "Nothing for New today" */
   const KIND = /^(?:new (?:today|yesterday)|(?:new )?this week|for you|nuovi (?:oggi|ieri)|questa settimana|per te)$/i;
   inp.addEventListener("focus", () => { if (KIND.test(inp.value.trim())) setTimeout(() => { try { if (document.activeElement === inp) inp.select(); } catch (e) {} }, 0); });
-  const draw = () => { const q = KIND.test(inp.value.trim()) ? "" : fold(inp.value.trim()); cur = -1;
+  const draw = () => { const q = KIND.test(inp.value.trim()) ? "" : fold(inp.value.trim()); cur = -1; const mine = draw.n = (draw.n || 0) + 1;   // (29/12/2026) an answer from the archive is for the hints that asked, never put over newer ones
     /* (09/12/2026) type first: what a bag says ("Natural Ethiopia, light roast") goes to Goccio on Enter, so no coffee hints pull it to the list */
     if (window.__bagLike && window.__bagLike(inp.value.trim())) { el.hidden = true; return; }
     const all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [];
@@ -232,9 +232,9 @@
     if (!rs.length && !cs.length && !note && !rcM.length && !plc) {
       if (q.length < 3) { el.hidden = true; return; }
       /* worked out only once typing pauses (it reads the whole list): never on each key */
-      clearTimeout(draw.nT); const q1 = inp.value; draw.nT = setTimeout(() => { if (inp.value !== q1 || document.activeElement !== inp) return;
+      clearTimeout(draw.nT); const q1 = inp.value, stale = () => draw.n !== mine || document.activeElement !== inp; draw.nT = setTimeout(() => { if (stale()) return;
         /* (07/12/2026) a coffee no longer sold, from the archive, before "did you mean" */
-        if (window.__archiveFind) window.__archiveFind(q1).then((old) => { if (inp.value !== q1 || document.activeElement !== inp) return; if (old.length) { el.innerHTML = oldH(old, q) + typeH(); el.hidden = false; fitH(); } else near0(); }).catch(near0); else near0(); }, 280); return; }
+        if (window.__archiveFind) window.__archiveFind(q1).then((old) => { if (stale()) return; if (old.length) { el.innerHTML = oldH(old, q) + typeH(); el.hidden = false; fitH(); } else near0(); }).catch(() => { if (!stale()) near0(); }); else near0(); }, 280); return; }
     function near0() { const q = fold(inp.value.trim()), all = typeof shelf !== "undefined" && Array.isArray(shelf) ? shelf : [], it = LANG === "it", IC = (d) => `<svg class="ah-ic" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
       if (draw.tSrc !== all) { draw.tSrc = all; draw.terms = new Map(); for (const r of all) [r.roaster, ...String(r.origin || "").split(/\s*\/\s*/), r.variety && String(r.variety).split(",")[0], ...(Array.isArray(r.notes) ? r.notes.slice(0, 3) : [])].forEach((t) => { if (!t) return; const k = fold(String(t)); if (k.length >= 3 && k.length <= 28 && !draw.terms.has(k)) draw.terms.set(k, String(t).trim()); }); }
       const lev = (a, b) => { if (Math.abs(a.length - b.length) > 3) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let pr = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, pr + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = t; } } return d[b.length]; };
@@ -257,7 +257,7 @@
     el.hidden = false; fitH();
     /* (07/12/2026) "people type a coffee they have that isn't online any more": with few coffees on sale by that name, the archive's under them */
     if (nA.length < 3 && q.length >= 3 && window.__archiveFind) { const q1 = inp.value; clearTimeout(draw.oT); draw.oT = setTimeout(() => window.__archiveFind(q1).then((old) => {
-      if (inp.value !== q1 || el.hidden) return; const seenO = new Set(cs.map((r) => (r.roaster + "|" + nm(r)).toLowerCase())); old = old.filter((x) => !seenO.has((x.roaster + "|" + x.name).toLowerCase()));
+      if (draw.n !== mine || el.hidden) return; const seenO = new Set(cs.map((r) => (r.roaster + "|" + nm(r)).toLowerCase())); old = old.filter((x) => !seenO.has((x.roaster + "|" + x.name).toLowerCase()));
       if (old.length) { el.insertAdjacentHTML("beforeend", oldH(old.slice(0, Math.max(2, 8 - el.querySelectorAll(".ah").length)), q)); fitH(); } }).catch(() => {}), 160); } };
   /* the archive's coffees in the hints: name, then its roaster and the day it was last sold. A tap opens its recipe */
   let OLD = [];
