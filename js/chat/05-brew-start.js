@@ -110,7 +110,7 @@
             H.style.setProperty("--lock-t", t - up + "px"); H.style.setProperty("--lock-p", up + "px"); H.style.setProperty("--lock-l", b.left + "px"); H.style.setProperty("--lock-w", b.width + "px"); box.style.minHeight = box.offsetHeight + "px"; H.classList.add("brew-lock"); it.scrollTop = Math.max(0, in0);
             const free = () => { mo2.disconnect(); H.classList.remove("brew-lock"); box.style.minHeight = ""; H.style.scrollBehavior = "auto"; scrollTo(0, y); H.style.scrollBehavior = sb; }, mo2 = new MutationObserver(() => { if (!H.classList.contains("brew-here")) free(); });
             mo2.observe(H, { attributes: true, attributeFilter: ["class"] }); if (Math.abs(it.getBoundingClientRect().top - (t - up)) > 2) free(); };   /* held inside a box that moves it: left as it was */
-          setTimeout(lock, 700, 0); }
+          setTimeout(lock, straight() ? 0 : 700, 0); }
         const url = r && r.url, sh = $("shelf");
         const follow = () => { const cur = window.__brewHereEl; if (!cur || cur.isConnected) return; let it = null;
           try { it = [...sh.querySelectorAll(":scope > .item")].find((x) => { const m = x.querySelector(".r .row-more"); return m && m.dataset.more === url; }); } catch (e) {}
