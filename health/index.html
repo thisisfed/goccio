@@ -168,7 +168,10 @@ meShow();
   try { const lg = await get("/health/api/logos");
     $("logos").innerHTML = (lg || []).map((x) => `<li><img src="/health/api/logos?img=${encodeURIComponent(x.slug)}&t=${Date.now()}" alt="" style="height:40px;max-width:200px;object-fit:contain;background:#fff;padding:6px;border-radius:8px;vertical-align:middle"> <b>${esc(x.slug)}</b><span class="m">${x.status === "live" ? "live" : "waiting"}, ${x.by === "federico" ? "your version" : "theirs"}, ${esc(d(x.day))}</span>
       ${x.status !== "live" ? `<button type="button" data-lg="approve" data-slug="${esc(x.slug)}">Approve</button>` : ""} <button type="button" data-lg="reject" data-slug="${esc(x.slug)}">Remove</button>
-      <label style="cursor:pointer;text-decoration:underline">Upload yours<input type="file" accept="image/png,image/svg+xml,image/webp" data-slug="${esc(x.slug)}" hidden></label></li>`).join("") || '<li class="m">None yet.</li>';
+      <label style="cursor:pointer;text-decoration:underline">Upload yours<input type="file" accept="image/png,image/svg+xml,image/webp" data-slug="${esc(x.slug)}" hidden></label></li>`).join("")
+      /* (29/12/2026) a logo that came by email: a roaster that claimed its page and sent none here */
+      + ((cl && cl.claimed) || []).filter((c) => !(lg || []).some((x) => x.slug === c.slug)).map((c) => `<li><b>${esc(c.slug)}</b><span class="m">no logo yet</span>
+      <label style="cursor:pointer;text-decoration:underline">Upload one<input type="file" accept="image/png,image/svg+xml,image/webp" data-slug="${esc(c.slug)}" hidden></label></li>`).join("") || '<li class="m">None yet.</li>';
     const post = async (fd, el) => { el.disabled = true; try { const r = await fetch("/health/api/logo", { method: "POST", body: fd }); el.textContent = r.ok ? "Done: reload" : "Didn't work"; } catch (e) { el.textContent = "Didn't work"; } };
     $("logos").onclick = (e) => { const b = e.target.closest("button[data-lg]"); if (!b) return; if (b.dataset.lg === "reject" && !confirm(`Remove ${b.dataset.slug}'s logo?`)) return; const fd = new FormData(); fd.append("slug", b.dataset.slug); fd.append("do", b.dataset.lg); post(fd, b); };
     $("logos").onchange = (e) => { const i = e.target; if (!i.files || !i.files[0]) return; const fd = new FormData(); fd.append("slug", i.dataset.slug); fd.append("file", i.files[0]); post(fd, i.parentElement); };
