@@ -41,6 +41,10 @@
     renderShelf(); jumpTo($("shelves"));   // its line lands on the top bar's line, as every jump to the list does (27/11/2026)
   }
   window.openRoaster = openRoaster;   // Goccio's "See their coffees" uses it too
+  // (29/12/2026) a roaster searched for, by its hint or its full name, opens its own page (/coffee/<roaster>/), with its checks. Those pages
+  // are in English and need a signal: in Italian, or with none, it opens here
+  window.__roasterPage = (name) => { const r = LANG !== "it" && navigator.onLine && shelf.find((x) => x.roaster === name);
+    if (r) location.href = window.__pagePath(r, true); else openRoaster(name); };
   function closeRoaster() {
     if (!shelfRo) return; shelfRo = ""; shelfAll = false;
     if (roParam()) history.pushState(null, "", location.pathname + location.search);
