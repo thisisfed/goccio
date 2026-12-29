@@ -1,21 +1,7 @@
-import sys,json,re,random; sys.path.insert(0,"scripts"); sys.argv=["x"]; import scan,towns as T
-from concurrent.futures import ThreadPoolExecutor
-R=scan.load_roasters(); random.seed(4)
-have=[r for r in R if r.get("city") and r.get("country") not in T.ONE_CITY and r.get("country") in T._TOWNS]
-S=random.sample(have,420)
-def get(u):
-    try: return scan.get_text(u,tries=1,limit=600000) or ""
-    except Exception: return ""
-def one(r):
-    s=r["shop"].rstrip("/"); h=get(s); c=T.address_town(h,r["country"]); w=s
-    if not c:
-        for u in T.its_pages(h,s) or [s+"/pages/contact"]:
-            c=T.address_town(get(u),r["country"]); w=u
-            if c: break
-    return r,c,w
-ok=bad=no=0
-for r,c,w in ThreadPoolExecutor(40).map(one,S):
-    if not c: no+=1
-    elif c.lower()==(T.a_town(r["city"]) or r["city"]).lower(): ok+=1
-    else: bad+=1; print("DIFF",r["name"],r["country"],"| has",r["city"],"| read",c,"|",w,flush=True)
-print("VALID ok",ok,"diff",bad,"none",no,flush=True)
+import sys,json; sys.path.insert(0,"scripts"); sys.argv=["x"]; import scan
+for s in ("https://georgehowellcoffee.com","https://www.fandangocoffee.com","https://fandangocoffee.com","https://elmcoffeeroasters.com","https://lovelesscoffees.coffee","https://sacred-grounds.coffee"):
+    for u in ("/products.json?limit=250&page=1","/products.json?limit=250&page=1&country=US","/collections/all/products.json?limit=250","/collections.json?limit=250"):
+        try:
+            d=scan.get_json(s+u); p=d.get("products"); c=d.get("collections")
+            print("WHO",s,u,len(p) if p is not None else "", [x.get("title","")[:25] for x in (p or [])][:9],[(x["handle"],x.get("products_count")) for x in (c or [])][:30],flush=True)
+        except Exception as e: print("WHO",s,u,repr(e)[:120],flush=True)
