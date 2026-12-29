@@ -315,7 +315,10 @@
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : -1) + bs.length + 1) % (bs.length + 1) - (cur === -1 && e.key === "ArrowUp" ? 0 : 0); bs.forEach((b, i) => b.classList.toggle("on", i === cur)); }
     else if (e.key === "Enter" && cur >= 0 && bs[cur]) { e.preventDefault(); go(bs[cur]); }
     else if (e.key === "Escape") el.hidden = true; });
-  document.getElementById("askForm").addEventListener("submit", () => { el.hidden = true; });
+  document.getElementById("askForm").addEventListener("submit", () => { el.hidden = true; typing = false; });
+  // (29/12/2026) typed before the whole list was in, "sacred beans" never showed its roaster: the hints are drawn again once it is, but not under a finger
+  let typing = false; inp.addEventListener("input", () => { typing = true; });
+  listIn.then(() => { if (typing && document.activeElement === inp && Date.now() - (window.__hintPress || 0) > 700) draw(); });
 })();
 // (06/12/2026) "No bar at the top: scroll down to close": on a phone, with the chat full screen and its messages at the top, pulling down moves
 // the chat with your finger, and letting go past 90 px closes it (as the X does); less, and it springs back
@@ -417,16 +420,21 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   // (14/12/2026) "Climpson & Sons" from the hints showed "Nothing for climpson & sons" on iPhone: Safari ran the plain search's own submit
   // listener before this one (on the form itself, the order they were added in), so both ran. Caught on the way down, at the document,
   // it runs first everywhere
-  document.addEventListener("submit", (e) => { if (e.target !== f) return; try { const q = fold(inp.value); if (q.length < 3 || typeof shelf === "undefined" || !Array.isArray(shelf) || typeof window.openRoaster !== "function") return;
+  const named = (q) => { if (q.length < 3) return null;
     let hit = null, whole = false; for (const r of shelf) { if (!r.roaster) continue; if (fold(r.roaster) === q) { hit = r.roaster; whole = true; break; } if (!hit && short(r.roaster).length >= 4 && short(r.roaster) === q) hit = r.roaster; }
     // (14/12/2026) "Gesha" (typed, or tapped under Try) opened Gesha Coffee Co's eight coffees, not the 800 Geshas; "typica", "java", "blend",
     // "origin" and 80 more the same. A roaster's short name opens its page only when the word is not one other roasters' coffees carry
     // (second look) the same for a roaster whose whole name is one word (Origin, Rose, Stone), and the word counts in tasting notes too
     if (hit && (!whole || !/ /.test(q))) { const w = " " + q + " "; let n = 0; for (const r of shelf) { if (r.roaster !== hit && [r.name, r.origin, r.variety, r.process, (r.notes || []).join(" ")].some((x) => (" " + fold(x) + " ").includes(w)) && ++n >= 3) { hit = null; break; } } }
-    if (!hit) return; e.preventDefault(); e.stopImmediatePropagation();
+    return hit; };
+  const open = (hit) => {
     try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([hit, ...rc.filter((t) => t.toLowerCase() !== hit.toLowerCase())].slice(0, 10))); } catch (er) {}
     inp.value = ""; inp.blur(); const sq = document.getElementById("shelfQ"); if (sq && sq.value) { sq.value = ""; sq.dispatchEvent(new Event("input")); }
-    window.__roasterPage(hit); } catch (er) {} }, true);
+    window.__roasterPage(hit); };
+  document.addEventListener("submit", (e) => { if (e.target !== f) return; const q = fold(inp.value), hit = named(q);
+    if (hit) { e.preventDefault(); e.stopImmediatePropagation(); open(hit); return; }
+    // (29/12/2026) sent before the whole list was in: looked for again once it is, while that search is still the one on the page
+    if (shelfPart) listIn.then(() => { const late = named(q); if (late && fold(document.getElementById("shelfQ").value) === q && !document.querySelector("#shelf .it-open, #shelf .it-brewing")) open(late); }); }, true);
 })();
 // (07/12/2026) "if I searched for something and refresh, don't take me back to the home page": the search is kept in the address (?q=…), so
 // a refresh, a link or the back button lands on the same results; clearing the search takes it out again
