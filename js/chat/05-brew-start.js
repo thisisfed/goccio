@@ -49,7 +49,9 @@
            not understand what happened and I do not see the coffee name any more" (canvas, Transition): on a home card the card folds into
            its pill over 0.42 s, the big name shrinking towards where the small one sits and fading as the small one fades in, and the
            recipe rises 16 px into place under it (CSS, .fd-folding). Not with reduced motion */
-        const fold = (() => { try { if (!here.matches("#feed .item.fd-c, #shelf > .item:not(.bag)") || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;   /* (14/12/2026) the list folds as the home page does */
+        /* (29/12/2026) opened from a roaster's page, where the coffee's card was just seen: no fold and no glide, straight to the recipe */
+        const straight = () => window.__fromPage && performance.now() - window.__fromPageAt < 1500;
+        const fold = (() => { try { if (straight() || !here.matches("#feed .item.fd-c, #shelf > .item:not(.bag)") || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;   /* (14/12/2026) the list folds as the home page does */
           const l = here.querySelector(":scope > .l"), nm = l && l.querySelector(".name"); if (!l || !nm) return null;
           /* (14/12/2026) the name's box is only its roaster and coffee now (the notes moved under the tags; .name has no box of its own) */
           const parts = [nm.querySelector(".ss-f"), nm.querySelector(".ss-n")].filter((e) => e && e.getClientRects().length); if (!parts.length) return null;
@@ -88,7 +90,7 @@
           const stop = () => { off = true; }, evs = ["touchstart", "wheel", "pointerdown", "keydown"];
           const end = () => { cancelAnimationFrame(gl); gl = 0; H.style.scrollBehavior = sb; evs.forEach((ev) => removeEventListener(ev, stop, true)); };
           if (Math.abs(it.getBoundingClientRect().top - topAt()) < 1) return;   /* (07/12/2026) "micro vibrations once it has scrolled up": under a pixel off is close enough; chasing it (the phone scrolls in thirds of a pixel) shook the page */
-          H.style.scrollBehavior = "auto"; evs.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
+          H.style.scrollBehavior = "auto"; if (straight()) { scrollBy(0, it.getBoundingClientRect().top - topAt()); H.style.scrollBehavior = sb; return; } evs.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
           const W = 11;   // a critically damped spring, about half a second end to end
           const step = (now) => { const el = window.__brewHereEl && window.__brewHereEl.isConnected ? window.__brewHereEl : null;   /* the list drawn again: the spring follows the coffee into its new card */
             if (off || !el || picked()) return end();
