@@ -287,8 +287,7 @@
   const go = (b) => { if (b.classList.contains("ah-type")) { const t = inp.value; inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true })); el.hidden = true; window.__hintPress = 0; inp.blur(); window.__typeIn(t); return; }   /* __hintPress 0: the page leaves its typing look at once, or the card opens behind nothing */
     if (b.dataset.arch != null && OLD[+b.dataset.arch] && window.__archiveOpen) { const x = OLD[+b.dataset.arch]; el.hidden = true; inp.blur(); window.__archiveOpen(x); return; }   /* (07/12/2026) a coffee no longer sold: its recipe */
     if (b.classList.contains("ah-ro") && typeof window.openRoaster === "function") { /* (07/12/2026) "a roastery hint shows the roastery's page" */
-      el.hidden = true; inp.value = ""; inp.blur(); try { const sq0 = document.getElementById("shelfQ"); if (sq0 && sq0.value) { sq0.value = ""; sq0.dispatchEvent(new Event("input")); } } catch (e) {}
-      window.__roasterPage(b.dataset.q); try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([b.dataset.q, ...rc.filter((t) => t !== b.dataset.q)].slice(0, 10))); } catch (e) {} return; }
+      el.hidden = true; window.__roasterPage(b.dataset.q); return; }
     /* (11/12/2026) "All the try hints should take directly to search results, not a chat about brewing something" */
     /* (11/12/2026) "it's a For you coffee and it shows two": a hint that names one coffee (For you, New today, Brew again) shows that coffee
        alone, not every coffee its words match */
@@ -427,14 +426,10 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
     // (second look) the same for a roaster whose whole name is one word (Origin, Rose, Stone), and the word counts in tasting notes too
     if (hit && (!whole || !/ /.test(q))) { const w = " " + q + " "; let n = 0; for (const r of shelf) { if (r.roaster !== hit && [r.name, r.origin, r.variety, r.process, (r.notes || []).join(" ")].some((x) => (" " + fold(x) + " ").includes(w)) && ++n >= 3) { hit = null; break; } } }
     return hit; };
-  const open = (hit) => {
-    try { const rc = JSON.parse(localStorage.getItem("v60.askRecent") || "[]"); localStorage.setItem("v60.askRecent", JSON.stringify([hit, ...rc.filter((t) => t.toLowerCase() !== hit.toLowerCase())].slice(0, 10))); } catch (er) {}
-    inp.value = ""; inp.blur(); const sq = document.getElementById("shelfQ"); if (sq && sq.value) { sq.value = ""; sq.dispatchEvent(new Event("input")); }
-    window.__roasterPage(hit); };
   document.addEventListener("submit", (e) => { if (e.target !== f) return; const q = fold(inp.value), hit = named(q);
-    if (hit) { e.preventDefault(); e.stopImmediatePropagation(); open(hit); return; }
+    if (hit) { e.preventDefault(); e.stopImmediatePropagation(); window.__roasterPage(hit); return; }
     // (29/12/2026) sent before the whole list was in: looked for again once it is, while that search is still the one on the page
-    if (shelfPart) listIn.then(() => { const late = named(q); if (late && fold(document.getElementById("shelfQ").value) === q && !document.querySelector("#shelf .it-open, #shelf .it-brewing")) open(late); }); }, true);
+    listIn.then(() => { const late = named(q); if (late && fold(document.getElementById("shelfQ").value) === q && !document.querySelector("#shelf .it-open, #shelf .it-brewing")) window.__roasterPage(late); }); }, true);
 })();
 // (07/12/2026) "if I searched for something and refresh, don't take me back to the home page": the search is kept in the address (?q=…), so
 // a refresh, a link or the back button lands on the same results; clearing the search takes it out again
