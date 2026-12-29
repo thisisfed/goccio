@@ -429,7 +429,7 @@ document.addEventListener("pointerdown", (e) => { const H = document.documentEle
   document.addEventListener("submit", (e) => { if (e.target !== f) return; const q = fold(inp.value), hit = named(q);
     if (hit) { e.preventDefault(); e.stopImmediatePropagation(); window.__roasterPage(hit); return; }
     // (29/12/2026) sent before the whole list was in: looked for again once it is, while that search is still the one on the page
-    if (shelfPart) listIn.then(() => { const late = named(q); if (late && fold(document.getElementById("shelfQ").value) === q && !document.querySelector("#shelf .it-open, #shelf .it-brewing")) window.__roasterPage(late); }); }, true);
+    listIn.then(() => { const late = named(q); if (late && fold(document.getElementById("shelfQ").value) === q && !document.querySelector("#shelf .it-open, #shelf .it-brewing")) window.__roasterPage(late); }); }, true);
 })();
 // (07/12/2026) "if I searched for something and refresh, don't take me back to the home page": the search is kept in the address (?q=…), so
 // a refresh, a link or the back button lands on the same results; clearing the search takes it out again
