@@ -152,6 +152,7 @@
             line = [so && so.d ? so.d + " g" : "", B && B.name, G && G.name, so && so.s === "iced" ? "iced" : ""].filter(Boolean).join(", ") || null; if (so && so.v === 2) window.__linkCup = so.g || null; if (r) dialledTake(so, r.url, bk); } catch (e) {}   /* the grams first: "Ode Gen 2" has a number in it */
           /* (08/12/2026) "This opens a blank page": go-brew hid the whole page (all but the old timer) until the old way removed it; the chat way
              never did, so a coffee page's Brew link showed nothing for 12 s. The page shows again as the chat opens over it */
+          window.__fromPage = r && document.referrer.startsWith(location.origin + "/coffee/") ? r.url : "";   /* (29/12/2026) opened from a roaster's or a coffee's page: its X goes back there (js/35-feed.js) */
           if (r && nav !== "reload") setTimeout(() => { try { window.__brewChat && window.__brewChat(r, null, line || undefined); requestAnimationFrame(() => document.documentElement.classList.remove("go-brew"));
             /* for &go, Start once the card has settled (a card takes no tap in its first 0.7 s) */
             const t0 = Date.now(); let seen = 0; const tick = () => { const c = document.querySelector("#gdSay > .gd-brew.gb-wait:not(.gb-swap)"), b = c && c.querySelector(".gb-pause");
