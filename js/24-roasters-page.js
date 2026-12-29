@@ -109,10 +109,14 @@
       $("shelf").classList.remove("loading"); $("shelf").removeAttribute("aria-busy");
       try { renderBags(); } catch (e) {}   // bags saved before the city was kept pick it up from the list
       };
-      if (!roParam() && !/^#brew=/.test(location.hash)) try {
+      /* (06/12/2026) "if I click Start on a coffee's page it should show the timer, now I see a different coffee": the page hands its coffee over,
+         so the brew opens on it at once instead of after the whole list (several seconds on a phone, with the home list showing meanwhile) */
+      let goR = null; try { const mm = location.hash.match(/^#brew=([^&]+)/), g = JSON.parse(sessionStorage.getItem("goccio.goR") || "null"); sessionStorage.removeItem("goccio.goR");
+        if (mm && g && g.url && g.url === decodeURIComponent(mm[1])) goR = g; } catch (e) {}
+      if (!roParam() && (goR || !/^#brew=/.test(location.hash))) try {
         const d0 = await fetch("/data/latest.json").then((x) => x.ok ? x.json() : null).catch(() => null);   // preloaded in the head
         /* the plain home page waits to be asked (wantList); a link into a search, a roaster, a coffee or the chat starts the list at once */
-        waits = !!(d0 && d0.home) && !location.search && !location.hash && !sessionStorage.getItem("v60.chatOpen");
+        waits = !!(d0 && d0.home) && !location.search && (!location.hash || !!goR) && !sessionStorage.getItem("v60.chatOpen");
         if (!waits) full = startFull();
         /* (19/12/2026) a first visit's money is asked of /api/where: drawn before it came, the list was drawn twice (385 ms on a slow phone); it waits for it, half a second at most */
         if (window.__ccyKnown) await Promise.race([window.__ccyKnown, new Promise((ok) => setTimeout(ok, 500))]).catch(() => {});
@@ -120,18 +124,15 @@
       /* (20/12/2026) "Now Goccio doesn't shrink to G at all": the plain home page draws today's coffees and loads the whole list only when asked,
          so the fold waited for a list that never came (8 s). Today's coffees drawn is the page being ready */
       if (waits && early) setTimeout(() => { if (!window.__fullAt) { window.__fullAt = performance.now(); try { dispatchEvent(new Event("goccio:full")); } catch (e) {} } }, 0);
-      if (waits && early) { await wanted; full = startFull(); await takeIn(); return; }   // what follows is for the links that bring someone in
+      if (waits && early) { if (goR) arrive(); await wanted; full = startFull(); await takeIn(); return; }   // what follows is for the links that bring someone in
       if (!full) full = startFull();
       /* (20/12/2026, Fable) the G folds only once the list is in and drawn: the fold started at a fixed 1.6 s while the phone was still parsing it, one long task blocked painting and the move snapped to its end (js/35-feed.js) */
       full.then(() => setTimeout(() => { window.__fullAt = performance.now(); try { dispatchEvent(new Event("goccio:full")); } catch (e) {} }, 0), () => { window.__fullAt = performance.now(); });
-      /* (06/12/2026) "if I click Start on a coffee's page it should show the timer, now I see a different coffee": the page hands its coffee over,
-         so the brew opens on it at once instead of after the whole list (several seconds on a phone, with the home list showing meanwhile) */
-      let goR = null; try { const mm = location.hash.match(/^#brew=([^&]+)/), g = JSON.parse(sessionStorage.getItem("goccio.goR") || "null"); sessionStorage.removeItem("goccio.goR");
-        if (mm && g && g.url && g.url === decodeURIComponent(mm[1])) goR = g; } catch (e) {}
       if (goR) full.then((d) => { try { apply(d, false); } catch (e) {} }); else await takeIn();
+      arrive();
       // a coffee's own page links here with #brew=<its shop link>: open its recipe straight away
-      { let m = location.hash.match(/^#brew=([^&]+)(?:&b=([a-z0-9]+))?(?:&r=([A-Za-z0-9_-]+))?(&go)?$/); const goT = !!(m && m[4]); if (goT) { document.documentElement.classList.add("go-brew"); setTimeout(() => document.documentElement.classList.remove("go-brew"), 12000); }   /* the recipe isn't shown on the way to the timer */   /* &go: from a coffee's own page, straight to the timer (03/12/2026) */
-        if (m) try { if (sessionStorage.getItem("v60.doneBrew") === decodeURIComponent(m[1])) { history.replaceState(history.state, "", location.pathname + location.search); m = null; } } catch (e) {}   /* (01/12/2026) a coffee already brewed and logged: home, not its recipe again */
+      function arrive() { let m = location.hash.match(/^#brew=([^&]+)(?:&b=([a-z0-9]+))?(?:&r=([A-Za-z0-9_-]+))?(&go)?$/); const goT = !!(m && m[4]); if (goT) { document.documentElement.classList.add("go-brew"); setTimeout(() => document.documentElement.classList.remove("go-brew"), 12000); }   /* the recipe isn't shown on the way to the timer */   /* &go: from a coffee's own page, straight to the timer (03/12/2026) */
+        if (m && !goR) try { if (sessionStorage.getItem("v60.doneBrew") === decodeURIComponent(m[1])) { history.replaceState(history.state, "", location.pathname + location.search); m = null; } } catch (e) {}   /* (01/12/2026) a coffee already brewed and logged: home, not its recipe again */
         /* (02/12/2026) "If I am in the chat setting up a brew and I refresh, I see the page I do not want to see EVER AGAIN": a refresh while the
            chat was open goes back to the chat on that coffee, never the old recipe page */
         { let ch = null; try { ch = JSON.parse(sessionStorage.getItem("v60.chatOpen") || "null"); sessionStorage.removeItem("v60.chatOpen"); } catch (e) {}
@@ -152,14 +153,15 @@
             line = [so && so.d ? so.d + " g" : "", B && B.name, G && G.name, so && so.s === "iced" ? "iced" : ""].filter(Boolean).join(", ") || null; if (so && so.v === 2) window.__linkCup = so.g || null; if (r) dialledTake(so, r.url, bk); } catch (e) {}   /* the grams first: "Ode Gen 2" has a number in it */
           /* (08/12/2026) "This opens a blank page": go-brew hid the whole page (all but the old timer) until the old way removed it; the chat way
              never did, so a coffee page's Brew link showed nothing for 12 s. The page shows again as the chat opens over it */
-          window.__fromPage = r && document.referrer.startsWith(location.origin + "/coffee/") ? r.url : "";   /* (29/12/2026) opened from a roaster's or a coffee's page: its X goes back there (js/35-feed.js) */
-          if (r && nav !== "reload") setTimeout(() => { try { window.__brewChat && window.__brewChat(r, null, line || undefined); requestAnimationFrame(() => document.documentElement.classList.remove("go-brew"));
+          window.__fromPage = r && document.referrer.startsWith(location.origin + "/coffee/") ? r.url : ""; window.__fromPageAt = performance.now();   /* (29/12/2026) opened from a roaster's or a coffee's page: its X goes back there (js/35-feed.js) */
+          if (r && nav !== "reload") setTimeout(function open() { if (!window.__brewChat) return setTimeout(open, 50); try { window.__brewChat(r, null, line || undefined); const up = () => { if (!document.documentElement.classList.contains("go-brew")) return; if (document.querySelector("#gdSay .gb-pause")) document.documentElement.classList.remove("go-brew"); else requestAnimationFrame(up); }; up();   /* shown with the recipe in it */
             /* for &go, Start once the card has settled (a card takes no tap in its first 0.7 s) */
             const t0 = Date.now(); let seen = 0; const tick = () => { const c = document.querySelector("#gdSay > .gd-brew.gb-wait:not(.gb-swap)"), b = c && c.querySelector(".gb-pause");
                 if (c && !seen) seen = Date.now();
                 if (goT && b && b.offsetParent && !c.classList.contains("gb-need") && seen && Date.now() - seen > 900) { b.click(); return; }
                 else if (!goT) return;
-                if (Date.now() - t0 < 15000) setTimeout(tick, 150); }; setTimeout(tick, 500); } catch (e) {} }, 300); m = null; } }
+                if (Date.now() - t0 < 15000) setTimeout(tick, 150); }; setTimeout(tick, 500); } catch (e) {} }, goR ? 0 : 300); m = null;
+          if (!r || nav === "reload") document.documentElement.classList.remove("go-brew"); } }
     } catch (e) { if (early) return; $("shelfMeta").textContent = "Couldn’t load the coffee list. Refresh to try again."; $("shelfMeta").hidden = false; document.documentElement.classList.remove("wait"); }
     finally { $("shelf").classList.remove("loading"); $("shelf").removeAttribute("aria-busy"); }
   }
