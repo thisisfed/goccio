@@ -53,5 +53,13 @@ Google (30/12/2026, "be sure we avoid another spam ban")
   only what sitemap.xml lists: the home pages, methods, guides, the roasters of data/indexed_roasters.json, a coffee with our own cup note.
   Never more than 500 addresses, never a new kind of page made from a template, never a new batch during a core update or in the two weeks after.
 - scripts/google_gets.py stops a publish that offers Google anything else, and Site check reads the live pages for it. Never loosen either to pass.
-- Google is given the page a visitor is given, at one address: an old address (thisisfed.xyz) goes on to www.goccio.co.uk.
+- Google is given the page a visitor is given, at one address: an old address (thisisfed.xyz) goes on to www.goccio.co.uk with its path, by the page's
+  own code (index.html for the home page, which first carries the device's journal and settings across; lib/theme.js for the rest) and by the function
+  for /coffee/. So the two old addresses stay on the Cloudflare Pages project. Never forward them at Spaceship, or anywhere before the page loads (tried
+  30/12/2026, undone within the hour): the journal is left behind and every old link lands on the home page.
+- Nothing new goes to Google from 30/12/2026 until two weeks after the January 2027 core update has finished (30/12/2026, "add nothing new to Google
+  until two weeks after the January core update"). data/google_freeze.json holds the wait and the 126 addresses Google had that day: a page that is not
+  on it says noindex and stays out of the sitemap by itself (a new batch of roasters, a cup note, a new guide or method), and opens by itself after
+  "until". When Google's dashboard says the update has finished, write that day plus 14 in "until" (DD/MM/YY); until then it stays empty. Never add an
+  address to it to get a page past the wait.
 - sitemap-leaving.xml (the old pages, for Google to read again and drop) is temporary and stops itself after 31/03/2027.
