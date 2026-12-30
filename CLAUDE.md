@@ -47,3 +47,11 @@ Content
 - Keep or ditch a shop is never a question for Federico (26/12/2026): research it (its own pages, who roasts it, any sister brand), decide by the rules, act, say why in one line.
 - Scan the bag is free and on the phone: no bag photo leaves it, Claude never reads bags, nobody else's photos or artwork are stored.
 - Scraping: respect robots.txt and a shop's refusal, 2 s between pages, free ways first. Reddit and Instagram's internal API are off limits.
+
+Google (30/12/2026, "be sure we avoid another spam ban")
+- The December 2026 spam update took Goccio out of Google for 34,000 pages from one template. Coffee and roaster pages say noindex. Google gets
+  only what sitemap.xml lists: the home pages, methods, guides, the roasters of data/indexed_roasters.json, a coffee with our own cup note.
+  Never more than 500 addresses, never a new kind of page made from a template, never a new batch during a core update or in the two weeks after.
+- scripts/google_gets.py stops a publish that offers Google anything else, and Site check reads the live pages for it. Never loosen either to pass.
+- Google is given the page a visitor is given, at one address: an old address (thisisfed.xyz) goes on to www.goccio.co.uk.
+- sitemap-leaving.xml (the old pages, for Google to read again and drop) is temporary and stops itself after 31/03/2027.
