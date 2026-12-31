@@ -4,6 +4,7 @@
   // units for «U»; the Italian keeps those marks and they go back in the same order. Long text is matched a sentence at
   // a time. Coffee and roaster names, your own notes and the reference titles are never touched
   const LANG = (() => { if (/^\/it(\/|$)/.test(location.pathname)) return "it";   // goccio.co.uk/it is always Italian, for Google as for people
+    if (/[?&]engine\b/.test(location.search)) return "en";   // (31/12/2026) a coffee's own page is in English: its Why came in Italian among English words
     try { return localStorage.getItem("v60.lang") === "it" ? "it" : "en"; } catch (e) { return "en"; } })();
   const IT = window.__IT || {};   // lib/it.js, loaded in the head only when the page is Italian
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
