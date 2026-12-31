@@ -21,7 +21,7 @@
     Indonesia: ["indonesian", "indonesiano", "sumatran"], Ecuador: ["ecuadorian", "ecuadoriano"], Bolivia: ["boliviano"], "DR Congo": ["congolese"], China: ["chinese", "cina", "cinese"], India: ["indian", "indiano"],
     Myanmar: ["burmese", "birmania", "birmano"], Thailand: ["thai", "tailandia", "thailandese"], Vietnam: ["vietnamese", "vietnamita"], Jamaica: ["jamaican", "giamaica", "giamaicano"], Hawaii: ["hawaiian"] };
   function readAsk(raw) {
-    const q = " " + raw.toLowerCase().replace(/[“”"]/g, " ").replace(/\b(dall|dell|nell|sull|all|l|d|un)['’]/g, "$1 ").replace(/\s+/g, " ") + " ";
+    const q = " " + (/^\s*[£€$]\s*\d+(?:[.,]\d+)?\s*$/.test(raw) ? "under " : "") + raw.toLowerCase().replace(/[“”"]/g, " ").replace(/\b(dall|dell|nell|sull|all|l|d|un)['’]/g, "$1 ").replace(/\s+/g, " ") + " ";
     const want = { tastes: [], proc: null, roast: null, lands: [], max: null, decaf: false, nodecaf: false, fresh: false, treat: false, cheap: false, brewer: null, filter: null, words: [] };
     const used = new Set(), use = (re) => { const m = q.match(re); if (m) [...q.matchAll(new RegExp(re.source, "g"))].forEach((x) => x[0].trim().split(" ").forEach((w) => used.add(w))); return m; };
     // a range: "£10 to £15", "£15–£20", "between £20 and £30", "tra 10 e 15 €" (27/11/2026)
@@ -110,7 +110,7 @@
     askNotesN = shelf.length; return (askNotesSet = s);
   }
   // is it an ask (a sentence with a want in it) rather than a plain search? A roaster's name or "ethiopia floral" stays a search
-  const isAsk = (q) => { if (ASK_INTENT.test(q) || /[£€$]\s*\d+(?:[.,]\d+)?\s*(?:-|–|—|to|and|e|a)\s*[£€$]?\s*\d/i.test(q) || q.split(/\s+/).length >= 4 || ASK_BREWER.some(([re]) => re.test(q))) return true; if (!/[\s,]/.test(q.trim())) return false;
+  const isAsk = (q) => { if (ASK_INTENT.test(q) || /^\s*[£€$]\s*\d+(?:[.,]\d+)?\s*$/.test(q) || /[£€$]\s*\d+(?:[.,]\d+)?\s*(?:-|–|—|to|and|e|a)\s*[£€$]?\s*\d/i.test(q) || q.split(/\s+/).length >= 4 || ASK_BREWER.some(([re]) => re.test(q))) return true; if (!/[\s,]/.test(q.trim())) return false;
     const w = readAsk(q); return [w.tastes.length, w.proc, w.roast, w.lands.length, (w.places || []).length, (w.roasters || []).length, w.decaf, w.brewer].filter(Boolean).length >= 2; };
   const roastRank = (r) => { const k = r.roast && ROAST[r.roast] ? r.roast : r.roast_level === "dark" ? "dark" : r.roast_level === "medium-dark" ? "mdark" : r.roast_level === "medium" ? "medium" : r.roast_level === "light" ? "light" : "";
     return { vlight: 0, light: 1, medium: 2, mdark: 3, dark: 4 }[k]; };
@@ -579,10 +579,12 @@
       else { const called = list.filter(calledAs(q)); notCalled = !called.length && namesOne(q); list = called.length ? called : notCalled && shelfPart ? [] : list.filter(fit); if (notCalled && !shelfPart && !oldAsked(q)) askOld(q); }
       askWant = null; askRank = null;
       { const st = wordAt(q), hayOf = (r) => [r.roaster, r.name, r.origin, r.region, r.variety].join(" "); const a0 = [], b0 = []; list.forEach((r) => (st.test(hayOf(r)) ? a0 : b0).push(r));
+        /* (31/12/2026) "geisha" is thousands of coffees' variety before it is Geisha Roasters, "natural" a process before Natural Coffee: such a word puts no roaster first */
+        const kind = list.filter((r) => !st.test(r.roaster || "") && st.test([r.variety, r.process, r.origin].join(" "))).length >= 30;
         // (30/11/2026: "kolo" showed every Danish "Økologisk") a search that names a roaster, from a word's start, keeps to the words that start so
-        if (a0.length && a0.some((r) => st.test(r.roaster || ""))) { list = a0; b0.length = 0; }
+        if (!kind && a0.length && a0.some((r) => st.test(r.roaster || ""))) { list = a0; b0.length = 0; }
         // (06/12/2026: "clim" showed Pirates of Coffee's "...Natural Climate Control" among Climpson & Sons) a roaster whose name starts as typed comes before a coffee whose name only holds a word that does
-        const ro = a0.filter((r) => st.test(r.roaster || ""));
+        const ro = kind ? [] : a0.filter((r) => st.test(r.roaster || ""));
         startFirst = (a0.length && b0.length) || (ro.length && ro.length < a0.length) ? new Map([...a0.map((r) => [r, ro.includes(r) ? 3 : 2]), ...b0.map((r) => [r, 1])]) : null; } }   // names that start as typed come first, those that only hold it after; near-misses only when nothing does
     else { askWant = null; askRank = null; }
     // (06/12/2026) "clicked a hint and got 0 results": a hint is a roaster and a coffee as the site shows them. When the readings above find

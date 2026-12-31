@@ -1,4 +1,5 @@
-    const IT = LANG === "it", T = (en, it) => IT ? it : en;
+    const IT = LANG === "it", degS = (s) => typeof s === "string" ? s.replace(/(\d)°C/g, "$1\u00a0°C") : s,   // "90 °C" everywhere, never "90°C" beside it
+      T = (en, it) => degS(IT ? it : en);
     const talkEl = $("gdTalk"), sayEl = $("gdSay"), chipsEl = $("gdChips"), inEl = $("gdIn");
     /* (01/12/2026) "picking pills do not keep fixed make them appear and scroll": the pills live in the conversation, always after the last
        message, and scroll with it; when they come they're brought into view */
