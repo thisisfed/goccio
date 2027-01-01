@@ -1,0 +1,45 @@
+name: Change check
+
+# (01/01/2027) Federico: "if a website changes shop or where or how they write the notes it will still pick them". Once a month, and by hand: how the free
+# scanner copes with change, on pages it reads right today written back 24 other ways (scripts/change_bench.py, the private repo's saved pages) and on
+# real shops read as if the door it uses had closed (scripts/switch_bench.py). Nothing is saved; the numbers are on the run's page. Free, no Claude
+on:
+  workflow_dispatch:
+    inputs:
+      shops:
+        description: "How many shops of each system to try"
+        required: false
+        default: "20"
+  schedule:
+    - cron: "23 14 5 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: ./.github/actions/private
+        with:
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Shops whose usual door has closed
+        run: |
+          pip install -q -r scripts/requirements.txt 2>/dev/null || true
+          timeout 80m python3 scripts/switch_bench.py "${{ inputs.shops || '20' }}" | tee /tmp/switch.txt
+          { echo '```'; cat /tmp/switch.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Notes written another way
+        if: always()
+        env:
+          TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          git clone -q --depth 1 -b bench "https://x-access-token:${TOKEN}@github.com/thisisfed/goccio-private.git" /tmp/bench
+          timeout 30m python3 scripts/change_bench.py /tmp/bench 150 | tee /tmp/change.txt
+          { echo '```'; cat /tmp/change.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
