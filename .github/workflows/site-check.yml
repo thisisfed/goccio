@@ -48,6 +48,10 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          # (01/01/2027) only to ask GitHub which day each runs out: a warning three weeks before, never printed
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          LISTING_TOKEN: ${{ secrets.LISTING_TOKEN }}
+          SCAN_CLOCK_TOKEN: ${{ secrets.SCAN_CLOCK_TOKEN }}
         run: |
           pip install -q playwright==1.63.0 && python -m playwright install --with-deps chromium >/dev/null
           python scripts/site_check.py https://www.goccio.co.uk

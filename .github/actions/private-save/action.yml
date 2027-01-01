@@ -18,12 +18,20 @@ runs:
     # 10/12: a learned 'Cynamonki' broke a test, the daily scan stopped at its own tests five times and the site showed the day before's coffees
     - shell: bash
       env:
+        TOKEN: ${{ inputs.token }}
         FILES: ${{ inputs.files }}
       run: |
         case " $FILES " in *" notes_learned.json "*|*" notes_cues.json "*) ;; *) exit 0;; esac
         [ -f scripts/test_scan.py ] || exit 0
-        if ! python3 scripts/test_scan.py > /tmp/learned_tests.log 2>&1; then
-          grep '^FAIL' /tmp/learned_tests.log | cut -c1-80 || true
+        # (01/01/2027) part by part: the part that breaks a test goes back to its last good copy, the rest is saved (scripts/learned_gate.py). It was all or
+        # nothing, and on 31/12 two spellings of one variety stopped everything learned from being saved for a day and a half
+        rm -rf .pgood && git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/thisisfed/goccio-private.git" .pgood
+        refused=0
+        case " $FILES " in *" notes_learned.json "*) python3 scripts/learned_gate.py data/notes_learned.json .pgood/data/notes_learned.json || refused=1;; esac
+        case " $FILES " in *" notes_cues.json "*)
+          if ! python3 scripts/test_scan.py > /tmp/learned_tests.log 2>&1; then grep '^FAIL' /tmp/learned_tests.log | cut -c1-80 || true; refused=1; fi;; esac
+        rm -rf .pgood
+        if [ "$refused" = "1" ]; then
           echo "::error::What was learned in this run breaks a reported mistake's fix: notes_learned.json and notes_cues.json are not saved"
           echo "LEARNED_REFUSED=1" >> "$GITHUB_ENV"
         fi
