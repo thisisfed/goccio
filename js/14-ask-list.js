@@ -189,9 +189,7 @@
   // never shown as a taste: page markup the scanner once kept (an image's address, a tag) and a brew guide's headings (Ratios, dose, bloom)
   const NOTE_SENT = /(?:^(?:group|profile)_|vc_column|^order$|^journal$|^(?:corp|aciditate)\s)|(?:^|[^\p{L}])(?:instagram|facebook|blog|twitter|tiktok|newsletter|jetzt|erleben|convinced|apparent|imagine|create|für|ihren?|ihre|lieben|liebt|perfekt|unsere?[rsn]?|dieser?|dieses|wird|werden|sind|kaffee|viel|wenig|klassisch|blend|perfect for|for those|who loves?|if you like)(?![\p{L}])/iu, NOTE_BADGE = /^(?:new|new in|new arrival|just landed|sold out|out of stock|sale|on sale|best ?seller|limited(?: edition)?|pre-?order|back in stock)!?$/i, NOTE_JUNK = /[<>]|=\s*["'“”]|https?:|\/\/|\.(?:png|jpe?g|gif|svg|webp|avif)\b|\b\d{2,4}w\b|\bsizes=|\bsrcset\b|(?:^|[^\p{L}])(?:acid\p{L}*|acidez|aciditeit|aciditè|acidité|säure\p{L}*|syre|syrlighet|happamuu\p{L}*|sweetness|dulzor|body|cuerpo|corpo|körper|mouthfeel|balanced?|equilibrad[oa]s?|según|ficha|een|mooie|fijne|intensidad)(?![\p{L}])/iu   /* (01/12/2026) how a cup feels is not a note: "Acidez fina", "Sweetness and acidity" */, NOTE_BREW = /^(?:ratios?|brew(?:ing)? ratios?|dos(?:e|es|age)|bloom(?:ing)?|grind(?: size)?|water(?: temp(?:erature)?)?|temp(?:erature)?|yield|recipe|pours?|time|timings?|method|agitation|siebtr[äa]ger(?:maschine)?|vollautomat|herdkocher|herdkanne|handfilter|filter(?:kaffee)?maschine|french ?press|pour[- ]?over|aero ?press|kaffeekapseln|kapseln|lungo|direkt vom ursprung|deutschland|germany)$/i;
   // the roaster's own notes, cleaned, as the card shows them (shared by the big line and the small one)
-  /* Drop (28/11/2026): one coffee Goccio picks for the day, and why. From the last days' arrivals: a single origin with its notes, process and
-     origin named, scored on what makes a coffee worth trying (a rare variety or process, the roaster's own recipe, a fair price, concrete notes).
-     The same pick all day for everyone, changing with the date */
+  /* Drop (28/11/2026): the day's rare coffee, and why. Which one: js/35-feed.js, the same as the home page's Rarest today (02/01/2027) */
   const SEASON_Q = /^(?:christmas|xmas|natale|natalizi[oe])$/i, SEASON_NAME = XMAS_RX;
   const DROP_Q = /^(?:rare today|raro di oggi|rare find|rarit[aà]|daily rare|raro del giorno|rare|rari|raro|reserve™?|riserva™?|assaggio™?|goccio'?s drop|drop|goccia|la goccia di goccio)$/i;   /* the daily pick, the rarest coffee on the list: Rare (Rari in Italian) since 04/12/2026, Reserve™ before; the old words still find it */
   let dropCache = null;
@@ -199,37 +197,19 @@
   { const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 8000 }) : setTimeout(f, 200)); const warmDrop = () => { try { const H0 = document.documentElement; if (typeof shelf !== "undefined" && Array.isArray(shelf) && shelf.length > 1000 && typeof goccioDrop === "function" && !H0.classList.contains("gd-open") && !H0.classList.contains("brew-here") && !H0.classList.contains("hello")) { goccioDrop();   /* (20/12/2026) not while the G folds */ try { window.__fyInfo && window.__fyInfo(); } catch (e) {} } else setTimeout(() => idle(warmDrop), 2000); } catch (e) {} }; setTimeout(() => idle(warmDrop), 2200); }
   const goccioDrop = () => { const t = new Date(), day = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     if (dropCache && dropCache.day === day && dropCache.n === shelf.length) return dropCache;
-    // always something out there (28/11/2026): the wildest of the last days, a rare variety, a strange process or a far-off origin, before a merely good one
     const it = LANG === "it", RARE_V = /\b(gesha|geisha|sidra|pink bourbon|wush ?wush|laurina|eugenioides|pacamara|java|maragogyp?e|typica mejorado|mejorado|chiroso|ombligon|caturra rosado|bourbon aji|tabi|mokka|moka|bourbon pointu|laurina|rume sudan|sudan rume|batian|ethiosar|liberica|excelsa|stenophylla)\b/i,
       RARE_P = /anaerob|anoxic|carbonic|maceration|co-?ferment|infused|thermal|yeast|koji|mosto|lactic|double|wine|barrel|black honey|purple honey|cold ferment|frozen|nitro|fruit ferment|cinnamon|cascara ferment/i,
       RARE_O = /\b(yemen|bolivia|hawaii|galapagos|galápagos|st\.? helena|saint helena|jamaica|myanmar|taiwan|thailand|china|nepal|vietnam|laos|philippines|zambia|malawi|congo|drc|haiti|cuba|réunion|reunion|timor)\b/i, conc = (r) => noteList(r).filter((n) => !/^(sweet|juicy|clean|bright|balanced|complex|smooth|rich|delicate|tart|floral|fruity)$/i.test(String(n).trim()));
-    const recent = (k) => { const c = new Date(); c.setDate(c.getDate() - k); return `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, "0")}-${String(c.getDate()).padStart(2, "0")}`; };
-    const ok = (r, k) => String(r.found || "") >= recent(k) && r.origin && !/[\/,&+]| and /.test(String(r.origin)) && r.process && !isDecaf(r) && !/\bblend\b/i.test(r.name || "") && conc(r).length >= 2 && r.url;
-    const wild = (r) => (RARE_V.test(r.variety || "") ? 2 : 0) + (RARE_P.test(r.process || "") ? 2 : 0) + (RARE_O.test(r.origin || "") ? 1.5 : 0);
-    // today's arrivals first (29/11/2026: "Today's drop is a coffee from yesterday"): one of them when today brought anything out of the ordinary,
-    // else the last days' as before
-    /* (02/12/2026) "pick the coolest one, maybe it doesn't have to be from today's coffees": the whole list is the pool now; a new arrival only gets a small head start */
-    /* (04/12/2026) "for Rare update the pick with one of today's coffees, it still picks yesterday's one": today's arrivals are the pool;
-       only a day with none to pick from falls back to the last three days, then to the whole list */
-    const live = (r) => !r.sold_out && !r.shop_closed;
-    let pool = shelf.filter((r) => ok(r, 0) && live(r)); if (!pool.length) pool = shelf.filter((r) => ok(r, 3) && live(r)); if (!pool.length) pool = shelf.filter((r) => ok(r, 100000) && live(r)); if (!pool.length) return null;
-    { const w2 = pool.filter((r) => wild(r) >= 3.5), w1 = pool.filter((r) => wild(r) >= 2); pool = w2.length >= 2 ? w2 : w1.length ? w1 : pool; }   // the wildest there is: two oddities beat one, one beats none
-    const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
-    const p250 = (r) => r._p100 != null ? r._p100 * 2.5 : null;
-    const score = (r) => wild(r) * 0.5 + (r.roaster_recipe ? 0.6 : 0) + Math.min(conc(r).length, 4) * 0.3
-      + (String(r.found || "") >= recent(3) ? 0.5 : 0) + (Array.isArray(r.altitude) && Math.min(...r.altitude) >= 2000 ? 0.4 : 0)
-      + (p250(r) != null && p250(r) > 30 ? 0.6 : 0) + hash(day + r.url) * 3.2;   // a dear lot is usually the strange one (an auction Gesha); the date's share keeps it changing   // the date's share keeps it changing day to day
-    const r = pool.map((x) => [score(x), x]).sort((a, b) => b[0] - a[0])[0][1];
+    const r = window.__rarest ? window.__rarest() : null; if (!r) return null;   // the home page's Rarest today (js/35-feed.js): one pick everywhere
     // why, in Goccio's words: what it is, then what made it stand out
     const ns = conc(r).slice(0, 3).map((n) => String(n).toLowerCase()), and = it ? " e " : " and ", nl = ns.length > 1 ? ns.slice(0, -1).join(", ") + and + ns[ns.length - 1] : ns[0];
-    const why = [], pr = p250(r);
+    const why = [];
     // said plainly, no brackets: "picked for a rare Pacamara and a co-fermented process" (28/11/2026)
     const vName = String(r.variety || "").split(/,|\s+(?:and|&|e)\s+/)[0].trim(), pName = String(r.process || "").toLowerCase();
     if (RARE_V.test(r.variety || "")) why.push(it ? `un raro ${vName}` : `a rare ${vName}`);
     if (RARE_P.test(r.process || "")) why.push(it ? `un processo ${pName}` : `${/^[aeiou]/.test(pName) ? "an" : "a"} ${pName} process`);
     if (RARE_O.test(r.origin || "")) why.push(it ? `un'origine rara, ${r.origin}` : `a rare origin, ${r.origin}`);
     if (!why.length && r.roaster_recipe) why.push(it ? "la torrefazione dà la sua ricetta" : "its roaster shares their own recipe");
-    if (!why.length && pr != null && pr <= 16) why.push(it ? "un prezzo onesto" : "a fair price");
     if (!why.length) why.push(it ? "note chiare e un'origine ben raccontata" : "clear notes and a well-told origin");
     const wl = why.length > 1 ? why.slice(0, -1).join(", ") + and + why[why.length - 1] : why[0];
     const text = it ? `Il raro di oggi: ${shownNameOf(r)} di ${r.roaster}, sa di ${nl}. Scelto per ${wl}.` : `Today's rare one: ${shownNameOf(r)} from ${r.roaster}, tasting of ${nl}. Picked for ${wl}.`;
@@ -268,7 +248,7 @@
     { const pw = P_WHY.find(([rx]) => rx.test(pName)); if (pw && RARE_P.test(r.process || "")) reasons.push(it ? pw[2] : pw[1]); else if (RARE_P.test(r.process || "")) reasons.push(it ? `un processo ${pName}` : `${/^[aeiou]/.test(pName) ? "an" : "a"} ${pName} process`); }
     if (RARE_O.test(r.origin || "")) { const k = lc(r.origin).split(/\s/)[0], o = O_WHY[k]; reasons.push(o ? (it ? o[1] : o[0]) : (it ? `${r.origin}, di rado in lista` : `${r.origin}, rarely on a roaster's list`)); }
     if (!reasons.length && r.roaster_recipe) reasons.push(it ? "la ricetta della torrefazione, per berlo come l'hanno pensato" : "the roaster's own recipe, brewed as they meant it");
-    if (!reasons.length && pr != null && pr <= 16) reasons.push(it ? "un prezzo giusto per quello che c'è nel sacchetto" : "fair money for what's in the bag");
+    if (!reasons.length && !nl) reasons.push(it ? "essere il più raro tra i caffè di oggi" : "being the rarest of today's coffees");
     if (!reasons.length) reasons.push(it ? `note precise (${nl}) e un lotto tracciato fino in fondo` : `precise notes (${nl}) and a lot traced all the way back`);
     const rl = reasons.length > 1 ? reasons.slice(0, -1).join(", ") + (it ? " e " : ", and ") + reasons[reasons.length - 1] : reasons[0];
     const whyT = it ? `Scelto per ${rl}.` : `Picked for ${rl}.`;
